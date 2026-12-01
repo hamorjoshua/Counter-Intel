@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  SHIFT_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift, assignTeams, availableTeams,
+  responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
+} from '../src/sim.js';
+
+const firstCase = 'breakwater-1';
+const falseCase = 'halcyon-1';
+
+function until(state, shift) {
+  while (state.shift < shift) state = advanceShift(state);
+  return state;
+}
+
+function moveTeam(state, from, to) {
+  return assignTeams(assignTeams(state, from, -1), to, 1);
+}
+
+function assessment(state, id) {
+  return state.assessments.find((item) => item.id === id);
+}
+
+test('launch includes reports from the entire region and a genuinely mixed assessment', () => {
+  const state = newGame(0);
+  assert.equal(state.shift, 1);
+  assert.deepEqual(new Set(state.report.reports.map((report) => report.districtId)), new Set(DISTRICTS.map(({ id }) => id)));
+  assert.equal(assessment(state, firstCase).confidence, 53);
+  assert.equal(assessment(state, firstCase).deadline, 4);
+  assert.deepEqual(state, newGame(0));
+});
+
+test('only independent desk observations move confidence, and teams have to come from somewhere', () => {
+  const start = newGame(0);
+  assert.equal(availableTeams(start), 0);
+  assert.equal(assignTeams(start, 'breakwater', 1), start);
+  const oneDesk = moveTeam(start, 'north-ward', 'breakwater');
+  const twoDesks = moveTeam(oneDesk, 'north-ward', 'breakwater');
+  const noEvidence = until(start, 3);
+  const observed = advanceShift(oneDesk);
+  const corroborated = advanceShift(twoDesks);
+  assert.equal(assessment(noEvidence, firstCase).confidence, 53);
+  assert.ok(assessment(noEvidence, firstCase).evidence.some((item) => item.source === 'Local press digest'));
+  assert.equal(assessment(observed, firstCase).confidence, 78);
+  assert.equal(assessment(corroborated, firstCase).confidence, 96);
+  assert.equal(assessment(observed, falseCase).confidence, 28);
+  assert.ok(observed.report.reports.some((report) => report.districtId === 'breakwater' && report.evidenceId));
+  assert.deepEqual(observed.assessments.map(({ id, deadline, truth }) => ({ id, deadline, truth })),
+    corroborated.assessments.map(({ id, deadline, truth }) => ({ id, deadline, truth })));
+});
+
+test('leaving a case open permits local coordination only if enough evidence arrives', () => {
+  const initial = newGame(0);
+  const unfollowed = until(initial, 4);
+  const followed = until(moveTeam(initial, 'north-ward', 'breakwater'), 4);
+  assert.equal(unfollowed.trust, initial.trust - 5);
+  assert.equal(followed.trust, initial.trust + 1);
+  assert.ok(followed.budget > unfollowed.budget);
+  assert.match(followed.report.events.find((item) => item.type === 'outcome').detail, /limited backup/);
+  assert.equal(assessment(followed, firstCase), undefined);
+});
+
+test('recruitment spends response funding and adds a permanent unassigned team', () => {
+  const opening = newGame(0);
+  assert.equal(recruitTeam(opening), opening);
+  const funded = { ...opening, budget: 700 };
+  const expanded = recruitTeam(funded);
+  assert.equal(expanded.budget, funded.budget - 150);
+  assert.equal(availableTeams(expanded), 1);
+  assert.equal(recruitmentCost(expanded), 205);
+  assert.equal(advanceShift(expanded).teams, 5);
+  const atCap = recruitTeam(recruitTeam(expanded));
+  assert.equal(atCap.teams, 7);
+  assert.equal(recruitmentCost(atCap), null);
+  assert.equal(recruitTeam(atCap), atCap);
+});
+
+test('early responses commit budget and receive their real outcomes at the deadline', () => {
+  const initial = newGame(0);
+  const quiet = respond(initial, firstCase, 'narrow');
+  const broad = respond(initial, firstCase, 'broad');
+  assert.equal(quiet.budget, initial.budget - 32);
+  assert.equal(broad.budget, initial.budget - 66);
+  assert.equal(initial.trust, broad.trust);
+  assert.equal(responseOptions(broad, firstCase).length, 0);
+  assert.equal(respond(broad, firstCase, 'narrow'), broad);
+  assert.equal(until(broad, 3).history.some((entry) => entry.type === 'outcome' && entry.districtId === 'breakwater'), false);
+  assert.equal(until(quiet, 4).trust, initial.trust + 3);
+  assert.equal(until(broad, 4).trust, initial.trust + 8);
+
+  const publishedFalse = until(respond(initial, falseCase, 'broad'), 5);
+  const quietFalse = until(respond(initial, falseCase, 'narrow'), 5);
+  assert.equal(publishedFalse.trust, quietFalse.trust - 10);
+  assert.match(publishedFalse.history.find((entry) => entry.type === 'outcome' && entry.districtId === 'halcyon').title, /report cleared/);
+  assert.equal(respond({ ...initial, budget: 2 }, firstCase, 'broad').budget, 2);
+});
+
+test('the network continues filing and resolving cases with bounded archives', () => {
+  const state = until(newGame(0), 140);
+  const resolvedDistricts = new Set(state.history.filter((entry) => entry.type === 'outcome').map((entry) => entry.districtId));
+  assert.ok(resolvedDistricts.size >= 4);
+  assert.ok(state.history.length <= 72);
+  assert.ok(state.assessments.every((item) => item.deadline > state.shift && item.evidence.length <= 16));
+  assert.ok(state.report.reports.length);
+  assert.ok(state.budget >= 0);
+  assert.ok(state.trust >= 0 && state.trust <= 100);
+});
+
+test('offline shifts use the same state changes at normal speed and respect pause and the cap', () => {
+  const initial = { ...newGame(0), speed: 4, elapsed: 300 };
+  const away = catchUp(initial, 3 * SHIFT_MS + 200);
+  assert.equal(away.shifts, 3);
+  assert.equal(away.state.shift, initial.shift + 3);
+  assert.deepEqual(away.state.report, until(initial, initial.shift + 3).report);
+  assert.equal(away.state.elapsed, 500);
+  assert.equal(catchUp({ ...initial, speed: 0 }, OFFLINE_LIMIT).shifts, 0);
+  assert.equal(catchUp(initial, OFFLINE_LIMIT * 2).shifts, OFFLINE_LIMIT / SHIFT_MS);
+});
