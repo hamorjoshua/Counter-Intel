@@ -3,8 +3,9 @@ import '@fontsource-variable/space-grotesk';
 import './style.css';
 import { icon } from './icons.js';
 import {
-  DISTRICTS, HQ, SHIFT_MS, advanceShift, assignTeams, availableTeams, catchUp, newGame,
-  recruitTeam, recruitmentCost, respond, responseOptions,
+  ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
+  assignTeams, availableTeams, catchUp, migrateTimeSettings, newGame, recruitTeam,
+  recruitmentCost, respond, responseOptions,
 } from './sim.js';
 
 const SAVE_KEY = 'spyish-meridian-v1';
@@ -25,7 +26,6 @@ const announcement = document.querySelector('#announcement');
 const formatter = new Intl.NumberFormat('en-US');
 const count = (value) => formatter.format(value);
 const plural = (value, unit) => `${count(value)} ${unit}${value === 1 ? '' : 's'}`;
-const signed = (value) => `${value < 0 ? '−' : '+'}${count(Math.abs(value))}`;
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
@@ -45,6 +45,7 @@ let selectedDistrict = 'breakwater';
 let selectedCase;
 let returnReport;
 let savedOnDevice = true;
+let offscreen = document.hidden;
 let previousFrame = Date.now();
 let previousSave = previousFrame;
 
@@ -68,9 +69,12 @@ function header() {
       </nav>
       <div class="clock">
         <div class="clock-label">${icon('clock-3')}<strong>Shift ${count(state.shift)}</strong></div>
-        <div class="clock-controls" aria-label="Shift controls">
+        <div class="clock-controls" role="group" aria-label="Shift controls">
           ${button('pause', state.speed ? 'Pause shifts' : 'Resume shifts', icon(state.speed ? 'pause' : 'play'), 'clock-button')}
-          ${button('speed', 'Change shift speed', `${state.speed || '–'}×`, 'clock-button speed')}
+          <div class="clock-speeds" role="group" aria-label="Live shift speed">
+            ${LIVE_SPEEDS.map((speed) => button('speed', `Run shifts at ${speed}×`, `${speed}×`, 'clock-button',
+              `data-value="${speed}" aria-pressed="${state.speed === speed}"`)).join('')}
+          </div>
           ${button('advance', 'Advance one shift', icon('skip-forward'), 'clock-button')}
         </div>
         <div class="clock-progress" aria-hidden="true"><div></div></div>
@@ -93,7 +97,7 @@ function view(next) {
 }
 
 function step(now) {
-  if (document.hidden) return;
+  if (offscreen || document.hidden) return;
   state.elapsed += Math.max(0, now - previousFrame) * state.speed;
   previousFrame = now;
   if (state.elapsed >= SHIFT_MS) {
@@ -106,33 +110,33 @@ function step(now) {
   updateClock();
 }
 
-function resume(now) {
-  const before = state;
-  const result = catchUp(before, now);
+function completeAwayWork(now) {
+  const result = catchUp(state, now);
   state = result.state;
+  returnReport = result.blocks ? result.briefs : undefined;
+}
+
+function resume(now) {
+  if (!offscreen || document.hidden) return;
+  offscreen = false;
+  completeAwayWork(now);
   previousFrame = now;
-  if (result.shifts) returnReport = summarizeReturn(before, state, result.shifts);
   save(now);
   render();
 }
 
+function suspend(now) {
+  if (offscreen) return;
+  offscreen = true;
+  state.elapsed = Math.min(SHIFT_MS - 1, state.elapsed + Math.max(0, now - previousFrame) * state.speed);
+  save(now);
+}
+
 document.addEventListener('visibilitychange', () => {
-  const now = Date.now();
-  if (document.hidden) {
-    state.elapsed = Math.min(SHIFT_MS - 1, state.elapsed + Math.max(0, now - previousFrame) * state.speed);
-    previousFrame = now;
-    save(now);
-  } else {
-    resume(now);
-  }
+  if (document.hidden) suspend(Date.now());
+  else resume(Date.now());
 });
-window.addEventListener('pagehide', () => {
-  if (!document.hidden) {
-    const now = Date.now();
-    step(now);
-    save(now);
-  }
-});
+window.addEventListener('pagehide', () => suspend(Date.now()));
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) resume(Date.now());
 });
@@ -166,15 +170,26 @@ function archivePanel(full = false) {
 }
 
 function returnNotice() {
-  if (!returnReport) return '';
+  if (returnReport === undefined) return '';
   return `<section class="return-report" aria-label="While you were away">
-    <span class="heading-icon">${icon('clock-3')}</span>
-    <div><h2>${plural(returnReport.shifts, 'shift')} passed while you were away</h2>
-      ${returnReport.details.length ? `<ul>${returnReport.details.map((detail) => `<li>${escape(detail)}</li>`).join('')}</ul>` : ''}
-      ${returnReport.caseId ? button('return-assessment', '', `Review the latest assessment ${icon('arrow-right')}`, 'text-button',
-       `data-value="${escape(returnReport.caseId)}"`) : ''}
+    <span class="heading-icon">${icon('archive')}</span>
+    <div><h2>While you were away</h2>
+      <p>${returnReport ? `Prepared ${plural(returnReport, 'archive brief')}.` : 'No new archive briefs. Storage is full.'}
+        Live shifts waited for you.</p>
     </div>
     ${button('dismiss-return', 'Dismiss return report', icon('x'), 'text-button')}
+  </section>`;
+}
+
+function awayWork() {
+  const minutes = Math.ceil((AWAY_WORK_MS - state.awayElapsed) / 60_000);
+  return `<section class="away-work" aria-label="Away work settings">
+    <div class="away-copy"><strong>Away work</strong><p>One brief per 5 minutes away. Briefs strengthen live field reports.</p></div>
+    <div class="away-status">
+      <span>${count(state.archiveBriefs)} / ${ARCHIVE_BRIEF_LIMIT} briefs</span>
+      ${state.awayEnabled && state.archiveBriefs < ARCHIVE_BRIEF_LIMIT ? `<small>${count(minutes)} min to next</small>` : ''}
+    </div>
+    ${button('away-work', 'Away work', state.awayEnabled ? 'On' : 'Off', 'text-button away-toggle', `aria-pressed="${state.awayEnabled}"`)}
   </section>`;
 }
 
@@ -318,7 +333,7 @@ function boardPanel() {
     <div class="panel-header">
       ${heading('board-title', 'District network', 'network')}
       <div class="panel-tools">
-        ${watching ? button('watch-speed', 'Watch at 4×', `${icon('play')} 4×`, 'text-button watch-pace', `aria-pressed="${state.speed === 4}"`)
+        ${watching ? button('speed', 'Watch at 4×', `${icon('play')} 4×`, 'text-button watch-pace', `data-value="4" aria-pressed="${state.speed === 4}"`)
           : `<div class="view-switch" aria-label="Network display">
             ${button('view', 'Map view', 'Map', showMap ? 'chosen' : '', `data-value="map" aria-pressed="${showMap}"`)}
             ${button('view', 'District ledger view', 'Ledger', showMap ? '' : 'chosen', `data-value="ledger" aria-pressed="${!showMap}"`)}
@@ -427,19 +442,6 @@ function teamsView() {
   </div>`;
 }
 
-function summarizeReturn(before, after, shifts) {
-  const cases = [...after.assessments].sort((a, b) => a.deadline - b.deadline);
-  const result = after.trust - before.trust;
-  const latestOutcome = after.history.find(({ shift, type }) => shift > before.shift && type === 'outcome');
-  const details = [
-    `${plural(after.report?.reports?.length ?? 0, 'report')} arrived during the most recent shift.`,
-    latestOutcome ? latestOutcome.detail ?? latestOutcome.title : '',
-    result ? `Public trust changed by ${signed(result)} points.` : '',
-    cases.length ? `${plural(cases.length, 'assessment')} still awaiting a response.` : '',
-  ].filter(Boolean);
-  return { shifts, details, caseId: cases[0]?.id };
-}
-
 function page() {
   if (tab === 'assessments') return dossiers();
   if (tab === 'teams') return teamsView();
@@ -465,6 +467,7 @@ function render() {
         </div>
       </div>
       ${returnNotice()}
+      ${awayWork()}
       ${metrics()}
       ${page()}
     </main>`;
@@ -484,7 +487,7 @@ function chooseCase(id) {
 
 app.addEventListener('click', (event) => {
   const target = event.target.closest('button[data-action]');
-  if (!target || target.disabled) return;
+  if (!target || target.disabled || offscreen || document.hidden) return;
   step(Date.now());
   const { action, value, option, delta } = target.dataset;
   let message = '';
@@ -499,10 +502,6 @@ app.addEventListener('click', (event) => {
       watching = !watching;
       if (watching) window.scrollTo(0, 0);
       break;
-    case 'watch-speed':
-      state.speed = state.speed === 4 ? 1 : 4;
-      message = `Shifts run at ${state.speed}× speed.`;
-      break;
     case 'district':
       caseSelector(value);
       message = `${districtById[value].name} selected.`;
@@ -513,11 +512,6 @@ app.addEventListener('click', (event) => {
       break;
     case 'case':
       chooseCase(value);
-      break;
-    case 'return-assessment':
-      chooseCase(value);
-      returnReport = undefined;
-      view('assessments');
       break;
     case 'respond': {
       const next = respond(state, value, option);
@@ -541,12 +535,16 @@ app.addEventListener('click', (event) => {
       break;
     }
     case 'pause':
-      state.speed = state.speed ? 0 : 1;
+      state.speed = state.speed ? 0 : state.liveSpeed;
       message = state.speed ? 'Shifts resumed.' : 'Shifts paused.';
       break;
     case 'speed':
-      state.speed = ({ 0: 1, 1: 4, 4: 10, 10: 1 })[state.speed] ?? 1;
+      state.speed = state.liveSpeed = Number(value);
       message = `Shifts run at ${state.speed}× speed.`;
+      break;
+    case 'away-work':
+      state.awayEnabled = !state.awayEnabled;
+      message = state.awayEnabled ? 'Away work is on.' : 'Away work is off.';
       break;
     case 'advance':
       state = advanceShift({ ...state, elapsed: 0 });
@@ -565,14 +563,13 @@ let state = newGame();
 try {
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (saved?.version === state.version && saved.assignments && Array.isArray(saved.assessments) && Number.isFinite(saved.savedAt)) {
-    const result = catchUp(saved, Date.now());
-    state = result.state;
-    if (result.shifts) returnReport = summarizeReturn(saved, state, result.shifts);
+    state = migrateTimeSettings(saved);
+    if (!offscreen) completeAwayWork(Date.now());
   }
 } catch {
   // Play can continue when a stored save cannot be loaded.
 }
 previousFrame = Date.now();
-save(previousFrame);
+if (!offscreen) save(previousFrame);
 render();
 window.setInterval(() => step(Date.now()), 200);

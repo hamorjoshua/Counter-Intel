@@ -1,5 +1,8 @@
 export const SHIFT_MS = 18_000;
+export const AWAY_WORK_MS = 5 * 60 * 1000;
 export const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
+export const ARCHIVE_BRIEF_LIMIT = 8;
+export const LIVE_SPEEDS = [1, 4, 10];
 
 export const HQ = { x: 47, y: 34 };
 export const DISTRICTS = [
@@ -126,7 +129,8 @@ function openAssessment(state, districtId, truth, deadline) {
 
 export function newGame(now = Date.now()) {
   const state = {
-    version: 1, shift: 1, speed: 1, elapsed: 0, savedAt: now, seed: 248693,
+    version: 1, shift: 1, speed: 1, liveSpeed: 1, elapsed: 0, savedAt: now, seed: 248693,
+    awayEnabled: true, awayElapsed: 0, archiveBriefs: 0,
     budget: 108, trust: 72, teams: 4,
     assignments: { breakwater: 0, 'north-ward': 2, halcyon: 1, 'crown-hill': 0, twinbridge: 0, easthaven: 1 },
     assessments: [], pending: [], history: [], reopenAt: {}, report: { reports: [], events: [] },
@@ -141,6 +145,7 @@ export function newGame(now = Date.now()) {
 }
 
 function takeFieldReports(state) {
+  let briefAvailable = state.archiveBriefs > 0;
   for (const assessment of state.assessments) {
     const { districtId, truth } = assessment;
     const teams = state.assignments[districtId];
@@ -152,14 +157,20 @@ function takeFieldReports(state) {
     }
 
     for (let index = 0; index < teams; index++) {
-      const correct = fieldNoise(assessment.id, state.shift, index) >= 0.12;
+      const prepared = briefAvailable;
+      if (prepared) {
+        state.archiveBriefs--;
+        briefAvailable = false;
+      }
+      const correct = fieldNoise(assessment.id, state.shift, index) >= (prepared ? 0.06 : 0.12);
       const signal = correct ? truth : !truth;
       const source = `Field desk ${String.fromCharCode(65 + index)}`;
       const detail = signal
         ? `An independent district contact confirmed preparations for ${incident.subject}.`
         : `An independent district contact checked local arrangements and found no evidence of ${incident.subject}.`;
-      const weight = Math.max(7, 25 - index * 4);
-      evidence(state, assessment, `field-${index}`, source, detail, signal ? weight : -weight);
+      const weight = Math.max(7, 25 - index * 4) + (prepared ? 8 : 0);
+      evidence(state, assessment, `field-${index}`, source,
+        prepared ? `${detail} An archive brief supported the check.` : detail, signal ? weight : -weight);
     }
   }
 }
@@ -293,11 +304,27 @@ export function respond(previous, caseId, optionId) {
   return state;
 }
 
+export function migrateTimeSettings(previous) {
+  const liveSpeed = LIVE_SPEEDS.includes(previous.speed) ? previous.speed : previous.liveSpeed;
+  return {
+    ...previous,
+    liveSpeed: LIVE_SPEEDS.includes(liveSpeed) ? liveSpeed : 1,
+    awayEnabled: previous.awayEnabled ?? (previous.speed !== 0),
+    awayElapsed: previous.awayElapsed ?? 0,
+    archiveBriefs: previous.archiveBriefs ?? 0,
+  };
+}
+
 export function catchUp(previous, now) {
-  const gap = Math.max(0, now - previous.savedAt);
-  const elapsed = previous.elapsed + Math.min(gap, OFFLINE_LIMIT);
-  const shifts = previous.speed === 0 ? 0 : Math.floor(elapsed / SHIFT_MS);
-  let state = { ...previous, savedAt: now, elapsed: previous.speed === 0 ? previous.elapsed : elapsed % SHIFT_MS };
-  for (let index = 0; index < shifts; index++) state = advanceShift(state);
-  return { state, shifts };
+  const state = migrateTimeSettings(previous);
+  const gap = Math.max(0, now - state.savedAt);
+  state.savedAt = now;
+  if (!state.awayEnabled) return { state, blocks: 0, briefs: 0 };
+
+  const elapsed = state.awayElapsed + Math.min(gap, OFFLINE_LIMIT);
+  const blocks = Math.floor(elapsed / AWAY_WORK_MS);
+  const briefs = Math.min(blocks, ARCHIVE_BRIEF_LIMIT - state.archiveBriefs);
+  state.awayElapsed = elapsed % AWAY_WORK_MS;
+  state.archiveBriefs += briefs;
+  return { state, blocks, briefs };
 }

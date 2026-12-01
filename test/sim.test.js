@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  SHIFT_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift, assignTeams, availableTeams,
-  responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
+  ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
+  assignTeams, availableTeams, responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
 } from '../src/sim.js';
 
 const firstCase = 'breakwater-1';
@@ -107,13 +107,67 @@ test('the network continues filing and resolving cases with bounded archives', (
   assert.ok(state.trust >= 0 && state.trust <= 100);
 });
 
-test('offline shifts use the same state changes at normal speed and respect pause and the cap', () => {
-  const initial = { ...newGame(0), speed: 4, elapsed: 300 };
-  const away = catchUp(initial, 3 * SHIFT_MS + 200);
-  assert.equal(away.shifts, 3);
-  assert.equal(away.state.shift, initial.shift + 3);
-  assert.deepEqual(away.state.report, until(initial, initial.shift + 3).report);
-  assert.equal(away.state.elapsed, 500);
-  assert.equal(catchUp({ ...initial, speed: 0 }, OFFLINE_LIMIT).shifts, 0);
-  assert.equal(catchUp(initial, OFFLINE_LIMIT * 2).shifts, OFFLINE_LIMIT / SHIFT_MS);
+test('away work earns briefs at the same wall-clock rate at every live speed, including pause', () => {
+  const initial = respond(newGame(0), falseCase, 'narrow');
+  for (const speed of [0, 1, 4, 10]) {
+    const playing = { ...initial, speed, elapsed: 300 };
+    const now = 3 * AWAY_WORK_MS + 200;
+    const away = catchUp(playing, now);
+    assert.equal(away.blocks, 3);
+    assert.equal(away.briefs, 3);
+    assert.deepEqual(away.state, {
+      ...playing, savedAt: now, liveSpeed: speed || 1,
+      awayElapsed: 200, archiveBriefs: 3,
+    });
+  }
+});
+
+test('legacy saves keep their pause intention and new games enable independent away work', () => {
+  const { awayEnabled, awayElapsed, archiveBriefs, liveSpeed, ...legacy } = newGame(0);
+  const paused = catchUp({ ...legacy, speed: 0 }, AWAY_WORK_MS);
+  assert.equal(paused.state.awayEnabled, false);
+  assert.equal(paused.briefs, 0);
+  const running = catchUp({ ...legacy, speed: 4 }, AWAY_WORK_MS);
+  assert.equal(running.state.awayEnabled, true);
+  assert.equal(running.state.liveSpeed, 4);
+  assert.equal(running.briefs, 1);
+  assert.equal(awayEnabled, true);
+  assert.equal(catchUp({ ...newGame(0), speed: 0 }, AWAY_WORK_MS).briefs, 1);
+});
+
+test('away work keeps partial progress, respects its toggle, and caps each absence and storage', () => {
+  const first = catchUp(newGame(0), AWAY_WORK_MS - 10);
+  assert.equal(first.briefs, 0);
+  assert.equal(first.state.awayElapsed, AWAY_WORK_MS - 10);
+
+  const disabled = catchUp({ ...first.state, awayEnabled: false }, 4 * AWAY_WORK_MS);
+  assert.equal(disabled.briefs, 0);
+  assert.equal(disabled.state.awayElapsed, AWAY_WORK_MS - 10);
+
+  const next = catchUp({ ...disabled.state, awayEnabled: true }, disabled.state.savedAt + 15);
+  assert.equal(next.briefs, 1);
+  assert.equal(next.state.awayElapsed, 5);
+
+  const capped = catchUp(next.state, next.state.savedAt + OFFLINE_LIMIT * 2);
+  assert.equal(capped.blocks, OFFLINE_LIMIT / AWAY_WORK_MS);
+  assert.equal(capped.briefs, ARCHIVE_BRIEF_LIMIT - 1);
+  assert.equal(capped.state.archiveBriefs, ARCHIVE_BRIEF_LIMIT);
+  assert.equal(capped.state.awayElapsed, 5);
+
+  const stillFull = catchUp(capped.state, capped.state.savedAt + AWAY_WORK_MS);
+  assert.equal(stillFull.blocks, 1);
+  assert.equal(stillFull.briefs, 0);
+  assert.equal(catchUp(stillFull.state, stillFull.state.savedAt).blocks, 0);
+});
+
+test('one archive brief strengthens a field report per live shift', () => {
+  const start = moveTeam(newGame(0), 'north-ward', 'breakwater');
+  const prepared = catchUp(start, 3 * AWAY_WORK_MS).state;
+  assert.equal(assessment(prepared, firstCase).confidence, assessment(start, firstCase).confidence);
+  const ordinary = advanceShift(start);
+  const supported = advanceShift(prepared);
+  assert.equal(supported.archiveBriefs, 2);
+  assert.equal(assessment(supported, firstCase).confidence, assessment(ordinary, firstCase).confidence + 8);
+  assert.equal(assessment(supported, falseCase).confidence, assessment(ordinary, falseCase).confidence);
+  assert.match(supported.report.reports.find(({ evidenceId }) => evidenceId?.includes('breakwater-1-2-field-0')).detail, /archive brief/);
 });

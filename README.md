@@ -24,4 +24,6 @@ The production build works offline after its first full load. On a supported pho
 
 The opening assessment starts with conflicting reports about a possible service cancellation in Breakwater. You can respond immediately or reassign a team from another district to gather more evidence before the assessment expires.
 
-At 1×, a shift takes 18 seconds. You can pause, advance one shift, or choose 4× in Watch mode. Time away advances the simulation at 1× for up to eight hours. Pausing also pauses offline progress.
+Choose **1×**, **4×**, or **10×** to run live shifts, pause at any speed, or advance one shift at a time. A shift takes 18 seconds at 1×. Watch mode includes a 4× shortcut.
+
+**Away work** runs independently of the live clock, even when live shifts are paused. It prepares one **archive brief** per five minutes away, up to eight briefs in storage and eight hours per absence. Partial progress carries over. When you return, one available brief can strengthen a field report per live shift. Shifts, assessments, deadlines, and responses wait for you to return. New games start with Away work on. Previously paused saves start with it off.

@@ -45,10 +45,12 @@ strong { font-weight: 800; }
 .clock-label { display: flex; align-items: center; gap: 6px; font-size: .79rem; color: #dce9f4; font-variant-numeric: tabular-nums; }
 .clock-label svg { width: 14px; height: 14px; color: #82d6dd; }
 .clock-controls { display: flex; gap: 2px; border: 1px solid #344a5c; border-radius: 7px; padding: 3px; }
+.clock-speeds { display: flex; gap: 1px; padding-inline: 2px; border-inline: 1px solid #344a5c; }
 .clock-button { min-width: 33px; height: 34px; display: grid; place-items: center; padding: 0 3px; border-radius: 5px; background: transparent; border: 0; color: #e3edf4; font-size: .76rem; font-weight: 800; }
 .clock-button:hover { background: #213748; }
+.clock-button[aria-pressed="true"] { background: #224550; color: #b0f0ec; }
 .clock-button svg { width: 15px; height: 15px; }
-.clock-progress { position: absolute; top: calc(50% + 20px); right: 5px; width: 101px; height: 2px; overflow: hidden; border-radius: 3px; pointer-events: none; }
+.clock-progress { position: absolute; top: calc(50% + 20px); right: 5px; width: 166px; height: 2px; overflow: hidden; border-radius: 3px; pointer-events: none; }
 .clock-progress > div { height: 100%; width: 0; background: #8fdcdd; transition: width .18s linear; }
 
 main { padding-bottom: 25px; }
@@ -58,6 +60,14 @@ h1 { font: 700 clamp(2.45rem, 4.7vw, 3.45rem)/1.015 var(--display); letter-spaci
 .heading-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .save-indicator { display: inline-flex; align-items: center; gap: 6px; color: #91abba; font-size: .7rem; font-weight: 740; white-space: nowrap; }
 .save-indicator i, .map-day i { width: 6px; height: 6px; border-radius: 50%; background: #91d8ac; }
+.away-work { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 9px 14px; border: 1px solid var(--line); border-radius: 9px; background: #162432; padding: 9px 12px; margin-bottom: 13px; }
+.away-copy strong { font: 700 .95rem/1.2 var(--display); }
+.away-copy p, .away-status small { color: var(--muted); font-size: .72rem; }
+.away-status { display: grid; line-height: 1.25; text-align: right; }
+.away-status span { color: #b8e9e5; font-size: .79rem; font-weight: 800; }
+.away-status small { margin-top: 2px; }
+.away-toggle { min-width: 48px; justify-content: center; }
+.away-toggle[aria-pressed="true"] { color: #b0f0ec; background: #224550; border-color: #3c6674; }
 .resources { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 19px; }
 .resource { display: grid; grid-template-columns: 43px minmax(0,1fr); align-items: center; gap: 11px; min-width: 0; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(128deg, #1a2735, #14202c); box-shadow: 0 2px 3px #0002; }
 .resource-icon, .heading-icon, .archive-icon { display: grid; place-items: center; border-radius: 7px; border: 1px solid #345365; background: #20394a; color: #8bdedc; flex: none; }
@@ -228,7 +238,7 @@ h1 { font: 700 clamp(2.45rem, 4.7vw, 3.45rem)/1.015 var(--display); letter-spaci
   .clock-label { font-size: .7rem; }
   .clock-label svg { width: 13px; height: 13px; }
   .clock-controls { padding: 2px; gap: 0; }
-  .clock-button { min-width: 32px; height: 29px; }
+  .clock-button { min-width: 28px; height: 29px; }
   .clock-progress { top: auto; bottom: 8px; right: 3px; width: calc(100% - 6px); }
   .main-nav { position: fixed; z-index: 15; inset: auto 0 0; min-height: 57px; display: flex; justify-content: space-around; gap: 2px; padding: 2px 4px env(safe-area-inset-bottom,0px); background: #0b1520; border-top: 1px solid #345569; box-shadow: 0 -3px 14px #07101bc0; }
   .nav-button { flex: 1; min-width: 0; flex-direction: column; align-items: center; gap: 3px; padding: 5px 1px; font-size: .66rem; }
@@ -240,6 +250,10 @@ h1 { font: 700 clamp(2.45rem, 4.7vw, 3.45rem)/1.015 var(--display); letter-spaci
   .page-heading p { font-size: .81rem; margin-top: 4px; }
   .heading-actions { justify-content: flex-start; }
   .save-indicator { display: none; }
+  .away-work { padding: 7px 8px; gap: 6px 8px; }
+  .away-copy { display: contents; }
+  .away-copy p { grid-column: 1 / -1; grid-row: 2; }
+  .away-status small { font-size: .64rem; }
   .resources { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-bottom: 12px; }
   .resource { border-radius: 8px; gap: 6px; padding: 7px 8px; grid-template-columns: 32px minmax(0,1fr); }
   .resource-icon { width: 32px; height: 32px; }
