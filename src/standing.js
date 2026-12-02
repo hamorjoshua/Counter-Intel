@@ -34,8 +34,10 @@ export function reviewDocket(state) {
   const successes = d.helped + 2 * d.exposed;
   standing.terms = errors >= 4 && errors > successes ? 'supervised'
     : successes >= 4 && successes >= 2 * errors ? 'independent' : 'ordinary';
-  const detail = `The commission reviewed ${d.files} settled files. Confirmed interventions ${d.helped} · exposed plants ${d.exposed} · missed disruptions ${d.missed} · false public alerts ${d.falseAlerts} · wrongful accusations ${d.wrongful} · sources cut ${d.cuts}. ${mandates[standing.terms]}`;
-  standing.findings.unshift({ shift: state.shift, detail });
+  const detail = mandates[standing.terms];
+  const fields = { 'Cases reviewed': d.files, 'Confirmed interventions': d.helped, 'Plants exposed': d.exposed,
+    'Missed disruptions': d.missed, 'False public alerts': d.falseAlerts, 'Wrongful accusations': d.wrongful, 'Sources cut': d.cuts };
+  standing.findings.unshift({ shift: state.shift, detail, fields });
   standing.findings.length = Math.min(standing.findings.length, 8);
   standing.reviews++;
   standing.docket = emptyDocket();

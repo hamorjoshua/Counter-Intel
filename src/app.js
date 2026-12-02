@@ -17,15 +17,15 @@ import {
 const SAVE_KEY = 'spyish-meridian-v1';
 const TABS = [
   ['network', 'Network', 'network'],
-  ['assessments', 'Assessments', 'file-search'],
+  ['assessments', 'Cases', 'file-search'],
   ['teams', 'Teams', 'users-round'],
   ['archive', 'Archive', 'archive'],
 ];
 const TITLES = {
-  network: ['Meridian network', 'Follow district reports and act on the assessments that matter.'],
-  assessments: ['Assessments', 'Weigh the evidence, uncertainty, and cost of each response.'],
-  teams: ['Field teams', 'Assign scarce teams where another report would change a decision.'],
-  archive: ['Intelligence archive', 'Review reports, decisions, and their consequences as they become known.'],
+  network: ['Meridian network', 'Select a district to read its reports.'],
+  assessments: ['Cases', 'Choose a case to read testimony or file a response.'],
+  teams: ['Field teams', 'Assign teams to interview sources or check notices.'],
+  archive: ['Intelligence archive', 'Find past cases, source records and Commission findings.'],
 };
 const app = document.querySelector('#app');
 const announcement = document.querySelector('#announcement');
@@ -155,11 +155,17 @@ const EVENT_ICONS = {
   coordination: 'users-round', team: 'users-round', resource: 'coins',
 };
 
+function reportFields(fields) {
+  if (!fields || !Object.keys(fields).length) return '';
+  return `<dl class="report-fields">${Object.entries(fields).map(([label, value]) =>
+    `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+}
+
 function archiveEntries(entries) {
   return `<div class="archive-entries">
-    ${entries.map(({ type, title, detail, shift }) => `<article class="archive-entry">
+    ${entries.map(({ type, title, detail, shift, fields }) => `<article class="archive-entry">
       <span class="archive-icon ${escape(type)}">${icon(EVENT_ICONS[type] ?? 'radio')}</span>
-      <div class="archive-copy"><h3>${escape(title)}</h3>${detail ? `<p>${escape(detail)}</p>` : ''}</div>
+      <div class="archive-copy"><h3>${escape(title)}</h3>${detail ? `<p>${escape(detail)}</p>` : ''}${reportFields(fields)}</div>
       <time>Shift ${count(shift)}</time>
     </article>`).join('')}
     ${entries.length ? '' : '<p class="empty-state">The archive fills as reports arrive and cases resolve.</p>'}
@@ -177,7 +183,7 @@ function routeArchive() {
 
 function sourceRecord(person, type) {
   const counts = person.totals[type];
-  return counts ? `Right on ${counts.right} of ${counts.seen} settled cases of this kind` : 'No settled cases of this kind';
+  return counts ? `Correct calls · ${counts.right}/${counts.seen} for this case type` : 'No settled cases of this kind';
 }
 
 function sourceArchive() {
@@ -196,10 +202,10 @@ function sourceArchive() {
     <p>${person.lost ? escape(person.lost) : person.retired ? 'Cut on Shift ' + count(person.retired) : person.ready > state.shift ? 'Available on Shift ' + count(person.ready) : 'Available for interviews'}.</p>
     ${trainingRemaining(person) && !person.retired ? `<p>Learning district rounds · ${trainingRemaining(person)} more settled files until available every shift. Interview shifts start at ${person.ready} and repeat every two shifts.</p>` : ''}
     ${types.length ? `<ul>${types.map(([key, c]) => `<li>${escape((REVIEWS[key] ?? FORECASTS[key]).title)} · right on ${c.right} of ${c.seen}</li>`).join('')}</ul>
-      <p>Supported the claim on ${endorsed} of ${planted} cases traced to planted notices. Counts use the last interview on each settled file.</p>` : '<p>No settled interviews yet.</p>'}
+      <p>Plant endorsements · ${endorsed}/${planted}. Only the final interview counts.</p>` : '<p>No settled interviews yet.</p>'}
     ${!person.retired && ready.includes(person) && ready.length > 1 ? button('cut-source', '', 'Cut ' + escape(person.name), 'text-button', `data-value="${person.id}"`) : ''}
     ${active.length < 3 ? button('recruit-source', '', `Recruit in ${districtById[person.district].name} · ${RECRUIT_COST} budget`, 'primary-button', `data-value="${person.district}" ${state.budget < RECRUIT_COST ? 'disabled' : ''}`) : ''}
-    <p>Cutting ends future interviews immediately. Recruits report on alternate shifts until they have interviewed on four settled files. A replacement needs ${RECRUIT_COST} budget and ${INTRO_SHIFTS * (state.campaign.influenced[person.district] ? 2 : 1)} live shifts to join new files.</p>
+    <p>Cutting ends future interviews immediately. Recruits report on alternate shifts until they have interviewed on four settled files. Recruitment fee · ${RECRUIT_COST} budget. Introduction · ${INTRO_SHIFTS * (state.campaign.influenced[person.district] ? 2 : 1)} live shifts.</p>
     ${person.cases.length ? `<h3>Recent settled interviews</h3><ol>${person.cases.map(c => `<li><strong>${escape(c.title)}</strong> · opened Shift ${c.opened}. ${c.calls.map(call => `Shift ${call.shift}: ${call.supports ? 'supported' : 'disputed'}`).join(', ')}. Shift ${c.closed}: ${c.truth ? 'event confirmed' : 'event cleared'}, ${c.planted ? 'planted' : 'genuine'} notice.</li>`).join('')}</ol>` : ''}`;
 }
 
@@ -210,10 +216,10 @@ function standingPanel(full) {
   const plants = notices.filter(n => n.planted);
   return `<section class="notice-trail" aria-label="Bureau standing"><h3>Bureau standing</h3>
     <p>Trust ${count(state.trust)} · ${cityRemit(state) ? 'Eligible for citywide referrals' : 'District remit'} · ${escape(standing.terms)} filing rules.</p>
-    <p>${mandates[standing.terms]} Next Civic Commission review in ${plural(REVIEW_SIZE - standing.docket.files, 'settled file')}.</p>
-    <p>${notices.length ? `Circular Office activity in the last ${plural(notices.length, 'settled notice')}: ${plants.length} planted, ${plants.filter(n => n.exposed).length} exposed by the bureau.` : 'Circular Office activity awaits the first settled notices.'}</p>
+    <p>${mandates[standing.terms]} Cases until review · ${count(REVIEW_SIZE - standing.docket.files)}.</p>
+    <p>${notices.length ? `Notices reviewed ${notices.length} · Plants ${plants.length} · Exposed ${plants.filter(n => n.exposed).length}` : 'Circular Office activity awaits the first settled notices.'}</p>
     ${witness ? `<p>Shift ${count(witness.shift)} · ${districtById[witness.district].name}. ${witness.disrupted ? 'An exposed courier route broke contact with local witnesses.' : 'Couriers approached local interviewees. Compare their accounts before publishing.'}</p>` : ''}
-    ${full && standing.findings.length ? `<details><summary>Commission findings</summary><ol>${standing.findings.map(f => `<li>Shift ${f.shift} · ${escape(f.detail)}</li>`).join('')}</ol></details>` : ''}
+    ${full && standing.findings.length ? `<details><summary>Commission findings</summary><ol>${standing.findings.map(f => `<li>Shift ${f.shift} · ${escape(f.detail)}${reportFields(f.fields)}</li>`).join('')}</ol></details>` : ''}
     </section>`;
 }
 
@@ -249,8 +255,12 @@ function campaignPanel() {
 function operationArchive() {
   const c = state.campaign;
   return `<section class="notice-trail"><h3>Bureau remit</h3><p>${mission}</p>
-    <p>During the attempt, keep services running in at least two affected districts. Each service needs two lines of support. A desk under Office influence needs three. The first confirmed bureau intervention in a district tests its local backup. A ready reserve supplies one line. If one service holds, it can restore a neighboring independent desk before handover.</p>
-    <p>A second confirmed intervention on a separate notice earns district mutual aid. A booked contact who corroborates a confirmed intervention can earn that pledge on the first file. Investigating and countering a preparation can secure additional support. Exposing a cover arranges a backup at the desk it concealed.</p>
+    <h3>City inquiry</h3>
+    <p>Keep at least two affected services running to contain the attempt. One surviving service can restore a neighboring independent desk before handover.</p>
+    ${reportFields({ 'Support needed': '2 lines per service', 'Under Office influence': '3 lines' })}
+    <ul><li>Test a local backup with a confirmed intervention. Earn mutual aid on a second independent notice, or with a booked contact who corroborates the first intervention.</li>
+    <li>Check the register and act on a preparation to secure another backup. Expose a cover notice to secure support at the desk it concealed.</li>
+    <li>Place a reserve to supply one line of support once it arrives.</li></ul>
     <p>Challenging a cover notice can identify a witness who disputed it. A reserve in their district provides protection before the verdict.</p>
     <h3>Service chronology</h3>${archiveEntries(c.ledger)}
     ${c.records.slice().reverse().map(campaignRecord).join('')}</section>`;
@@ -313,7 +323,7 @@ function metrics() {
     ['Public trust', 'shield', 'cyan', count(state.trust), 'Out of 100'],
     ['Operations budget', 'coins', 'teal', count(state.budget), 'For responses and hiring'],
     ['Field teams', 'users-round', 'blue', count(state.teams), `${plural(free, 'team')} available`],
-    ['Open assessments', 'file-search', 'amber', count(openCases().length), `${plural(state.report?.reports?.length ?? 0, 'report')} this shift`],
+    ['Open cases', 'file-search', 'amber', count(openCases().length), `${plural(state.report?.reports?.length ?? 0, 'report')} this shift`],
   ];
   return `<section class="resources" aria-label="Network metrics">
     ${values.map(([title, glyph, tint, value, detail]) => `<article class="resource">
@@ -392,9 +402,9 @@ function linkedEvidence(assessment) {
   }
   return `<section class="linked-file"><strong>Notice chain · decisions close Shift ${n.deadline}</strong>
     <ol>${row(origin?.caseId ?? n.caseId, FORECASTS[n.type].title, 'origin')}
-    ${hops.map(h => row('review-' + h.id, REVIEWS[h.review].title, h.held ? 'held for register verdict' : h.deadline < state.shift + 2 ? 'intake closed' : 'waiting for a desk')).join('')}</ol>
+    ${hops.map(h => row('review-' + h.id, REVIEWS[h.review].title, h.held ? 'held for register verdict' : h.deadline < state.shift + 2 ? 'too late to open' : 'waiting for a desk')).join('')}</ol>
     ${hops.filter(h => h.desks).map(h => `<p>Shift ${h.shift} desk report<br>${deskLabels(h.desks)}<br> Sent to ${districtById[REVIEWS[h.review].district].name}.</p>`).join('')}
-    <p>Starting chances on genuine notices: ${[FORECASTS[n.type].rate, ...hops.map(h => (h.parentRate ?? FORECASTS[n.type].rate) * REVIEWS[h.review].chance)].map(p => Math.round(p * 100) + '%').join(' → ')}. Each review requires the preceding event to have happened. Copies add no evidence.</p>
+    <p>Chance if genuine · Starting estimates ${[FORECASTS[n.type].rate, ...hops.map(h => (h.parentRate ?? FORECASTS[n.type].rate) * REVIEWS[h.review].chance)].map(p => Math.round(p * 100) + '%').join(' → ')}. A downstream event depends on the one before it. A copy repeats its source.</p>
     ${[...witnesses].filter(([, titles]) => titles.length > 1).map(([id, titles]) =>
       `<p>${escape(state.directory.people[id].name)} reported on both ${escape(titles.join(' and '))}.</p>`).join('')}
     </section>`;
@@ -439,14 +449,15 @@ function assessmentPanel(assessment) {
   const district = assessment ? districtById[assessment.districtId] : undefined;
   return `<section class="panel assessment-panel" aria-labelledby="assessment-panel-title">
     <div class="panel-header">
-      ${heading('assessment-panel-title', 'Active assessment', 'file-search')}
+      ${heading('assessment-panel-title', 'Active case', 'file-search')}
       ${assessment ? `<span class="chip ${assessment.deadline - state.shift <= 1 ? 'urgent' : 'warn'}">${icon('clock-3')} ${remainingTime(assessment)}</span>`
         : '<span class="chip steady">No active cases</span>'}
     </div>
     ${assessment ? `<div class="assessment-body">
       <div class="assessment-meta">${icon('map-pin')} ${district.name}</div>
       <h3 class="assessment-title">${escape(assessment.title)}</h3>
-      <p class="assessment-summary">${escape(assessment.summary)} ${escape((assessment.review ? REVIEWS[assessment.review] : FORECASTS[assessment.type]).method)}</p>
+      <p class="assessment-summary">${escape(assessment.summary)}</p>
+      <p class="response-note">${escape((assessment.review ? REVIEWS[assessment.review] : FORECASTS[assessment.type]).method)} ${escape(assessment.guidance ?? '')}</p>
       ${confidenceCard(assessment)}
       ${linkedEvidence(assessment)}
       ${provenancePanel(assessment)}
@@ -454,7 +465,7 @@ function assessmentPanel(assessment) {
       ${options.length ? `
       ${assessment.deadline > state.shift + 1 ? verificationRow(district) + interviewPicker(assessment) : '<p>The next field reports arrive at the verdict. Decide using the evidence on file.</p>'}
       <section class="response-block"><div class="subheading"><h3>Response</h3></div>
-        <p class="response-note">Leave the assessment open to gather evidence until Shift ${assessment.deadline}. If reports make a strong case, local desks can arrange a limited backup.</p>
+        <p class="response-note">Leave the case open for more reports. Strong evidence can trigger limited local backup. Deadline · Shift ${assessment.deadline}.</p>
         <div class="response-list">${options.map((option, index) => {
           const disabled = option.disabled || option.cost > state.budget;
           const glyph = { narrow: 'users-round', broad: 'bell', dismiss: 'x' }[option.id] ?? 'flag';
@@ -516,7 +527,7 @@ function caseSelector(districtId) {
 }
 
 function deskLabels(desks) {
-  return desks.map(d => `${REVIEWS[d.review].title} · ${plural(d.teams, 'team')} · ${d.busy ? 'desk busy until Shift ' + count(d.freeAt) : 'desk free at intake'}${d.onDuty ? ' · on duty' : ''}`).join('<br>');
+  return desks.map(d => `${REVIEWS[d.review].title} · ${plural(d.teams, 'team')} · ${d.busy ? 'desk busy until Shift ' + count(d.freeAt) : 'desk available'}${d.onDuty ? ' · on duty' : ''}`).join('<br>');
 }
 
 function dispatchPreview(district) {
@@ -567,13 +578,13 @@ function boardPanel() {
       </div>
       ${DISTRICTS.map((node) => {
         const alert = cases.some(({ districtId }) => districtId === node.id);
-        return button('district', `${node.name}${alert ? ', active assessment' : ''}`,
+        return button('district', `${node.name}${alert ? ', active case' : ''}`,
           `<span class="pin-symbol">${icon(node.icon)}${alert ? '<i class="pin-alert" aria-hidden="true"></i>' : ''}</span><span class="pin-label">${node.name}</span>`,
           `map-pin kind-district${node.id === district.id ? ' selected' : ''}${alert ? ' flagged' : ''}`,
           `data-value="${node.id}" style="--x:${node.x}%;--y:${node.y}%" aria-pressed="${node.id === district.id}"`);
       }).join('')}
     </div>
-    <div class="map-legend"><span><i class="legend-signal"></i> Report received</span><span><i class="legend-selected"></i> Selected district</span><span><i class="legend-assessment"></i> Open assessment</span></div>`
+    <div class="map-legend"><span><i class="legend-signal"></i> Report received</span><span><i class="legend-selected"></i> Selected district</span><span><i class="legend-assessment"></i> Open case</span></div>`
     : `<div class="district-ledger">${DISTRICTS.map((node) =>
       button('district', node.name, `<span class="heading-icon">${icon(node.icon)}</span><strong>${node.name}</strong><span>${plural(state.assignments[node.id] ?? 0, 'team')}</span><span>${plural(reports.filter(({ districtId }) => districtId === node.id).length, 'report')}</span>`,
         `district-row${node.id === district.id ? ' selected' : ''}`, `data-value="${node.id}" aria-pressed="${node.id === district.id}"`)).join('')}</div>`}
@@ -583,7 +594,7 @@ function boardPanel() {
     }).join('')}</div>` : ''}
     ${dispatchPreview(district.id)}
     <div class="district-footer">
-      <div class="district-name"><span class="heading-icon">${icon(district.icon)}</span><div><strong>${district.name}</strong><small>${pending.length ? plural(pending.length, 'open assessment') : waiting ? `Outcome due Shift ${count(waiting.assessment.deadline)}` : 'No open assessments'}</small></div></div>
+      <div class="district-name"><span class="heading-icon">${icon(district.icon)}</span><div><strong>${district.name}</strong><small>${pending.length ? plural(pending.length, 'open case') : waiting ? `Outcome due Shift ${count(waiting.assessment.deadline)}` : 'No open cases'}</small></div></div>
       <div class="district-meta"><span>${icon('users-round')} ${plural(state.assignments[district.id] ?? 0, 'team')}</span><span>${icon('radio')} ${plural(activeReports.length, 'report')}</span></div>
     </div>
   </section>`;
@@ -594,7 +605,7 @@ function watchPanel() {
   const caseCount = openCases().length;
   return `<section class="panel watch-panel" aria-labelledby="watch-title">
     <div class="panel-header">${heading('watch-title', 'Incoming reports', 'radio')}
-      <span class="chip ${caseCount ? 'warn' : 'steady'}">${plural(caseCount, 'open assessment')}</span>
+      <span class="chip ${caseCount ? 'warn' : 'steady'}">${plural(caseCount, 'open case')}</span>
     </div>
     <div class="watch-body">
       ${reports.length ? `<ol class="watch-reports">${reports.map((report) => `<li>
@@ -610,14 +621,14 @@ function dossiers() {
   const cases = openCases();
   return `<div class="dossier-grid">
     <section class="panel dossier-panel" aria-labelledby="docket-title">
-      <div class="panel-header">${heading('docket-title', 'Assessment queue', 'clipboard-list')}</div>
+      <div class="panel-header">${heading('docket-title', 'Case queue', 'clipboard-list')}</div>
       <div class="dossier-list">${cases.length ? cases.map((assessment) => {
         const district = districtById[assessment.districtId];
         const selected = current?.id === assessment.id;
         return button('case', `Review ${assessment.title}`,
           `<span class="heading-icon">${icon(district.icon)}</span><span class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>${district.name} · ${remainingTime(assessment)}</small></span><span class="case-confidence">${confidenceLabel(assessment.confidence)}% if genuine</span>${icon('chevron-right')}`,
           `dossier-row${selected ? ' selected' : ''}`, `data-value="${escape(assessment.id)}" aria-pressed="${selected}"`);
-      }).join('') : '<p class="empty-state">No assessments are awaiting a response.</p>'}</div>
+      }).join('') : '<p class="empty-state">No cases need a response.</p>'}</div>
       ${state.pending.length ? `<section class="dossier-list pending-outcomes" aria-label="Pending outcomes"><h3>Pending outcomes</h3>
         ${state.pending.map(({ assessment }) => `<button type="button" data-action="case" data-value="${escape(assessment.id)}" class="dossier-row"><span class="heading-icon">${icon('clock-3')}</span>
           <div class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>Outcome due Shift ${count(assessment.deadline)}</small></div></button>`).join('')}
@@ -646,7 +657,7 @@ function teamsView() {
       <div class="teams-body">
         <dl class="teams-stats"><div><dt>Total teams</dt><dd>${count(state.teams)}</dd></div><div><dt>Assigned</dt><dd>${count(state.teams - free)}</dd></div><div><dt>Available</dt><dd>${count(free)}</dd></div></dl>
         <p>Districts report on their own. Assigned teams can corroborate those reports and change confidence before a deadline.</p>
-        ${Object.entries(CONTACTS).map(([id, c]) => `<h3>${c.name}</h3><p>Covers new notices for ${c.scope} over the next ${CONTACT_SHIFTS} live shifts. ${plural(state.assignments[c.district], 'field team')} currently assigned in ${districtById[c.district].name}. The contact files an independent check even when the district has no team.</p>
+        ${Object.entries(CONTACTS).map(([id, c]) => `<h3>${c.name}</h3><p>Checks new notices for ${c.scope}, even without a field team. Coverage · ${CONTACT_SHIFTS} live shifts. Teams assigned · ${state.assignments[c.district]}.</p>
           ${coverageThrough(state, id) > state.shift ? `<p>On duty through Shift ${count(coverageThrough(state, id))}</p>` : button('contact', '', `Book ${CONTACT_SHIFTS} shifts · ${CONTACT_COST} budget`, 'primary-button', `data-value="${id}" ${state.budget < CONTACT_COST ? 'disabled' : ''}`)}`).join('')}
         ${cost === null ? '<p>All seven team positions are filled.</p>' : `<div class="recruit-team">
           ${button('recruit', '', `${icon('plus')} Recruit a team for ${count(cost)}`, 'primary-button', cost > state.budget ? 'disabled' : '')}
@@ -678,9 +689,9 @@ function waitingLeadPanel() {
   return state.leads.map(({notice}) => {
     const block = reliefClerkBlock(state, notice.id);
     const closed = notice.deadline < state.shift + 2;
-    return `<section class="panel" aria-label="Waiting lead"><div class="teams-body">
-      <strong>${escape(REVIEWS[notice.review].title)} · ${closed ? 'intake closed' : 'waiting'}</strong>
-      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. ${notice.held ? 'The forgery challenge holds this copy until the verdict.' : closed ? 'The interview window has closed. The finding will be filed at the shared deadline.' : 'The desk takes the notice when free.'} An unexamined disruption costs ${isCityCase(notice.type) ? '36 budget and 10 trust' : '18 budget and 5 trust'}.</p>
+    return `<section class="panel" aria-label="Waiting copy"><div class="teams-body">
+      <strong>${escape(REVIEWS[notice.review].title)} · ${closed ? 'too late to open' : 'waiting'}</strong>
+      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. ${notice.held ? 'Copy held pending the forgery decision.' : closed ? 'Interviews have closed. Both cases settle together.' : 'The receiving desk opens this copy when space is available.'} Missed disruption · ${isCityCase(notice.type) ? '−36 budget, −10 trust' : '−18 budget, −5 trust'}.</p>
       ${(state.shift > notice.shift || state.standing?.terms === 'independent') && !notice.held && !closed ? button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(notice.id)}" ${block ? 'disabled' : ''}`) : ''}
       ${closed ? '' : `<p>${block || `The clerk can open the review now. Hire by Shift ${count(notice.deadline - 2)}.`}</p>`}
     </div></section>`;
@@ -792,7 +803,7 @@ app.addEventListener('click', (event) => {
       const next = respond(state, value, option);
       if (state !== next) {
         selectedCase = undefined;
-        message = 'Response recorded. Its outcome will be logged when the assessment closes.';
+        message = 'Response recorded. Its outcome will be logged when the case closes.';
       }
       state = next;
       break;

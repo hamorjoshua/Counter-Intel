@@ -52,7 +52,7 @@ function readRegister(state, origin, reader) {
   origin.check = { missing: origin.registerMissing, shift: state.shift, reader };
   inspectDispatch(state, origin);
   state.report.reports.push({ districtId: origin.from, title: 'Issuing register check', shift: state.shift,
-    detail: `${reader} checked the Shift ${origin.trail[0].shift} notice. ${origin.check.missing ? 'No matching entry was found.' : 'A matching entry was found.'}` });
+    detail: `${reader} · Notice issued Shift ${origin.trail[0].shift}. ${origin.check.missing ? 'No corresponding entry on the register page.' : 'The entry matches the notice.'}` });
 }
 
 export function fieldLookups(state) {

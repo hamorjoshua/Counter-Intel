@@ -141,7 +141,7 @@ export function recordService(state, district, title, truth, choice, origin, roo
   c.failures[district] = (c.failures[district] ?? 0) + 1;
   if (c.failures[district] >= 2 && !c.influenced[district]) {
     c.influenced[district] = true;
-    const cause = services[district] + ' came under Office influence after repeated failures, most recently ' + title + '. Local circulars circulate more freely, introductions take six extra shifts and the desk needs three lines of support during the city inquiry.';
+    const cause = services[district] + ' came under Office influence after repeated failures, most recently ' + title + '. Office copies now pass through the local desk more easily. Source introductions · 6 extra shifts. Support required · 3 lines.';
     c.losses.push({ shift: state.shift, detail: cause });
     note(state, 'District desk compromised', cause);
   }
@@ -180,7 +180,7 @@ export function exposeCover(state, origin) {
     note(state, person.name + ' relocated', 'District reserves arranged a confidential transfer after the register challenge.');
     return;
   }
-  const detail = person.name + ' withdrew permanently after couriers identified their disputed account in the challenged file. No district reserve was available.';
+  const detail = person.name + ' withdrew after couriers traced the disputed statement back to its source. No reserve was available for a transfer. The bureau has closed the contact for good.';
   state.directory.people[person.id] = { ...person, retired: state.shift, lost: detail };
   c.losses.push({ shift: state.shift, detail });
   note(state, 'Source lost', detail);

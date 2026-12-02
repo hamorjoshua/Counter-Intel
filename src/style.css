@@ -394,3 +394,8 @@ h1 { font: 700 clamp(2.45rem, 4.7vw, 3.45rem)/1.015 var(--display); letter-spaci
 #district-reserves summary { cursor: pointer; }
 #district-reserves button { margin: .35rem .3rem 0 0; }
 #district-reserves button[aria-pressed="true"] { outline: 2px solid currentColor; }
+
+.report-fields { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .5rem 0; }
+.report-fields div { display: flex; gap: .4rem; align-items: baseline; }
+.report-fields dt { font-size: .76rem; }
+.report-fields dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
