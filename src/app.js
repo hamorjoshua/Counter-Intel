@@ -217,7 +217,7 @@ function standingPanel(full) {
     </section>`;
 }
 
-const mission = 'Protect the Meridian Isles’ infrastructure. The Circular Office is a hostile network preparing to make essential services fail together. Most disruptions are routine. Compare reserve requests, linked failures and exposed courier papers across districts.';
+const mission = 'Protect the Meridian Isles’ infrastructure. The Circular Office is a hostile network preparing to make essential services fail together. Most disruptions are routine. Check issuing registers and compare duplicate paperwork against confirmed disruptions, downstream failures and exposed courier papers. Routine desks use the same stationery, and the Office copies it.';
 
 function campaignRecord(record) {
   return `<h3>Campaign ${count(record.number)} · ${record.won ? 'Collapse contained' : 'Infrastructure collapse'}</h3>
@@ -233,21 +233,23 @@ function campaignPanel() {
   const latest = c.ledger[0];
   const choices = DISTRICTS.map(({id, name}) => {
     const active = c.reserves.includes(id);
-    return button('reserve', '', name, 'text-button', `data-value="${id}" aria-pressed="${active}" ${!active && c.reserves.length >= 2 ? 'disabled' : ''}`);
+    const ready = c.mobilized?.[id] ?? 0;
+    const label = active && ready > state.shift ? name + ' · ready Shift ' + count(ready) : name;
+    return button('reserve', '', label, 'text-button', `data-value="${id}" aria-pressed="${active}" ${!active && c.reserves.length >= 2 ? 'disabled' : ''}`);
   }).join(' ');
   return `<section class="panel teams-body"><h2>${c.attempt ? 'Emergency city inquiry' : 'Bureau brief · Campaign ' + count(c.number)}</h2>
     ${c.start + 3 >= state.shift ? `<p>${mission}</p>` : ''}
-    ${c.attempt ? `<p>The Office has made its move. Desks report simultaneous interruptions. Reserves must be in place before Shift ${count(c.attempt.deadline)}.</p>` : ''}
+    ${c.attempt ? `<p>The Office has made its move. Desks report simultaneous interruptions. Dispatch reserves by Shift ${count(c.attempt.deadline - 4)} to arrive for the verdict on Shift ${count(c.attempt.deadline)}.</p>` : ''}
     ${latest ? `<p>Shift ${count(latest.shift)} · <strong>${escape(latest.title)}</strong> · ${escape(latest.detail)}</p>` : ''}
     <details id="district-reserves" ${reservesOpen || c.attempt ? 'open' : ''}><summary>Stage district reserves · ${c.reserves.map(id => services[id]).join(', ') || 'unassigned'}</summary>
-    <p>Choose up to two districts. Their reserves protect witnesses and keep services running during the city inquiry. Select an assigned district again to release it.</p>
+    <p>Choose up to two districts. A reserve needs four live shifts to arrive. It can protect a witness or reinforce an existing backup during the city inquiry. Select an assigned district again to release it.</p>
     ${choices}</details></section>`;
 }
 
 function operationArchive() {
   const c = state.campaign;
   return `<section class="notice-trail"><h3>Bureau remit</h3><p>${mission}</p>
-    <p>During the attempt, keep services running in at least two affected districts. A staged reserve, advance protection of a preparation, an exposed cover notice or a confirmed city intervention can secure a desk.</p>
+    <p>During the attempt, keep services running in at least two affected districts. Each service needs two lines of support. The first confirmed bureau intervention in a district tests its local backup. Checking the register and acting on a preparation can secure a second. Exposing a cover supplies a backup at the desk it concealed. A ready reserve supplies one line.</p>
     <p>Challenging a cover notice can identify a witness who disputed it. A reserve in their district provides protection before the verdict.</p>
     <h3>Service chronology</h3>${archiveEntries(c.ledger)}
     ${c.records.slice().reverse().map(campaignRecord).join('')}</section>`;
@@ -421,6 +423,7 @@ function provenancePanel(file) {
   return `<section class="notice-trail"><h3>Notice trail</h3><ol>${trail}</ol>
     ${button('tab', 'Read settled notice routes', 'Read settled routes', 'text-button', 'data-value="archive"')}
     ${origin.check ? `<p><strong>${origin.check.missing ? 'No matching register entry' : 'Register entry matches'}</strong> · ${escape(origin.check.reader)}, Shift ${origin.check.shift}. Late entries and copying errors make one check in ten misleading.</p>` : ''}
+    ${origin.check?.dispatch ? `<p>${escape(origin.check.dispatch)}</p>` : ''}
     ${origin.challenged ? `<p>Forgery challenge filed. Further copies are held. Verdict on Shift ${origin.deadline}.</p>`
       : origin.check?.missing && options.challenge ? `<p>Filing holds unopened copies until the verdict. Exposing a plant earns 6 trust and puts inspectors on this route for 12 shifts. Accusing an honest desk costs 8.</p>${control('challenge', 'File forgery challenge', true)}`
       : origin.request ? `<p>Register check requested. Keep a team in ${desk} through next shift.</p>`

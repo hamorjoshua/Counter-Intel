@@ -288,9 +288,7 @@ function resolution(state, assessment, choice) {
       : 'The district closed its review using the evidence on file.';
   }
   const source = state.origins?.[noticeKey(assessment)];
-  const intervention = choice === 'narrow' || choice === 'broad';
-  recordService(state, districtId, assessment.title, truth, choice !== 'dismiss', source, !assessment.review);
-  if (state.campaign?.attempt && source?.crisis && intervention && truth) state.campaign.backups[districtId] = assessment.title;
+  recordService(state, districtId, assessment.title, truth, choice, source, !assessment.review);
   if (source?.cover) {
     const witness = Object.entries(assessment.interviews ?? {}).find(([, calls]) => !calls.at(-1).supports);
     if (witness) source.witness ??= witness[0];
@@ -364,7 +362,7 @@ function expireCopies(state) {
   state.leads = state.leads.filter(({ notice, truth }) => {
     if (notice.deadline > state.shift) return true;
     const review = REVIEWS[notice.review];
-    recordService(state, review.district, review.title, truth, false, state.origins?.[notice.rootId]);
+    recordService(state, review.district, review.title, truth, 'dismiss', state.origins?.[notice.rootId]);
     recordCase(state, truth, 'dismiss');
     const scale = isCityCase(notice.type) ? 2 : 1;
     let finding = review.cleared;
@@ -432,16 +430,16 @@ function openForecast(state, district, type, crisis = false) {
     registerMissing: accurate ? planted : !planted, trail: [] };
   if (state.campaign) {
     const districts = circuit(state);
-    origin.preparation = !crisis && truth && district === districts[state.campaign.rounds % 3];
+    const focus = district === districts[state.campaign.rounds % 3];
+    origin.preparation = !crisis && truth && focus;
     if (planted && (districts.includes(district) || state.shift % 3 === 0)) origin.cover = districts[state.campaign.rounds % 3];
+    // Duplicate stationery also occurs on routine work and can be copied by the Office.
+    origin.carbon = !crisis && (focus || planted || draw(state) < (districts.includes(district) ? .65 : .16));
     origin.crisis = crisis;
   }
   (state.origins ??= {})[id] = origin;
   traceStep(origin, district, relay ? 'first seen at relay desk' : 'first seen at district desk', state.shift);
   const file = openAssessment(state, district, truth, deadline, type, undefined, origin);
-  if (state.campaign && !crisis && district === circuit(state)[state.campaign.rounds % 3]) {
-    file.summary += ' A violet carbon copy of the reserve timetable was requested with this file.';
-  }
   if (crisis) {
     state.campaign.attempt = { deadline };
     file.summary = FORECASTS[type].claim + ' Emergency desks are coordinating across the islands. Stage two district reserves before the inquiry closes. City response costs and consequences are doubled.';

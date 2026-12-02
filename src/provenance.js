@@ -1,3 +1,4 @@
+import { inspectDispatch } from './operation.js';
 import { CONTACTS } from './incidents.js';
 
 // The register is shared by all copies. A missing entry is evidence, never a verdict.
@@ -49,6 +50,7 @@ export function investigate(previous, fileId, action) {
 
 function readRegister(state, origin, reader) {
   origin.check = { missing: origin.registerMissing, shift: state.shift, reader };
+  inspectDispatch(state, origin);
   state.report.reports.push({ districtId: origin.from, title: 'Issuing register check', shift: state.shift,
     detail: `${reader} checked the Shift ${origin.trail[0].shift} notice. ${origin.check.missing ? 'No matching entry was found.' : 'A matching entry was found.'}` });
 }
