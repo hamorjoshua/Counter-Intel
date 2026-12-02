@@ -477,8 +477,8 @@ function waitingLeadPanel() {
   const block = reliefClerkBlock(state);
   return `<section class="panel" aria-label="Waiting leads"><div class="teams-body">
     <strong>Clinic transport lead waiting</strong>
-    <p>Breakwater circular from Shift ${count(lead.notice.shift)}. The review closes on Shift ${count(lead.notice.deadline)}. A free desk takes it automatically.</p>
-    ${state.shift > lead.notice.shift ? `<p>A relief clerk can handle North Ward’s pending paperwork and open the review now. Earlier decisions still take effect on schedule.</p>
+    <p>Breakwater circular from Shift ${count(lead.notice.shift)}. The review closes on Shift ${count(lead.notice.deadline)}. A free desk takes it automatically. If patients missed their ride and the lead expires, recovery costs 18 budget and 5 trust.</p>
+    ${state.shift > lead.notice.shift ? `<p>A relief clerk can handle North Ward’s pending paperwork and open the review now. Hire by Shift ${count(lead.notice.deadline - 2)} to leave time to act on field reports.</p>
       ${button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(lead.notice.id)}" ${block ? 'disabled' : ''}`)}` : ''}
     ${block ? `<p>${block}</p>` : ''}
   </div></section>`;

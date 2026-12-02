@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  hireReliefClerk, RELIEF_CLERK_COST, retainClinicContact, CONTACT_COST, CONTACT_SHIFTS, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
+  migrateTimeSettings, hireReliefClerk, RELIEF_CLERK_COST, retainClinicContact, CONTACT_COST, CONTACT_SHIFTS, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
   assignTeams, availableTeams, responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
 } from '../src/sim.js';
 
@@ -233,13 +233,33 @@ test('a busy clinic can lose a lead, including after a save with the ferry respo
   assert.ok(!until(state, 5).assessments.some(a => a.transport && a.notice.caseId === firstCase));
 });
 
+test('a missed ride incurs recovery once on expiry, while a completed ride carries no penalty', () => {
+  let state = newGame(0);
+  state.reopenAt['north-ward'] = 8;
+  state = until(state, 3);
+  const expire = missedRide => {
+    const fork = structuredClone(state);
+    fork.transportLeads[0].missedRide = missedRide;
+    return advanceShift(fork);
+  };
+  const missed = expire(true);
+  const arrived = expire(false);
+  assert.equal(missed.budget, arrived.budget - 18);
+  assert.equal(missed.trust, arrived.trust - 5);
+  assert.deepEqual(missed.reopenAt, arrived.reopenAt);
+  assert.match(missed.report.events.find(e => e.title === 'Clinic lead expired').detail, /Patients missed their ride/);
+  assert.ok(!advanceShift(missed).report.events.some(e => e.title === 'Clinic lead expired'));
+});
+
 test('the same blocked circular can expire or open for a fee before its verdict', () => {
   let state = newGame(0);
   state.reopenAt['north-ward'] = 5;
   const notice = state.transportLeads[0].notice;
   assert.equal(hireReliefClerk(state, notice.id), state);
-  state = until(state, notice.deadline - 1);
-  assert.ok(advanceShift(state).history.some(e => e.title === 'Clinic lead expired'));
+  state = until(state, notice.deadline - 2);
+  const late = advanceShift(state);
+  assert.equal(hireReliefClerk(late, notice.id), late);
+  assert.ok(advanceShift(late).history.some(e => e.title === 'Clinic lead expired'));
   const poor = { ...state, budget: RELIEF_CLERK_COST - 1 };
   assert.equal(hireReliefClerk(poor, notice.id), poor);
   assert.equal(hireReliefClerk(state, 'old-circular'), state);
@@ -249,7 +269,7 @@ test('the same blocked circular can expire or open for a fee before its verdict'
   const trip = paid.assessments.find(a => a.transport);
   assert.equal(trip.deadline, notice.deadline);
   assert.equal(trip.evidence[0].family, notice.id);
-  const settled = advanceShift(JSON.parse(JSON.stringify(paid)));
+  const settled = until(JSON.parse(JSON.stringify(paid)), notice.deadline);
   assert.ok(settled.history.some(e => e.type === 'outcome' && e.caseId === trip.id));
   assert.ok(!settled.history.some(e => e.title === 'Clinic lead expired'));
 });
@@ -260,7 +280,7 @@ test('triaging a routine North Ward case keeps its response and original verdict
     state = advanceShift(state);
     const lead = state.transportLeads?.[0];
     const routine = state.assessments.find(a => a.districtId === 'north-ward' && !a.transport);
-    if (!routine || !lead || lead.notice.shift === state.shift) continue;
+    if (!routine || !lead || lead.notice.shift === state.shift || lead.notice.deadline <= state.shift + 1) continue;
     assert.equal(hireReliefClerk(state, lead.notice.id), state);
     const committed = respond(state, routine.id, 'narrow');
     const opened = hireReliefClerk(committed, lead.notice.id);
@@ -282,7 +302,10 @@ test('the notice reaches a free clinic while the original ferry is still open', 
   assert.equal(clinic.notice.caseId, ferry.id);
   assert.equal(clinic.opened, ferry.opened + 1);
   assert.equal(clinic.evidence[0].family, ferry.evidence[0].family);
-  assert.equal(clinic.confidence, clinic.prior);
+  assert.equal(clinic.confidence, 27);
+  const old = structuredClone(next);
+  Object.assign(assessment(old, clinic.id), { prior: 47, confidence: 47 });
+  assert.equal(assessment(migrateTimeSettings(old), clinic.id).confidence, 27);
 });
 
 test('dispatcher coverage expires on live shifts and errors can favor either outcome', () => {
