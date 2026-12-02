@@ -2,6 +2,28 @@
 
 Spyish is a mobile idle strategy game set in the fictional Meridian Isles. Reports arrive as the islands change. Read what each source saw, decide which cases are worth a second look, and put a limited number of field teams where they can do the most good.
 
+## Following a notice
+
+Each district has two ordinary incidents. Seven of the twelve can raise a second question in another district.
+
+| Originating notice | Receiving desk | Question for the receiving desk |
+| --- | --- | --- |
+| Breakwater ferry suspension | North Ward | Did patients miss their ride? |
+| Breakwater berth transfer | Crown Hill | Did the transfer delay the post round? |
+| North Ward laundry stoppage | Breakwater | Did the crew hostel turn sailors away? |
+| Halcyon recital overflow | Twinbridge | Did the last bus leave riders behind? |
+| Crown Hill power interruption | Halcyon | Did the performance stop? |
+| Twinbridge road diversion | Easthaven | Did bread arrive after breakfast? |
+| Easthaven supply delay | North Ward | Did the clinic run short of meals? |
+
+Select a route on the map, then follow the related file. A report of a dark stage can inform a decision about the power station. Both estimates use their own file’s evidence. The originating notice, its forwarded copy and the press digest all share one identity.
+
+When several notices are waiting, each free receiving desk takes its earliest deadline first. All four investigation slots are shared across the network. A relief clerk costs 12 budget and can bypass paperwork or cooldown while there are at least two shifts left. An unexamined disruption costs 18 budget and 5 trust. Both files settle at the same verdict.
+
+Teams can book the clinic dispatcher or the Easthaven receiving porter for six future shifts at 18 budget each. Coverage follows the notice date. The porter checks signed receipts (92% accuracy). The dispatcher reads a provisional list before drivers return replacement-ride slips (80%).
+
+Run `node scripts/chains.js` to replay 128 one-hour campaigns and compare opening estimates and field interviews with outcomes for each type. It also reports expiry and outstanding notices by route. Run `node scripts/chain-choices.js` to compare booking or hiring with waiting from identical live states.
+
 ## From the harbor to the clinic
 
 Every Breakwater ferry circular enters North Ward’s waiting list when it is issued. Starting the next live shift, the oldest lead opens when the clinic desk has room, any earlier case has resolved, and its cooldown has ended. If the lead is still waiting after intake, 12 budget hires a relief clerk to open it immediately during paperwork or cooldown. Respond to any open North Ward case first, and keep one of the four investigation slots available. An earlier response still settles on its original deadline. Both decisions close on the ferry’s deadline. Hire the clerk at least two shifts before the verdict to leave time to act on field reports. On expiry the archive records whether patients reached the clinic. An unexamined missed ride costs 18 budget and 5 trust. A completed ride carries no penalty. Saving and time away preserve the remaining live shifts.
