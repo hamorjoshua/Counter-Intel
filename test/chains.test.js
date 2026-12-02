@@ -117,7 +117,7 @@ test('committing to both files preserves their common verdict and the archive id
       assert.ok(!s.history.some(e => e.type === 'outcome' && ids.has(e.caseId)));
       s = advanceShift(s);
     }
-    const outcomes = s.report.events.filter(e => e.type === 'outcome' && ids.has(e.caseId));
+    const outcomes = s.report.events.filter(e => e.type === 'outcome' && ids.has(e.caseId) && !e.title.endsWith('notice'));
     assert.equal(outcomes.length, 2);
     for (const e of outcomes) {
       assert.ok(e.detail.includes(FORECASTS[parent.type].title));

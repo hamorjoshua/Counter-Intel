@@ -11,13 +11,13 @@ export function registryRisk(origin) {
   return origin.risk * likelihood / (origin.risk * likelihood + (1 - origin.risk) * (1 - likelihood));
 }
 
-export function caseEstimate(file, origin) {
+export function eventConfidence(file, origin) {
   const risk = registryRisk(origin);
   const honestRate = file.prior / 100 / (1 - (origin?.risk ?? 0));
   const base = (1 - risk) * honestRate;
   const evidence = Object.values(file.sourceRatios).reduce((product, ratio) => product * ratio, 1);
   const total = 1 - base + base * evidence;
-  return { event: Math.round(100 * base * evidence / total), plant: Math.round(100 * risk / total) };
+  return Math.round(100 * base * evidence / total);
 }
 
 export function provenanceOptions(state, file) {
@@ -50,7 +50,7 @@ function readRegister(state, origin, reader) {
   state.report.reports.push({ districtId: origin.from, title: 'Issuing register check', shift: state.shift,
     detail: `${reader} checked the Shift ${origin.trail[0].shift} notice. ${origin.check.missing ? 'No matching entry was found.' : 'A matching entry was found.'}` });
   for (const file of [...state.assessments, ...state.pending.map(p => p.assessment)]) {
-    if (noticeKey(file) === origin.id) file.confidence = caseEstimate(file, origin).event;
+    if (noticeKey(file) === origin.id) file.confidence = eventConfidence(file, origin);
   }
 }
 

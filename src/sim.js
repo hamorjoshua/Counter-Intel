@@ -1,4 +1,4 @@
-import { caseEstimate, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
+import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
 import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 
 export const SHIFT_MS = 18_000;
@@ -100,7 +100,7 @@ function evidence(state, assessment, family, source, detail, ratio = 1) {
     assessment.evidence.splice(Math.max(0, superseded), 1);
   }
   assessment.sourceRatios[family] = ratio;
-  assessment.confidence = caseEstimate(assessment, state.origins?.[noticeKey(assessment)]).event;
+  assessment.confidence = eventConfidence(assessment, state.origins?.[noticeKey(assessment)]);
   packet(state, assessment.districtId, source, detail, entry.id);
 }
 
@@ -345,9 +345,18 @@ function findNewCase(state) {
 }
 
 function openForecast(state, district, type) {
-  const relay = draw(state) < 1 / 3;
-  const risk = relay ? .24 : .06;
-  const planted = draw(state) < risk;
+  const office = state.office ??= { favorsRelay: draw(state) < .5, logOdds: 0, period: 0 };
+  const relay = draw(state) < .5;
+  const route = relay ? 'relay' : 'direct';
+  const guards = office.guards ?? {};
+  const guarded = Object.values(guards).some(end => state.shift <= end);
+  // Condition the public service forecast on settled evidence, never on the secret posting.
+  const guardedRate = state.shift <= guards[route] ? .015 : .12;
+  const ifRelay = guarded ? guardedRate : relay ? .25 : .025;
+  const ifDirect = guarded ? guardedRate : relay ? .025 : .25;
+  const belief = 1 / (1 + Math.exp(-office.logOdds));
+  const risk = belief * ifRelay + (1 - belief) * ifDirect;
+  const planted = draw(state) < (office.favorsRelay ? ifRelay : ifDirect);
   const forecastHolds = draw(state) < FORECASTS[type].rate;
   const truth = !planted && forecastHolds;
   const accurate = draw(state) < REGISTER_ACCURACY;
@@ -357,7 +366,7 @@ function openForecast(state, district, type) {
   const contacts = [CONTACT_CHECKS[type], CONTACT_CHECKS[FORECASTS[type].link]];
   const contact = contacts.find(c => c && state.shift <= coverageThrough(state, c.id))?.id;
   const origin = { id, caseId, from: district, type, deadline, risk, relay, planted, contact,
-    registerMissing: accurate ? planted : !planted, trail: [] };
+    period: office.period, ifRelay, ifDirect, registerMissing: accurate ? planted : !planted, trail: [] };
   (state.origins ??= {})[id] = origin;
   traceStep(origin, district, relay ? 'first seen at relay desk' : 'first seen at district desk', state.shift);
   openAssessment(state, district, truth, deadline, type, undefined, origin);
@@ -366,6 +375,23 @@ function openForecast(state, district, type) {
 function settleOrigins(state) {
   for (const origin of Object.values(state.origins ?? {})) {
     if (origin.deadline > state.shift) continue;
+    const exposed = origin.challenged && origin.planted;
+    const office = state.office;
+    if (office && origin.period === office.period) {
+      const ratio = origin.planted ? origin.ifRelay / origin.ifDirect : (1 - origin.ifRelay) / (1 - origin.ifDirect);
+      office.logOdds += Math.log(ratio);
+    }
+    const records = state.routeArchive ??= [];
+    records.unshift({ relay: origin.relay, planted: origin.planted, shift: state.shift, issued: origin.trail[0].shift,
+      district: origin.from, type: origin.type, challenged: !!origin.challenged, exposed: !!exposed });
+    if (records.length > 24) records.pop();
+    if (exposed) {
+      // Intake follows the verdict in this shift, so this is the first guarded intake.
+      const relayChance = origin.relay ? .2 : .8;
+      state.office = { period: (office?.period ?? 0) + 1,
+        favorsRelay: fieldNoise(origin.id + '-transfer', state.seed, state.shift) < relayChance,
+        logOdds: Math.log(relayChance / (1 - relayChance)), guards: { ...office?.guards, [origin.relay ? 'relay' : 'direct']: state.shift + 11 } };
+    }
     if (origin.planted || origin.challenged || origin.check) {
       let detail = origin.planted ? 'The Circular Office planted this false notice to draw teams off other work.' : 'The originating desk issued the notice in good faith.';
       if (origin.check) detail += origin.check.missing ? ' The register check found no matching entry.' : ' The register check found a matching entry.';
@@ -374,6 +400,7 @@ function settleOrigins(state) {
         state.trust = clamp(state.trust + (origin.planted ? 6 : -8), 0, 100);
         detail += origin.planted ? ` The bureau exposed the plant. Trust +${state.trust - before}.` : ` The bureau wrongly accused the desk. Trust −${before - state.trust}.`;
       }
+      if (exposed) detail += ` Inspectors will guard the ${origin.relay ? 'relay' : 'direct'} route through Shift ${state.shift + 11}. The Office has reassigned its couriers.`;
       const trail = origin.trail.map(step => `${districtName(step.district)} (${step.action}, shift ${step.shift})`).join(' → ');
       log(state, 'outcome', FORECASTS[origin.type].title + (origin.planted ? ' · planted notice' : ' · authentic notice'), detail + ' ' + trail, origin.from, origin.caseId);
     }
@@ -495,7 +522,7 @@ function migrateEvidence(assessment) {
     updated.dispatcherReport = { ...assessment.dispatcherReport, ratio };
     sourceRatios['patient-dispatcher'] = ratio;
   }
-  updated.confidence = caseEstimate(updated).event;
+  updated.confidence = eventConfidence(updated);
   return updated;
 }
 

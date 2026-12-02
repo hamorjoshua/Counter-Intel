@@ -191,7 +191,7 @@ test('the cargo watch has an opening reservation and requires a team for indepen
 
 test('terminal watch files one independent report before the ferry deadline without player teams', () => {
   let state = newGame(0);
-  while (state.shift < 200 && !state.assessments.some((a) => a.watch === 'ferry' && a.opened === state.shift)) {
+  while (state.shift < 2000 && !state.assessments.some((a) => a.watch === 'ferry' && a.opened === state.shift)) {
     state = advanceShift(state);
   }
   const ferry = state.assessments.find((a) => a.watch === 'ferry' && a.opened === state.shift);

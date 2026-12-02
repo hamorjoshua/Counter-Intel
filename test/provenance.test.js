@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { advanceShift, assignTeams, bookContact, migrateTimeSettings, newGame, respond } from '../src/sim.js';
-import { caseEstimate, investigate, noticeKey, provenanceOptions } from '../src/provenance.js';
+import { eventConfidence, investigate, noticeKey, provenanceOptions } from '../src/provenance.js';
 
 function sample(predicate) {
   let s = newGame(0);
@@ -55,7 +55,7 @@ test('advance-covered contacts share one audit across a queued review and a comm
   const next = advanceShift(respond(checked, f.id, 'dismiss'));
   const child = next.assessments.find(a => a.review && noticeKey(a) === o.id);
   assert.ok(child);
-  assert.equal(child.confidence, caseEstimate(child, next.origins[o.id]).event);
+  assert.equal(child.confidence, eventConfidence(child, next.origins[o.id]));
   assert.equal(provenanceOptions(next, child).challenge, true);
   assert.equal(investigate(next, child.id, 'team'), next);
   const challenged = investigate(next, child.id, 'challenge');
@@ -93,4 +93,45 @@ test('a late booking and an interview due at the verdict cannot buy a lookup', (
   let late = s;
   while (late.shift < f.deadline - 1) late = advanceShift(late);
   assert.equal(investigate(late, f.id, 'team'), late);
+});
+
+test('exposure moves the couriers only at verdict and leaves both promised inspections in force', () => {
+  const { s, f, o } = sample(o => o.contact && o.planted && o.registerMissing);
+  const guarded = o.relay ? 'relay' : 'direct';
+  const other = o.relay ? 'direct' : 'relay';
+  s.office.guards = { [other]: f.deadline + 3 };
+  const start = investigate(s, f.id, 'contact');
+  let quiet = start, challenge = investigate(start, f.id, 'challenge');
+  while (quiet.shift < f.deadline) {
+    assert.deepEqual(quiet.office, challenge.office);
+    quiet = advanceShift(quiet);
+    challenge = advanceShift(challenge);
+  }
+  assert.equal(challenge.office.period, quiet.office.period + 1);
+  assert.equal(challenge.office.guards[guarded], f.deadline + 11);
+  assert.equal(challenge.office.guards[other], f.deadline + 3);
+  const record = challenge.routeArchive.find(r => r.issued === f.opened && r.district === f.districtId);
+  assert.equal(record.exposed, true);
+  assert.equal(record.shift, f.deadline);
+  const saved = migrateTimeSettings(JSON.parse(JSON.stringify(challenge)));
+  assert.deepEqual(advanceShift(saved).office, advanceShift(challenge).office);
+});
+
+test('opposite secret courier postings give the same opening forecast with the same public record', () => {
+  let state = newGame(0);
+  for (let i = 0; i < 100; i++) {
+    state = advanceShift(state);
+    if (!state.office || Object.values(state.origins).some(o => o.deadline <= state.shift + 1)) continue;
+    const flipped = structuredClone(state);
+    flipped.office.favorsRelay = !state.office.favorsRelay;
+    const normal = advanceShift(state);
+    const alternate = advanceShift(flipped);
+    const f = normal.assessments.find(a => a.opened === normal.shift && !a.review);
+    if (!f) continue;
+    const twin = alternate.assessments.find(a => a.id === f.id);
+    assert.equal(twin.prior, f.prior);
+    assert.equal(twin.confidence, f.confidence);
+    return;
+  }
+  assert.fail('expected a fresh forecast between verdicts');
 });

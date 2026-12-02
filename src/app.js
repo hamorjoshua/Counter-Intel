@@ -1,4 +1,4 @@
-import { caseEstimate, CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
+import { CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
 import './style.css';
@@ -160,6 +160,15 @@ function archiveEntries(entries) {
   </div>`;
 }
 
+function routeArchive() {
+  const records = state.routeArchive ?? [];
+  const guards = Object.entries(state.office?.guards ?? {}).filter(([, end]) => end >= state.shift);
+  return `<section class="notice-trail"><h3>Settled notice routes</h3>
+    ${guards.map(([route, end]) => `<p>Inspectors on the ${route} route through Shift ${count(end)}.</p>`).join('')}
+    ${records.length ? `<ol>${records.map(r => `<li>Shift ${count(r.issued)} · ${escape(FORECASTS[r.type]?.title ?? districtById[r.district].name)} · ${r.relay ? 'relay' : 'direct'} · ${r.planted ? 'planted' : 'authentic'}${r.exposed ? ' · exposed by bureau' : r.challenged ? ' · wrongful accusation' : ''} (settled ${count(r.shift)})</li>`).join('')}</ol>` : '<p>No route verdicts filed yet.</p>'}
+  </section>`;
+}
+
 function archivePanel(full = false) {
   const entries = state.history ?? [];
   return `<section class="panel archive-panel" aria-labelledby="archive-title">
@@ -167,6 +176,7 @@ function archivePanel(full = false) {
       ${heading('archive-title', full ? 'Intelligence archive' : 'Latest reports', 'archive')}
       ${full ? '' : button('tab', '', `Open archive ${icon('arrow-right')}`, 'text-button', 'data-value="archive"')}
     </div>
+    ${full ? routeArchive() : ''}
     ${archiveEntries(full ? entries : entries.slice(0, 3))}
   </section>`;
 }
@@ -301,11 +311,10 @@ function provenancePanel(file) {
     `data-value="${escape(file.id)}" data-option="${action}" ${enabled ? '' : 'disabled'}`);
   const trail = origin.trail.map(step => `<li>${districtById[step.district].name} · ${escape(step.action)} · Shift ${count(step.shift)}</li>`).join('');
   return `<section class="notice-trail"><h3>Notice trail</h3><ol>${trail}</ol>
-    <p>Copies carry the original claim. The Circular Office sometimes slips false notices into circulation. About ${Math.round(origin.risk * 100)}% of notices arriving by this route are planted.</p>
-    ${origin.check ? `<p><strong>${origin.check.missing ? 'No matching register entry' : 'Register entry matches'}</strong> · ${escape(origin.check.reader)}, Shift ${origin.check.shift}. Late entries and copying errors make one check in ten misleading.</p>
-      <p>Estimated chance of a plant using this file’s reports and the shared register check: ${confidenceLabel(caseEstimate(file, origin).plant)}%.</p>` : ''}
+    ${button('tab', 'Read settled notice routes', 'Read settled routes', 'text-button', 'data-value="archive"')}
+    ${origin.check ? `<p><strong>${origin.check.missing ? 'No matching register entry' : 'Register entry matches'}</strong> · ${escape(origin.check.reader)}, Shift ${origin.check.shift}. Late entries and copying errors make one check in ten misleading.</p>` : ''}
     ${origin.challenged ? `<p>Forgery challenge filed. Verdict on Shift ${origin.deadline}.</p>`
-      : origin.check?.missing && options.challenge ? `<p>Exposing a plant earns 6 trust. Accusing an honest desk costs 8.</p>${control('challenge', 'File forgery challenge', true)}`
+      : origin.check?.missing && options.challenge ? `<p>Exposing a plant earns 6 trust and puts inspectors on this route for 12 shifts. Accusing an honest desk costs 8.</p>${control('challenge', 'File forgery challenge', true)}`
       : origin.request ? `<p>Register check requested. Keep a team in ${desk} through next shift.</p>`
       : !origin.check && state.assessments.some(a => a.id === file.id) ? `<p>A team in ${desk} can spend its next interview checking the issuing register. A booked contact can check the same register immediately.</p>
       ${control('team', 'Check register next shift', options.team)}

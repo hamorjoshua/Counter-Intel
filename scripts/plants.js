@@ -1,50 +1,63 @@
-// Inspect each newly generated notice once. The decision uses only the displayed estimate.
+// The decision policies use the same visible register result. Only the history policy reads the archive.
 import { advanceShift, assignTeams, availableTeams, newGame } from '../src/sim.js';
-import { caseEstimate, investigate, noticeKey } from '../src/provenance.js';
+import { investigate, noticeKey } from '../src/provenance.js';
 
-const rows = new Map();
-function count(key, truth, probability) {
-  const row = rows.get(key) ?? { n: 0, actual: 0, expected: 0 };
-  row.n++;
-  row.actual += Number(truth);
-  row.expected += probability;
-  rows.set(key, row);
+function suspectRoute(records, issued) {
+  // Late verdicts about notices issued before the last exposure describe the old couriers.
+  const exposure = records.find(r => r.exposed && r.shift <= issued);
+  const recent = records.filter(r => r.shift <= issued && r.issued >= (exposure?.shift ?? 0)).slice(0, 16);
+  function score(relay) {
+    const route = recent.filter(r => r.relay === relay);
+    const prior = exposure && relay !== exposure.relay ? 2 : 1;
+    return (route.filter(r => r.planted).length + prior) / (route.length + 8);
+  }
+  return score(true) >= score(false);
 }
 
-for (let i = 1; i <= 128; i++) {
-  let s = newGame(0);
-  s.seed = Math.imul(i, 2654435761) >>> 0;
-  for (let shift = 1; shift <= 200; shift++) {
-    for (const file of s.assessments.filter(a => !a.review && a.opened === shift)) {
-      const origin = s.origins?.[noticeKey(file)];
-      if (!origin) continue;
-      count('all notices', origin.planted, 100 * origin.risk);
-      count(origin.relay ? 'relay' : 'direct', origin.planted, 100 * origin.risk);
-      let fork = s;
-      if (!fork.assignments[origin.from]) {
-        if (!availableTeams(fork)) {
-          const donor = Object.keys(fork.assignments).find(id => fork.assignments[id]);
-          fork = assignTeams(fork, donor, -1);
+const summary = {};
+const calibration = new Map();
+for (const policy of ['never', 'relay', 'archive']) {
+  const totals = summary[policy] = { notices: 0, plants: 0, challenged: 0, exposed: 0, wrong: 0, trustBeforeCaps: 0 };
+  for (let seed = 1; seed <= 128; seed++) {
+    let s = newGame(0);
+    s.seed = Math.imul(seed, 2654435761) >>> 0;
+    for (let shift = 1; shift <= 200; shift++) {
+      for (const f of s.assessments) {
+        const o = s.origins?.[noticeKey(f)];
+        if (!o) continue;
+        if (policy === 'archive' && (f.opened === shift || o.check?.shift === shift)) {
+          const key = (o.check ? 'checked / ' : 'opening / ') + (f.review ?? f.type);
+          const row = calibration.get(key) ?? { n: 0, predicted: 0, actual: 0 };
+          row.n++; row.predicted += f.confidence; row.actual += Number(f.truth);
+          calibration.set(key, row);
         }
-        fork = assignTeams(fork, origin.from, 1);
+        if (f.review) continue;
+        if (f.opened === shift) {
+          totals.notices++; totals.plants += Number(o.planted);
+          if (!s.assignments[o.from]) {
+            if (!availableTeams(s)) {
+              const donor = Object.keys(s.assignments).find(id => s.assignments[id]);
+              s = assignTeams(s, donor, -1);
+            }
+            s = assignTeams(s, o.from, 1);
+          }
+          s = investigate(s, f.id, 'team');
+        }
+        if (o.check?.shift === shift && o.check.missing && policy !== 'never') {
+          const favored = policy === 'relay' || suspectRoute(s.routeArchive ?? [], f.opened);
+          if (o.relay === favored) s = investigate(s, f.id, 'challenge');
+        }
       }
-      fork = advanceShift(investigate(fork, file.id, 'team'));
-      const record = fork.origins[origin.id];
-      const checkedFile = fork.assessments.find(a => a.id === file.id);
-      const estimate = caseEstimate(checkedFile, record);
-      const finding = record.check.missing ? 'missing entry' : 'matching entry';
-      count(finding, record.planted, estimate.plant);
-      if (record.check.missing && estimate.plant * 6 > (100 - estimate.plant) * 8) {
-        count('challenge on favorable odds', record.planted, estimate.plant);
-      }
-      count('event after check / ' + file.type, file.truth, estimate.event);
-      for (const review of fork.assessments.filter(a => a.review && noticeKey(a) === origin.id)) {
-        count('event after check / ' + review.review, review.truth, review.confidence);
+      s = advanceShift(s);
+      for (const verdict of (s.routeArchive ?? []).filter(r => r.shift === s.shift && r.challenged)) {
+        totals.challenged++;
+        if (verdict.planted) totals.exposed++; else totals.wrong++;
+        totals.trustBeforeCaps += verdict.planted ? 6 : -8;
       }
     }
-    s = advanceShift(s);
   }
 }
-console.table(Object.fromEntries([...rows].map(([k, r]) => [k, {
-  n: r.n, true: r.actual, shown: +(r.expected / r.n).toFixed(1), observed: +(100 * r.actual / r.n).toFixed(1),
+console.table(summary);
+console.table(Object.fromEntries([...calibration].sort().map(([key, row]) => [key, {
+  n: row.n, shown: +(row.predicted / row.n).toFixed(1), observed: +(100 * row.actual / row.n).toFixed(1),
 }])));
