@@ -1,3 +1,4 @@
+import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
 import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 
 export const SHIFT_MS = 18_000;
@@ -90,12 +91,6 @@ function likelihoodRatio(accuracy, supports) {
   return supports ? odds : 1 / odds;
 }
 
-function confidenceFromEvidence(assessment) {
-  let odds = assessment.prior / (100 - assessment.prior);
-  for (const ratio of Object.values(assessment.sourceRatios)) odds *= ratio;
-  return Math.round(100 * odds / (1 + odds));
-}
-
 function evidence(state, assessment, family, source, detail, ratio = 1) {
   const entry = { id: `${assessment.id}-${state.shift}-${family}`, family, source, detail, shift: state.shift, ratio };
   assessment.evidence.push(entry);
@@ -105,7 +100,7 @@ function evidence(state, assessment, family, source, detail, ratio = 1) {
     assessment.evidence.splice(Math.max(0, superseded), 1);
   }
   assessment.sourceRatios[family] = ratio;
-  assessment.confidence = confidenceFromEvidence(assessment);
+  assessment.confidence = eventConfidence(assessment);
   packet(state, assessment.districtId, source, detail, entry.id);
 }
 
@@ -117,13 +112,14 @@ export function routeLabel(notice) {
   return `${districtName(notice.from)} → ${districtName(REVIEWS[notice.review].district)} · Shift ${notice.shift}`;
 }
 
-function openAssessment(state, districtId, truth, deadline, type, lead) {
+function openAssessment(state, districtId, truth, deadline, type, lead, origin) {
   const review = lead?.notice.review;
   const incident = review ? REVIEWS[review] : FORECASTS[type];
-  const prior = review ? FORECASTS[lead.notice.type].rate * incident.chance : incident.rate;
+  origin ??= lead && state.origins?.[lead.notice.id];
+  const honestRate = review ? FORECASTS[lead.notice.type].rate * incident.chance : incident.rate;
   const assessment = {
     id: lead ? `review-${lead.notice.id}` : `${districtId}-${state.shift}`, districtId, type, review,
-    title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: prior * 100,
+    title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: honestRate * 100,
     sourceRatios: {}, evidence: [], truth,
   };
   if (incident.link) {
@@ -134,6 +130,7 @@ function openAssessment(state, districtId, truth, deadline, type, lead) {
     assessment.notice = notice;
     const follows = draw(state) < target.chance;
     const covered = !!contactId && state.shift <= coverageThrough(state, contactId);
+    traceStep(origin, target.district, 'copy received', state.shift);
     state.leads.push({ notice, truth: truth && follows, covered, replacementUsed: incident.link === 'rides' && truth && !follows, noiseSeed: state.seed });
   }
   if (state.shift > 1) assessment.noiseId = `${assessment.id}-${lead?.noiseSeed ?? state.seed}`;
@@ -184,6 +181,7 @@ export function newGame(now = Date.now()) {
 }
 
 function takeFieldReports(state) {
+  const busy = fieldLookups(state);
   let briefAvailable = state.archiveBriefs > 0;
   for (const assessment of state.assessments) {
     const { districtId, truth } = assessment;
@@ -199,11 +197,12 @@ function takeFieldReports(state) {
     }
 
     if (state.shift - assessment.opened > 1) {
+      traceStep(state.origins?.[noticeKey(assessment)], districtId, 'quoted in press digest', state.shift);
       evidence(state, assessment, assessment.notice?.id ?? assessment.bulletinFamily ?? `notice-${assessment.id}`, 'Local press digest',
         'The morning digest quotes the same notice already on file. It brings no independent confirmation.');
     }
 
-    for (let index = 0; index < teams; index++) {
+    for (let index = busy.has(districtId) ? 1 : 0; index < teams; index++) {
       const prepared = briefAvailable;
       if (prepared) {
         state.archiveBriefs--;
@@ -342,9 +341,63 @@ function findNewCase(state) {
   const district = available[Math.floor(draw(state) * available.length)];
   const types = DISTRICT_TYPES[district];
   const type = types[Math.floor(draw(state) * types.length)];
-  const truth = draw(state) < FORECASTS[type].rate;
+  openForecast(state, district, type);
+}
+
+function openForecast(state, district, type) {
+  const office = state.office ??= { favorsRelay: draw(state) < .5, period: 0 };
+  const relay = draw(state) < .5;
+  const route = relay ? 'relay' : 'direct';
+  const guards = office.guards ?? {};
+  const guarded = Object.values(guards).some(end => state.shift <= end);
+  const usualRate = relay === office.favorsRelay ? .25 : .025;
+  const guardedRate = state.shift <= guards[route] ? .015 : .12;
+  const planted = draw(state) < (guarded ? guardedRate : usualRate);
+  const forecastHolds = draw(state) < FORECASTS[type].rate;
+  const truth = !planted && forecastHolds;
+  const accurate = draw(state) < REGISTER_ACCURACY;
   const deadline = state.shift + (draw(state) < 0.45 ? 3 : 4) + (FORECASTS[type].link ? 2 : 0);
-  openAssessment(state, district, truth, deadline, type);
+  const caseId = `${district}-${state.shift}`;
+  const id = `notice-${caseId}`;
+  const contacts = [CONTACT_CHECKS[type], CONTACT_CHECKS[FORECASTS[type].link]];
+  const contact = contacts.find(c => c && state.shift <= coverageThrough(state, c.id))?.id;
+  const origin = { id, caseId, from: district, type, deadline, relay, planted, contact,
+    registerMissing: accurate ? planted : !planted, trail: [] };
+  (state.origins ??= {})[id] = origin;
+  traceStep(origin, district, relay ? 'first seen at relay desk' : 'first seen at district desk', state.shift);
+  openAssessment(state, district, truth, deadline, type, undefined, origin);
+}
+
+function settleOrigins(state) {
+  for (const origin of Object.values(state.origins ?? {})) {
+    if (origin.deadline > state.shift) continue;
+    const exposed = origin.challenged && origin.planted;
+    const office = state.office;
+    const records = state.routeArchive ??= [];
+    records.unshift({ relay: origin.relay, planted: origin.planted, shift: state.shift, issued: origin.trail[0].shift,
+      district: origin.from, type: origin.type, challenged: !!origin.challenged, exposed: !!exposed });
+    if (records.length > 24) records.pop();
+    if (exposed) {
+      // Intake follows the verdict in this shift, so this is the first guarded intake.
+      const relayChance = origin.relay ? .2 : .8;
+      state.office = { period: (office?.period ?? 0) + 1,
+        favorsRelay: fieldNoise(origin.id + '-transfer', state.seed, state.shift) < relayChance,
+        guards: { ...office?.guards, [origin.relay ? 'relay' : 'direct']: state.shift + 11 } };
+    }
+    if (origin.planted || origin.challenged || origin.check) {
+      let detail = origin.planted ? 'The Circular Office planted this false notice to draw teams off other work.' : 'The originating desk issued the notice in good faith.';
+      if (origin.check) detail += origin.check.missing ? ' The register check found no matching entry.' : ' The register check found a matching entry.';
+      if (origin.challenged) {
+        const before = state.trust;
+        state.trust = clamp(state.trust + (origin.planted ? 6 : -8), 0, 100);
+        detail += origin.planted ? ` The bureau exposed the plant. Trust +${state.trust - before}.` : ` The bureau wrongly accused the desk. Trust −${before - state.trust}.`;
+      }
+      if (exposed) detail += ` Inspectors will guard the ${origin.relay ? 'relay' : 'direct'} route through Shift ${state.shift + 11}. The Office has reassigned its couriers.`;
+      const trail = origin.trail.map(step => `${districtName(step.district)} (${step.action}, shift ${step.shift})`).join(' → ');
+      log(state, 'outcome', FORECASTS[origin.type].title + (origin.planted ? ' · planted notice' : ' · authentic notice'), detail + ' ' + trail, origin.from, origin.caseId);
+    }
+    delete state.origins[origin.id];
+  }
 }
 
 export function advanceShift(previous) {
@@ -356,6 +409,7 @@ export function advanceShift(previous) {
 
   takeFieldReports(state);
   closeAssessments(state);
+  settleOrigins(state);
   findNewCase(state);
 
   for (const district of DISTRICTS) {
@@ -460,7 +514,7 @@ function migrateEvidence(assessment) {
     updated.dispatcherReport = { ...assessment.dispatcherReport, ratio };
     sourceRatios['patient-dispatcher'] = ratio;
   }
-  updated.confidence = confidenceFromEvidence(updated);
+  updated.confidence = eventConfidence(updated);
   return updated;
 }
 
@@ -472,7 +526,12 @@ export function migrateTimeSettings(saved) {
   }
   function upgradeCase(a) {
     const assessment = migrateEvidence(a);
-    if (assessment.type) return assessment;
+    if (assessment.type) {
+      const rate = FORECASTS[assessment.type].rate * (assessment.review ? REVIEWS[assessment.review].chance : 1);
+      const updated = { ...assessment, prior: 100 * rate };
+      updated.confidence = eventConfidence(updated);
+      return updated;
+    }
     return { ...assessment, bulletinFamily: 'bulletin', type: assessment.transport ? 'breakwater' : assessment.districtId,
       review: assessment.transport ? 'rides' : undefined, notice: upgradeNotice(assessment.notice) };
   }
