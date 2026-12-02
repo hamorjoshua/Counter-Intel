@@ -3,7 +3,7 @@ import '@fontsource-variable/space-grotesk';
 import './style.css';
 import { icon } from './icons.js';
 import {
-  ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
+  RELIEF_CLERK_COST, reliefClerkBlock, hireReliefClerk, CONTACT_COST, CONTACT_SHIFTS, CONTACT_ACCURACY, retainClinicContact, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
   assignTeams, availableTeams, catchUp, migrateTimeSettings, newGame, recruitTeam,
   recruitmentCost, respond, responseOptions,
 } from './sim.js';
@@ -244,7 +244,7 @@ function caseEvidence(assessment) {
     <ul class="evidence-list">
       ${recent.map((evidence) => {
         const repeated = assessment.evidence.some((earlier) => earlier.family === evidence.family && earlier.shift < evidence.shift);
-        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.score > 0 ? 'Supports' : 'Contradicts';
+        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.score > 0 ? 'Supports' : evidence.score < 0 ? 'Contradicts' : 'Background only';
         return `<li>
           <span class="evidence-icon">${icon(repeated ? 'layers' : 'radio')}</span>
           <div><strong>${escape(evidence.source)}</strong><p>${escape(evidence.detail)}</p></div>
@@ -254,6 +254,21 @@ function caseEvidence(assessment) {
     </ul>
     ${!assessment.evidence.length ? '<p class="empty-state">The bureau is waiting for an initial report.</p>' : ''}
   </section>`;
+}
+
+function linkedEvidence(assessment) {
+  if (!assessment.notice) return '';
+  const { caseId, shift } = assessment.notice;
+  const related = assessment.transport ? state.assessments.find(a => a.id === caseId)
+    : state.assessments.find(a => a.transport && a.notice.caseId === caseId);
+  const outcome = assessment.transport && state.history.find(event => event.type === 'outcome' && event.caseId === caseId);
+  if (!related && !assessment.transport) return '';
+  const link = related ? button('case', '', assessment.transport ? 'Read the open ferry case' : 'Read the open clinic case',
+    'text-button', `data-value="${escape(related.id)}"`) : '';
+  return `<details><summary>Trace harbor circular · Shift ${count(shift)}</summary>
+    <p>The Breakwater harbor office reported a possible suspension of the late ferry. Forwarded copies add no evidence about the patients.</p>
+    ${assessment.transport && !assessment.dispatcherReport ? '<p>No dispatcher reading was filed for this circular. New bookings cover future circulars.</p>' : ''}
+    ${outcome ? `<p>${escape(outcome.title)} · Shift ${count(outcome.shift)}</p>` : ''}${link}</details>`;
 }
 
 function assessmentPanel(assessment) {
@@ -270,6 +285,8 @@ function assessmentPanel(assessment) {
       <h3 class="assessment-title">${escape(assessment.title)}</h3>
       <p class="assessment-summary">${escape(assessment.summary)}</p>
       ${confidenceCard(assessment)}
+      ${linkedEvidence(assessment)}
+      ${assessment.dispatcherReport ? `<p><strong>Clinic ride ledger</strong> · ${escape(assessment.dispatcherReport.detail)}</p>` : ''}
       ${caseEvidence(assessment)}
       ${verificationRow(district)}
       <section class="response-block"><div class="subheading"><h3>Response</h3></div>
@@ -426,6 +443,8 @@ function teamsView() {
       <div class="teams-body">
         <dl class="teams-stats"><div><dt>Total teams</dt><dd>${count(state.teams)}</dd></div><div><dt>Assigned</dt><dd>${count(state.teams - free)}</dd></div><div><dt>Available</dt><dd>${count(free)}</dd></div></dl>
         <p>Districts report on their own. Assigned teams can corroborate those reports and change confidence before a deadline.</p>
+        <h3>North Ward clinic contact</h3><p>Book before the harbor circular appears. For each circular issued during coverage, the dispatcher files one provisional ride-list reading when its clinic review opens. About ${Math.round(CONTACT_ACCURACY * 100)}% of readings are accurate. Coverage starts next shift and lasts ${CONTACT_SHIFTS} live shifts, including quiet ones.</p>
+        ${state.contactThrough > state.shift ? `<p>Dispatcher on duty through Shift ${count(state.contactThrough)}</p>` : button('contact', '', `Book ${CONTACT_SHIFTS} shifts · ${CONTACT_COST} budget`, 'primary-button', state.budget < CONTACT_COST ? 'disabled' : '')}
         ${cost === null ? '<p>All seven team positions are filled.</p>' : `<div class="recruit-team">
           ${button('recruit', '', `${icon('plus')} Recruit a team for ${count(cost)}`, 'primary-button', cost > state.budget ? 'disabled' : '')}
           ${cost > state.budget ? `<small>${count(cost - state.budget)} more budget needed</small>` : '<small>Your new team starts unassigned.</small>'}
@@ -452,6 +471,19 @@ function page() {
   </div>${archivePanel()}`;
 }
 
+function waitingLeadPanel() {
+  const lead = state.transportLeads?.[0];
+  if (!lead) return '';
+  const block = reliefClerkBlock(state);
+  return `<section class="panel" aria-label="Waiting leads"><div class="teams-body">
+    <strong>Clinic transport lead waiting</strong>
+    <p>Breakwater circular from Shift ${count(lead.notice.shift)}. The review closes on Shift ${count(lead.notice.deadline)}. A free desk takes it automatically.</p>
+    ${state.shift > lead.notice.shift ? `<p>A relief clerk can handle North Ward’s pending paperwork and open the review now. Earlier decisions still take effect on schedule.</p>
+      ${button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(lead.notice.id)}" ${block ? 'disabled' : ''}`)}` : ''}
+    ${block ? `<p>${block}</p>` : ''}
+  </div></section>`;
+}
+
 function render() {
   const focused = document.activeElement?.closest('button[data-action]');
   const focusKey = focused && [focused.dataset.action, focused.dataset.value, focused.dataset.delta, focused.dataset.option].join('|');
@@ -468,6 +500,7 @@ function render() {
       </div>
       ${returnNotice()}
       ${awayWork()}
+      ${waitingLeadPanel()}
       ${metrics()}
       ${page()}
     </main>`;
@@ -522,6 +555,17 @@ app.addEventListener('click', (event) => {
       state = next;
       break;
     }
+    case 'relief-clerk': {
+      const next = hireReliefClerk(state, value);
+      if (next !== state) {
+        state = next;
+        view('assessments');
+        chooseCase(state.assessments.find(a => a.transport && a.notice.id === value).id);
+        message = 'The relief clerk opened the trip review.';
+      }
+      break;
+    }
+    case 'contact': state = retainClinicContact(state); break;
     case 'team': {
       const next = assignTeams(state, value, Number(delta));
       if (state !== next) message = `${plural(next.assignments[value] ?? 0, 'team')} assigned to ${districtById[value].name}.`;

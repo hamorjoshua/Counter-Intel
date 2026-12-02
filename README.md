@@ -2,6 +2,14 @@
 
 Spyish is a mobile idle strategy game set in the fictional Meridian Isles. Reports arrive as the islands change. Read what each source saw, decide which cases are worth a second look, and put a limited number of field teams where they can do the most good.
 
+## From the harbor to the clinic
+
+Every Breakwater ferry circular enters North Ward’s waiting list when it is issued. Starting the next live shift, the oldest lead opens when the clinic desk has room, any earlier case has resolved, and its cooldown has ended. If the lead is still waiting after intake, 12 budget hires a relief clerk to open it immediately during paperwork or cooldown. Respond to any open North Ward case first, and keep one of the four investigation slots available. An earlier response still settles on its original deadline. Both decisions close on the ferry’s deadline. If the clinic desk stays busy until the verdict, the lead expires and the archive records the missed review. Saving and time away preserve the remaining live shifts.
+
+Open the trip assessment to trace the circular to its Breakwater case. The forwarded notice and press copies contribute zero evidence about missed rides. A cancelled ferry can still have a replacement ride. Field teams can interview travelers. While both cases are open, follow the circular from the clinic file to the ferry evidence. In Teams, 18 budget buys the next six live shifts of dispatcher coverage. The dispatcher monitors circulars issued during those six shifts. Book before the circular appears. Its clinic review opens with one independent reading, even if the booking has since ended. Around one reading in five is wrong. The booking can expire during a quiet stretch and renewing it costs another 18. You can send a confidential finding, publish a finding, or close the review.
+
+The earlier balance tables below describe campaigns before linked transport reviews changed the case mix.
+
 ## Play locally
 
 Use Node.js 22.12 or later.
