@@ -69,6 +69,9 @@ export const RELIEF_CLERK_COST = 12;
 export const CONTACT_COST = 18;
 export const CONTACT_SHIFTS = 6;
 export const CONTACT_ACCURACY = 0.8;
+const FIELD_ACCURACY = 0.88;
+const BRIEFED_ACCURACY = 0.94;
+const WATCH_ACCURACY = 0.85;
 const DISRUPTION_RATE = 0.54;
 const REPLACEMENT_RATE = 0.5;
 const CLINIC_PRIOR = Math.round(100 * DISRUPTION_RATE * (1 - REPLACEMENT_RATE));
@@ -124,18 +127,22 @@ function packet(state, districtId, title, detail, evidenceId) {
   state.report.reports.push({ districtId, title, detail, shift: state.shift, evidenceId });
 }
 
-function confidenceFromEvidence(assessment) {
-  const independent = new Map(assessment.evidence.map((item) => [item.family, item.score]));
-  if (assessment.dispatcherReport) independent.set('patient-dispatcher', assessment.dispatcherReport.score);
-  const sum = [...independent.values()].reduce((total, weight) => total + weight, 0);
-  return clamp(assessment.prior + sum, 6, 96);
+function likelihoodRatio(accuracy, supports) {
+  const odds = accuracy / (1 - accuracy);
+  return supports ? odds : 1 / odds;
 }
 
-function evidence(state, assessment, family, source, detail, score) {
-  const entry = { id: `${assessment.id}-${state.shift}-${family}`, family, source, detail, shift: state.shift, score };
+function confidenceFromEvidence(assessment) {
+  let odds = assessment.prior / (100 - assessment.prior);
+  for (const ratio of Object.values(assessment.sourceRatios)) odds *= ratio;
+  return Math.round(100 * odds / (1 + odds));
+}
+
+function evidence(state, assessment, family, source, detail, ratio = 1) {
+  const entry = { id: `${assessment.id}-${state.shift}-${family}`, family, source, detail, shift: state.shift, ratio };
   assessment.evidence.push(entry);
   if (assessment.evidence.length > EVIDENCE_LIMIT) assessment.evidence.shift();
-
+  assessment.sourceRatios[family] = ratio;
   assessment.confidence = confidenceFromEvidence(assessment);
   packet(state, assessment.districtId, source, detail, entry.id);
 }
@@ -144,7 +151,7 @@ function openAssessment(state, districtId, truth, deadline, lead) {
   const incident = lead ? TRANSPORT : INCIDENTS[districtId];
   const assessment = {
     id: `${districtId}-${state.shift}`, districtId, title: incident.title, summary: incident.claim,
-    opened: state.shift, deadline, confidence: 50, prior: lead ? CLINIC_PRIOR : 47, evidence: [], truth,
+    opened: state.shift, deadline, confidence: 50, prior: lead ? CLINIC_PRIOR : DISRUPTION_RATE * 100, sourceRatios: {}, evidence: [], truth,
   };
   if (districtId === 'breakwater') {
     const notice = { id: 'harbor-' + state.shift, shift: state.shift, caseId: assessment.id, deadline };
@@ -170,15 +177,15 @@ function openAssessment(state, districtId, truth, deadline, lead) {
   }
   state.assessments.push(assessment);
   evidence(state, assessment, assessment.notice?.id ?? 'bulletin', assessment.notice ? 'Breakwater harbor circular' : 'Circulating notice',
-    lead ? `Forwarded from Breakwater, Shift ${lead.notice.shift}. The circular raises a possible ferry suspension. It contains no patient attendance record.` : incident.claim, lead ? 0 : 13);
-  evidence(state, assessment, 'desk', 'District schedule', lead ? 'The appointment list has no transport outcome.' : 'The current public schedule shows no confirmed change.', lead ? 0 : -7);
+    lead ? `Forwarded from Breakwater, Shift ${lead.notice.shift}. The circular raises a possible ferry suspension. It contains no patient attendance record.` : incident.claim);
+  evidence(state, assessment, 'desk', 'District schedule', lead ? 'The appointment list has no transport outcome.' : 'The current public schedule shows no confirmed change.');
   if (lead?.covered) {
     const accurate = fieldNoise(lead.notice.id + '-ride-ledger', lead.notice.shift, 0) < CONTACT_ACCURACY;
     const reportsMissedRide = accurate ? truth : !truth;
     const detail = reportsMissedRide ? 'The provisional ride list marks patients absent.'
       : 'The provisional ride list marks patients present.';
-    assessment.dispatcherReport = { detail, score: reportsMissedRide ? 18 : -18 };
-    evidence(state, assessment, 'patient-dispatcher', 'Clinic ride dispatcher', detail, assessment.dispatcherReport.score);
+    assessment.dispatcherReport = { detail, ratio: likelihoodRatio(CONTACT_ACCURACY, reportsMissedRide) };
+    evidence(state, assessment, 'patient-dispatcher', 'Clinic ride dispatcher', detail, assessment.dispatcherReport.ratio);
   }
   log(state, 'assessment', assessment.title, `Reports differ. The assessment closes at Shift ${deadline}.`, districtId);
   return assessment;
@@ -209,16 +216,16 @@ function takeFieldReports(state) {
     const incident = INCIDENTS[districtId];
 
     if (assessment.watch === 'ferry' && state.shift === assessment.opened + 1) {
-      const accurate = fieldNoise(assessment.id + '-watch', state.shift, 0) >= 0.15;
+      const accurate = fieldNoise(assessment.id + '-watch', state.shift, 0) >= 1 - WATCH_ACCURACY;
       const corroborates = accurate ? truth : !truth;
       const detail = corroborates ? 'The terminal officer saw the late ferry being taken off the boarding board.'
         : 'The terminal officer saw passengers being called for the scheduled crossing.';
-      evidence(state, assessment, 'terminal-watch', 'Terminal watch officer', detail, corroborates ? 32 : -32);
+      evidence(state, assessment, 'terminal-watch', 'Terminal watch officer', detail, likelihoodRatio(WATCH_ACCURACY, corroborates));
     }
 
     if (state.shift - assessment.opened > 1) {
       evidence(state, assessment, assessment.notice?.id ?? 'bulletin', 'Local press digest',
-        'The morning digest quotes the same notice already on file. It brings no independent confirmation.', assessment.transport ? 0 : 13);
+        'The morning digest quotes the same notice already on file. It brings no independent confirmation.');
     }
 
     for (let index = 0; index < teams; index++) {
@@ -227,7 +234,8 @@ function takeFieldReports(state) {
         state.archiveBriefs--;
         briefAvailable = false;
       }
-      const correct = fieldNoise(assessment.id, state.shift, index) >= (prepared ? 0.06 : 0.12);
+      const accuracy = prepared ? BRIEFED_ACCURACY : FIELD_ACCURACY;
+      const correct = fieldNoise(assessment.id, state.shift, index) >= 1 - accuracy;
       const signal = correct ? truth : !truth;
       const source = `Field desk ${String.fromCharCode(65 + index)}`;
       const detail = assessment.transport
@@ -235,9 +243,8 @@ function takeFieldReports(state) {
         : signal
         ? `An independent district contact confirmed preparations for ${incident.subject}.`
         : `An independent district contact checked local arrangements and found no evidence of ${incident.subject}.`;
-      const weight = Math.max(7, 25 - index * 4) + (prepared ? 8 : 0);
       evidence(state, assessment, `field-${index}`, source,
-        prepared ? `${detail} An archive brief supported the check.` : detail, signal ? weight : -weight);
+        prepared ? `${detail} An archive brief supported the check.` : detail, likelihoodRatio(accuracy, signal));
     }
   }
 }
@@ -449,16 +456,38 @@ function migrateLinkedCases(previous) {
   return state;
 }
 
+function migrateEvidence(assessment) {
+  if (assessment.sourceRatios) return assessment;
+  function legacyRatio(item) {
+    const supports = item.score > 0;
+    if (item.family === 'patient-dispatcher') return likelihoodRatio(CONTACT_ACCURACY, supports);
+    if (item.family === 'terminal-watch') return likelihoodRatio(WATCH_ACCURACY, supports);
+    if (item.family.startsWith('field-')) {
+      const index = Number(item.family.slice(6));
+      const briefed = Math.abs(item.score) > Math.max(7, 25 - index * 4);
+      return likelihoodRatio(briefed ? BRIEFED_ACCURACY : FIELD_ACCURACY, supports);
+    }
+    return 1;
+  }
+  const evidence = assessment.evidence.map(item => ({ ...item, ratio: legacyRatio(item) }));
+  const sourceRatios = Object.fromEntries(evidence.map(item => [item.family, item.ratio]));
+  const updated = { ...assessment, evidence, sourceRatios, prior: assessment.transport ? CLINIC_PRIOR : 100 * DISRUPTION_RATE };
+  if (assessment.dispatcherReport) {
+    const ratio = likelihoodRatio(CONTACT_ACCURACY, assessment.dispatcherReport.score > 0);
+    updated.dispatcherReport = { ...assessment.dispatcherReport, ratio };
+    sourceRatios['patient-dispatcher'] = ratio;
+  }
+  updated.confidence = confidenceFromEvidence(updated);
+  return updated;
+}
+
 export function migrateTimeSettings(saved) {
   const previous = migrateLinkedCases(saved);
   const liveSpeed = LIVE_SPEEDS.includes(previous.speed) ? previous.speed : previous.liveSpeed;
   return {
     ...previous,
-    assessments: previous.assessments.map(a => {
-      if (!a.transport || a.prior === CLINIC_PRIOR) return a;
-      const updated = { ...a, prior: CLINIC_PRIOR };
-      return { ...updated, confidence: confidenceFromEvidence(updated) };
-    }),
+    assessments: previous.assessments.map(migrateEvidence),
+    pending: previous.pending.map(p => ({ ...p, assessment: migrateEvidence(p.assessment) })),
     contactThrough: previous.contactThrough ?? (previous.clinicContact ? previous.shift + CONTACT_SHIFTS : 0),
     liveSpeed: LIVE_SPEEDS.includes(liveSpeed) ? liveSpeed : 1,
     awayEnabled: previous.awayEnabled ?? (previous.speed !== 0),

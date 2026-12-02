@@ -226,11 +226,17 @@ function remainingTime(assessment) {
   return remaining === 0 ? 'Due this shift' : `${plural(remaining, 'shift')} left`;
 }
 
+function confidenceLabel(value) {
+  if (value === 0) return '&lt;1';
+  if (value === 100) return '&gt;99';
+  return count(value);
+}
+
 function confidenceCard(assessment) {
   const [label, tint] = uncertainty(assessment.confidence);
   return `<section class="confidence-card" aria-label="Confidence in the claim">
     <div class="confidence-heading"><div><h3>Confidence in the claim</h3><p>${label}</p></div>
-      <strong class="confidence-value">${count(assessment.confidence)}<small>%</small></strong></div>
+      <strong class="confidence-value">${confidenceLabel(assessment.confidence)}<small>%</small></strong></div>
     <div class="confidence-meter ${tint}" role="meter" aria-label="Confidence in the claim" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${assessment.confidence}">
       <div style="width:${assessment.confidence}%"></div>
     </div>
@@ -244,7 +250,7 @@ function caseEvidence(assessment) {
     <ul class="evidence-list">
       ${recent.map((evidence) => {
         const repeated = assessment.evidence.some((earlier) => earlier.family === evidence.family && earlier.shift < evidence.shift);
-        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.score > 0 ? 'Supports' : evidence.score < 0 ? 'Contradicts' : 'Background only';
+        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.ratio > 1 ? 'Supports' : evidence.ratio < 1 ? 'Contradicts' : 'Background only';
         return `<li>
           <span class="evidence-icon">${icon(repeated ? 'layers' : 'radio')}</span>
           <div><strong>${escape(evidence.source)}</strong><p>${escape(evidence.detail)}</p></div>
@@ -412,7 +418,7 @@ function dossiers() {
         const district = districtById[assessment.districtId];
         const selected = current?.id === assessment.id;
         return button('case', `Review ${assessment.title}`,
-          `<span class="heading-icon">${icon(district.icon)}</span><span class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>${district.name} · ${remainingTime(assessment)}</small></span><span class="case-confidence">${count(assessment.confidence)}%</span>${icon('chevron-right')}`,
+          `<span class="heading-icon">${icon(district.icon)}</span><span class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>${district.name} · ${remainingTime(assessment)}</small></span><span class="case-confidence">${confidenceLabel(assessment.confidence)}%</span>${icon('chevron-right')}`,
           `dossier-row${selected ? ' selected' : ''}`, `data-value="${escape(assessment.id)}" aria-pressed="${selected}"`);
       }).join('') : '<p class="empty-state">No assessments are awaiting a response.</p>'}</div>
       ${state.pending.length ? `<section class="dossier-list pending-outcomes" aria-label="Pending outcomes"><h3>Pending outcomes</h3>

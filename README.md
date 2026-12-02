@@ -8,6 +8,8 @@ Every Breakwater ferry circular enters North Ward’s waiting list when it is is
 
 Open the trip assessment to trace the circular to its Breakwater case. The review starts at 27% before independent evidence: about 54% of ferry claims are true, and about half of cancelled trips have a replacement ride. The forwarded notice and press copies contribute zero evidence about missed rides. A cancelled ferry can still have a replacement ride. Field teams can interview travelers. While both cases are open, follow the circular from the clinic file to the ferry evidence. In Teams, 18 budget buys the next six live shifts of dispatcher coverage. The dispatcher monitors circulars issued during those six shifts. Book before the circular appears. Its clinic review opens with one independent reading, even if the booking has since ended. Around one reading in five is wrong. The booking can expire during a quiet stretch and renewing it costs another 18. You can send a confidential finding, publish a finding, or close the review.
 
+Each case combines its starting odds with the latest independent report from each source family. Field interviews are 88% accurate, or 94% with an archive brief. A positive ordinary interview multiplies the odds by 88/12 and a negative interview divides by the same factor. On a clinic case one positive interview gives 73% confidence, two give 95%, and one of each returns the estimate to 27%. The terminal watch uses 85% accuracy and the dispatcher uses 80%.
+
 The earlier balance tables below describe campaigns before linked transport reviews changed the case mix.
 
 ## Play locally
