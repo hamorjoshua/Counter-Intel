@@ -1,8 +1,8 @@
-import { cityRemit, plantRate, recordCase, reviewDocket, startingStanding } from './standing.js';
-import { BRANCHES, FORWARDS, PAPERWORK_SHIFTS, dispatchDesks, dispatchOdds } from './routing.js';
+import { cityRemit, plantRate, recordCase, reviewDocket, restoreStanding, startingStanding } from './standing.js';
+import { BRANCHES, FORWARDS, RECALL_FORWARDS, PAPERWORK_SHIFTS, dispatchDesks, dispatchOdds } from './routing.js';
 import { startDirectory, interviewSlots, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
 import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
-import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
+import { CITY_REFERRALS, isCityCase, CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 
 export const SHIFT_MS = 18_000;
 export const AWAY_WORK_MS = 5 * 60 * 1000;
@@ -125,17 +125,18 @@ function openAssessment(state, districtId, truth, deadline, type, lead, origin) 
     title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: honestRate * 100,
     sourceRatios: {}, evidence: [], truth,
   };
-  if (type === 'grid') {
-    assessment.summary += review ? ' This file is part of the city grid inquiry. Response costs and consequences are doubled.'
-      : ' The commission referred this citywide file after ' + state.standing.handled + ' confirmed interventions at ' + state.trust + ' trust. Response costs and consequences are doubled.';
-    if (review) assessment.title += ' · city grid';
+  if (isCityCase(type)) {
+    assessment.summary += review ? ` This file follows the ${FORECASTS[type].title.toLowerCase()}. Response costs and consequences are doubled.`
+      : ' The commission referred this inquiry under the bureau’s standing city charter. Response costs and consequences are doubled.';
+    if (review) assessment.title += ' · ' + FORECASTS[type].title;
   }
   assessment.interviewOrder = interviewOrder(state, assessment);
-  const pair = review ? FORWARDS[review] : BRANCHES[type];
+  const forwards = type === 'provisions' ? RECALL_FORWARDS : FORWARDS;
+  const pair = review ? forwards[review] : BRANCHES[type];
   // Introductory and legacy notices retain the route on which they were issued.
   const desks = pair && dispatchDesks(state, pair);
   const maySend = !lead || (origin?.hops && origin.hops.length === 1 && !origin.challenged
-    && deadline >= state.shift + 3 && desks?.some(desk => desk.freeAt <= deadline - 2) && (type === 'grid' || draw(state) < .30));
+    && deadline >= state.shift + 3 && desks?.some(desk => desk.freeAt <= deadline - 2) && (isCityCase(type) || draw(state) < .30));
   if (maySend && (origin || incident.link)) {
     const firstOdds = dispatchOdds(desks);
     const key = origin ? pair[Number(draw(state) >= firstOdds)] : incident.link;
@@ -239,7 +240,7 @@ function takeFieldReports(state) {
       const accuracy = prepared ? incident.briefed : incident.accuracy;
       const correct = fieldNoise(assessment.noiseId ?? assessment.id, state.shift, index) >= 1 - interviewAccuracy(person, accuracy);
       const planted = state.origins?.[noticeKey(assessment)]?.planted;
-      const echoesPlant = planted && person.compromised && fieldNoise(assessment.noiseId ?? assessment.id, state.shift, person.id) < .86;
+      const echoesPlant = planted && (person.compromised || state.office?.pressuredSource === person.id) && fieldNoise(assessment.noiseId ?? assessment.id, state.shift, person.id) < .86;
       const signal = echoesPlant || (correct ? truth : !truth);
       assessment.interviews ??= {};
       (assessment.interviews[person.id] ??= []).push({ shift: state.shift, supports: signal });
@@ -283,7 +284,7 @@ function resolution(state, assessment, choice) {
       : 'The district closed its review using the evidence on file.';
   }
   recordCase(state, truth, choice);
-  if (assessment.type === 'grid') {
+  if (isCityCase(assessment.type)) {
     funding *= 2;
     trust *= 2;
   }
@@ -352,7 +353,7 @@ function expireCopies(state) {
     if (notice.deadline > state.shift) return true;
     const review = REVIEWS[notice.review];
     recordCase(state, truth, 'dismiss');
-    const scale = notice.type === 'grid' ? 2 : 1;
+    const scale = isCityCase(notice.type) ? 2 : 1;
     let finding = review.cleared;
     if (truth) {
       const trustLost = Math.min(state.trust, RECOVERY_TRUST_LOSS * scale);
@@ -389,8 +390,11 @@ function findNewCase(state) {
 }
 
 function openForecast(state, district, type) {
-  if (type === 'crown-hill' && cityRemit(state) && draw(state) < .65) type = 'grid';
-  const deadline = state.shift + (draw(state) < .45 ? 5 : 6) + (type === 'grid' ? 2 : 0);
+  const major = CITY_REFERRALS[type];
+  const previous = state.standing.lastReferral;
+  if (major && cityRemit(state) && major !== previous?.type && state.standing.reviews !== previous?.review
+      && state.shift > (previous?.deadline ?? 0) && draw(state) < .65) type = major;
+  const deadline = state.shift + (draw(state) < .45 ? 5 : 6) + (isCityCase(type) ? 2 : 0);
   // Defer routine intake when neither possible recipient has an interview window.
   if (dispatchDesks(state, BRANCHES[type]).every(desk => desk.freeAt > deadline - 2)) return;
   const office = state.office ??= { favorsRelay: draw(state) < .5, period: 0 };
@@ -413,8 +417,11 @@ function openForecast(state, district, type) {
   (state.origins ??= {})[id] = origin;
   traceStep(origin, district, relay ? 'first seen at relay desk' : 'first seen at district desk', state.shift);
   const file = openAssessment(state, district, truth, deadline, type, undefined, origin);
-  if (type === 'grid') log(state, 'oversight', 'Commission refers city grid inquiry',
-    `After ${state.standing.reviews} reviews and ${state.standing.handled} confirmed interventions, the bureau holds ${state.trust} trust. Linked desks can commit city emergency funds through Shift ${deadline}.`, district, file.id);
+  if (isCityCase(type)) {
+    state.standing.lastReferral = { type, deadline, review: state.standing.reviews };
+    log(state, 'oversight', 'Commission referral · ' + FORECASTS[type].title,
+      `After ${state.standing.reviews} reviews and ${state.standing.handled} confirmed interventions, the bureau holds ${state.trust} trust. Linked desks can commit city emergency funds through Shift ${deadline}.`, district, file.id);
+  }
 }
 
 function settleOrigins(state) {
@@ -433,6 +440,15 @@ function settleOrigins(state) {
     if (origin.planted && office) {
       const gain = state.trust >= 70 ? 3 : 2;
       office.capacity = Math.min(24, Math.max(0, (office.capacity ?? 0) + (exposed ? -10 : gain)));
+    }
+    if (exposed && office?.pressuredSource) {
+      const district = state.directory.people[office.pressuredSource]?.district;
+      if (origin.from === district || origin.hops?.some(h => REVIEWS[h.review].district === district)) {
+        delete office.pressuredSource;
+        office.disruptedAt = state.shift;
+        state.standing.witnessReport = { shift: state.shift, district, disrupted: true };
+        log(state, 'oversight', 'Courier contact broken', `Exposure of the ${FORECASTS[origin.type].title} notice disrupted courier approaches in ${districtName(district)}.`, district, origin.caseId);
+      }
     }
     if (exposed) {
       // Intake follows the verdict in this shift, so this is the first guarded intake.
@@ -461,6 +477,23 @@ function settleOrigins(state) {
   }
 }
 
+function approachSource(state, record) {
+  if (!state.office || state.office.disruptedAt === state.shift) return;
+  if (state.standing.reviews < 3 || state.trust < 70 || (!record.exposed && record.helped < 3)) return;
+  const current = state.directory.people[state.office.pressuredSource];
+  if (current && !current.retired) return;
+  const eligible = Object.values(state.directory.people).filter(p => !p.retired && !p.compromised && p.cases.length >= 3);
+  // Lifetime file counts survive the archive limit on individual case histories.
+  const calls = p => Object.values(p.totals).reduce((n, t) => n + t.seen, 0);
+  const person = eligible.sort((a, b) => calls(b) - calls(a))[0];
+  if (!person) return;
+  state.office.pressuredSource = person.id;
+  state.standing.witnessReport = { shift: state.shift, district: person.district, disrupted: false };
+  const detail = `After ${record.helped} confirmed interventions and ${record.exposed} exposures in the latest review, witnesses in ${districtName(person.district)} report couriers asking regular interviewees to endorse circulars. Compare accounts there with the register and other witnesses.`;
+  state.standing.findings[0].detail += ' ' + detail;
+  log(state, 'oversight', 'Couriers approach district witnesses', detail, person.district);
+}
+
 export function advanceShift(previous) {
   const directory = previous.directory ?? startDirectory(previous.seed);
   const state = structuredClone({ ...previous, directory: undefined });
@@ -475,8 +508,14 @@ export function advanceShift(previous) {
   closeAssessments(state);
   settleOrigins(state);
   expireCopies(state);
+  const record = state.standing.docket;
   const finding = reviewDocket(state);
   if (finding) log(state, 'oversight', 'Civic Commission finding', finding);
+  if (finding) approachSource(state, record);
+  if (!state.standing.cityCharter && cityRemit(state)) {
+    state.standing.cityCharter = true;
+    log(state, 'oversight', 'City charter granted', `At ${state.trust} trust, after ${state.standing.reviews} reviews and ${state.standing.handled} confirmed interventions, the commission grants a standing remit for city investigations.`);
+  }
   findNewCase(state);
 
   for (const district of DISTRICTS) {
@@ -526,7 +565,7 @@ export function responseOptions(state, caseId) {
       detail = { broad: 'A confirmed finding returns 90 budget and gains 8 trust. A false finding costs 10 trust.',
         narrow: 'A confirmed finding returns 42 budget and gains 3 trust.', dismiss: 'An overlooked disruption costs 18 budget and 5 trust.' }[id];
     }
-    if (assessment.type === 'grid') {
+    if (isCityCase(assessment.type)) {
       cost *= 2;
       detail = { broad: 'A confirmed finding returns 180 budget and gains 16 trust. A false finding costs 20 trust.',
         narrow: 'A confirmed finding returns 84 budget and gains 6 trust. A false finding costs the reservation.',
@@ -616,7 +655,7 @@ export function migrateTimeSettings(saved) {
   const liveSpeed = LIVE_SPEEDS.includes(previous.speed) ? previous.speed : previous.liveSpeed;
   return {
     ...previous,
-    standing: previous.standing ?? startingStanding(),
+    standing: restoreStanding(previous),
     directory: previous.directory ?? startDirectory(previous.seed),
     assessments: previous.assessments.map(upgradeCase),
     pending: previous.pending.map(p => ({ ...p, assessment: upgradeCase(p.assessment) })),

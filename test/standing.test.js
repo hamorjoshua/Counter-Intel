@@ -4,7 +4,7 @@ import { advanceShift, catchUp, hireReliefClerk, migrateTimeSettings, newGame, r
 import { cutSource } from '../src/sources.js';
 import { cityRemit, plantRate, REVIEW_SIZE } from '../src/standing.js';
 import { noticeKey } from '../src/provenance.js';
-import { FORECASTS, REVIEWS } from '../src/incidents.js';
+import { isCityCase, FORECASTS, REVIEWS } from '../src/incidents.js';
 
 test('a docket closes on settled outcomes and changes which actions can be filed', () => {
   let s = cutSource(newGame(0), 'halcyon-0');
@@ -76,17 +76,26 @@ test('a trusted established bureau receives city referrals with shared stakes an
   Object.assign(base.standing, { reviews: 4, handled: 16 });
   assert.equal(cityRemit({ ...base, trust: 74 }), false);
   const seen = new Set();
-  for (let seed = 1; seed <= 12 && seen.size < 3; seed++) {
+  for (let seed = 1; seed <= 12 && seen.size < 9; seed++) {
     let s = structuredClone(base);
     s.seed = Math.imul(seed, 2654435761) >>> 0;
+    let previous;
     for (let i = 0; i < 200; i++) {
       s = advanceShift(s);
-      for (const file of s.assessments.filter(f => f.type === 'grid' && f.opened === s.shift)) {
+      for (const file of s.assessments.filter(f => isCityCase(f.type) && f.opened === s.shift)) {
         const origin = s.origins[noticeKey(file)];
         const stage = file.review ? origin.hops.findIndex(h => h.id === file.notice.id) + 2 : 1;
-        seen.add(stage);
+        seen.add(file.type + '-' + stage);
+        if (!file.review) {
+          if (previous) {
+            assert.notEqual(file.type, previous.type);
+            assert.ok(file.opened > previous.deadline);
+            assert.ok(s.standing.reviews > previous.review);
+          }
+          previous = s.standing.lastReferral;
+        }
         assert.equal(file.deadline, origin.deadline);
-        const rate = origin.hops.slice(0, stage - 1).reduce((p, h) => p * REVIEWS[h.review].chance, FORECASTS.grid.rate);
+        const rate = origin.hops.slice(0, stage - 1).reduce((p, h) => p * REVIEWS[h.review].chance, FORECASTS[file.type].rate);
         assert.equal(file.prior, 100 * rate);
         assert.equal(responseOptions(s, file.id).find(o => o.id === 'broad').cost, 132);
         const reload = migrateTimeSettings(JSON.parse(JSON.stringify(s)));
@@ -94,7 +103,7 @@ test('a trusted established bureau receives city referrals with shared stakes an
       }
     }
   }
-  assert.deepEqual(seen, new Set([1, 2, 3]));
+  assert.equal(seen.size, 9);
 });
 
 test('city emergency funds and trust settle at the larger stakes for either verdict', () => {
@@ -115,4 +124,57 @@ test('city emergency funds and trust settle at the larger stakes for either verd
     assert.equal(s.budget, before + 9 + (truth ? 180 : 0));
     assert.equal(s.standing.docket.falseAlerts, Number(!truth));
   }
+});
+
+
+test('route-level issuance is bounded even with unchecked growth', () => {
+  for (const rate of [.015, .025, .12, .25]) {
+    assert.ok(plantRate(rate, 24) <= 1 / 3);
+    assert.ok(plantRate(rate, 24) > plantRate(rate, 0));
+  }
+});
+
+test('an earned charter survives falling trust and a previously issued grid file restores it', () => {
+  let s = newGame(0);
+  Object.assign(s.standing, { reviews: 4, handled: 16 });
+  s.trust = 75;
+  s = advanceShift(s);
+  s.trust = 50;
+  assert.ok(cityRemit(migrateTimeSettings(s)));
+  delete s.standing.cityCharter;
+  s.routeArchive = [{ type: 'grid', shift: 1 }];
+  const restored = migrateTimeSettings(s);
+  assert.ok(cityRemit(restored));
+  assert.equal(restored.standing.lastReferral.type, 'grid');
+});
+
+test('a successful docket attracts couriers even at zero capacity and exposure breaks local contact', () => {
+  let s = newGame(42);
+  while (s.shift < 80) s = advanceShift(s);
+  s.standing.reviews = 3;
+  s.standing.docket.files = REVIEW_SIZE;
+  s.standing.docket.exposed = 2;
+  s.trust = 95;
+  s.office.capacity = 0;
+  s = advanceShift(s);
+  const id = s.office.pressuredSource;
+  const target = s.directory.people[id];
+  assert.ok(target && !target.compromised && target.cases.length >= 3);
+  assert.equal(s.standing.witnessReport.district, target.district);
+  assert.ok(!s.standing.findings[0].detail.includes(target.name));
+  s = migrateTimeSettings(JSON.parse(JSON.stringify(s)));
+  assert.equal(s.office.pressuredSource, id);
+  for (let i = 0; i < 400; i++) {
+    const matching = Object.values(s.origins).find(o => o.planted && o.deadline === s.shift + 1 &&
+      (o.from === target.district || o.hops.some(h => REVIEWS[h.review].district === target.district)));
+    if (matching) {
+      matching.challenged = true;
+      s = advanceShift(s);
+      assert.equal(s.office.pressuredSource, undefined);
+      assert.equal(s.standing.witnessReport.disrupted, true);
+      return;
+    }
+    s = advanceShift(s);
+  }
+  assert.fail('expected a local exposure');
 });

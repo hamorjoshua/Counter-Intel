@@ -4,7 +4,7 @@ Spyish is a mobile idle strategy game set in the fictional Meridian Isles. Repor
 
 ## Investigating a planted notice
 
-The Circular Office slips false service notices into ordinary circulation. Its couriers favor one delivery route at a time. In the archive, compare recent direct and relay notices, including genuine ones. The issue and verdict dates help distinguish a new courier pattern from old notices still working through the desks. Unexposed plants let the Office circulate more notices, especially when public trust is high. An honest forecast can still turn out wrong. The two introductory cases and files already open in an older save keep their original rules.
+The Circular Office slips false service notices into ordinary circulation. Its couriers favor one delivery route at a time. In the archive, compare recent direct and relay notices, including genuine ones. The issue and verdict dates help distinguish a new courier pattern from old notices still working through the desks. Unexposed plants let the Office circulate more notices, especially when public trust is high. The chance of a plant on any one route tops out at one in three. An honest forecast can still turn out wrong. The two introductory cases and files already open in an older save keep their original rules.
 
 Open **Notice trail** to see the issuing desk, where copies traveled, and which press digests quoted the original. At the issuing district, a team can spend its next interview checking the register. A contact booked for the notice before it appeared can make the same lookup immediately for 4 budget. Both desks share that one result. Late entries and copying errors make a register check misleading about one time in ten.
 
@@ -18,9 +18,11 @@ The Civic Commission reviews the docket after 24 more files settle. Cases sharin
 
 Under supervision, publishing requires a supporting independent report. Quiet coordination remains available. An independent bureau can hire a relief clerk on the shift a copy is issued. The next finding can change either rule. A successful forgery challenge disrupts the Office’s ability to issue further plants as well as guarding the exposed route.
 
-After four commission reviews and 16 confirmed interventions, a bureau with at least 75 trust can receive a city grid inquiry at Crown Hill. The original file and its linked reviews draw on emergency funds. Commitment costs, rewards and losses are doubled. The receiving desk can forward the copy again when an interview window is available. All decisions settle on the original deadline. Dockets, referrals and Office activity advance only during live play.
+Couriers also seek out witnesses the bureau has repeatedly interviewed. After an established, trusted bureau exposes a plant or coordinates several confirmed interventions in one docket, a district may report an approach. One regular witness can begin endorsing planted reports. A second interview or register check can challenge their account. Cutting the source ends future interviews, and exposing a plant on a route through the district breaks the courier contact. The standing panel dates the district report and the archive retains the finding.
 
-Run `node scripts/stakes.js` to compare unattended play, evidence-based responses, and responses with register checks over 16 seeded two-hour sessions. The script also reports opening estimates and outcomes for genuine city grid cases by chain position.
+After four commission reviews and 16 confirmed interventions, reaching 75 trust earns a standing city charter. Referrals can start with a grid interruption at Crown Hill, an interchange closure at Twinbridge or a provisions recall at Easthaven. The commission can refer one major file per docket once the previous chain has closed, and consecutive referrals involve different services. The original file and its linked reviews draw on emergency funds. Commitment costs, rewards and losses are doubled. The receiving desk can forward the copy again when an interview window is available. All decisions settle on the original deadline. Dockets, referrals and Office activity advance only during live play.
+
+Run `node scripts/stakes.js` to compare unattended play, evidence-based responses, and responses with register checks over 16 seeded two-hour sessions, including an auditing bureau that moves teams onto open cases. Pass a session count and shift count to replay a longer sample. The script also reports opening estimates and outcomes for genuine city cases by chain position.
 
 ## Learning a source’s record
 
