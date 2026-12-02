@@ -2,7 +2,7 @@ import { nextReading, testimony } from './testimony.js';
 import { circuit, tickOperation, recordService, exposeCover, finishOperation } from './operation.js';
 import { cityRemit, plantRate, recordCase, reviewDocket, restoreStanding, startingStanding } from './standing.js';
 import { BRANCHES, FORWARDS, RECALL_FORWARDS, PAPERWORK_SHIFTS, dispatchDesks, dispatchOdds } from './routing.js';
-import { startDirectory, restoreVoices, interviewSlots, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
+import { startDirectory, interviewSlots, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
 import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
 import { CITY_REFERRALS, isCityCase, CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 
@@ -338,7 +338,7 @@ function resolution(state, assessment, choice) {
   const fields = {};
   if (funding) fields.Budget = funding > 0 ? '+' + funding : funding;
   if (state.trust !== initialTrust) fields.Trust = (state.trust > initialTrust ? '+' : '') + (state.trust - initialTrust);
-  const finding = assessment.replacementUsed ? 'Patients reached the clinic on a replacement ride.'
+  const finding = assessment.replacementUsed ? 'The spare van brought the passengers to the clinic on a replacement ride.'
     : truth ? incident.confirmed : incident.cleared;
   const origin = assessment.notice ? `${routeLabel(assessment.notice)}. ${FORECASTS[assessment.notice.type].title} / ${REVIEWS[assessment.notice.review].title}. ` : '';
   log(state, 'outcome', `${assessment.title}: ${truth ? 'confirmed' : 'cleared'}`,
@@ -747,7 +747,7 @@ export function migrateTimeSettings(saved) {
   return {
     ...previous,
     standing: restoreStanding(previous),
-    directory: previous.directory ? restoreVoices(previous.directory) : startDirectory(previous.seed),
+    directory: previous.directory ?? startDirectory(previous.seed),
     assessments: previous.assessments.map(upgradeCase),
     pending: previous.pending.map(p => ({ ...p, assessment: upgradeCase(p.assessment) })),
     coverage: previous.coverage ?? { dispatcher: previous.contactThrough ?? (previous.clinicContact ? previous.shift + 6 : 0) },
