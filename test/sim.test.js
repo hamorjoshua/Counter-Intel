@@ -80,7 +80,7 @@ test('early responses commit budget and receive their real outcomes at the deadl
   const initial = newGame(0);
   const quiet = respond(initial, firstCase, 'narrow');
   const broad = respond(initial, firstCase, 'broad');
-  assert.equal(quiet.budget, initial.budget - 32);
+  assert.equal(quiet.budget, initial.budget - 16);
   assert.equal(broad.budget, initial.budget - 66);
   assert.equal(initial.trust, broad.trust);
   assert.equal(responseOptions(broad, firstCase).length, 0);
@@ -170,4 +170,35 @@ test('one archive brief strengthens a field report per live shift', () => {
   assert.equal(assessment(supported, firstCase).confidence, assessment(ordinary, firstCase).confidence + 8);
   assert.equal(assessment(supported, falseCase).confidence, assessment(ordinary, falseCase).confidence);
   assert.match(supported.report.reports.find(({ evidenceId }) => evidenceId?.includes('breakwater-1-2-field-0')).detail, /archive brief/);
+});
+
+test('the cargo watch has an opening reservation and requires a team for independent evidence', () => {
+  const state = newGame(0);
+  assert.equal(assessment(state, firstCase).watch, 'quay');
+  const narrow = (s) => responseOptions(s, firstCase).find(({ id }) => id === 'narrow');
+  assert.equal(narrow({ ...state, budget: 15 }).disabled, true);
+  assert.equal(narrow({ ...state, budget: 16 }).disabled, false);
+  assert.equal(narrow(advanceShift(state)).cost, 32);
+  const legacy = structuredClone(state);
+  delete assessment(legacy, firstCase).watch;
+  assert.equal(narrow(legacy).cost, 32);
+  assert.equal(assessment(advanceShift(state), firstCase).confidence, 53);
+});
+
+test('terminal watch files one independent report before the ferry deadline without player teams', () => {
+  let state = newGame(0);
+  while (state.shift < 200 && !state.assessments.some((a) => a.watch === 'ferry' && a.opened === state.shift)) {
+    state = advanceShift(state);
+  }
+  const ferry = state.assessments.find((a) => a.watch === 'ferry' && a.opened === state.shift);
+  assert.ok(ferry);
+  assert.equal(state.assignments.breakwater, 0);
+  const next = advanceShift(state);
+  const observed = assessment(next, ferry.id);
+  assert.ok(next.shift < observed.deadline);
+  assert.equal(Math.abs(observed.confidence - ferry.confidence), 32);
+  const following = assessment(advanceShift(next), ferry.id);
+  assert.equal(following.evidence.filter(({ family }) => family === 'terminal-watch').length, 1);
+  assert.equal(following.confidence, observed.confidence);
+  assert.equal(responseOptions(state, ferry.id).find(({ id }) => id === 'narrow').cost, 32);
 });
