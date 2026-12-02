@@ -483,10 +483,19 @@ function approachSource(state, record) {
   const current = state.directory.people[state.office.pressuredSource];
   if (current && !current.retired) return;
   const eligible = Object.values(state.directory.people).filter(p => !p.retired && !p.compromised && p.cases.length >= 3);
-  // Lifetime file counts survive the archive limit on individual case histories.
-  const calls = p => Object.values(p.totals).reduce((n, t) => n + t.seen, 0);
-  const person = eligible.sort((a, b) => calls(b) - calls(a))[0];
-  if (!person) return;
+  // A district warning should leave at least two plausible regular witnesses.
+  const candidates = eligible.filter(p => eligible.some(other => other.id !== p.id && other.district === p.district));
+  if (!candidates.length) return;
+  const weights = candidates.map(p => {
+    const files = Object.values(p.totals).reduce((sum, t) => sum + t.seen, 0);
+    // Beyond twelve extra settled files, further interviews add no more weight.
+    return 12 + Math.min(12, files - 3);
+  });
+  let ticket = draw(state) * weights.reduce((sum, weight) => sum + weight, 0);
+  const person = candidates.find((_, index) => {
+    ticket -= weights[index];
+    return ticket < 0;
+  });
   state.office.pressuredSource = person.id;
   state.standing.witnessReport = { shift: state.shift, district: person.district, disrupted: false };
   const detail = `After ${record.helped} confirmed interventions and ${record.exposed} exposures in the latest review, witnesses in ${districtName(person.district)} report couriers asking regular interviewees to endorse circulars. Compare accounts there with the register and other witnesses.`;

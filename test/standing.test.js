@@ -178,3 +178,36 @@ test('a successful docket attracts couriers even at zero capacity and exposure b
   }
   assert.fail('expected a local exposure');
 });
+
+test('the same warning and interview record can point to different regular witnesses', () => {
+  const state = newGame(42);
+  state.office = { capacity: 0 };
+  state.standing.reviews = 3;
+  Object.assign(state.standing.docket, { files: REVIEW_SIZE, helped: 5 });
+  state.trust = 95;
+  function setRecord(id, files) {
+    const person = state.directory.people[id];
+    person.compromised = false;
+    person.cases = Array.from({ length: Math.min(files, 40) }, () => ({}));
+    person.totals = { post: { seen: files } };
+  }
+  // A lone regular in another district cannot be identified by an approach.
+  setRecord('halcyon-0', 100);
+  setRecord('crown-hill-0', 75);
+  assert.equal(advanceShift(state).office.pressuredSource, undefined);
+  setRecord('crown-hill-1', 9);
+  setRecord('crown-hill-2', 3);
+  const counts = [0, 0, 0];
+  let warning;
+  for (let trial = 0; trial < 600; trial++) {
+    const next = advanceShift({ ...state, seed: Math.imul(trial, 2654435761) >>> 0 });
+    const index = ['crown-hill-0', 'crown-hill-1', 'crown-hill-2'].indexOf(next.office.pressuredSource);
+    assert.ok(index >= 0);
+    counts[index]++;
+    assert.equal(next.standing.witnessReport.district, 'crown-hill');
+    warning ??= next.standing.findings[0].detail;
+    assert.equal(next.standing.findings[0].detail, warning);
+  }
+  assert.ok(counts[0] > counts[1] && counts[1] > counts[2]);
+  assert.ok(counts[0] < 300 && counts[2] > 100);
+});
