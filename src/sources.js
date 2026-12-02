@@ -65,7 +65,7 @@ export function recruitSource(state, district) {
   const roll = shuffle(seed + next + 431);
   const id = 'recruit-' + next;
   const name = FIRST[next % FIRST.length] + ' ' + LAST[Math.floor(next / FIRST.length) % LAST.length];
-  const p = person(id, district, name, roll % 3 - 1, shuffle(roll) % 12 === 0, state.shift + INTRO_SHIFTS);
+  const p = person(id, district, name, roll % 3 - 1, shuffle(roll) % 12 === 0, state.shift + INTRO_SHIFTS * (state.campaign?.influenced[district] ? 2 : 1));
   return { ...state, budget: state.budget - RECRUIT_COST, directory: { seed, next: next + 1, people: { ...people, [id]: p } } };
 }
 
