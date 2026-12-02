@@ -46,9 +46,8 @@ test('an origin lookup costs one field interview, persists after reload, and can
 });
 
 test('advance-covered contacts share one audit across a queued review and a committed parent', () => {
-  const { s, f, o } = sample((o, f, s) => o.contact && f.notice && o.registerMissing
-    && s.assessments.length < 4 && !s.assessments.some(a => a.districtId === 'north-ward')
-    && f.watch && (s.reopenAt['north-ward'] ?? 0) <= s.shift + 1);
+  const { s, f, o } = sample((o, f, s) => o.contact && o.registerMissing
+    && advanceShift(respond(s, f.id, 'dismiss')).assessments.some(a => a.review && noticeKey(a) === o.id));
   const checked = investigate(s, f.id, 'contact');
   assert.equal(checked.budget, s.budget - 4);
   assert.equal(checked.assessments.find(a => a.id === f.id).confidence, f.confidence);
@@ -68,6 +67,9 @@ test('a justified or mistaken accusation settles once at the verdict; unchecked 
     s.trust = 55;
     let quiet = investigate(s, f.id, 'contact');
     let accused = investigate(quiet, f.id, 'challenge');
+    // Isolate the verdict's trust effect from the effect of holding a copy.
+    quiet.leads = structuredClone(accused.leads);
+    quiet.origins[o.id].hops = structuredClone(accused.origins[o.id].hops);
     while (accused.shift < f.deadline) {
       assert.equal(accused.trust, quiet.trust);
       assert.ok(!accused.report.events.some(e => e.caseId === f.id && e.title.endsWith('notice')));
@@ -157,4 +159,22 @@ test('genuine-notice estimates agree across routes, register findings and older 
     }
   }
   assert.deepEqual(estimates, Array(4).fill(f.confidence));
+});
+
+test('a challenge holds queued copies for either register verdict, including after a reload', () => {
+  for (const planted of [false, true]) {
+    const { s, f, o } = sample(o => o.contact && o.registerMissing && o.planted === planted);
+    let state = investigate(investigate(s, f.id, 'contact'), f.id, 'challenge');
+    state = migrateTimeSettings(JSON.parse(JSON.stringify(state)));
+    while (state.shift < o.deadline) {
+      assert.ok(state.leads.find(l => l.notice.rootId === o.id)?.notice.held);
+      assert.ok(!state.assessments.some(a => a.review && noticeKey(a) === o.id));
+      assert.ok(!state.routeArchive?.some(r => r.issued === f.opened && r.type === f.type));
+      state = advanceShift(state);
+    }
+    const verdict = state.routeArchive.find(r => r.issued === f.opened && r.type === f.type);
+    assert.equal(verdict.hops.length, 1);
+    assert.equal(verdict.hops[0].held, true);
+    assert.equal(verdict.exposed, planted);
+  }
 });

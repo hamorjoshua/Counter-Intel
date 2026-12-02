@@ -3,7 +3,7 @@ import { CONTACTS } from './incidents.js';
 // The register is shared by all copies. A missing entry is evidence, never a verdict.
 export const REGISTER_ACCURACY = .90;
 export const CONTACT_LOOKUP = 4;
-export const noticeKey = file => file.notice?.id ?? `notice-${file.id}`;
+export const noticeKey = file => file.notice?.rootId ?? file.notice?.id ?? `notice-${file.id}`;
 
 // Conditional on authentic issuance. Register evidence belongs to the forgery decision.
 export function eventConfidence(file) {
@@ -29,7 +29,16 @@ export function investigate(previous, fileId, action) {
   if (!file || !['team', 'contact', 'challenge'].includes(action) || !provenanceOptions(previous, file)[action]) return previous;
   const state = structuredClone(previous);
   const origin = state.origins[noticeKey(file)];
-  if (action === 'challenge') origin.challenged = true;
+  if (action === 'challenge') {
+    origin.challenged = true;
+    // Hold unopened copies for either verdict. The hold itself discloses nothing.
+    for (const { notice } of state.leads) {
+      if ((notice.rootId ?? notice.id) !== origin.id) continue;
+      notice.held = true;
+      const hop = origin.hops?.find(h => h.id === notice.id);
+      if (hop) hop.held = true;
+    }
+  }
   else if (action === 'team') origin.request = true;
   else {
     state.budget -= CONTACT_LOOKUP;

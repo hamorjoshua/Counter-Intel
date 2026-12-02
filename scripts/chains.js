@@ -22,13 +22,14 @@ for (let seed = 1; seed <= 128; seed++) {
       if (seed === 1 && !firstSeen.has(key)) firstSeen.set(key, state.shift);
       if ((a.notice?.shift ?? a.opened) === 1) continue;
       if (state.origins?.[noticeKey(a)]?.planted) continue; // The displayed estimate assumes a genuine notice.
-      record(key + ' opening', a.confidence, a.truth);
+      const position = !a.review ? 1 : state.origins?.[noticeKey(a)]?.hops?.[1]?.id === a.notice.id ? 3 : 2;
+      record(key + ' / case ' + position + ' opening', a.confidence, a.truth);
       if (a.deadline <= state.shift + 1) continue;
       // Replay one independent interview on the same file, without changing the campaign.
       const staffed = { ...state, assignments: { ...state.assignments, [a.districtId]: 1 } };
       const file = advanceShift(staffed).assessments.find(f => f.id === a.id);
       const supports = file.sourceRatios['field-0'] > 1;
-      record(key + (supports ? ' supporting' : ' contrary'), file.confidence, file.truth);
+      record(key + ' / case ' + position + (supports ? ' supporting' : ' contrary'), file.confidence, file.truth);
     }
     for (const lead of state.leads.filter(l => l.notice.shift === state.shift)) {
       const key = lead.notice.review;

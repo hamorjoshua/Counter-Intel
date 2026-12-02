@@ -1,3 +1,4 @@
+import { BRANCHES, FORWARDS, PAPERWORK_SHIFTS, dispatchDesks, dispatchOdds } from './routing.js';
 import { startDirectory, interviewSlots, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
 import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
 import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
@@ -116,24 +117,39 @@ export function routeLabel(notice) {
 function openAssessment(state, districtId, truth, deadline, type, lead, origin) {
   const review = lead?.notice.review;
   const incident = review ? REVIEWS[review] : FORECASTS[type];
-  origin ??= lead && state.origins?.[lead.notice.id];
-  const honestRate = review ? FORECASTS[lead.notice.type].rate * incident.chance : incident.rate;
+  origin ??= lead && state.origins?.[lead.notice.rootId ?? lead.notice.id];
+  const honestRate = review ? (lead.notice.parentRate ?? FORECASTS[type].rate) * incident.chance : incident.rate;
   const assessment = {
     id: lead ? `review-${lead.notice.id}` : `${districtId}-${state.shift}`, districtId, type, review,
     title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: honestRate * 100,
     sourceRatios: {}, evidence: [], truth,
   };
   assessment.interviewOrder = interviewOrder(state, assessment);
-  if (incident.link) {
-    const target = REVIEWS[incident.link];
-    const contactId = CONTACT_CHECKS[incident.link]?.id;
+  const pair = review ? FORWARDS[review] : BRANCHES[type];
+  // Introductory and legacy notices retain the route on which they were issued.
+  const desks = pair && dispatchDesks(state, pair);
+  const maySend = !lead || (origin?.hops && origin.hops.length === 1 && !origin.challenged
+    && deadline >= state.shift + 3 && desks?.some(desk => desk.freeAt <= deadline - 2) && draw(state) < .30);
+  if (maySend && (origin || incident.link)) {
+    const firstOdds = dispatchOdds(desks);
+    const key = origin ? pair[Number(draw(state) >= firstOdds)] : incident.link;
+    const target = REVIEWS[key];
+    const contactId = CONTACT_CHECKS[key]?.id;
+    const covered = !!contactId && state.shift <= coverageThrough(state, contactId);
     const notice = { id: `notice-${assessment.id}`, caseId: assessment.id, shift: state.shift, deadline,
-      from: districtId, type, review: incident.link };
+      from: districtId, type, review: key, rootId: origin?.id, parentRate: honestRate };
+    if (origin) {
+      notice.desks = desks;
+      notice.firstOdds = firstOdds;
+      notice.pair = pair;
+      origin.hops.push(notice);
+      if (covered) origin.contact ??= contactId;
+    }
     assessment.notice = notice;
     const follows = draw(state) < target.chance;
-    const covered = !!contactId && state.shift <= coverageThrough(state, contactId);
     traceStep(origin, target.district, 'copy received', state.shift);
-    state.leads.push({ notice, truth: truth && follows, covered, replacementUsed: incident.link === 'rides' && truth && !follows, noiseSeed: state.seed });
+    state.leads.push({ notice, truth: truth && follows, covered,
+      replacementUsed: type === 'breakwater' && !review && key === 'rides' && truth && !follows, noiseSeed: state.seed });
   }
   if (state.shift > 1) assessment.noiseId = `${assessment.id}-${lead?.noiseSeed ?? state.seed}`;
   if (!lead && type === 'breakwater') {
@@ -151,8 +167,8 @@ function openAssessment(state, districtId, truth, deadline, type, lead, origin) 
   }
   state.assessments.push(assessment);
   const notice = assessment.notice;
-  evidence(state, assessment, notice?.id ?? `notice-${assessment.id}`, notice ? districtName(notice.from) + ' notice' : 'Circulating notice',
-    lead ? `Forwarded from ${districtName(notice.from)}: ${FORECASTS[notice.type].claim} This is the originating notice.` : incident.claim);
+  evidence(state, assessment, noticeKey(assessment), notice ? districtName(notice.from) + ' notice' : 'Circulating notice',
+    lead ? `Forwarded from ${districtName(notice.from)}: ${FORECASTS[notice.type].claim} This copy carries the original claim.` : incident.claim);
   evidence(state, assessment, 'desk', 'District schedule', incident.background);
   const check = CONTACT_CHECKS[review ?? type];
   if (check && (lead ? lead.covered : state.shift <= coverageThrough(state, check.id))) {
@@ -200,7 +216,7 @@ function takeFieldReports(state) {
 
     if (state.shift - assessment.opened > 1) {
       traceStep(state.origins?.[noticeKey(assessment)], districtId, 'quoted in press digest', state.shift);
-      evidence(state, assessment, assessment.notice?.id ?? assessment.bulletinFamily ?? `notice-${assessment.id}`, 'Local press digest',
+      evidence(state, assessment, assessment.notice?.rootId ?? assessment.notice?.id ?? assessment.bulletinFamily ?? `notice-${assessment.id}`, 'Local press digest',
         'The morning digest quotes the same notice already on file. It brings no independent confirmation.');
     }
 
@@ -264,7 +280,7 @@ function resolution(state, assessment, choice) {
   const initialTrust = state.trust;
   state.budget = Math.max(0, state.budget + funding);
   state.trust = clamp(state.trust + trust, 0, 100);
-  state.reopenAt[districtId] = state.shift + 3;
+  state.reopenAt[districtId] = state.shift + PAPERWORK_SHIFTS;
   const funds = funding > 0 ? ` +${funding} budget.` : funding < 0 ? ` Recovery cost ${Math.abs(funding)} budget.` : '';
   const influence = state.trust !== initialTrust ? ` Trust ${state.trust > initialTrust ? '+' : '−'}${Math.abs(state.trust - initialTrust)}.` : '';
   const finding = assessment.replacementUsed ? 'Patients reached the clinic on a replacement ride.'
@@ -302,6 +318,7 @@ export function reliefClerkBlock(state, noticeId) {
   const lead = state.leads.find(l => l.notice.id === noticeId);
   if (!lead || lead.notice.deadline <= state.shift) return 'The review window has closed.';
   const district = REVIEWS[lead.notice.review].district;
+  if (lead.notice.held) return 'Copy held until the register verdict.';
   if (lead.notice.deadline === state.shift + 1) return 'Too late to hire: the next interviews arrive at the verdict.';
   if (lead.notice.shift >= state.shift) return 'The receiving desk checks for space next shift.';
   if (state.assessments.some(a => a.districtId === district)) return `Respond to the open ${districtName(district)} case to release its investigator.`;
@@ -342,12 +359,13 @@ function findNewCase(state) {
   for (const lead of [...state.leads]) {
     if (state.assessments.length >= 4) break;
     const district = REVIEWS[lead.notice.review].district;
-    if (lead.notice.shift >= state.shift || !available.includes(district)) continue;
+    if (lead.notice.deadline < state.shift + 2 || lead.notice.held || lead.notice.shift >= state.shift || !available.includes(district)) continue;
     openWaitingLead(state, state.leads.indexOf(lead));
     available.splice(available.indexOf(district), 1);
     opened = true;
   }
-  if (opened || !available.length || state.assessments.length >= 4) return;
+  // Leave one investigation slot for incoming reviews.
+  if (opened || !available.length || state.assessments.length >= 3) return;
   if (state.shift % 2 !== 0 && state.assessments.length >= 2) return;
   const district = available[Math.floor(draw(state) * available.length)];
   const types = DISTRICT_TYPES[district];
@@ -356,6 +374,9 @@ function findNewCase(state) {
 }
 
 function openForecast(state, district, type) {
+  const deadline = state.shift + (draw(state) < .45 ? 5 : 6);
+  // Defer routine intake when neither possible recipient has an interview window.
+  if (dispatchDesks(state, BRANCHES[type]).every(desk => desk.freeAt > deadline - 2)) return;
   const office = state.office ??= { favorsRelay: draw(state) < .5, period: 0 };
   const relay = draw(state) < .5;
   const route = relay ? 'relay' : 'direct';
@@ -367,12 +388,11 @@ function openForecast(state, district, type) {
   const forecastHolds = draw(state) < FORECASTS[type].rate;
   const truth = !planted && forecastHolds;
   const accurate = draw(state) < REGISTER_ACCURACY;
-  const deadline = state.shift + (draw(state) < 0.45 ? 3 : 4) + (FORECASTS[type].link ? 2 : 0);
   const caseId = `${district}-${state.shift}`;
   const id = `notice-${caseId}`;
-  const contacts = [CONTACT_CHECKS[type], CONTACT_CHECKS[FORECASTS[type].link]];
-  const contact = contacts.find(c => c && state.shift <= coverageThrough(state, c.id))?.id;
-  const origin = { id, caseId, from: district, type, deadline, relay, planted, contact,
+  const localContact = CONTACT_CHECKS[type]?.id;
+  const contact = localContact && state.shift <= coverageThrough(state, localContact) ? localContact : undefined;
+  const origin = { id, caseId, from: district, type, deadline, relay, planted, contact, hops: [],
     registerMissing: accurate ? planted : !planted, trail: [] };
   (state.origins ??= {})[id] = origin;
   traceStep(origin, district, relay ? 'first seen at relay desk' : 'first seen at district desk', state.shift);
@@ -386,7 +406,7 @@ function settleOrigins(state) {
     const office = state.office;
     const records = state.routeArchive ??= [];
     records.unshift({ relay: origin.relay, planted: origin.planted, shift: state.shift, issued: origin.trail[0].shift,
-      district: origin.from, type: origin.type, challenged: !!origin.challenged, exposed: !!exposed });
+      district: origin.from, type: origin.type, hops: origin.hops, challenged: !!origin.challenged, exposed: !!exposed });
     if (records.length > 24) records.pop();
     if (exposed) {
       // Intake follows the verdict in this shift, so this is the first guarded intake.
@@ -540,7 +560,8 @@ export function migrateTimeSettings(saved) {
   function upgradeCase(a) {
     const assessment = migrateEvidence(a);
     if (assessment.type) {
-      const rate = FORECASTS[assessment.type].rate * (assessment.review ? REVIEWS[assessment.review].chance : 1);
+      const baseRate = FORECASTS[assessment.type].rate;
+      const rate = assessment.review ? (assessment.notice?.parentRate ?? baseRate) * REVIEWS[assessment.review].chance : baseRate;
       const updated = { ...assessment, prior: 100 * rate };
       updated.confidence = eventConfidence(updated);
       return updated;
