@@ -1,9 +1,10 @@
 // The desk sees only settled counts. Hidden flags are read after the decision to score the policy.
 import { advanceShift, newGame } from '../src/sim.js';
-import { cutSource, recruitSource } from '../src/sources.js';
+import { cutSource, recruitSource, requestInterview, interviewSlots } from '../src/sources.js';
 
 const counts = { campaigns: 0, cuts: 0, compromised: 0, honest: 0 };
 let example;
+const comparisons = { files: 0, defaultRight: 0, selectedRight: 0 };
 for (let seed = 1; seed <= 24; seed++) {
   let state = newGame(seed);
   state.seed = Math.imul(seed, 2654435761) >>> 0;
@@ -18,7 +19,36 @@ for (let seed = 1; seed <= 24; seed++) {
       state.assignments[f.districtId] = teams;
       free -= teams;
     }
+    // Compare first interviews on identical actionable files. Rank by settled
+    // history alone. Score the two reports only once both simulations have run.
+    let requested = state;
+    const changed = [];
+    for (const file of state.assessments.filter(f => f.opened === state.shift && f.deadline > state.shift + 1)) {
+      if (!state.assignments[file.districtId]) continue;
+      const slots = interviewSlots(state, file, state.shift + 1);
+      function recordScore({ person }) {
+        const counts = Object.values(person.totals);
+        const right = counts.reduce((sum, c) => sum + c.right, 0);
+        const seen = counts.reduce((sum, c) => sum + c.seen, 0);
+        return (right + 3) / (seen + 4);
+      }
+      const best = [...slots].sort((a, b) => recordScore(b) - recordScore(a))[0];
+      if (!best || best === slots[0]) continue;
+      requested = requestInterview(requested, file.id, best.person.id);
+      changed.push(file.id);
+    }
+    const alternative = changed.length ? advanceShift(requested) : undefined;
     state = advanceShift(state);
+    for (const id of changed) {
+      function firstCorrect(run) {
+        const file = run.assessments.find(f => f.id === id);
+        const first = file.evidence.find(e => e.personId && e.shift === run.shift);
+        return (first.ratio > 1) === file.truth;
+      }
+      comparisons.files++;
+      comparisons.defaultRight += Number(firstCorrect(state));
+      comparisons.selectedRight += Number(firstCorrect(alternative));
+    }
     if (acted) continue;
     for (const p of Object.values(state.directory.people)) {
       const totals = Object.values(p.totals);
@@ -38,3 +68,5 @@ for (let seed = 1; seed <= 24; seed++) {
 }
 console.table(counts);
 console.log('First decision', example);
+
+console.table(comparisons);

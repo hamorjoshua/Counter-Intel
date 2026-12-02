@@ -1,4 +1,4 @@
-import { startDirectory, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
+import { startDirectory, interviewSlots, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
 import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
 import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 
@@ -205,8 +205,8 @@ function takeFieldReports(state) {
     }
 
     assessment.interviewOrder ??= interviewOrder(state, assessment);
-    const slots = assessment.interviewOrder.map((id, index) => ({ person: state.directory.people[id], index }))
-      .filter(slot => !slot.person.retired);
+    const slots = interviewSlots(state, assessment, state.shift);
+    delete assessment.nextSource;
     const interviews = Math.max(0, teams - Number(busy.has(districtId)));
     for (const { person, index } of slots.slice(0, interviews)) {
       const prepared = briefAvailable;

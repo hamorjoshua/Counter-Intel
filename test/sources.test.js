@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, advanceShift, migrateTimeSettings, respond } from '../src/sim.js';
-import { roster, cutSource, recruitSource, interviewAccuracy, interviewOrder, RECRUIT_COST, INTRO_SHIFTS } from '../src/sources.js';
+import { requestInterview, interviewSlots, roster, cutSource, recruitSource, interviewAccuracy, interviewOrder, RECRUIT_COST, INTRO_SHIFTS } from '../src/sources.js';
 
 test('every district starts with three fallible sources and the field estimate uses their typical accuracy', () => {
   const s = newGame(7);
@@ -9,7 +9,7 @@ test('every district starts with three fallible sources and the field estimate u
     const people = roster(s, district);
     assert.equal(people.length, 3);
     const rates = people.map(p => interviewAccuracy(p, .75));
-    assert.equal(new Set(rates).size, 3);
+
     assert.ok(rates.every(n => n > .5 && n < 1));
   }
   s.assignments.breakwater = 3;
@@ -96,4 +96,49 @@ test('a compromised interview can endorse a plant but has ordinary event odds on
     }
   }
   assert.ok(changed > 0 && changed < 32);
+});
+
+test('choose a second opinion for one shift while preserving the first person’s evidence', () => {
+  const start = newGame(0);
+  start.assignments.halcyon = 1;
+  const s = advanceShift(start);
+  const file = s.assessments.find(f => f.type === 'halcyon');
+  const [first, second] = file.interviewOrder;
+  assert.ok(file.interviews[first]);
+  const requested = requestInterview(s, file.id, second);
+  const next = advanceShift(migrateTimeSettings(JSON.parse(JSON.stringify(requested))));
+  const result = next.assessments.find(f => f.id === file.id);
+  assert.deepEqual(Object.keys(result.interviews), [first, second]);
+  assert.equal(result.nextSource, undefined);
+  assert.equal(result.interviews[first].length, 1);
+  const busy = { ...s, origins: { notice: { from: 'halcyon', request: true } } };
+  assert.equal(requestInterview(busy, file.id, second), busy);
+  const late = { ...s, shift: file.deadline - 1 };
+  assert.equal(requestInterview(late, file.id, second), late);
+});
+
+test('campaigns can have different compromise counts and uneven district rosters', () => {
+  const counts = new Set();
+  const strongCounts = new Set();
+  for (let seed = 0; seed < 40; seed++) {
+    const state = newGame(seed);
+    counts.add(Object.values(state.directory.people).filter(p => p.compromised).length);
+    for (const d of Object.keys(state.assignments)) strongCounts.add(roster(state, d).filter(p => p.skill > 0).length);
+  }
+  assert.deepEqual([...counts].sort(), [1, 2, 3]);
+  assert.deepEqual([...strongCounts].sort(), [0, 1, 2, 3]);
+});
+
+test('an introduced recruit misses alternate interview shifts until their fourth settled case', () => {
+  const start = newGame(0);
+  const state = recruitSource(cutSource(start, roster(start, 'breakwater')[0].id), 'breakwater');
+  const recruit = state.directory.people['recruit-0'];
+  const file = { districtId: 'breakwater', interviewOrder: [recruit.id] };
+  const eligible = shift => interviewSlots(state, file, shift).length;
+  assert.equal(eligible(recruit.ready), 1);
+  recruit.totals.breakwater = { seen: 3 };
+  assert.equal(eligible(recruit.ready + 1), 0);
+  assert.equal(eligible(recruit.ready + 2), 1);
+  recruit.totals.breakwater.seen++;
+  assert.equal(eligible(recruit.ready + 1), 1);
 });

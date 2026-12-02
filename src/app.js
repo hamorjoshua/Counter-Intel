@@ -1,4 +1,4 @@
-import { roster, cutSource, recruitSource, RECRUIT_COST, INTRO_SHIFTS } from './sources.js';
+import { trainingRemaining, interviewCapacity, interviewSlots, requestInterview, roster, cutSource, recruitSource, RECRUIT_COST, INTRO_SHIFTS } from './sources.js';
 import { CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
@@ -190,11 +190,12 @@ function sourceArchive() {
   const endorsed = types.reduce((sum, [, c]) => sum + c.endorsed, 0);
   return `${filter}<h3>${escape(person.name)} · ${districtById[person.district].name}</h3>
     <p>${person.retired ? 'Cut on Shift ' + count(person.retired) : person.ready > state.shift ? 'Available on Shift ' + count(person.ready) : 'Available for interviews'}.</p>
+    ${trainingRemaining(person) && !person.retired ? `<p>Learning district rounds · ${trainingRemaining(person)} more settled files until available every shift. Interview shifts start at ${person.ready} and repeat every two shifts.</p>` : ''}
     ${types.length ? `<ul>${types.map(([key, c]) => `<li>${escape((REVIEWS[key] ?? FORECASTS[key]).title)} · right on ${c.right} of ${c.seen}</li>`).join('')}</ul>
       <p>Supported the claim on ${endorsed} of ${planted} cases traced to planted notices. Counts use the last interview on each settled file.</p>` : '<p>No settled interviews yet.</p>'}
     ${!person.retired && ready.includes(person) && ready.length > 1 ? button('cut-source', '', 'Cut ' + escape(person.name), 'text-button', `data-value="${person.id}"`) : ''}
     ${active.length < 3 ? button('recruit-source', '', `Recruit in ${districtById[person.district].name} · ${RECRUIT_COST} budget`, 'primary-button', `data-value="${person.district}" ${state.budget < RECRUIT_COST ? 'disabled' : ''}`) : ''}
-    <p>Cutting ends future interviews immediately. A replacement needs ${RECRUIT_COST} budget and ${INTRO_SHIFTS} live shifts to join new files. Each district keeps one available source.</p>
+    <p>Cutting ends future interviews immediately. Recruits report on alternate shifts until they have interviewed on four settled files. A replacement needs ${RECRUIT_COST} budget and ${INTRO_SHIFTS} live shifts to join new files. Each district keeps one available source.</p>
     ${person.cases.length ? `<h3>Recent settled interviews</h3><ol>${person.cases.map(c => `<li><strong>${escape(c.title)}</strong> · opened Shift ${c.opened}. ${c.calls.map(call => `Shift ${call.shift}: ${call.supports ? 'supported' : 'disputed'}`).join(', ')}. Shift ${c.closed}: ${c.truth ? 'event confirmed' : 'event cleared'}, ${c.planted ? 'planted' : 'genuine'} notice.</li>`).join('')}</ol>` : ''}`;
 }
 
@@ -372,7 +373,7 @@ function assessmentPanel(assessment) {
       ${provenancePanel(assessment)}
       ${caseEvidence(assessment)}
       ${options.length ? `
-      ${assessment.deadline > state.shift + 1 ? verificationRow(district) : '<p>The next field reports arrive at the verdict. Decide using the evidence on file.</p>'}
+      ${assessment.deadline > state.shift + 1 ? verificationRow(district) + interviewPicker(assessment) : '<p>The next field reports arrive at the verdict. Decide using the evidence on file.</p>'}
       <section class="response-block"><div class="subheading"><h3>Response</h3></div>
         <p class="response-note">Leave the assessment open to gather evidence until Shift ${assessment.deadline}. If reports make a strong case, local desks can arrange a limited backup.</p>
         <div class="response-list">${options.map((option, index) => {
@@ -388,6 +389,19 @@ function assessmentPanel(assessment) {
     </div>` : `<div class="assessment-empty"><span class="heading-icon">${icon('check')}</span><h3>No decisions pending</h3><p>District reports will appear as the network runs.</p>
       ${button('advance', '', `Advance one shift ${icon('arrow-right')}`, 'text-button')}</div>`}
   </section>`;
+}
+
+function interviewPicker(file) {
+  const slots = interviewSlots(state, file, state.shift + 1);
+  const capacity = interviewCapacity(state, file.districtId);
+  if (!capacity) return '';
+  return `<section class="notice-trail"><h3>Next shift’s interviews</h3>
+    <p>${capacity < slots.length ? 'Choose whom the first team asks. Each additional team interviews a different source.' : 'Assigned teams can reach every available source.'}</p>
+    ${slots.map(({ person }, i) => `<div><strong>${escape(person.name)}</strong> · ${sourceRecord(person, file.review ?? file.type)}
+      ${button('source', 'Read record for ' + person.name, 'Record', 'text-button', `data-value="${person.id}"`)}
+      ${i < capacity ? '<small>Scheduled</small>' : ''}
+      ${capacity < slots.length && i !== 0 ? button('ask-source', '', 'Ask first', 'text-button', `data-value="${file.id}" data-option="${person.id}"`) : ''}</div>`).join('')}
+    ${slots.length ? '' : '<p>No source on this file is available next shift.</p>'}</section>`;
 }
 
 function verificationRow(district) {
@@ -624,6 +638,7 @@ app.addEventListener('click', (event) => {
       selectedSource = value;
       view('archive');
       break;
+    case 'ask-source': state = requestInterview(state, value, option); break;
     case 'cut-source': state = cutSource(state, value); break;
     case 'recruit-source': {
       const next = recruitSource(state, value);

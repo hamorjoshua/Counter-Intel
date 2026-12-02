@@ -14,11 +14,11 @@ An authentic notice can describe a real disruption. A planted notice and its lin
 
 ## Learning a source’s record
 
-Each district starts with three people available for field interviews. A file lists a name and the number of settled cases of that kind the person called correctly. Select the record to see what they said on each shift and what happened at the verdict. The archive keeps the latest 40 files per person and lifetime counts by incident. Revising a statement changes that person’s evidence on the file. Their final statement counts once at settlement.
+Each district starts with three people available for field interviews. Their skills vary independently, and the Circular Office has a different foothold in each campaign. On an open assessment, use **Ask first** to direct the next available interviewer to a specific person. Other teams keep interviewing different sources. The request lasts one shift, so a single team can return to someone or seek a second opinion before the deadline. A file lists a name and the number of settled cases of that kind the person called correctly. Select the record to see what they said on each shift and what happened at the verdict. The archive keeps the latest 40 files per person and lifetime counts by incident. Revising a statement changes that person’s evidence on the file. Their final statement counts once at settlement.
 
 Some people confirm planted claims unusually often. Their record includes how many planted claims they supported, alongside their calls on ordinary service events. The displayed chance assumes a genuine notice and weights every interview of its kind equally. You decide how much weight to give the person speaking.
 
-From a source’s archive page you can cut them immediately. Their testimony stays on existing files. Recruiting into the vacancy costs 32 budget and takes six live shifts. Until the introduction is complete there are fewer people to interview. A district always retains one available source. Play through a record-based staffing decision with `node scripts/source-records.js`.
+From a source’s archive page you can cut them immediately. Their testimony stays on existing files. Recruiting into the vacancy costs 32 budget and takes six live shifts. After the introduction, recruits make district rounds on alternate shifts until they have interviewed on four settled files. Cutting an established source can leave a short-deadline case without that interview. A district always retains one available source. Play through a record-based staffing decision with `node scripts/source-records.js`.
 
 ## Following a notice
 

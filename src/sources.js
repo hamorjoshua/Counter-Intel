@@ -27,14 +27,17 @@ function person(id, district, name, skill, compromised, ready) {
 export function startDirectory(seed) {
   const people = {};
   const districts = Object.keys(NAMES);
-  const first = shuffle(seed) % districts.length;
-  const second = (first + 1 + shuffle(seed + 1) % (districts.length - 1)) % districts.length;
+  const rosterSeed = shuffle(seed);
+  const ranked = Array.from({ length: 18 }, (_, i) => i)
+    .sort((a, b) => shuffle(rosterSeed + 311 + a) - shuffle(rosterSeed + 311 + b));
+  const compromisedCount = 1 + shuffle(rosterSeed + 939) % 3;
+  const compromisedSlots = new Set(ranked.slice(0, compromisedCount));
   for (const [d, district] of districts.entries()) {
-    const offset = shuffle(seed + 19 * d) % 3;
     NAMES[district].forEach((name, i) => {
+      const slot = d * 3 + i;
       const id = district + '-' + i;
-      const skill = (i + offset) % 3 - 1;
-      const compromised = (d === first || d === second) && i === shuffle(seed + 101 + d) % 3;
+      const skill = shuffle(rosterSeed + 23 + slot) % 3 - 1;
+      const compromised = compromisedSlots.has(slot);
       people[id] = person(id, district, name, skill, compromised, 1);
     });
   }
@@ -65,6 +68,32 @@ export function interviewOrder(state, file) {
   const ready = roster(state, file.districtId).filter(p => p.ready <= state.shift);
   const start = (file.opened - 1) % ready.length;
   return ready.slice(start).concat(ready.slice(0, start)).map(p => p.id);
+}
+
+export function trainingRemaining(person) {
+  if (!person.id.startsWith('recruit-')) return 0;
+  const settled = Object.values(person.totals).reduce((sum, c) => sum + c.seen, 0);
+  return Math.max(0, 4 - settled);
+}
+
+export function interviewSlots(state, file, shift) {
+  const order = file.interviewOrder ?? interviewOrder(state, file);
+  return order.map((id, index) => ({ person: state.directory.people[id], index }))
+    .filter(({ person }) => !person.retired && person.ready <= shift &&
+      (!trainingRemaining(person) || (shift - person.ready) % 2 === 0))
+    .sort((a, b) => Number(b.person.id === file.nextSource) - Number(a.person.id === file.nextSource));
+}
+
+export function interviewCapacity(state, district) {
+  const registerCheck = Object.values(state.origins ?? {}).some(o => o.from === district && o.request);
+  return Math.max(0, state.assignments[district] - Number(registerCheck));
+}
+
+export function requestInterview(state, caseId, personId) {
+  const file = state.assessments.find(f => f.id === caseId);
+  if (!file || file.deadline <= state.shift + 1 || !interviewCapacity(state, file.districtId)) return state;
+  if (!interviewSlots(state, file, state.shift + 1).some(slot => slot.person.id === personId)) return state;
+  return { ...state, assessments: state.assessments.map(f => f === file ? { ...f, nextSource: personId } : f) };
 }
 
 export function interviewAccuracy(source, typical) {
