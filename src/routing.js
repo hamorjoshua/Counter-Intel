@@ -2,6 +2,7 @@ import { REVIEWS } from './incidents.js';
 
 // Each pair lists the desks on the first and second dispatch rotations.
 export const BRANCHES = {
+  grid: ['lights', 'bread'], interchange: ['bread', 'post'], provisions: ['meals', 'bunks'],
   breakwater: ['rides', 'bus'], berth: ['post', 'bread'],
   'north-ward': ['bus', 'bunks'], laundry: ['bunks', 'bread'],
   halcyon: ['bus', 'meals'], recital: ['bus', 'rides'],
@@ -9,6 +10,10 @@ export const BRANCHES = {
   twinbridge: ['bread', 'rides'], towpath: ['post', 'rides'],
   easthaven: ['meals', 'post'], ice: ['meals', 'bunks'],
 };
+
+// When a recall displaces ward meals or hostel guests, desks check the
+// replacement bus service or the post round sharing its vehicles.
+export const RECALL_FORWARDS = { meals: ['bus', 'post'], bunks: ['bus', 'post'] };
 
 export const FORWARDS = {
   bread: ['meals', 'bunks'], bus: ['rides', 'post'], lights: ['bus', 'bunks'],

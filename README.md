@@ -4,13 +4,25 @@ Spyish is a mobile idle strategy game set in the fictional Meridian Isles. Repor
 
 ## Investigating a planted notice
 
-The Circular Office slips false service notices into ordinary circulation. Its couriers favor one delivery route at a time. In the archive, compare recent direct and relay notices, including genuine ones. The issue and verdict dates help distinguish a new courier pattern from old notices still working through the desks. Most notices on either route are genuine, and an honest forecast can still turn out wrong. The two introductory cases and files already open in an older save keep their original rules.
+The Circular Office slips false service notices into ordinary circulation. Its couriers favor one delivery route at a time. In the archive, compare recent direct and relay notices, including genuine ones. The issue and verdict dates help distinguish a new courier pattern from old notices still working through the desks. Unexposed plants let the Office circulate more notices, especially when public trust is high. The chance of a plant on any one route tops out at one in three. An honest forecast can still turn out wrong. The two introductory cases and files already open in an older save keep their original rules.
 
 Open **Notice trail** to see the issuing desk, where copies traveled, and which press digests quoted the original. At the issuing district, a team can spend its next interview checking the register. A contact booked for the notice before it appeared can make the same lookup immediately for 4 budget. Both desks share that one result. Late entries and copying errors make a register check misleading about one time in ten.
 
 A missing entry lets you file a forgery challenge. A successful challenge earns 6 trust, brings inspectors to that route for 12 live shifts and forces the Office to reassign its couriers. A wrongful accusation costs 8 trust. Both settle at the shared deadline. The ordinary service decision is separate: a false public advisory still costs trust. The archive identifies the plant at the verdict even when nobody challenged it.
 
 An authentic notice can describe a real disruption. A planted notice and its linked consequence are always false. The case percentage answers “How likely is this event if the notice is genuine?” It uses the incident’s rate and independent event reports. Judge authenticity from the trail, register and archived verdicts. A register lookup can justify a challenge while leaving the event estimate unchanged. Run `node scripts/plants.js` to compare these estimates and the results of a fixed relay-challenge rule versus reading the route archive.
+
+## Bureau standing
+
+The Civic Commission reviews the docket after 24 more files settle. Cases sharing a verdict are counted together. Open **Bureau standing** in the network or archive to see the filing rules, the next review and how many recently settled notices were plants. The archive keeps the latest eight findings with counts of missed disruptions, false alerts, wrongful accusations, cuts, successful interventions and exposures.
+
+Under supervision, publishing requires a supporting independent report. Quiet coordination remains available. An independent bureau can hire a relief clerk on the shift a copy is issued. The next finding can change either rule. A successful forgery challenge disrupts the Office’s ability to issue further plants as well as guarding the exposed route.
+
+Couriers also seek out witnesses the bureau has repeatedly interviewed. After an established, trusted bureau exposes a plant or coordinates several confirmed interventions in one docket, a district may report an approach. Couriers choose among regulars in districts with several eligible witnesses. Busier witnesses attract more attention, but the weight of additional interviews levels off. One approached witness can begin endorsing planted reports. A second interview or register check can challenge their account. Cutting the source ends future interviews, and exposing a plant on a route through the district breaks the courier contact. The standing panel dates the district report and the archive retains the finding.
+
+After four commission reviews and 16 confirmed interventions, reaching 75 trust earns a standing city charter. Referrals can start with a grid interruption at Crown Hill, an interchange closure at Twinbridge or a provisions recall at Easthaven. The commission can refer one major file per docket once the previous chain has closed, and consecutive referrals involve different services. The original file and its linked reviews draw on emergency funds. Commitment costs, rewards and losses are doubled. The receiving desk can forward the copy again when an interview window is available. All decisions settle on the original deadline. Dockets, referrals and Office activity advance only during live play.
+
+Run `node scripts/stakes.js` to compare unattended play, evidence-based responses, and responses with register checks over 16 seeded two-hour sessions, including an auditing bureau that moves teams onto open cases. Pass a session count and shift count to replay a longer sample. The script also reports opening estimates and outcomes for genuine city cases by chain position.
 
 ## Learning a source’s record
 

@@ -1,3 +1,4 @@
+import { startingStanding } from './standing.js';
 // Case files use a stable interview slot for each person so a second conversation
 // with them replaces their earlier evidence, even when other sources leave.
 const NAMES = {
@@ -51,7 +52,11 @@ export function roster(state, district) {
 export function cutSource(state, id) {
   const p = state.directory.people[id];
   if (!p || p.retired || p.ready > state.shift || roster(state, p.district).filter(s => s.ready <= state.shift).length <= 1) return state;
-  return { ...state, directory: { ...state.directory, people: { ...state.directory.people, [id]: { ...p, retired: state.shift } } } };
+  const standing = state.standing ?? startingStanding();
+  return { ...state,
+    standing: { ...standing, docket: { ...standing.docket, cuts: standing.docket.cuts + 1 } },
+    directory: { ...state.directory, people: { ...state.directory.people, [id]: { ...p, retired: state.shift } } },
+  };
 }
 
 export function recruitSource(state, district) {

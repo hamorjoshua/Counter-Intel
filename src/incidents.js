@@ -9,7 +9,20 @@ function review(district, chance, title, claim, background, supports, contradict
     method: 'Teams interview people who used the service. Witnesses can misremember which shift it was.' };
 }
 
+export const CITY_REFERRALS = { 'crown-hill': 'grid', twinbridge: 'interchange', easthaven: 'provisions' };
+const cityTypes = new Set(Object.values(CITY_REFERRALS));
+export const isCityCase = type => cityTypes.has(type);
+
 export const FORECASTS = {
+  interchange: forecast('Regional interchange closure', 'Will the Twinbridge interchange suspend through services across the region?', .43,
+    'Clinic riders and delivery vans use the transfer lanes.', 'The controller expects the interchange lanes to close.', 'The controller expects a relief lane to stay open.',
+    'The interchange suspended through services.', 'The interchange kept through services moving.', 'bread'),
+  provisions: forecast('City provisions recall', 'Will Easthaven recall the depot consignments supplying kitchens across the city?', .39,
+    'The inspected consignment supplies bakeries and ward kitchens.', 'Depot inspectors expect the city consignment to be recalled.', 'Depot inspectors expect the consignment to clear.',
+    'The depot recalled the city consignment.', 'The depot released the consignment to kitchens.', 'meals'),
+  grid: forecast('City grid interruption', 'Will the Crown Hill transfer test interrupt service across the city grid?', .48,
+    'Several districts draw from the same transfer station.', 'The operator reports reserve feeders unavailable.', 'The operator expects the reserve feeders to carry the transfer.',
+    'The transfer interrupted service across the grid.', 'Reserve feeders kept the city grid running.', 'lights'),
   breakwater: forecast('Breakwater ferry suspension', 'Will the harbor suspend the last ferry crossing?', .54,
     'The sailing timetable lists the regular departure.', 'The quay crew expects the last sailing to be withdrawn.', 'The quay crew expects the last sailing to board.',
     'The harbor authority suspended the late ferry.', 'The ferry ran at its advertised time.', 'rides'),
@@ -84,6 +97,8 @@ export const CONTACTS = {
 
 // The same contact reads advance paperwork for a forecast and service records for a review.
 export const CONTACT_CHECKS = {
+  provisions: { id: 'porter', accuracy: .78, method: 'The porter checks the depot release slips before inspectors finish the batch.',
+    yes: 'Kitchens have been asked to hold the consignment.', no: 'The release slips still authorize deliveries.' },
   'north-ward': { id: 'dispatcher', accuracy: .78, method: 'Drivers receive provisional destination slips before clinic rooms are confirmed.',
     yes: 'The destination slips send drivers to the annex.', no: 'The destination slips still name the surgery.' },
   easthaven: { id: 'porter', accuracy: .78, method: 'The porter checks the loading call sheet. A lorry can still make up time.',
