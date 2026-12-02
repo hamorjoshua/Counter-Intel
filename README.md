@@ -27,3 +27,5 @@ The opening assessment starts with conflicting reports about a possible service 
 Choose **1×**, **4×**, or **10×** to run live shifts, pause at any speed, or advance one shift at a time. A shift takes 18 seconds at 1×. Watch mode includes a 4× shortcut.
 
 **Away work** runs independently of the live clock, even when live shifts are paused. It prepares one **archive brief** per five minutes away, up to eight briefs in storage and eight hours per absence. Partial progress carries over. When you return, one available brief can strengthen a field report per live shift. Shifts, assessments, deadlines, and responses wait for you to return. New games start with Away work on. Previously paused saves start with it off.
+
+Run `npm run balance` to compare 200 shifts from the same opening. Two strategies ignore or dismiss every case. Two others issue a broad advisory at 85% confidence when affordable, and split four teams across the opening cases. One keeps that deployment for the full run. The other moves the teams as cases open and close. The report tracks trust, budget, cases, distinct incident titles and advisories.

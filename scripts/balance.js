@@ -1,0 +1,46 @@
+import { advanceShift, assignTeams, availableTeams, newGame, respond } from '../src/sim.js';
+
+function staffOpenCases(state) {
+  for (const [district, teams] of Object.entries(state.assignments)) {
+    for (let i = 0; i < teams; i++) state = assignTeams(state, district, -1);
+  }
+  const cases = [...state.assessments].sort((a, b) => a.deadline - b.deadline);
+  for (let i = 0; cases.length && availableTeams(state) > 0; i++) {
+    state = assignTeams(state, cases[i % cases.length].districtId, 1);
+  }
+  return state;
+}
+
+function simulate(strategy) {
+  let state = newGame(0);
+  const cases = new Set();
+  const incidents = new Set();
+  let advisories = 0;
+  const samples = [];
+  for (;;) {
+    for (const assessment of state.assessments) {
+      cases.add(assessment.id);
+      incidents.add(assessment.title);
+    }
+    if (state.shift === 1 || state.shift % 50 === 0) {
+      samples.push({ strategy, shift: state.shift, budget: state.budget, trust: state.trust,
+        cases: cases.size, incidents: incidents.size, advisories });
+    }
+    if (state.shift === 200) return samples;
+    if (strategy === 'Dismiss') {
+      for (const { id } of state.assessments) state = respond(state, id, 'dismiss');
+    }
+    if (strategy === 'Fixed desks' || strategy === 'Move desks') {
+      for (const { id, confidence } of state.assessments) {
+        if (confidence < 85) continue;
+        const next = respond(state, id, 'broad');
+        if (next !== state) advisories++;
+        state = next;
+      }
+      if (strategy === 'Move desks' || state.shift === 1) state = staffOpenCases(state);
+    }
+    state = advanceShift(state);
+  }
+}
+
+console.table(['Ignore', 'Dismiss', 'Fixed desks', 'Move desks'].flatMap(simulate));
