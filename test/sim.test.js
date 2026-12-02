@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
+  retainClinicContact, CONTACT_COST, CONTACT_SHIFTS, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
   assignTeams, availableTeams, responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
 } from '../src/sim.js';
 
@@ -201,4 +201,106 @@ test('terminal watch files one independent report before the ferry deadline with
   assert.equal(following.evidence.filter(({ family }) => family === 'terminal-watch').length, 1);
   assert.equal(following.confidence, observed.confidence);
   assert.equal(responseOptions(state, ferry.id).find(({ id }) => id === 'narrow').cost, 32);
+});
+
+test('each ferry circular queues one dated lead regardless of the ferry or patient outcome', () => {
+  let state = newGame(0);
+  const outcomes = new Set();
+  for (let i = 0; i < 400; i++) {
+    for (const ferry of state.assessments.filter(a => a.watch && a.opened === state.shift)) {
+      const leads = state.transportLeads.filter(l => l.notice.caseId === ferry.id);
+      assert.equal(leads.length, 1);
+      const [lead] = leads;
+      assert.equal(lead.notice.id, ferry.evidence[0].family);
+      assert.equal(lead.notice.shift, state.shift);
+      assert.equal(lead.missedRide || lead.replacementUsed, ferry.truth);
+      outcomes.add([ferry.truth, lead.missedRide].join('/'));
+    }
+    state = advanceShift(state);
+  }
+  assert.deepEqual(outcomes, new Set(['false/false', 'true/false', 'true/true']));
+});
+
+test('a waiting trip survives a busy district, pending response, cooldown and reload', () => {
+  let state = newGame(0);
+  const lead = state.transportLeads[0];
+  assert.equal(lead.replacementUsed, true);
+  // Model a save where North Ward already has a case when the notice arrives.
+  const existing = { ...state.assessments.find(a => a.districtId === 'halcyon'),
+    districtId: 'north-ward', id: 'north-ward-existing', deadline: 7 };
+  state.assessments.push(existing);
+  state = until(state, 4);
+  assert.equal(state.transportLeads[0].notice.id, lead.notice.id);
+  state = respond(state, existing.id, 'dismiss');
+  state = until(JSON.parse(JSON.stringify(state)), 9);
+  assert.equal(state.transportLeads[0].notice.id, lead.notice.id);
+  state = advanceShift(state);
+  const trip = state.assessments.find(a => a.transport);
+  assert.equal(trip.notice.id, lead.notice.id);
+  assert.equal(trip.deadline, state.shift + 4);
+  assert.equal(trip.confidence, trip.prior);
+  state.assignments['north-ward'] = 0;
+  const retained = retainClinicContact(state);
+  assert.equal(retained.budget, state.budget - CONTACT_COST);
+  assert.equal(retainClinicContact(retained), retained);
+  const poor = { ...state, budget: 0 };
+  assert.equal(retainClinicContact(poor), poor);
+  const filed = assessment(until(retained, 12), trip.id);
+  assert.equal(filed.evidence.filter(e => e.family === 'patient-dispatcher').length, 1);
+  assert.equal(Math.abs(filed.dispatcherReport.score), 18);
+  assert.equal(filed.evidence.find(e => e.source === 'Local press digest').family, lead.notice.id);
+  assert.equal(filed.confidence, filed.prior + filed.dispatcherReport.score);
+});
+
+test('the notice reaches a free clinic while the original ferry is still open', () => {
+  const opening = newGame(0);
+  const next = advanceShift(opening);
+  const ferry = assessment(next, firstCase);
+  const clinic = next.assessments.find(a => a.transport);
+  assert.ok(ferry && clinic);
+  assert.equal(clinic.notice.caseId, ferry.id);
+  assert.equal(clinic.opened, ferry.opened + 1);
+  assert.equal(clinic.evidence[0].family, ferry.evidence[0].family);
+  assert.equal(clinic.confidence, clinic.prior);
+});
+
+test('dispatcher coverage expires on live shifts and errors can favor either outcome', () => {
+  let state = newGame(0);
+  state.assignments['north-ward'] = 0;
+  const booking = retainClinicContact(state);
+  assert.equal(booking.contactThrough, state.shift + CONTACT_SHIFTS);
+  assert.equal(retainClinicContact(booking), booking);
+  state = until(booking, booking.contactThrough);
+  assert.equal(state.contactThrough, catchUp(state, state.savedAt + OFFLINE_LIMIT).state.contactThrough);
+  assert.equal(advanceShift(state).budget, advanceShift({...state, contactThrough: 0}).budget);
+  assert.equal(retainClinicContact(state).budget, state.budget - CONTACT_COST);
+
+  const results = new Set();
+  let sampled = 0;
+  for (let i = 0; i < 3000; i++) {
+    if (state.shift >= state.contactThrough) state = retainClinicContact(state);
+    state = advanceShift(state);
+    for (const a of state.assessments.filter(a => a.transport && a.opened + 1 === state.shift && a.dispatcherReport)) {
+      assert.equal(Math.abs(a.dispatcherReport.score), 18);
+      assert.equal(a.confidence, a.prior + a.dispatcherReport.score);
+      results.add([a.truth, a.dispatcherReport.score > 0].join('/'));
+      sampled++;
+    }
+    if (results.size === 4 && sampled >= 40) break;
+  }
+  assert.equal(results.size, 4);
+});
+
+test('an expired booking provides no new clinic reading until renewed', () => {
+  let s = newGame(0);
+  const expiry = s.shift + CONTACT_SHIFTS;
+  s = retainClinicContact(s);
+  s.reopenAt['north-ward'] = expiry + 1;
+  s = until(s, expiry + 2);
+  const trip = s.assessments.find(a => a.transport);
+  assert.ok(trip);
+  assert.equal(trip.dispatcherReport, undefined);
+  const renewed = retainClinicContact(s);
+  assert.equal(renewed.budget, s.budget - CONTACT_COST);
+  assert.ok(assessment(advanceShift(renewed), trip.id).dispatcherReport);
 });

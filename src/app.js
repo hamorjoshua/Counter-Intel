@@ -3,7 +3,7 @@ import '@fontsource-variable/space-grotesk';
 import './style.css';
 import { icon } from './icons.js';
 import {
-  ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
+  CONTACT_COST, CONTACT_SHIFTS, CONTACT_ACCURACY, retainClinicContact, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
   assignTeams, availableTeams, catchUp, migrateTimeSettings, newGame, recruitTeam,
   recruitmentCost, respond, responseOptions,
 } from './sim.js';
@@ -244,7 +244,7 @@ function caseEvidence(assessment) {
     <ul class="evidence-list">
       ${recent.map((evidence) => {
         const repeated = assessment.evidence.some((earlier) => earlier.family === evidence.family && earlier.shift < evidence.shift);
-        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.score > 0 ? 'Supports' : 'Contradicts';
+        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.score > 0 ? 'Supports' : evidence.score < 0 ? 'Contradicts' : 'Background only';
         return `<li>
           <span class="evidence-icon">${icon(repeated ? 'layers' : 'radio')}</span>
           <div><strong>${escape(evidence.source)}</strong><p>${escape(evidence.detail)}</p></div>
@@ -254,6 +254,20 @@ function caseEvidence(assessment) {
     </ul>
     ${!assessment.evidence.length ? '<p class="empty-state">The bureau is waiting for an initial report.</p>' : ''}
   </section>`;
+}
+
+function linkedEvidence(assessment) {
+  if (!assessment.notice) return '';
+  const { caseId, shift } = assessment.notice;
+  const related = assessment.transport ? state.assessments.find(a => a.id === caseId)
+    : state.assessments.find(a => a.transport && a.notice.caseId === caseId);
+  const outcome = assessment.transport && state.history.find(event => event.type === 'outcome' && event.caseId === caseId);
+  if (!related && !assessment.transport) return '';
+  const link = related ? button('case', '', assessment.transport ? 'Read the open ferry case' : 'Read the open clinic case',
+    'text-button', `data-value="${escape(related.id)}"`) : '';
+  return `<details><summary>Trace harbor circular · Shift ${count(shift)}</summary>
+    <p>The Breakwater harbor office reported a possible suspension of the late ferry. Forwarded copies add no evidence about the patients.</p>
+    ${outcome ? `<p>${escape(outcome.title)} · Shift ${count(outcome.shift)}</p>` : ''}${link}</details>`;
 }
 
 function assessmentPanel(assessment) {
@@ -270,6 +284,8 @@ function assessmentPanel(assessment) {
       <h3 class="assessment-title">${escape(assessment.title)}</h3>
       <p class="assessment-summary">${escape(assessment.summary)}</p>
       ${confidenceCard(assessment)}
+      ${linkedEvidence(assessment)}
+      ${assessment.dispatcherReport ? `<p><strong>Clinic ride ledger</strong> · ${escape(assessment.dispatcherReport.detail)}</p>` : ''}
       ${caseEvidence(assessment)}
       ${verificationRow(district)}
       <section class="response-block"><div class="subheading"><h3>Response</h3></div>
@@ -426,6 +442,8 @@ function teamsView() {
       <div class="teams-body">
         <dl class="teams-stats"><div><dt>Total teams</dt><dd>${count(state.teams)}</dd></div><div><dt>Assigned</dt><dd>${count(state.teams - free)}</dd></div><div><dt>Available</dt><dd>${count(free)}</dd></div></dl>
         <p>Districts report on their own. Assigned teams can corroborate those reports and change confidence before a deadline.</p>
+        <h3>North Ward clinic contact</h3><p>The dispatcher checks the provisional ride list once per open trip review. About ${Math.round(CONTACT_ACCURACY * 100)}% of readings are accurate. Coverage lasts ${CONTACT_SHIFTS} live shifts, including quiet ones.</p>
+        ${state.contactThrough > state.shift ? `<p>Dispatcher on duty through Shift ${count(state.contactThrough)}</p>` : button('contact', '', `Book ${CONTACT_SHIFTS} shifts · ${CONTACT_COST} budget`, 'primary-button', state.budget < CONTACT_COST ? 'disabled' : '')}
         ${cost === null ? '<p>All seven team positions are filled.</p>' : `<div class="recruit-team">
           ${button('recruit', '', `${icon('plus')} Recruit a team for ${count(cost)}`, 'primary-button', cost > state.budget ? 'disabled' : '')}
           ${cost > state.budget ? `<small>${count(cost - state.budget)} more budget needed</small>` : '<small>Your new team starts unassigned.</small>'}
@@ -468,6 +486,7 @@ function render() {
       </div>
       ${returnNotice()}
       ${awayWork()}
+      ${state.transportLeads?.length ? `<section class="panel" aria-label="Waiting leads"><div class="teams-body"><strong>Clinic transport lead waiting</strong><p>Breakwater harbor circular · Shift ${count(state.transportLeads[0].notice.shift)}. North Ward reviews the trip from the next shift, as soon as the clinic desk is available.${state.transportLeads.length > 1 ? ` ${count(state.transportLeads.length)} leads queued.` : ''}</p></div></section>` : ''}
       ${metrics()}
       ${page()}
     </main>`;
@@ -522,6 +541,7 @@ app.addEventListener('click', (event) => {
       state = next;
       break;
     }
+    case 'contact': state = retainClinicContact(state); break;
     case 'team': {
       const next = assignTeams(state, value, Number(delta));
       if (state !== next) message = `${plural(next.assignments[value] ?? 0, 'team')} assigned to ${districtById[value].name}.`;
