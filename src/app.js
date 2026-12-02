@@ -198,7 +198,7 @@ function uncertainty(value) {
   if (value >= 60) return ['Evidence leans in favor', 'warn'];
   if (value <= 25) return ['Claim unlikely', 'neutral'];
   if (value <= 40) return ['Evidence leans against', 'neutral'];
-  return ['Evidence is mixed', 'warn'];
+  return ['Claim uncertain', 'warn'];
 }
 
 function signalStyle(from, to) {
@@ -226,11 +226,18 @@ function remainingTime(assessment) {
   return remaining === 0 ? 'Due this shift' : `${plural(remaining, 'shift')} left`;
 }
 
+function confidenceLabel(value) {
+  if (value === 0) return '&lt;1';
+  if (value === 100) return '&gt;99';
+  return count(value);
+}
+
 function confidenceCard(assessment) {
-  const [label, tint] = uncertainty(assessment.confidence);
+  const [label, tint] = Object.values(assessment.sourceRatios).some(ratio => ratio !== 1)
+    ? uncertainty(assessment.confidence) : ['Starting estimate', 'neutral'];
   return `<section class="confidence-card" aria-label="Confidence in the claim">
     <div class="confidence-heading"><div><h3>Confidence in the claim</h3><p>${label}</p></div>
-      <strong class="confidence-value">${count(assessment.confidence)}<small>%</small></strong></div>
+      <strong class="confidence-value">${confidenceLabel(assessment.confidence)}<small>%</small></strong></div>
     <div class="confidence-meter ${tint}" role="meter" aria-label="Confidence in the claim" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${assessment.confidence}">
       <div style="width:${assessment.confidence}%"></div>
     </div>
@@ -244,11 +251,13 @@ function caseEvidence(assessment) {
     <ul class="evidence-list">
       ${recent.map((evidence) => {
         const repeated = assessment.evidence.some((earlier) => earlier.family === evidence.family && earlier.shift < evidence.shift);
-        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.score > 0 ? 'Supports' : evidence.score < 0 ? 'Contradicts' : 'Background only';
+        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.ratio > 1 ? 'Supports' : evidence.ratio < 1 ? 'Contradicts' : 'Background only';
+        const odds = Math.max(evidence.ratio, 1 / evidence.ratio);
+        const reliability = odds > 1 ? ` · ${Math.round(100 * odds / (1 + odds))}% source accuracy` : '';
         return `<li>
           <span class="evidence-icon">${icon(repeated ? 'layers' : 'radio')}</span>
           <div><strong>${escape(evidence.source)}</strong><p>${escape(evidence.detail)}</p></div>
-          <time>Shift ${count(evidence.shift)}<br><small class="evidence-status">${indication}</small></time>
+          <time>Shift ${count(evidence.shift)}<br><small class="evidence-status">${indication}${reliability}</small></time>
         </li>`;
       }).join('')}
     </ul>
@@ -412,7 +421,7 @@ function dossiers() {
         const district = districtById[assessment.districtId];
         const selected = current?.id === assessment.id;
         return button('case', `Review ${assessment.title}`,
-          `<span class="heading-icon">${icon(district.icon)}</span><span class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>${district.name} · ${remainingTime(assessment)}</small></span><span class="case-confidence">${count(assessment.confidence)}%</span>${icon('chevron-right')}`,
+          `<span class="heading-icon">${icon(district.icon)}</span><span class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>${district.name} · ${remainingTime(assessment)}</small></span><span class="case-confidence">${confidenceLabel(assessment.confidence)}%</span>${icon('chevron-right')}`,
           `dossier-row${selected ? ' selected' : ''}`, `data-value="${escape(assessment.id)}" aria-pressed="${selected}"`);
       }).join('') : '<p class="empty-state">No assessments are awaiting a response.</p>'}</div>
       ${state.pending.length ? `<section class="dossier-list pending-outcomes" aria-label="Pending outcomes"><h3>Pending outcomes</h3>
@@ -477,8 +486,8 @@ function waitingLeadPanel() {
   const block = reliefClerkBlock(state);
   return `<section class="panel" aria-label="Waiting leads"><div class="teams-body">
     <strong>Clinic transport lead waiting</strong>
-    <p>Breakwater circular from Shift ${count(lead.notice.shift)}. The review closes on Shift ${count(lead.notice.deadline)}. A free desk takes it automatically.</p>
-    ${state.shift > lead.notice.shift ? `<p>A relief clerk can handle North Ward’s pending paperwork and open the review now. Earlier decisions still take effect on schedule.</p>
+    <p>Breakwater circular from Shift ${count(lead.notice.shift)}. The review closes on Shift ${count(lead.notice.deadline)}. A free desk takes it automatically. If patients missed their ride and the lead expires, recovery costs 18 budget and 5 trust.</p>
+    ${state.shift > lead.notice.shift ? `<p>A relief clerk can handle North Ward’s pending paperwork and open the review now. Hire by Shift ${count(lead.notice.deadline - 2)} to leave time to act on field reports.</p>
       ${button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(lead.notice.id)}" ${block ? 'disabled' : ''}`)}` : ''}
     ${block ? `<p>${block}</p>` : ''}
   </div></section>`;

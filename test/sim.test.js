@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  hireReliefClerk, RELIEF_CLERK_COST, retainClinicContact, CONTACT_COST, CONTACT_SHIFTS, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
+  migrateTimeSettings, hireReliefClerk, RELIEF_CLERK_COST, retainClinicContact, CONTACT_COST, CONTACT_SHIFTS, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
   assignTeams, availableTeams, responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
 } from '../src/sim.js';
 
@@ -26,7 +26,7 @@ test('launch includes reports from the entire region and a genuinely mixed asses
   const state = newGame(0);
   assert.equal(state.shift, 1);
   assert.deepEqual(new Set(state.report.reports.map((report) => report.districtId)), new Set(DISTRICTS.map(({ id }) => id)));
-  assert.equal(assessment(state, firstCase).confidence, 53);
+  assert.equal(assessment(state, firstCase).confidence, 54);
   assert.equal(assessment(state, firstCase).deadline, 4);
   assert.deepEqual(state, newGame(0));
 });
@@ -40,10 +40,10 @@ test('only independent desk observations move confidence, and teams have to come
   const noEvidence = until(start, 3);
   const observed = advanceShift(oneDesk);
   const corroborated = advanceShift(twoDesks);
-  assert.equal(assessment(noEvidence, firstCase).confidence, 53);
+  assert.equal(assessment(noEvidence, firstCase).confidence, 54);
   assert.ok(assessment(noEvidence, firstCase).evidence.some((item) => item.source === 'Local press digest'));
   assert.equal(assessment(observed, firstCase).confidence, 78);
-  assert.equal(assessment(corroborated, firstCase).confidence, 96);
+  assert.equal(assessment(corroborated, firstCase).confidence, 91);
   assert.equal(assessment(observed, falseCase).confidence, 28);
   assert.ok(observed.report.reports.some((report) => report.districtId === 'breakwater' && report.evidenceId));
   assert.deepEqual(observed.assessments.map(({ id, deadline, truth }) => ({ id, deadline, truth })),
@@ -167,7 +167,7 @@ test('one archive brief strengthens a field report per live shift', () => {
   const ordinary = advanceShift(start);
   const supported = advanceShift(prepared);
   assert.equal(supported.archiveBriefs, 2);
-  assert.equal(assessment(supported, firstCase).confidence, assessment(ordinary, firstCase).confidence + 8);
+  assert.equal(assessment(supported, firstCase).confidence, 82);
   assert.equal(assessment(supported, falseCase).confidence, assessment(ordinary, falseCase).confidence);
   assert.match(supported.report.reports.find(({ evidenceId }) => evidenceId?.includes('breakwater-1-2-field-0')).detail, /archive brief/);
 });
@@ -182,7 +182,7 @@ test('the cargo watch has an opening reservation and requires a team for indepen
   const legacy = structuredClone(state);
   delete assessment(legacy, firstCase).watch;
   assert.equal(narrow(legacy).cost, 32);
-  assert.equal(assessment(advanceShift(state), firstCase).confidence, 53);
+  assert.equal(assessment(advanceShift(state), firstCase).confidence, 54);
 });
 
 test('terminal watch files one independent report before the ferry deadline without player teams', () => {
@@ -196,7 +196,7 @@ test('terminal watch files one independent report before the ferry deadline with
   const next = advanceShift(state);
   const observed = assessment(next, ferry.id);
   assert.ok(next.shift < observed.deadline);
-  assert.equal(Math.abs(observed.confidence - ferry.confidence), 32);
+  assert.equal(observed.confidence, observed.evidence.at(-1).ratio > 1 ? 73 : 33);
   const following = assessment(advanceShift(next), ferry.id);
   assert.equal(following.evidence.filter(({ family }) => family === 'terminal-watch').length, 1);
   assert.equal(following.confidence, observed.confidence);
@@ -233,13 +233,33 @@ test('a busy clinic can lose a lead, including after a save with the ferry respo
   assert.ok(!until(state, 5).assessments.some(a => a.transport && a.notice.caseId === firstCase));
 });
 
+test('a missed ride incurs recovery once on expiry, while a completed ride carries no penalty', () => {
+  let state = newGame(0);
+  state.reopenAt['north-ward'] = 8;
+  state = until(state, 3);
+  const expire = missedRide => {
+    const fork = structuredClone(state);
+    fork.transportLeads[0].missedRide = missedRide;
+    return advanceShift(fork);
+  };
+  const missed = expire(true);
+  const arrived = expire(false);
+  assert.equal(missed.budget, arrived.budget - 18);
+  assert.equal(missed.trust, arrived.trust - 5);
+  assert.deepEqual(missed.reopenAt, arrived.reopenAt);
+  assert.match(missed.report.events.find(e => e.title === 'Clinic lead expired').detail, /Patients missed their ride/);
+  assert.ok(!advanceShift(missed).report.events.some(e => e.title === 'Clinic lead expired'));
+});
+
 test('the same blocked circular can expire or open for a fee before its verdict', () => {
   let state = newGame(0);
   state.reopenAt['north-ward'] = 5;
   const notice = state.transportLeads[0].notice;
   assert.equal(hireReliefClerk(state, notice.id), state);
-  state = until(state, notice.deadline - 1);
-  assert.ok(advanceShift(state).history.some(e => e.title === 'Clinic lead expired'));
+  state = until(state, notice.deadline - 2);
+  const late = advanceShift(state);
+  assert.equal(hireReliefClerk(late, notice.id), late);
+  assert.ok(advanceShift(late).history.some(e => e.title === 'Clinic lead expired'));
   const poor = { ...state, budget: RELIEF_CLERK_COST - 1 };
   assert.equal(hireReliefClerk(poor, notice.id), poor);
   assert.equal(hireReliefClerk(state, 'old-circular'), state);
@@ -249,7 +269,7 @@ test('the same blocked circular can expire or open for a fee before its verdict'
   const trip = paid.assessments.find(a => a.transport);
   assert.equal(trip.deadline, notice.deadline);
   assert.equal(trip.evidence[0].family, notice.id);
-  const settled = advanceShift(JSON.parse(JSON.stringify(paid)));
+  const settled = until(JSON.parse(JSON.stringify(paid)), notice.deadline);
   assert.ok(settled.history.some(e => e.type === 'outcome' && e.caseId === trip.id));
   assert.ok(!settled.history.some(e => e.title === 'Clinic lead expired'));
 });
@@ -260,7 +280,7 @@ test('triaging a routine North Ward case keeps its response and original verdict
     state = advanceShift(state);
     const lead = state.transportLeads?.[0];
     const routine = state.assessments.find(a => a.districtId === 'north-ward' && !a.transport);
-    if (!routine || !lead || lead.notice.shift === state.shift) continue;
+    if (!routine || !lead || lead.notice.shift === state.shift || lead.notice.deadline <= state.shift + 1) continue;
     assert.equal(hireReliefClerk(state, lead.notice.id), state);
     const committed = respond(state, routine.id, 'narrow');
     const opened = hireReliefClerk(committed, lead.notice.id);
@@ -282,7 +302,49 @@ test('the notice reaches a free clinic while the original ferry is still open', 
   assert.equal(clinic.notice.caseId, ferry.id);
   assert.equal(clinic.opened, ferry.opened + 1);
   assert.equal(clinic.evidence[0].family, ferry.evidence[0].family);
-  assert.equal(clinic.confidence, clinic.prior);
+  assert.equal(clinic.confidence, 27);
+  const old = structuredClone(next);
+  delete assessment(old, clinic.id).sourceRatios;
+  Object.assign(assessment(old, clinic.id), { prior: 47, confidence: 47 });
+  assert.equal(assessment(migrateTimeSettings(old), clinic.id).confidence, 27);
+});
+
+test('clinic odds reflect one or two independent 88% interviews and opposing interviews cancel', () => {
+  let state = newGame(0);
+  const seen = new Set();
+  for (let shift = 0; shift < 200 && seen.size < 3; shift++) {
+    state = advanceShift(state);
+    const clinic = state.assessments.find(a => a.transport && a.opened === state.shift && a.deadline > state.shift + 1);
+    if (!clinic) continue;
+    const oneDesk = assignTeams(state, 'north-ward', -1);
+    const single = assessment(advanceShift(oneDesk), clinic.id);
+    const pair = assessment(advanceShift(state), clinic.id);
+    const first = pair.sourceRatios['field-0'] > 1;
+    const second = pair.sourceRatios['field-1'] > 1;
+    assert.equal(single.confidence, first ? 73 : 5);
+    const positives = Number(first) + Number(second);
+    assert.equal(pair.confidence, [1, 27, 95][positives]);
+    seen.add(positives);
+  }
+  assert.deepEqual(seen, new Set([0, 1, 2]));
+});
+
+test('an additive save restores only the latest report per family and preserves its dispatcher reading', () => {
+  const saved = advanceShift(newGame(0));
+  const clinic = saved.assessments.find(a => a.transport);
+  delete clinic.sourceRatios;
+  clinic.evidence = [
+    { family: 'field-0', score: -25 },
+    { family: 'field-0', score: 33 },
+    { family: 'field-1', score: -21 },
+    { family: clinic.notice.id, score: 0 },
+  ];
+  clinic.dispatcherReport = { detail: 'Saved dispatcher report', score: 18 };
+  const migrated = migrateTimeSettings(saved);
+  // Prior odds × briefed positive × ordinary negative × dispatcher positive.
+  const expectedOdds = 27 / 73 * (94 / 6) * (12 / 88) * 4;
+  assert.equal(assessment(migrated, clinic.id).confidence, Math.round(100 * expectedOdds / (1 + expectedOdds)));
+  assert.deepEqual(migrateTimeSettings(migrated), migrated);
 });
 
 test('dispatcher coverage expires on live shifts and errors can favor either outcome', () => {
@@ -302,9 +364,8 @@ test('dispatcher coverage expires on live shifts and errors can favor either out
     if (state.shift >= state.contactThrough) state = retainClinicContact(state);
     state = advanceShift(state);
     for (const a of state.assessments.filter(a => a.transport && a.opened === state.shift && a.dispatcherReport)) {
-      assert.equal(Math.abs(a.dispatcherReport.score), 18);
-      assert.equal(a.confidence, a.prior + a.dispatcherReport.score);
-      results.add([a.truth, a.dispatcherReport.score > 0].join('/'));
+      assert.equal(a.confidence, a.dispatcherReport.ratio > 1 ? 60 : 8);
+      results.add([a.truth, a.dispatcherReport.ratio > 1].join('/'));
       sampled++;
     }
     if (results.size === 4 && sampled >= 40) break;
