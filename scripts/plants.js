@@ -25,7 +25,7 @@ for (const policy of ['never', 'relay', 'archive']) {
       for (const f of s.assessments) {
         const o = s.origins?.[noticeKey(f)];
         if (!o) continue;
-        if (policy === 'archive' && (f.opened === shift || o.check?.shift === shift)) {
+        if (policy === 'archive' && !o.planted && (f.opened === shift || o.check?.shift === shift)) {
           const key = (o.check ? 'checked / ' : 'opening / ') + (f.review ?? f.type);
           const row = calibration.get(key) ?? { n: 0, predicted: 0, actual: 0 };
           row.n++; row.predicted += f.confidence; row.actual += Number(f.truth);

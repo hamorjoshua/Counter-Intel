@@ -5,16 +5,9 @@ export const REGISTER_ACCURACY = .90;
 export const CONTACT_LOOKUP = 4;
 export const noticeKey = file => file.notice?.id ?? `notice-${file.id}`;
 
-export function registryRisk(origin) {
-  if (!origin?.check) return origin?.risk ?? 0;
-  const likelihood = origin.check.missing ? REGISTER_ACCURACY : 1 - REGISTER_ACCURACY;
-  return origin.risk * likelihood / (origin.risk * likelihood + (1 - origin.risk) * (1 - likelihood));
-}
-
-export function eventConfidence(file, origin) {
-  const risk = registryRisk(origin);
-  const honestRate = file.prior / 100 / (1 - (origin?.risk ?? 0));
-  const base = (1 - risk) * honestRate;
+// Conditional on authentic issuance. Register evidence belongs to the forgery decision.
+export function eventConfidence(file) {
+  const base = file.prior / 100;
   const evidence = Object.values(file.sourceRatios).reduce((product, ratio) => product * ratio, 1);
   const total = 1 - base + base * evidence;
   return Math.round(100 * base * evidence / total);
@@ -49,9 +42,6 @@ function readRegister(state, origin, reader) {
   origin.check = { missing: origin.registerMissing, shift: state.shift, reader };
   state.report.reports.push({ districtId: origin.from, title: 'Issuing register check', shift: state.shift,
     detail: `${reader} checked the Shift ${origin.trail[0].shift} notice. ${origin.check.missing ? 'No matching entry was found.' : 'A matching entry was found.'}` });
-  for (const file of [...state.assessments, ...state.pending.map(p => p.assessment)]) {
-    if (noticeKey(file) === origin.id) file.confidence = eventConfidence(file, origin);
-  }
 }
 
 export function fieldLookups(state) {

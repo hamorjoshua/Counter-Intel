@@ -1,5 +1,6 @@
 // One hour at 1×. Exclude the two scripted tutorial cases and their lead from calibration.
 import { newGame, advanceShift } from '../src/sim.js';
+import { noticeKey } from '../src/provenance.js';
 import { FORECASTS, REVIEWS } from '../src/incidents.js';
 
 const samples = new Map();
@@ -20,6 +21,7 @@ for (let seed = 1; seed <= 128; seed++) {
       const key = a.review ?? a.type;
       if (seed === 1 && !firstSeen.has(key)) firstSeen.set(key, state.shift);
       if ((a.notice?.shift ?? a.opened) === 1) continue;
+      if (state.origins?.[noticeKey(a)]?.planted) continue; // The displayed estimate assumes a genuine notice.
       record(key + ' opening', a.confidence, a.truth);
       if (a.deadline <= state.shift + 1) continue;
       // Replay one independent interview on the same file, without changing the campaign.

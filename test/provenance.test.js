@@ -51,11 +51,11 @@ test('advance-covered contacts share one audit across a queued review and a comm
     && f.watch && (s.reopenAt['north-ward'] ?? 0) <= s.shift + 1);
   const checked = investigate(s, f.id, 'contact');
   assert.equal(checked.budget, s.budget - 4);
-  assert.ok(checked.assessments.find(a => a.id === f.id).confidence < f.confidence);
+  assert.equal(checked.assessments.find(a => a.id === f.id).confidence, f.confidence);
   const next = advanceShift(respond(checked, f.id, 'dismiss'));
   const child = next.assessments.find(a => a.review && noticeKey(a) === o.id);
   assert.ok(child);
-  assert.equal(child.confidence, eventConfidence(child, next.origins[o.id]));
+  assert.equal(child.confidence, eventConfidence(child));
   assert.equal(provenanceOptions(next, child).challenge, true);
   assert.equal(investigate(next, child.id, 'team'), next);
   const challenged = investigate(next, child.id, 'challenge');
@@ -134,4 +134,27 @@ test('opposite secret courier postings give the same opening forecast with the s
     return;
   }
   assert.fail('expected a fresh forecast between verdicts');
+});
+
+test('genuine-notice estimates agree across routes, register findings and older saved priors', () => {
+  const { s, f, o } = sample(o => o.contact);
+  const estimates = [];
+  for (const relay of [false, true]) {
+    for (const missing of [false, true]) {
+      const old = structuredClone(s);
+      Object.assign(old.origins[o.id], { relay, risk: relay ? .24 : .06, registerMissing: missing });
+      old.routeArchive = [{ relay, planted: missing, shift: old.shift - 1 }];
+      const oldFile = old.assessments.find(a => a.id === f.id);
+      oldFile.prior *= 1 - old.origins[o.id].risk;
+      oldFile.confidence = 1;
+      const resumed = migrateTimeSettings(old);
+      const checked = investigate(resumed, f.id, 'contact');
+      assert.equal(checked.origins[o.id].check.missing, missing);
+      const result = checked.assessments.find(a => a.id === f.id);
+      estimates.push(result.confidence);
+      assert.equal(result.prior, f.prior);
+      assert.equal(result.confidence, resumed.assessments.find(a => a.id === f.id).confidence);
+    }
+  }
+  assert.deepEqual(estimates, Array(4).fill(f.confidence));
 });

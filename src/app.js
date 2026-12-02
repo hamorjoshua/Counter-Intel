@@ -245,12 +245,12 @@ function confidenceLabel(value) {
 }
 
 function confidenceCard(assessment) {
-  const [label, tint] = (state.origins?.[noticeKey(assessment)]?.check || Object.values(assessment.sourceRatios).some(ratio => ratio !== 1))
+  const [label, tint] = Object.values(assessment.sourceRatios).some(ratio => ratio !== 1)
     ? uncertainty(assessment.confidence) : ['Starting estimate', 'neutral'];
-  return `<section class="confidence-card" aria-label="Confidence in the claim">
-    <div class="confidence-heading"><div><h3>Confidence in the claim</h3><p>${label}</p></div>
+  return `<section class="confidence-card" aria-label="Chance if the notice is genuine">
+    <div class="confidence-heading"><div><h3>Chance if the notice is genuine</h3><p>${label}</p></div>
       <strong class="confidence-value">${confidenceLabel(assessment.confidence)}<small>%</small></strong></div>
-    <div class="confidence-meter ${tint}" role="meter" aria-label="Confidence in the claim" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${assessment.confidence}">
+    <div class="confidence-meter ${tint}" role="meter" aria-label="Chance if the notice is genuine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${assessment.confidence}">
       <div style="width:${assessment.confidence}%"></div>
     </div>
   </section>`;
@@ -469,7 +469,7 @@ function dossiers() {
         const district = districtById[assessment.districtId];
         const selected = current?.id === assessment.id;
         return button('case', `Review ${assessment.title}`,
-          `<span class="heading-icon">${icon(district.icon)}</span><span class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>${district.name} · ${remainingTime(assessment)}</small></span><span class="case-confidence">${confidenceLabel(assessment.confidence)}%</span>${icon('chevron-right')}`,
+          `<span class="heading-icon">${icon(district.icon)}</span><span class="dossier-copy"><strong>${escape(assessment.title)}</strong><small>${district.name} · ${remainingTime(assessment)}</small></span><span class="case-confidence">${confidenceLabel(assessment.confidence)}% if genuine</span>${icon('chevron-right')}`,
           `dossier-row${selected ? ' selected' : ''}`, `data-value="${escape(assessment.id)}" aria-pressed="${selected}"`);
       }).join('') : '<p class="empty-state">No assessments are awaiting a response.</p>'}</div>
       ${state.pending.length ? `<section class="dossier-list pending-outcomes" aria-label="Pending outcomes"><h3>Pending outcomes</h3>

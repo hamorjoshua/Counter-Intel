@@ -100,7 +100,7 @@ function evidence(state, assessment, family, source, detail, ratio = 1) {
     assessment.evidence.splice(Math.max(0, superseded), 1);
   }
   assessment.sourceRatios[family] = ratio;
-  assessment.confidence = eventConfidence(assessment, state.origins?.[noticeKey(assessment)]);
+  assessment.confidence = eventConfidence(assessment);
   packet(state, assessment.districtId, source, detail, entry.id);
 }
 
@@ -119,7 +119,7 @@ function openAssessment(state, districtId, truth, deadline, type, lead, origin) 
   const honestRate = review ? FORECASTS[lead.notice.type].rate * incident.chance : incident.rate;
   const assessment = {
     id: lead ? `review-${lead.notice.id}` : `${districtId}-${state.shift}`, districtId, type, review,
-    title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: honestRate * (1 - (origin?.risk ?? 0)) * 100,
+    title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: honestRate * 100,
     sourceRatios: {}, evidence: [], truth,
   };
   if (incident.link) {
@@ -345,18 +345,14 @@ function findNewCase(state) {
 }
 
 function openForecast(state, district, type) {
-  const office = state.office ??= { favorsRelay: draw(state) < .5, logOdds: 0, period: 0 };
+  const office = state.office ??= { favorsRelay: draw(state) < .5, period: 0 };
   const relay = draw(state) < .5;
   const route = relay ? 'relay' : 'direct';
   const guards = office.guards ?? {};
   const guarded = Object.values(guards).some(end => state.shift <= end);
-  // Condition the public service forecast on settled evidence, never on the secret posting.
+  const usualRate = relay === office.favorsRelay ? .25 : .025;
   const guardedRate = state.shift <= guards[route] ? .015 : .12;
-  const ifRelay = guarded ? guardedRate : relay ? .25 : .025;
-  const ifDirect = guarded ? guardedRate : relay ? .025 : .25;
-  const belief = 1 / (1 + Math.exp(-office.logOdds));
-  const risk = belief * ifRelay + (1 - belief) * ifDirect;
-  const planted = draw(state) < (office.favorsRelay ? ifRelay : ifDirect);
+  const planted = draw(state) < (guarded ? guardedRate : usualRate);
   const forecastHolds = draw(state) < FORECASTS[type].rate;
   const truth = !planted && forecastHolds;
   const accurate = draw(state) < REGISTER_ACCURACY;
@@ -365,8 +361,8 @@ function openForecast(state, district, type) {
   const id = `notice-${caseId}`;
   const contacts = [CONTACT_CHECKS[type], CONTACT_CHECKS[FORECASTS[type].link]];
   const contact = contacts.find(c => c && state.shift <= coverageThrough(state, c.id))?.id;
-  const origin = { id, caseId, from: district, type, deadline, risk, relay, planted, contact,
-    period: office.period, ifRelay, ifDirect, registerMissing: accurate ? planted : !planted, trail: [] };
+  const origin = { id, caseId, from: district, type, deadline, relay, planted, contact,
+    registerMissing: accurate ? planted : !planted, trail: [] };
   (state.origins ??= {})[id] = origin;
   traceStep(origin, district, relay ? 'first seen at relay desk' : 'first seen at district desk', state.shift);
   openAssessment(state, district, truth, deadline, type, undefined, origin);
@@ -377,10 +373,6 @@ function settleOrigins(state) {
     if (origin.deadline > state.shift) continue;
     const exposed = origin.challenged && origin.planted;
     const office = state.office;
-    if (office && origin.period === office.period) {
-      const ratio = origin.planted ? origin.ifRelay / origin.ifDirect : (1 - origin.ifRelay) / (1 - origin.ifDirect);
-      office.logOdds += Math.log(ratio);
-    }
     const records = state.routeArchive ??= [];
     records.unshift({ relay: origin.relay, planted: origin.planted, shift: state.shift, issued: origin.trail[0].shift,
       district: origin.from, type: origin.type, challenged: !!origin.challenged, exposed: !!exposed });
@@ -390,7 +382,7 @@ function settleOrigins(state) {
       const relayChance = origin.relay ? .2 : .8;
       state.office = { period: (office?.period ?? 0) + 1,
         favorsRelay: fieldNoise(origin.id + '-transfer', state.seed, state.shift) < relayChance,
-        logOdds: Math.log(relayChance / (1 - relayChance)), guards: { ...office?.guards, [origin.relay ? 'relay' : 'direct']: state.shift + 11 } };
+        guards: { ...office?.guards, [origin.relay ? 'relay' : 'direct']: state.shift + 11 } };
     }
     if (origin.planted || origin.challenged || origin.check) {
       let detail = origin.planted ? 'The Circular Office planted this false notice to draw teams off other work.' : 'The originating desk issued the notice in good faith.';
@@ -534,7 +526,12 @@ export function migrateTimeSettings(saved) {
   }
   function upgradeCase(a) {
     const assessment = migrateEvidence(a);
-    if (assessment.type) return assessment;
+    if (assessment.type) {
+      const rate = FORECASTS[assessment.type].rate * (assessment.review ? REVIEWS[assessment.review].chance : 1);
+      const updated = { ...assessment, prior: 100 * rate };
+      updated.confidence = eventConfidence(updated);
+      return updated;
+    }
     return { ...assessment, bulletinFamily: 'bulletin', type: assessment.transport ? 'breakwater' : assessment.districtId,
       review: assessment.transport ? 'rides' : undefined, notice: upgradeNotice(assessment.notice) };
   }
