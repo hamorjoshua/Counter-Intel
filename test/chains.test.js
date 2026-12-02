@@ -212,7 +212,7 @@ test('every ordinary incident takes both branches, with the public favorite usua
       }
     }
   }
-  assert.equal(destinations.size, Object.keys(FORECASTS).length);
+  assert.deepEqual([...destinations.keys()].sort(), Object.values(DISTRICT_TYPES).flat().sort());
   for (const seen of destinations.values()) assert.equal(seen.size, 2);
   assert.ok(favored / issued > .6 && favored / issued < .9);
 });

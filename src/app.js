@@ -1,3 +1,4 @@
+import { REVIEW_SIZE, cityRemit, mandates, startingStanding } from './standing.js';
 import { BRANCHES, FORWARDS, dispatchDesks } from './routing.js';
 import { trainingRemaining, interviewCapacity, interviewSlots, requestInterview, roster, cutSource, recruitSource, RECRUIT_COST, INTRO_SHIFTS } from './sources.js';
 import { CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
@@ -200,6 +201,18 @@ function sourceArchive() {
     ${person.cases.length ? `<h3>Recent settled interviews</h3><ol>${person.cases.map(c => `<li><strong>${escape(c.title)}</strong> · opened Shift ${c.opened}. ${c.calls.map(call => `Shift ${call.shift}: ${call.supports ? 'supported' : 'disputed'}`).join(', ')}. Shift ${c.closed}: ${c.truth ? 'event confirmed' : 'event cleared'}, ${c.planted ? 'planted' : 'genuine'} notice.</li>`).join('')}</ol>` : ''}`;
 }
 
+function standingPanel(full) {
+  const standing = state.standing ?? startingStanding();
+  const notices = state.routeArchive ?? [];
+  const plants = notices.filter(n => n.planted);
+  return `<section class="notice-trail" aria-label="Bureau standing"><h3>Bureau standing</h3>
+    <p>Trust ${count(state.trust)} · ${cityRemit(state) ? 'Eligible for citywide referrals' : 'District remit'} · ${escape(standing.terms)} filing rules.</p>
+    <p>${mandates[standing.terms]} Next Civic Commission review in ${plural(REVIEW_SIZE - standing.docket.files, 'settled file')}.</p>
+    <p>${notices.length ? `Circular Office activity in the last ${plural(notices.length, 'settled notice')}: ${plants.length} planted, ${plants.filter(n => n.exposed).length} exposed by the bureau.` : 'Circular Office activity awaits the first settled notices.'}</p>
+    ${full && standing.findings.length ? `<details><summary>Commission findings</summary><ol>${standing.findings.map(f => `<li>Shift ${f.shift} · ${escape(f.detail)}</li>`).join('')}</ol></details>` : ''}
+    </section>`;
+}
+
 function archivePanel(full = false) {
   const entries = state.history ?? [];
   return `<section class="panel archive-panel" aria-labelledby="archive-title">
@@ -207,6 +220,7 @@ function archivePanel(full = false) {
       ${heading('archive-title', full ? 'Intelligence archive' : 'Latest reports', 'archive')}
       ${full ? '' : button('tab', '', `Open archive ${icon('arrow-right')}`, 'text-button', 'data-value="archive"')}
     </div>
+    ${standingPanel(full)}
     ${full ? `<section class="notice-trail source-record">${sourceArchive()}</section>` : ''}
     ${full && !selectedSource ? routeArchive() : ''}
     ${full && selectedSource ? '' : archiveEntries(full ? entries : entries.slice(0, 3))}
@@ -462,7 +476,7 @@ function deskLabels(desks) {
 
 function dispatchPreview(district) {
   const next = { ...state, shift: state.shift + 1 };
-  const entries = [...Object.entries(BRANCHES).filter(([key]) => DISTRICT_TYPES[district].includes(key)),
+  const entries = [...Object.entries(BRANCHES).filter(([key]) => (DISTRICT_TYPES[district].includes(key) || (district === 'crown-hill' && key === 'grid' && cityRemit(state)))),
     ...Object.entries(FORWARDS).filter(([key]) => REVIEWS[key].district === district)];
   return `<details class="notice-trail"><summary>Dispatch outlook · Shift ${next.shift}</summary>
     <p>Dispatch favors staffed desks with room for a case. When conditions are similar, the duty desk has a slight edge. Some reviews forward a second copy if time remains.</p>
@@ -618,8 +632,8 @@ function waitingLeadPanel() {
     const closed = notice.deadline < state.shift + 2;
     return `<section class="panel" aria-label="Waiting lead"><div class="teams-body">
       <strong>${escape(REVIEWS[notice.review].title)} · ${closed ? 'intake closed' : 'waiting'}</strong>
-      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. ${notice.held ? 'The forgery challenge holds this copy until the verdict.' : closed ? 'The interview window has closed. The finding will be filed at the shared deadline.' : 'The desk takes the notice when free.'} An unexamined disruption costs 18 budget and 5 trust.</p>
-      ${state.shift > notice.shift && !notice.held && !closed ? button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(notice.id)}" ${block ? 'disabled' : ''}`) : ''}
+      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. ${notice.held ? 'The forgery challenge holds this copy until the verdict.' : closed ? 'The interview window has closed. The finding will be filed at the shared deadline.' : 'The desk takes the notice when free.'} An unexamined disruption costs ${notice.type === 'grid' ? '36 budget and 10 trust' : '18 budget and 5 trust'}.</p>
+      ${(state.shift > notice.shift || state.standing?.terms === 'independent') && !notice.held && !closed ? button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(notice.id)}" ${block ? 'disabled' : ''}`) : ''}
       ${closed ? '' : `<p>${block || `The clerk can open the review now. Hire by Shift ${count(notice.deadline - 2)}.`}</p>`}
     </div></section>`;
   }).join('');

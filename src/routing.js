@@ -2,6 +2,7 @@ import { REVIEWS } from './incidents.js';
 
 // Each pair lists the desks on the first and second dispatch rotations.
 export const BRANCHES = {
+  grid: ['lights', 'bread'],
   breakwater: ['rides', 'bus'], berth: ['post', 'bread'],
   'north-ward': ['bus', 'bunks'], laundry: ['bunks', 'bread'],
   halcyon: ['bus', 'meals'], recital: ['bus', 'rides'],

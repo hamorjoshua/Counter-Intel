@@ -1,0 +1,53 @@
+// The commission counts settled files. Register accusations enter the same
+// docket at their verdict, so an open chain never contributes a finding.
+export const REVIEW_SIZE = 24;
+
+function emptyDocket() {
+  return { files: 0, helped: 0, falseAlerts: 0, missed: 0, wrongful: 0, exposed: 0, cuts: 0 };
+}
+
+export function startingStanding() {
+  return { terms: 'ordinary', handled: 0, reviews: 0, docket: emptyDocket(), findings: [] };
+}
+
+export const mandates = {
+  ordinary: 'District desks follow ordinary filing rules.',
+  supervised: 'Public advisories and published findings need a supporting independent report.',
+  independent: 'The bureau may hire a relief clerk as soon as a copy is sent.',
+};
+
+export function recordCase(state, truth, choice) {
+  const standing = state.standing;
+  standing.docket.files++;
+  if (truth && (choice === 'narrow' || choice === 'broad')) {
+    standing.handled++;
+    standing.docket.helped++;
+  } else if (truth && choice === 'dismiss') standing.docket.missed++;
+  else if (!truth && choice === 'broad') standing.docket.falseAlerts++;
+}
+
+export function reviewDocket(state) {
+  const standing = state.standing;
+  const d = standing.docket;
+  if (d.files < REVIEW_SIZE) return;
+  const errors = d.missed + 2 * (d.falseAlerts + d.wrongful) + Math.max(0, d.cuts - 1);
+  const successes = d.helped + 2 * d.exposed;
+  standing.terms = errors >= 4 && errors > successes ? 'supervised'
+    : successes >= 4 && successes >= 2 * errors ? 'independent' : 'ordinary';
+  const detail = `The commission reviewed ${d.files} settled files. Confirmed interventions ${d.helped} · exposed plants ${d.exposed} · missed disruptions ${d.missed} · false public alerts ${d.falseAlerts} · wrongful accusations ${d.wrongful} · sources cut ${d.cuts}. ${mandates[standing.terms]}`;
+  standing.findings.unshift({ shift: state.shift, detail });
+  standing.findings.length = Math.min(standing.findings.length, 8);
+  standing.reviews++;
+  standing.docket = emptyDocket();
+  return detail;
+}
+
+export function cityRemit(state) {
+  return state.standing?.reviews >= 4 && state.standing.handled >= 16 && state.trust >= 75;
+}
+
+// Internal capacity affects issuance only. Public estimates still describe
+// the event conditional on a genuine notice, at its original service rate.
+export function plantRate(base, capacity = 0) {
+  return Math.min(.65, base * (1 + capacity / 12));
+}

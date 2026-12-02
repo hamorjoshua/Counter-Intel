@@ -10,6 +10,9 @@ function review(district, chance, title, claim, background, supports, contradict
 }
 
 export const FORECASTS = {
+  grid: forecast('City grid interruption', 'Will the Crown Hill transfer test interrupt service across the city grid?', .48,
+    'Several districts draw from the same transfer station.', 'The operator reports reserve feeders unavailable.', 'The operator expects the reserve feeders to carry the transfer.',
+    'The transfer interrupted service across the grid.', 'Reserve feeders kept the city grid running.', 'lights'),
   breakwater: forecast('Breakwater ferry suspension', 'Will the harbor suspend the last ferry crossing?', .54,
     'The sailing timetable lists the regular departure.', 'The quay crew expects the last sailing to be withdrawn.', 'The quay crew expects the last sailing to board.',
     'The harbor authority suspended the late ferry.', 'The ferry ran at its advertised time.', 'rides'),
