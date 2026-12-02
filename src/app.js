@@ -1,9 +1,10 @@
+import { BRANCHES, FORWARDS, dispatchOdds } from './routing.js';
 import { trainingRemaining, interviewCapacity, interviewSlots, requestInterview, roster, cutSource, recruitSource, RECRUIT_COST, INTRO_SHIFTS } from './sources.js';
 import { CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
 import './style.css';
-import { CONTACTS, FORECASTS, REVIEWS } from './incidents.js';
+import { CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 import { icon } from './icons.js';
 import {
   RELIEF_CLERK_COST, reliefClerkBlock, hireReliefClerk, CONTACT_COST, CONTACT_SHIFTS, routeLabel, coverageThrough, bookContact, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
@@ -167,7 +168,7 @@ function routeArchive() {
   const guards = Object.entries(state.office?.guards ?? {}).filter(([, end]) => end >= state.shift);
   return `<section class="notice-trail"><h3>Settled notice routes</h3>
     ${guards.map(([route, end]) => `<p>Inspectors on the ${route} route through Shift ${count(end)}.</p>`).join('')}
-    ${records.length ? `<ol>${records.map(r => `<li>Shift ${count(r.issued)} · ${escape(FORECASTS[r.type]?.title ?? districtById[r.district].name)} · ${r.relay ? 'relay' : 'direct'} · ${r.planted ? 'planted' : 'authentic'}${r.exposed ? ' · exposed by bureau' : r.challenged ? ' · wrongful accusation' : ''} (settled ${count(r.shift)})</li>`).join('')}</ol>` : '<p>No route verdicts filed yet.</p>'}
+    ${records.length ? `<ol>${records.map(r => `<li>Shift ${count(r.issued)} · ${escape(FORECASTS[r.type]?.title ?? districtById[r.district].name)} · ${r.relay ? 'relay' : 'direct'} ${(r.hops ?? []).map(h => ' → ' + escape(REVIEWS[h.review].title) + (h.held ? ' (held)' : '')).join('')} · ${r.planted ? 'planted' : 'authentic'}${r.exposed ? ' · exposed by bureau' : r.challenged ? ' · wrongful accusation' : ''} (settled ${count(r.shift)})</li>`).join('')}</ol>` : '<p>No route verdicts filed yet.</p>'}
   </section>`;
 }
 
@@ -313,13 +314,32 @@ function caseEvidence(assessment) {
 function linkedEvidence(assessment) {
   if (!assessment.notice) return '';
   const n = assessment.notice;
-  const counterpart = a => a.id !== assessment.id && a.notice?.id === n.id;
-  const related = state.assessments.find(counterpart) ?? state.pending.find(p => counterpart(p.assessment))?.assessment;
-  const title = assessment.review ? FORECASTS[n.type].title : REVIEWS[n.review].title;
-  return `<section class="linked-file"><strong>${escape(routeLabel(n))}</strong>
-    <p>${escape(REVIEWS[n.review].claim)} When the originating disruption happens, this consequence follows about ${Math.round(100 * REVIEWS[n.review].chance)}% of the time. Forwarded copies share one source. Each desk weighs its own event reports.</p>
-    ${related ? button('case', '', 'Read ' + escape(related.title), 'text-button', `data-value="${escape(related.id)}"`)
-      : `<p>${escape(title)} · waiting for a desk</p>`}</section>`;
+  const origin = state.origins?.[noticeKey(assessment)];
+  const hops = origin?.hops ?? [n];
+  const files = [...state.assessments, ...state.pending.map(p => p.assessment)]
+    .filter(a => noticeKey(a) === noticeKey(assessment));
+  const row = (id, title, status) => {
+    const file = files.find(a => a.id === id);
+    const label = file && file.id !== assessment.id
+      ? button('case', '', escape(title), 'text-button', `data-value="${escape(id)}"`) : escape(title);
+    return `<li>${label} · ${file ? (state.assessments.includes(file) ? 'open' : 'response filed') : status}</li>`;
+  };
+  const witnesses = new Map();
+  for (const file of files) {
+    for (const id of Object.keys(file.interviews ?? {})) {
+      const titles = witnesses.get(id) ?? [];
+      titles.push(file.title);
+      witnesses.set(id, titles);
+    }
+  }
+  return `<section class="linked-file"><strong>Notice chain · decisions close Shift ${n.deadline}</strong>
+    <ol>${row(origin?.caseId ?? n.caseId, FORECASTS[n.type].title, 'origin')}
+    ${hops.map(h => row('review-' + h.id, REVIEWS[h.review].title, h.held ? 'held for register verdict' : 'waiting for a desk')).join('')}</ol>
+    ${hops.filter(h => h.pair).map(h => `<p>Shift ${h.shift} dispatch odds: ${branchLabels(h.pair, h.firstOdds)}. Sent to ${districtById[REVIEWS[h.review].district].name}.</p>`).join('')}
+    <p>Starting chances on genuine notices: ${[FORECASTS[n.type].rate, ...hops.map(h => (h.parentRate ?? FORECASTS[n.type].rate) * REVIEWS[h.review].chance)].map(p => Math.round(p * 100) + '%').join(' → ')}. Each review requires the preceding event to have happened. Copies add no evidence.</p>
+    ${[...witnesses].filter(([, titles]) => titles.length > 1).map(([id, titles]) =>
+      `<p>${escape(state.directory.people[id].name)} reported on both ${escape(titles.join(' and '))}.</p>`).join('')}
+    </section>`;
 }
 
 function provenancePanel(file) {
@@ -346,8 +366,8 @@ function provenancePanel(file) {
   return `<section class="notice-trail"><h3>Notice trail</h3><ol>${trail}</ol>
     ${button('tab', 'Read settled notice routes', 'Read settled routes', 'text-button', 'data-value="archive"')}
     ${origin.check ? `<p><strong>${origin.check.missing ? 'No matching register entry' : 'Register entry matches'}</strong> · ${escape(origin.check.reader)}, Shift ${origin.check.shift}. Late entries and copying errors make one check in ten misleading.</p>` : ''}
-    ${origin.challenged ? `<p>Forgery challenge filed. Verdict on Shift ${origin.deadline}.</p>`
-      : origin.check?.missing && options.challenge ? `<p>Exposing a plant earns 6 trust and puts inspectors on this route for 12 shifts. Accusing an honest desk costs 8.</p>${control('challenge', 'File forgery challenge', true)}`
+    ${origin.challenged ? `<p>Forgery challenge filed. Further copies are held. Verdict on Shift ${origin.deadline}.</p>`
+      : origin.check?.missing && options.challenge ? `<p>Filing holds unopened copies until the verdict. Exposing a plant earns 6 trust and puts inspectors on this route for 12 shifts. Accusing an honest desk costs 8.</p>${control('challenge', 'File forgery challenge', true)}`
       : origin.request ? `<p>Register check requested. Keep a team in ${desk} through next shift.</p>`
       : !origin.check && state.assessments.some(a => a.id === file.id) ? `<p>A team in ${desk} can spend its next interview checking the issuing register. A booked contact can check the same register immediately.</p>
       ${control('team', 'Check register next shift', options.team)}
@@ -436,6 +456,19 @@ function caseSelector(districtId) {
   selectedCase = openCases().find((item) => item.districtId === districtId)?.id;
 }
 
+function branchLabels(pair, firstOdds) {
+  return pair.map((key, i) => REVIEWS[key].title + ' ' + Math.round(100 * (i ? 1 - firstOdds : firstOdds)) + '%').join(' / ');
+}
+
+function dispatchPreview(district) {
+  const next = { ...state, shift: state.shift + 1 };
+  const entries = [...Object.entries(BRANCHES).filter(([key]) => DISTRICT_TYPES[district].includes(key)),
+    ...Object.entries(FORWARDS).filter(([key]) => REVIEWS[key].district === district)];
+  return `<details class="notice-trail"><summary>Dispatch outlook · Shift ${next.shift}</summary>
+    <p>Duty alternates between the two desks every three shifts. Dispatch favors staffed desks with room for a case. Some reviews forward a second copy if time remains.</p>
+    ${entries.map(([key, pair]) => `<p><strong>${(FORECASTS[key] ?? REVIEWS[key]).title}</strong><br>${branchLabels(pair, dispatchOdds(next, pair))}</p>`).join('')}</details>`;
+}
+
 function boardPanel() {
   const reports = state.report?.reports ?? [];
   const cases = openCases();
@@ -443,8 +476,10 @@ function boardPanel() {
   const district = districtById[selectedDistrict];
   const activeReports = reports.filter((report) => report.districtId === district.id);
   const pending = cases.filter((item) => item.districtId === district.id);
-  const routes = [...new Map([...cases, ...state.pending.map(p => p.assessment)].filter(a => a.notice)
-    .map(a => [a.notice.id, a.notice])).values()];
+  const notices = [...cases, ...state.pending.map(p => p.assessment)].flatMap(a =>
+    state.origins?.[noticeKey(a)]?.hops ?? (a.notice ? [a.notice] : []));
+  const routes = [...new Map(notices.filter(n => !n.held).map(n => [n.id, n])).values()];
+  const chains = Map.groupBy(routes, n => n.rootId ?? n.id);
   const waiting = state.pending.find(({ assessment }) => assessment.districtId === district.id);
   return `<section class="panel board-panel" aria-labelledby="board-title">
     <div class="panel-header">
@@ -480,8 +515,11 @@ function boardPanel() {
     : `<div class="district-ledger">${DISTRICTS.map((node) =>
       button('district', node.name, `<span class="heading-icon">${icon(node.icon)}</span><strong>${node.name}</strong><span>${plural(state.assignments[node.id] ?? 0, 'team')}</span><span>${plural(reports.filter(({ districtId }) => districtId === node.id).length, 'report')}</span>`,
         `district-row${node.id === district.id ? ' selected' : ''}`, `data-value="${node.id}" aria-pressed="${node.id === district.id}"`)).join('')}</div>`}
-    ${routes.length ? `<div class="map-legend" aria-label="Linked notices">${routes.map(n =>
-      button('trace', '', escape(routeLabel(n)), 'text-button', `data-value="${escape(n.id)}"`)).join('')}</div>` : ''}
+    ${routes.length ? `<div class="map-legend" aria-label="Linked notices">${[...chains].map(([id, hops]) => {
+      const path = [districtById[hops[0].from].name, ...hops.map(h => districtById[REVIEWS[h.review].district].name)];
+      return button('trace', '', escape(path.join(' → ')), 'text-button', `data-value="${escape(id)}"`);
+    }).join('')}</div>` : ''}
+    ${dispatchPreview(district.id)}
     <div class="district-footer">
       <div class="district-name"><span class="heading-icon">${icon(district.icon)}</span><div><strong>${district.name}</strong><small>${pending.length ? plural(pending.length, 'open assessment') : waiting ? `Outcome due Shift ${count(waiting.assessment.deadline)}` : 'No open assessments'}</small></div></div>
       <div class="district-meta"><span>${icon('users-round')} ${plural(state.assignments[district.id] ?? 0, 'team')}</span><span>${icon('radio')} ${plural(activeReports.length, 'report')}</span></div>
@@ -579,8 +617,8 @@ function waitingLeadPanel() {
     const block = reliefClerkBlock(state, notice.id);
     return `<section class="panel" aria-label="Waiting lead"><div class="teams-body">
       <strong>${escape(REVIEWS[notice.review].title)} · waiting</strong>
-      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. The desk takes the notice when free. An unexamined disruption costs 18 budget and 5 trust.</p>
-      ${state.shift > notice.shift ? button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(notice.id)}" ${block ? 'disabled' : ''}`) : ''}
+      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. ${notice.held ? 'The forgery challenge holds this copy until the verdict.' : 'The desk takes the notice when free.'} An unexamined disruption costs 18 budget and 5 trust.</p>
+      ${state.shift > notice.shift && !notice.held ? button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(notice.id)}" ${block ? 'disabled' : ''}`) : ''}
       <p>${block || `The clerk can open the review now. Hire by Shift ${count(notice.deadline - 2)}.`}</p>
     </div></section>`;
   }).join('');
@@ -666,7 +704,7 @@ app.addEventListener('click', (event) => {
       view('network');
       break;
     case 'trace': {
-      const file = state.assessments.find(a => a.notice?.id === value) ?? state.pending.find(p => p.assessment.notice?.id === value)?.assessment;
+      const file = state.assessments.find(a => noticeKey(a) === value) ?? state.pending.find(p => noticeKey(p.assessment) === value)?.assessment;
       view(file ? 'assessments' : 'archive');
       if (file) chooseCase(file.id);
       break;

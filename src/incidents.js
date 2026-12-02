@@ -54,32 +54,32 @@ export const DISTRICT_TYPES = {
 };
 
 export const REVIEWS = {
-  rides: review('north-ward', .5, 'North Ward patient transport review', 'Did patients miss their clinic ride? A replacement van sometimes meets the cancelled ferry.',
+  rides: review('north-ward', .5, 'North Ward patient transport review', 'Did patients miss their clinic ride? The clinic can send a replacement van.',
     'The appointment list records bookings only.', 'Travelers report missed clinic rides.', 'Travelers report reaching the clinic.',
     'Patients missed their clinic ride.', 'Patients reached the clinic.'),
-  post: review('crown-hill', .6, 'Crown Hill post round review', 'Did the outer-pier transfer delay the hill post round? A cycle courier can collect the mail bag.',
+  post: review('crown-hill', .6, 'Crown Hill post round review', 'Did the hill post round arrive late? A cycle courier can collect the mail bag.',
     'The postal route card lists the hill stops.', 'Residents recall the post arriving after the round.', 'Residents recall the post arriving during the round.',
-    'The hill post round ran late after the transfer.', 'The hill post arrived on its usual round.'),
-  bunks: review('breakwater', .6, 'Breakwater crew lodging review', 'Did the crew hostel turn sailors away for lack of clean linen? The warden keeps a spare cupboard.',
+    'The hill post round ran late.', 'The hill post arrived on its usual round.'),
+  bunks: review('breakwater', .6, 'Breakwater crew lodging review', 'Did the crew hostel turn sailors away at check-in? The warden keeps a spare cupboard.',
     'The hostel register lists bed capacity.', 'Sailors recall being sent elsewhere for beds.', 'Sailors recall receiving clean bedding.',
-    'The hostel turned sailors away for lack of linen.', 'The hostel had enough bedding for the crew.'),
-  bus: review('twinbridge', .65, 'Twinbridge last bus review', 'Did recital patrons fill the last bus and leave riders behind? A second bus can take the overflow.',
+    'The hostel turned sailors away at check-in.', 'The hostel accommodated the crew.'),
+  bus: review('twinbridge', .65, 'Twinbridge last bus review', 'Did the last bus fill up and leave riders behind? A second bus can take the overflow.',
     'The route sheet lists the last scheduled departure.', 'Riders recall a full bus leaving people at the stop.', 'Riders recall everyone boarding.',
-    'Recital patrons filled the last bus and riders were left behind.', 'All waiting riders found seats.'),
+    'The last bus left riders behind.', 'All waiting riders found seats.'),
   lights: review('halcyon', .55, 'Halcyon stage lighting review', 'Did the performance stop when district power failed? The stage has a backup supply.',
     'The cue sheet lists the planned lighting changes.', 'Audience members recall the performance stopping in darkness.', 'Audience members recall the performance continuing.',
     'The power interruption stopped the performance.', 'The performance continued through the scheduled cues.'),
-  bread: review('easthaven', .7, 'Easthaven bakery delivery review', 'Did the bridge diversion make the bread van miss breakfast service? The driver sometimes uses the quay road.',
+  bread: review('easthaven', .7, 'Easthaven bakery delivery review', 'Did the bread van miss breakfast service? The driver sometimes uses the quay road.',
     'The kitchen menu lists the breakfast service.', 'Kitchen staff recall bread arriving after breakfast.', 'Kitchen staff recall serving bread at breakfast.',
     'The bread van missed breakfast service.', 'Bread reached the breakfast tables in time.'),
-  meals: review('north-ward', .6, 'North Ward meal stock review', 'Did the clinic run short of patient meals after the depot delay? The pantry holds reserve tins.',
+  meals: review('north-ward', .6, 'North Ward meal stock review', 'Did the clinic run short of patient meals? The pantry holds reserve tins.',
     'The ward menu records the planned meals.', 'Patients recall a meal round running short.', 'Patients recall receiving the full meal round.',
-    'The delayed lorry left the clinic short of meals.', 'The clinic served all planned meals.'),
+    'The clinic ran short of meals.', 'The clinic served all planned meals.'),
 };
 
 export const CONTACTS = {
-  dispatcher: { name: 'Clinic dispatcher', family: 'patient-dispatcher', district: 'north-ward', scope: 'clinic moves, patient rides and meal rounds' },
-  porter: { name: 'Easthaven receiving porter', family: 'receiving-book', district: 'easthaven', scope: 'provisions arrivals and breakfast bread receipts' },
+  dispatcher: { name: 'Clinic dispatcher', family: 'patient-dispatcher', district: 'north-ward', scope: 'all North Ward cases' },
+  porter: { name: 'Easthaven receiving porter', family: 'receiving-book', district: 'easthaven', scope: 'all Easthaven cases' },
 };
 
 // The same contact reads advance paperwork for a forecast and service records for a review.
@@ -88,6 +88,10 @@ export const CONTACT_CHECKS = {
     yes: 'The destination slips send drivers to the annex.', no: 'The destination slips still name the surgery.' },
   easthaven: { id: 'porter', accuracy: .78, method: 'The porter checks the loading call sheet. A lorry can still make up time.',
     yes: 'The lorry called in behind its unloading slot.', no: 'The lorry called in on schedule.' },
+  laundry: { id: 'dispatcher', accuracy: .78, method: 'The dispatcher checks the provisional linen collection roster.',
+    yes: 'Ward drivers have a collection cancellation slip.', no: 'Ward drivers still have a linen collection slot.' },
+  ice: { id: 'porter', accuracy: .78, method: 'The receiving porter checks the afternoon ice orders.',
+    yes: 'The plant asked receivers to hold their carts.', no: 'The plant called for the usual carts.' },
   meals: { id: 'dispatcher', accuracy: .86, method: 'The dispatcher compares ward requests with returned meal trays. Late returns can skew the count.',
     yes: 'The tray return sheet shows a short meal round.', no: 'The ward signed for a full meal round.' },
   rides: { id: 'dispatcher', accuracy: .80, method: 'The provisional list is copied before replacement drivers turn in their slips.',

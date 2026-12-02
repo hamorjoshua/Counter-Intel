@@ -68,6 +68,9 @@ test('a justified or mistaken accusation settles once at the verdict; unchecked 
     s.trust = 55;
     let quiet = investigate(s, f.id, 'contact');
     let accused = investigate(quiet, f.id, 'challenge');
+    // Isolate the verdict's trust effect from the effect of holding a copy.
+    quiet.leads = structuredClone(accused.leads);
+    quiet.origins[o.id].hops = structuredClone(accused.origins[o.id].hops);
     while (accused.shift < f.deadline) {
       assert.equal(accused.trust, quiet.trust);
       assert.ok(!accused.report.events.some(e => e.caseId === f.id && e.title.endsWith('notice')));
@@ -157,4 +160,22 @@ test('genuine-notice estimates agree across routes, register findings and older 
     }
   }
   assert.deepEqual(estimates, Array(4).fill(f.confidence));
+});
+
+test('a challenge holds queued copies for either register verdict, including after a reload', () => {
+  for (const planted of [false, true]) {
+    const { s, f, o } = sample(o => o.contact && o.registerMissing && o.planted === planted);
+    let state = investigate(investigate(s, f.id, 'contact'), f.id, 'challenge');
+    state = migrateTimeSettings(JSON.parse(JSON.stringify(state)));
+    while (state.shift < o.deadline) {
+      assert.ok(state.leads.find(l => l.notice.rootId === o.id)?.notice.held);
+      assert.ok(!state.assessments.some(a => a.review && noticeKey(a) === o.id));
+      assert.ok(!state.routeArchive?.some(r => r.issued === f.opened && r.type === f.type));
+      state = advanceShift(state);
+    }
+    const verdict = state.routeArchive.find(r => r.issued === f.opened && r.type === f.type);
+    assert.equal(verdict.hops.length, 1);
+    assert.equal(verdict.hops[0].held, true);
+    assert.equal(verdict.exposed, planted);
+  }
 });

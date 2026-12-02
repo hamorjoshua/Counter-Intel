@@ -16,11 +16,11 @@ test('every route forwards one neutral notice for all three possible pairs of ou
         const n = file.notice;
         const target = REVIEWS[n.review];
         assert.equal(file.deadline, n.deadline);
-        assert.equal(file.sourceRatios[n.id], 1);
+        assert.equal(file.sourceRatios[n.rootId ?? n.id], 1);
         if (file.review) {
           reviewed.add(file.review);
           assert.equal(file.districtId, target.district);
-          assert.equal(file.prior, FORECASTS[n.type].rate * target.chance * 100);
+          assert.equal(file.prior, (n.parentRate ?? FORECASTS[n.type].rate) * target.chance * 100);
           assert.ok(state.assessments.some(a => a.id === n.caseId));
           assert.ok(!state.history.some(e => e.caseId === n.caseId && e.type === 'outcome'));
         } else if (file.opened === shift) {
@@ -131,7 +131,7 @@ test('committing to both files preserves their common verdict and the archive id
 test('standing contacts read only eligible new files and use the reliability of the specific record', () => {
   let s = newGame(0);
   const expected = { 'north-ward': ['dispatcher', .78], meals: ['dispatcher', .86], rides: ['dispatcher', .80],
-    easthaven: ['porter', .78], bread: ['porter', .92] };
+    laundry: ['dispatcher', .78], ice: ['porter', .78], easthaven: ['porter', .78], bread: ['porter', .92] };
   const seen = new Set();
   for (let i = 0; i < 500; i++) {
     for (const id of Object.keys(CONTACTS)) s = bookContact(s, id);
@@ -152,4 +152,65 @@ test('standing contacts read only eligible new files and use the reliability of 
     }
   }
   assert.deepEqual(seen, new Set(Object.keys(expected)));
+});
+
+test('three-case chains keep their complete prior, register and deadline across commitments and reload', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 16 && seen.size < 3; seed++) {
+    let state = newGame(seed);
+    state.seed = Math.imul(seed, 2654435761) >>> 0;
+    for (let i = 0; i < 200; i++) {
+      state = advanceShift(state);
+      for (const file of state.assessments.filter(f => f.opened === state.shift && f.review)) {
+        const origin = state.origins?.[file.notice.rootId];
+        if (origin?.hops?.[1]?.id !== file.notice.id) continue;
+        const [first, second] = origin.hops;
+        const parent = state.assessments.find(f => f.id === second.caseId);
+        assert.equal(file.deadline, origin.deadline);
+        assert.equal(parent.deadline, origin.deadline);
+        const expected = FORECASTS[origin.type].rate * REVIEWS[first.review].chance * REVIEWS[second.review].chance * 100;
+        assert.equal(file.prior, expected);
+        assert.ok(!file.truth || parent.truth);
+        if (origin.planted) assert.equal(file.truth, false);
+        seen.add(origin.planted ? 'plant' : file.truth ? 'genuine confirmed' : 'genuine cleared');
+        const ids = [origin.caseId, parent.id, file.id];
+        let saved = state;
+        for (const id of ids) saved = respond(saved, id, 'dismiss');
+        saved = migrateTimeSettings(JSON.parse(JSON.stringify(saved)));
+        assert.equal(saved.pending.find(p => p.assessment.id === file.id).assessment.prior, expected);
+        while (saved.shift < origin.deadline) {
+          assert.ok(!saved.history.some(e => ids.includes(e.caseId) && e.type === 'outcome'));
+          saved = advanceShift(saved);
+        }
+        const record = saved.routeArchive.find(r => r.issued === first.shift && r.type === origin.type);
+        assert.deepEqual(record.hops, origin.hops);
+        for (const id of ids) assert.ok(saved.report.events.some(e => e.caseId === id && e.type === 'outcome'));
+      }
+    }
+  }
+  assert.equal(seen.size, 3);
+});
+
+test('every ordinary incident takes both branches, with the public favorite usually taken', () => {
+  const destinations = new Map();
+  let favored = 0, issued = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    let state = newGame(seed);
+    state.seed = Math.imul(seed, 2654435761) >>> 0;
+    for (let i = 0; i < 200; i++) {
+      state = advanceShift(state);
+      for (const file of state.assessments.filter(f => !f.review && f.opened === state.shift)) {
+        const n = file.notice;
+        assert.ok(n.firstOdds > 0 && n.firstOdds < 1);
+        const seen = destinations.get(n.type) ?? new Set();
+        seen.add(n.review);
+        destinations.set(n.type, seen);
+        favored += Number(n.pair[Number(n.firstOdds < .5)] === n.review);
+        issued++;
+      }
+    }
+  }
+  assert.equal(destinations.size, Object.keys(FORECASTS).length);
+  for (const seen of destinations.values()) assert.equal(seen.size, 2);
+  assert.ok(favored / issued > .6 && favored / issued < .9);
 });
