@@ -345,12 +345,13 @@ function confidenceLabel(value) {
 }
 
 function confidenceCard(assessment) {
+  const incident = assessment.review ? REVIEWS[assessment.review] : FORECASTS[assessment.type];
   const [label, tint] = Object.values(assessment.sourceRatios).some(ratio => ratio !== 1)
     ? uncertainty(assessment.confidence) : ['Starting estimate', 'neutral'];
   return `<section class="confidence-card" aria-label="Chance if the notice is genuine">
-    <div class="confidence-heading"><div><h3>Chance if the notice is genuine</h3><p>${label}</p></div>
+    <div class="confidence-heading"><div><h3 id="event-question">${escape(incident.question)}</h3><p>Chance if the notice is genuine · ${label}</p></div>
       <strong class="confidence-value">${confidenceLabel(assessment.confidence)}<small>%</small></strong></div>
-    <div class="confidence-meter ${tint}" role="meter" aria-label="Chance if the notice is genuine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${assessment.confidence}">
+    <div class="confidence-meter ${tint}" role="meter" aria-labelledby="event-question" aria-description="Chance if the notice is genuine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${assessment.confidence}">
       <div style="width:${assessment.confidence}%"></div>
     </div>
     ${assessment.interviews ? '<p>Interviews use the usual weight for this kind of case. Check the speaker’s record below.</p>' : ''}
