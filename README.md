@@ -27,3 +27,25 @@ The opening assessment starts with conflicting reports about a possible service 
 Choose **1×**, **4×**, or **10×** to run live shifts, pause at any speed, or advance one shift at a time. A shift takes 18 seconds at 1×. Watch mode includes a 4× shortcut.
 
 **Away work** runs independently of the live clock, even when live shifts are paused. It prepares one **archive brief** per five minutes away, up to eight briefs in storage and eight hours per absence. Partial progress carries over. When you return, one available brief can strengthen a field report per live shift. Shifts, assessments, deadlines, and responses wait for you to return. New games start with Away work on. Previously paused saves start with it off.
+
+Run `npm run balance` to compare 200 shifts from the same opening. Two strategies ignore or dismiss every case. Two others issue a broad advisory at 85% confidence when affordable, and split four teams across the opening cases. One keeps that deployment for the full run. The other moves the teams as cases open and close. The report tracks trust, budget, cases, distinct incident titles and advisories.
+
+## Breakwater watch experiment
+
+A ferry suspension opens under one of two harbor rosters. The title and claim name the roster before you commit. The terminal watch files one independent report on the next shift, even with no bureau team assigned. The officer can be wrong. During cargo watch the officer is at the other quay. Move a field team to check the ferry, or reserve a standby launch for 16 budget on the opening shift. The reservation returns to the usual 32 on later shifts. Existing saved cases keep the terms they opened with.
+
+The second table in `npm run balance` replays ferry openings from one unattended 200-shift game. Each replay starts with identical teams, treasury and open cases and ends on the ferry deadline. Waiting and moving one desk both issue a broad advisory at 74% confidence if affordable. The early reservation commits immediately. A moved team comes from a staffed open case when possible. Cash and trust columns sum differences against waiting across independent replays. “Better” and “worse” count outcomes where one resource improves or falls and the other does no worse or better, respectively.
+
+| Watch | Cases | Move a team versus wait | Reserve immediately versus wait |
+| --- | ---: | --- | --- |
+| Cargo quay | 12 | Better in 9, tied in 3 | Better in 9, worse in 3 |
+| Ferry terminal | 8 | Better in 2, tied in 6 | Worse in all 8 |
+
+Run `npm run balance:sweep` for 16 different incident sequences from the regular opening deployment. The sweep excludes the fixed opening ferry and cases due after shift 200. Each comparison uses the same opening state and deadline for all choices. Both waiting and redeployment can issue an advisory when confidence reaches 74%. Booking comparisons include affordable reservations.
+
+| Harbor roster | Cases | Moving a team improved on waiting | Immediate booking improved on waiting | Waiting improved on immediate booking |
+| --- | ---: | ---: | ---: | ---: |
+| Cargo quay | 181 | 96 | 93 | 88 |
+| Ferry terminal | 163 | 19 | 37 | 126 |
+
+**Decision.** Keep the two rosters. A team added value much more often when the officer was away. The next incident experiment should give a second district a distinct verification decision and measure the share of cases where redeploying a team improves the outcome. Use the same seeds and compare budget and trust through each deadline.

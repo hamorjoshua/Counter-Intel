@@ -120,6 +120,15 @@ function openAssessment(state, districtId, truth, deadline) {
     id: `${districtId}-${state.shift}`, districtId, title: incident.title, summary: incident.claim,
     opened: state.shift, deadline, confidence: 50, prior: 47, evidence: [], truth,
   };
+  if (districtId === 'breakwater') {
+    // The harbor watch rotates between the ferry and the cargo quay every two shifts.
+    const atFerry = state.shift % 4 >= 2;
+    assessment.watch = atFerry ? 'ferry' : 'quay';
+    assessment.title += atFerry ? ' · Terminal watch' : ' · Cargo watch';
+    assessment.summary += atFerry
+      ? ` The harbor watch is at the terminal. Its independent check is due on Shift ${state.shift + 1}.`
+      : ' The watch is covering the cargo quay. Only an assigned field team can check the ferry. A standby launch is cheaper to reserve on the opening shift.';
+  }
   state.assessments.push(assessment);
   evidence(state, assessment, 'bulletin', 'Circulating notice', incident.claim, 13);
   evidence(state, assessment, 'desk', 'District schedule', 'The current public schedule shows no confirmed change.', -7);
@@ -150,6 +159,14 @@ function takeFieldReports(state) {
     const { districtId, truth } = assessment;
     const teams = state.assignments[districtId];
     const incident = INCIDENTS[districtId];
+
+    if (assessment.watch === 'ferry' && state.shift === assessment.opened + 1) {
+      const accurate = fieldNoise(assessment.id + '-watch', state.shift, 0) >= 0.15;
+      const corroborates = accurate ? truth : !truth;
+      const detail = corroborates ? 'The terminal officer saw the late ferry being taken off the boarding board.'
+        : 'The terminal officer saw passengers being called for the scheduled crossing.';
+      evidence(state, assessment, 'terminal-watch', 'Terminal watch officer', detail, corroborates ? 32 : -32);
+    }
 
     if (state.shift - assessment.opened > 1) {
       evidence(state, assessment, 'bulletin', 'Local press digest',
@@ -288,8 +305,14 @@ export function recruitTeam(state) {
 }
 
 export function responseOptions(state, caseId) {
-  if (!state.assessments.some(({ id, deadline }) => id === caseId && deadline > state.shift)) return [];
-  return Object.entries(CHOICES).map(([id, option]) => ({ id, ...option, disabled: option.cost > state.budget }));
+  const assessment = state.assessments.find(({ id }) => id === caseId);
+  if (!assessment || assessment.deadline <= state.shift) return [];
+  return Object.entries(CHOICES).map(([id, standard]) => {
+    const earlyReservation = id === 'narrow' && assessment.watch === 'quay' && state.shift === assessment.opened;
+    const option = earlyReservation ? { ...standard, cost: 16,
+      detail: 'Reserve the launch for 16 this shift. A confirmed suspension returns 42 budget and gains 3 trust. A false report costs the reservation. From next shift the usual price is 32.' } : standard;
+    return { id, ...option, disabled: option.cost > state.budget };
+  });
 }
 
 export function respond(previous, caseId, optionId) {
