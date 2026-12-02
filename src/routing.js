@@ -15,15 +15,24 @@ export const FORWARDS = {
   post: ['bread', 'meals'],
 };
 
-export function dispatchOdds(state, pair) {
-  const [a, b] = pair.map(key => state.assignments[REVIEWS[key].district] ?? 0);
+// Intake happens one shift after dispatch. Occupied desks have three shifts
+// of paperwork after a verdict, even when their decision is already filed.
+export const PAPERWORK_SHIFTS = 3;
+
+export function dispatchDesks(state, pair) {
   const firstOnDuty = Math.floor((state.shift - 1) / 3) % 2 === 0;
-  const occupied = pair.map(key => {
-    const district = REVIEWS[key].district;
-    return state.assessments.some(f => f.districtId === district && f.deadline > state.shift + 1)
-      || state.pending.some(p => p.assessment.districtId === district && p.assessment.deadline > state.shift + 1)
-      || (state.reopenAt[district] ?? 0) > state.shift + 1;
+  return pair.map((review, index) => {
+    const district = REVIEWS[review].district;
+    const file = state.assessments.find(f => f.districtId === district)
+      ?? state.pending.find(p => p.assessment.districtId === district)?.assessment;
+    const freeAt = Math.max(state.reopenAt[district] ?? 0, file ? file.deadline + PAPERWORK_SHIFTS : 0);
+    return { review, teams: state.assignments[district] ?? 0, onDuty: firstOnDuty === (index === 0),
+      freeAt, busy: freeAt > state.shift + 1 };
   });
-  const availability = Number(occupied[1]) - Number(occupied[0]);
-  return Math.max(.15, Math.min(.85, (firstOnDuty ? .72 : .28) + .10 * (a - b) + .40 * availability));
+}
+
+export function dispatchOdds([first, second]) {
+  const staffing = .14 * (first.teams - second.teams);
+  const workload = .40 * (Number(second.busy) - Number(first.busy));
+  return Math.max(.10, Math.min(.90, .5 + staffing + workload + (first.onDuty ? .04 : -.04)));
 }

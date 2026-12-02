@@ -1,4 +1,4 @@
-import { BRANCHES, FORWARDS, dispatchOdds } from './routing.js';
+import { BRANCHES, FORWARDS, dispatchDesks } from './routing.js';
 import { trainingRemaining, interviewCapacity, interviewSlots, requestInterview, roster, cutSource, recruitSource, RECRUIT_COST, INTRO_SHIFTS } from './sources.js';
 import { CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
 import '@fontsource-variable/manrope';
@@ -334,8 +334,8 @@ function linkedEvidence(assessment) {
   }
   return `<section class="linked-file"><strong>Notice chain · decisions close Shift ${n.deadline}</strong>
     <ol>${row(origin?.caseId ?? n.caseId, FORECASTS[n.type].title, 'origin')}
-    ${hops.map(h => row('review-' + h.id, REVIEWS[h.review].title, h.held ? 'held for register verdict' : 'waiting for a desk')).join('')}</ol>
-    ${hops.filter(h => h.pair).map(h => `<p>Shift ${h.shift} dispatch odds: ${branchLabels(h.pair, h.firstOdds)}. Sent to ${districtById[REVIEWS[h.review].district].name}.</p>`).join('')}
+    ${hops.map(h => row('review-' + h.id, REVIEWS[h.review].title, h.held ? 'held for register verdict' : h.deadline < state.shift + 2 ? 'intake closed' : 'waiting for a desk')).join('')}</ol>
+    ${hops.filter(h => h.desks).map(h => `<p>Shift ${h.shift} desk report<br>${deskLabels(h.desks)}<br> Sent to ${districtById[REVIEWS[h.review].district].name}.</p>`).join('')}
     <p>Starting chances on genuine notices: ${[FORECASTS[n.type].rate, ...hops.map(h => (h.parentRate ?? FORECASTS[n.type].rate) * REVIEWS[h.review].chance)].map(p => Math.round(p * 100) + '%').join(' → ')}. Each review requires the preceding event to have happened. Copies add no evidence.</p>
     ${[...witnesses].filter(([, titles]) => titles.length > 1).map(([id, titles]) =>
       `<p>${escape(state.directory.people[id].name)} reported on both ${escape(titles.join(' and '))}.</p>`).join('')}
@@ -456,8 +456,8 @@ function caseSelector(districtId) {
   selectedCase = openCases().find((item) => item.districtId === districtId)?.id;
 }
 
-function branchLabels(pair, firstOdds) {
-  return pair.map((key, i) => REVIEWS[key].title + ' ' + Math.round(100 * (i ? 1 - firstOdds : firstOdds)) + '%').join(' / ');
+function deskLabels(desks) {
+  return desks.map(d => `${REVIEWS[d.review].title} · ${plural(d.teams, 'team')} · ${d.busy ? 'desk busy until Shift ' + count(d.freeAt) : 'desk free at intake'}${d.onDuty ? ' · on duty' : ''}`).join('<br>');
 }
 
 function dispatchPreview(district) {
@@ -465,8 +465,8 @@ function dispatchPreview(district) {
   const entries = [...Object.entries(BRANCHES).filter(([key]) => DISTRICT_TYPES[district].includes(key)),
     ...Object.entries(FORWARDS).filter(([key]) => REVIEWS[key].district === district)];
   return `<details class="notice-trail"><summary>Dispatch outlook · Shift ${next.shift}</summary>
-    <p>Duty alternates between the two desks every three shifts. Dispatch favors staffed desks with room for a case. Some reviews forward a second copy if time remains.</p>
-    ${entries.map(([key, pair]) => `<p><strong>${(FORECASTS[key] ?? REVIEWS[key]).title}</strong><br>${branchLabels(pair, dispatchOdds(next, pair))}</p>`).join('')}</details>`;
+    <p>Dispatch favors staffed desks with room for a case. When conditions are similar, the duty desk has a slight edge. Some reviews forward a second copy if time remains.</p>
+    ${entries.map(([key, pair]) => `<p><strong>${(FORECASTS[key] ?? REVIEWS[key]).title}</strong><br>${deskLabels(dispatchDesks(next, pair))}</p>`).join('')}</details>`;
 }
 
 function boardPanel() {
@@ -615,11 +615,12 @@ function page() {
 function waitingLeadPanel() {
   return state.leads.map(({notice}) => {
     const block = reliefClerkBlock(state, notice.id);
+    const closed = notice.deadline < state.shift + 2;
     return `<section class="panel" aria-label="Waiting lead"><div class="teams-body">
-      <strong>${escape(REVIEWS[notice.review].title)} · waiting</strong>
-      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. ${notice.held ? 'The forgery challenge holds this copy until the verdict.' : 'The desk takes the notice when free.'} An unexamined disruption costs 18 budget and 5 trust.</p>
-      ${state.shift > notice.shift && !notice.held ? button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(notice.id)}" ${block ? 'disabled' : ''}`) : ''}
-      <p>${block || `The clerk can open the review now. Hire by Shift ${count(notice.deadline - 2)}.`}</p>
+      <strong>${escape(REVIEWS[notice.review].title)} · ${closed ? 'intake closed' : 'waiting'}</strong>
+      <p>${escape(routeLabel(notice))}. Decision due Shift ${count(notice.deadline)}. ${notice.held ? 'The forgery challenge holds this copy until the verdict.' : closed ? 'The interview window has closed. The finding will be filed at the shared deadline.' : 'The desk takes the notice when free.'} An unexamined disruption costs 18 budget and 5 trust.</p>
+      ${state.shift > notice.shift && !notice.held && !closed ? button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(notice.id)}" ${block ? 'disabled' : ''}`) : ''}
+      ${closed ? '' : `<p>${block || `The clerk can open the review now. Hire by Shift ${count(notice.deadline - 2)}.`}</p>`}
     </div></section>`;
   }).join('');
 }

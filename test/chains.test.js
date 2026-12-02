@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { dispatchDesks, dispatchOdds } from '../src/routing.js';
 import { advanceShift, bookContact, hireReliefClerk, migrateTimeSettings, newGame, respond } from '../src/sim.js';
 import { CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from '../src/incidents.js';
 
@@ -18,6 +19,7 @@ test('every route forwards one neutral notice for all three possible pairs of ou
         assert.equal(file.deadline, n.deadline);
         assert.equal(file.sourceRatios[n.rootId ?? n.id], 1);
         if (file.review) {
+          assert.ok(file.deadline - file.opened >= 2);
           reviewed.add(file.review);
           assert.equal(file.districtId, target.district);
           assert.equal(file.prior, (n.parentRate ?? FORECASTS[n.type].rate) * target.chance * 100);
@@ -213,4 +215,39 @@ test('every ordinary incident takes both branches, with the public favorite usua
   assert.equal(destinations.size, Object.keys(FORECASTS).length);
   for (const seen of destinations.values()) assert.equal(seen.size, 2);
   assert.ok(favored / issued > .6 && favored / issued < .9);
+});
+
+test('a reopened desk needs an interview shift before the shared verdict', () => {
+  const first = newGame(0);
+  const { notice } = first.leads[0];
+  first.reopenAt['north-ward'] = notice.deadline - 1;
+  let s = advanceShift(first);
+  const hired = hireReliefClerk(s, notice.id);
+  const reviewed = advanceShift(hired).assessments.find(f => f.review === 'rides');
+  assert.ok(reviewed.interviews);
+  assert.equal(reviewed.deadline, notice.deadline);
+
+  s = advanceShift(migrateTimeSettings(JSON.parse(JSON.stringify(s))));
+  assert.equal(s.shift, notice.deadline - 1);
+  assert.ok(s.leads.some(l => l.notice.id === notice.id));
+  assert.ok(!s.assessments.some(f => f.review === 'rides'));
+  assert.equal(hireReliefClerk(s, notice.id), s);
+  assert.ok(!s.report.events.some(e => e.title.endsWith(' expired')));
+  s = advanceShift(s);
+  assert.equal(s.report.events.filter(e => e.title.endsWith(' expired')).length, 1);
+});
+
+
+test('staffing and an available desk each outweigh the rotating duty assignment', () => {
+  const s = newGame(0);
+  const pair = ['post', 'bread'];
+  s.assignments.easthaven = 0;
+  assert.ok(dispatchOdds(dispatchDesks(s, pair)) > .5);
+  s.assignments.easthaven = 1;
+  assert.ok(dispatchOdds(dispatchDesks(s, pair)) < .5);
+  s.assignments.easthaven = 0;
+  s.reopenAt['crown-hill'] = s.shift + 3;
+  const desks = dispatchDesks(s, pair);
+  assert.ok(desks[0].onDuty && desks[0].busy);
+  assert.ok(dispatchOdds(desks) < .5);
 });

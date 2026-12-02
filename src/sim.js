@@ -1,4 +1,4 @@
-import { BRANCHES, FORWARDS, dispatchOdds } from './routing.js';
+import { BRANCHES, FORWARDS, PAPERWORK_SHIFTS, dispatchDesks, dispatchOdds } from './routing.js';
 import { startDirectory, interviewSlots, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
 import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
 import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
@@ -127,10 +127,11 @@ function openAssessment(state, districtId, truth, deadline, type, lead, origin) 
   assessment.interviewOrder = interviewOrder(state, assessment);
   const pair = review ? FORWARDS[review] : BRANCHES[type];
   // Introductory and legacy notices retain the route on which they were issued.
+  const desks = pair && dispatchDesks(state, pair);
   const maySend = !lead || (origin?.hops && origin.hops.length === 1 && !origin.challenged
-    && deadline >= state.shift + 2 && pair && draw(state) < .26);
+    && deadline >= state.shift + 3 && desks?.some(desk => desk.freeAt <= deadline - 2) && draw(state) < .30);
   if (maySend && (origin || incident.link)) {
-    const firstOdds = dispatchOdds(state, pair);
+    const firstOdds = dispatchOdds(desks);
     const key = origin ? pair[Number(draw(state) >= firstOdds)] : incident.link;
     const target = REVIEWS[key];
     const contactId = CONTACT_CHECKS[key]?.id;
@@ -138,6 +139,7 @@ function openAssessment(state, districtId, truth, deadline, type, lead, origin) 
     const notice = { id: `notice-${assessment.id}`, caseId: assessment.id, shift: state.shift, deadline,
       from: districtId, type, review: key, rootId: origin?.id, parentRate: honestRate };
     if (origin) {
+      notice.desks = desks;
       notice.firstOdds = firstOdds;
       notice.pair = pair;
       origin.hops.push(notice);
@@ -278,7 +280,7 @@ function resolution(state, assessment, choice) {
   const initialTrust = state.trust;
   state.budget = Math.max(0, state.budget + funding);
   state.trust = clamp(state.trust + trust, 0, 100);
-  state.reopenAt[districtId] = state.shift + 3;
+  state.reopenAt[districtId] = state.shift + PAPERWORK_SHIFTS;
   const funds = funding > 0 ? ` +${funding} budget.` : funding < 0 ? ` Recovery cost ${Math.abs(funding)} budget.` : '';
   const influence = state.trust !== initialTrust ? ` Trust ${state.trust > initialTrust ? '+' : '−'}${Math.abs(state.trust - initialTrust)}.` : '';
   const finding = assessment.replacementUsed ? 'Patients reached the clinic on a replacement ride.'
@@ -357,12 +359,13 @@ function findNewCase(state) {
   for (const lead of [...state.leads]) {
     if (state.assessments.length >= 4) break;
     const district = REVIEWS[lead.notice.review].district;
-    if (lead.notice.held || lead.notice.shift >= state.shift || !available.includes(district)) continue;
+    if (lead.notice.deadline < state.shift + 2 || lead.notice.held || lead.notice.shift >= state.shift || !available.includes(district)) continue;
     openWaitingLead(state, state.leads.indexOf(lead));
     available.splice(available.indexOf(district), 1);
     opened = true;
   }
-  if (opened || !available.length || state.assessments.length >= 4) return;
+  // Leave one investigation slot for incoming reviews.
+  if (opened || !available.length || state.assessments.length >= 3) return;
   if (state.shift % 2 !== 0 && state.assessments.length >= 2) return;
   const district = available[Math.floor(draw(state) * available.length)];
   const types = DISTRICT_TYPES[district];
@@ -371,6 +374,9 @@ function findNewCase(state) {
 }
 
 function openForecast(state, district, type) {
+  const deadline = state.shift + (draw(state) < .45 ? 5 : 6);
+  // Defer routine intake when neither possible recipient has an interview window.
+  if (dispatchDesks(state, BRANCHES[type]).every(desk => desk.freeAt > deadline - 2)) return;
   const office = state.office ??= { favorsRelay: draw(state) < .5, period: 0 };
   const relay = draw(state) < .5;
   const route = relay ? 'relay' : 'direct';
@@ -382,7 +388,6 @@ function openForecast(state, district, type) {
   const forecastHolds = draw(state) < FORECASTS[type].rate;
   const truth = !planted && forecastHolds;
   const accurate = draw(state) < REGISTER_ACCURACY;
-  const deadline = state.shift + (draw(state) < 0.45 ? 3 : 4) + (BRANCHES[type] ? 2 : 0);
   const caseId = `${district}-${state.shift}`;
   const id = `notice-${caseId}`;
   const localContact = CONTACT_CHECKS[type]?.id;

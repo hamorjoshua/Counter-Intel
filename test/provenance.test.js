@@ -46,9 +46,8 @@ test('an origin lookup costs one field interview, persists after reload, and can
 });
 
 test('advance-covered contacts share one audit across a queued review and a committed parent', () => {
-  const { s, f, o } = sample((o, f, s) => o.contact && f.notice && o.registerMissing
-    && s.assessments.length < 4 && !s.assessments.some(a => a.districtId === 'north-ward')
-    && f.watch && (s.reopenAt['north-ward'] ?? 0) <= s.shift + 1);
+  const { s, f, o } = sample((o, f, s) => o.contact && o.registerMissing
+    && advanceShift(respond(s, f.id, 'dismiss')).assessments.some(a => a.review && noticeKey(a) === o.id));
   const checked = investigate(s, f.id, 'contact');
   assert.equal(checked.budget, s.budget - 4);
   assert.equal(checked.assessments.find(a => a.id === f.id).confidence, f.confidence);
