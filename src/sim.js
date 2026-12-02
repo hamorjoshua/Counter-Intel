@@ -1,4 +1,4 @@
-import { CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
+import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 
 export const SHIFT_MS = 18_000;
 export const AWAY_WORK_MS = 5 * 60 * 1000;
@@ -26,9 +26,9 @@ const BULLETINS = {
 };
 
 export const RELIEF_CLERK_COST = 12;
-export const CONTACT_COST = 18;
-export const CONTACT_SHIFTS = 6;
-export const CONTACT_ACCURACY = CONTACTS.dispatcher.accuracy;
+export const CONTACT_COST = 12;
+export const CONTACT_SHIFTS = 36;
+export const CONTACT_ACCURACY = CONTACT_CHECKS.rides.accuracy;
 const WATCH_ACCURACY = 0.70;
 const RECOVERY_COST = 18;
 const RECOVERY_TRUST_LOSS = 5;
@@ -128,11 +128,12 @@ function openAssessment(state, districtId, truth, deadline, type, lead) {
   };
   if (incident.link) {
     const target = REVIEWS[incident.link];
+    const contactId = CONTACT_CHECKS[incident.link]?.id;
     const notice = { id: `notice-${assessment.id}`, caseId: assessment.id, shift: state.shift, deadline,
       from: districtId, type, review: incident.link };
     assessment.notice = notice;
     const follows = draw(state) < target.chance;
-    const covered = !!target.contact && state.shift <= coverageThrough(state, target.contact);
+    const covered = !!contactId && state.shift <= coverageThrough(state, contactId);
     state.leads.push({ notice, truth: truth && follows, covered, replacementUsed: incident.link === 'rides' && truth && !follows, noiseSeed: state.seed });
   }
   if (state.shift > 1) assessment.noiseId = `${assessment.id}-${lead?.noiseSeed ?? state.seed}`;
@@ -154,11 +155,12 @@ function openAssessment(state, districtId, truth, deadline, type, lead) {
   evidence(state, assessment, notice?.id ?? `notice-${assessment.id}`, notice ? districtName(notice.from) + ' notice' : 'Circulating notice',
     lead ? `Forwarded from ${districtName(notice.from)}: ${FORECASTS[notice.type].claim} This is the originating notice.` : incident.claim);
   evidence(state, assessment, 'desk', 'District schedule', incident.background);
-  if (lead?.covered) {
-    const contact = CONTACTS[incident.contact];
-    const accurate = fieldNoise(notice.id + contact.family, lead.noiseSeed ?? notice.shift, 0) < contact.accuracy;
+  const check = CONTACT_CHECKS[review ?? type];
+  if (check && (lead ? lead.covered : state.shift <= coverageThrough(state, check.id))) {
+    const contact = CONTACTS[check.id];
+    const accurate = fieldNoise(assessment.id + contact.family, lead?.noiseSeed ?? state.seed, 0) < check.accuracy;
     const supports = accurate ? truth : !truth;
-    evidence(state, assessment, contact.family, contact.name, supports ? contact.yes : contact.no, likelihoodRatio(contact.accuracy, supports));
+    evidence(state, assessment, contact.family, contact.name, (supports ? check.yes : check.no) + ' ' + check.method, likelihoodRatio(check.accuracy, supports));
   }
   log(state, 'assessment', assessment.title, notice ? `${routeLabel(notice)}. ${FORECASTS[notice.type].title} / ${REVIEWS[notice.review].title}. Decision due Shift ${deadline}.` : `Decision due Shift ${deadline}.`, districtId, assessment.id);
   return assessment;
@@ -479,7 +481,7 @@ export function migrateTimeSettings(saved) {
     ...previous,
     assessments: previous.assessments.map(upgradeCase),
     pending: previous.pending.map(p => ({ ...p, assessment: upgradeCase(p.assessment) })),
-    coverage: previous.coverage ?? { dispatcher: previous.contactThrough ?? (previous.clinicContact ? previous.shift + CONTACT_SHIFTS : 0) },
+    coverage: previous.coverage ?? { dispatcher: previous.contactThrough ?? (previous.clinicContact ? previous.shift + 6 : 0) },
     leads: previous.leads ?? (previous.transportLeads ?? []).map(l => ({ notice: upgradeNotice(l.notice), truth: l.missedRide, covered: l.covered, replacementUsed: l.replacementUsed })),
     liveSpeed: LIVE_SPEEDS.includes(liveSpeed) ? liveSpeed : 1,
     awayEnabled: previous.awayEnabled ?? (previous.speed !== 0),

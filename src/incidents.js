@@ -4,8 +4,8 @@ function forecast(title, claim, rate, background, supports, contradicts, confirm
     method: 'Teams interview staff about preparations. Plans can change before the service starts.' };
 }
 
-function review(district, chance, title, claim, background, supports, contradicts, confirmed, cleared, contact) {
-  return { district, chance, title, claim, background, supports, contradicts, confirmed, cleared, contact, accuracy: 0.88, briefed: 0.94,
+function review(district, chance, title, claim, background, supports, contradicts, confirmed, cleared) {
+  return { district, chance, title, claim, background, supports, contradicts, confirmed, cleared, accuracy: 0.88, briefed: 0.94,
     method: 'Teams interview people who used the service. Witnesses can misremember which shift it was.' };
 }
 
@@ -56,7 +56,7 @@ export const DISTRICT_TYPES = {
 export const REVIEWS = {
   rides: review('north-ward', .5, 'North Ward patient transport review', 'Did patients miss their clinic ride? A replacement van sometimes meets the cancelled ferry.',
     'The appointment list records bookings only.', 'Travelers report missed clinic rides.', 'Travelers report reaching the clinic.',
-    'Patients missed their clinic ride.', 'Patients reached the clinic.', 'dispatcher'),
+    'Patients missed their clinic ride.', 'Patients reached the clinic.'),
   post: review('crown-hill', .6, 'Crown Hill post round review', 'Did the outer-pier transfer delay the hill post round? A cycle courier can collect the mail bag.',
     'The postal route card lists the hill stops.', 'Residents recall the post arriving after the round.', 'Residents recall the post arriving during the round.',
     'The hill post round ran late after the transfer.', 'The hill post arrived on its usual round.'),
@@ -71,17 +71,27 @@ export const REVIEWS = {
     'The power interruption stopped the performance.', 'The performance continued through the scheduled cues.'),
   bread: review('easthaven', .7, 'Easthaven bakery delivery review', 'Did the bridge diversion make the bread van miss breakfast service? The driver sometimes uses the quay road.',
     'The kitchen menu lists the breakfast service.', 'Kitchen staff recall bread arriving after breakfast.', 'Kitchen staff recall serving bread at breakfast.',
-    'The bread van missed breakfast service.', 'Bread reached the breakfast tables in time.', 'porter'),
+    'The bread van missed breakfast service.', 'Bread reached the breakfast tables in time.'),
   meals: review('north-ward', .6, 'North Ward meal stock review', 'Did the clinic run short of patient meals after the depot delay? The pantry holds reserve tins.',
     'The ward menu records the planned meals.', 'Patients recall a meal round running short.', 'Patients recall receiving the full meal round.',
     'The delayed lorry left the clinic short of meals.', 'The clinic served all planned meals.'),
 };
 
 export const CONTACTS = {
-  dispatcher: { name: 'Clinic ride dispatcher', accuracy: .80, family: 'patient-dispatcher', scope: 'Breakwater ferry notices',
-    method: 'The provisional list is copied before replacement drivers turn in their slips.',
+  dispatcher: { name: 'Clinic dispatcher', family: 'patient-dispatcher', district: 'north-ward', scope: 'clinic moves, patient rides and meal rounds' },
+  porter: { name: 'Easthaven receiving porter', family: 'receiving-book', district: 'easthaven', scope: 'provisions arrivals and breakfast bread receipts' },
+};
+
+// The same contact reads advance paperwork for a forecast and service records for a review.
+export const CONTACT_CHECKS = {
+  'north-ward': { id: 'dispatcher', accuracy: .78, method: 'Drivers receive provisional destination slips before clinic rooms are confirmed.',
+    yes: 'The destination slips send drivers to the annex.', no: 'The destination slips still name the surgery.' },
+  easthaven: { id: 'porter', accuracy: .78, method: 'The porter checks the loading call sheet. A lorry can still make up time.',
+    yes: 'The lorry called in behind its unloading slot.', no: 'The lorry called in on schedule.' },
+  meals: { id: 'dispatcher', accuracy: .86, method: 'The dispatcher compares ward requests with returned meal trays. Late returns can skew the count.',
+    yes: 'The tray return sheet shows a short meal round.', no: 'The ward signed for a full meal round.' },
+  rides: { id: 'dispatcher', accuracy: .80, method: 'The provisional list is copied before replacement drivers turn in their slips.',
     yes: 'The provisional ride list marks patients absent.', no: 'The provisional ride list marks patients present.' },
-  porter: { name: 'Easthaven receiving porter', accuracy: .92, family: 'receiving-book', scope: 'Twinbridge diversion notices',
-    method: 'The porter checks the signed bread receipt against breakfast service. Busy kitchens sometimes stamp a slip late.',
+  bread: { id: 'porter', accuracy: .92, method: 'Busy kitchens sometimes stamp a signed receipt late.',
     yes: 'The bread receipt carries a stamp after breakfast.', no: 'The bread receipt carries a stamp during breakfast.' },
 };

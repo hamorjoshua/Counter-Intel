@@ -293,8 +293,6 @@ function assessmentPanel(assessment) {
       <p class="assessment-summary">${escape(assessment.summary)} ${escape((assessment.review ? REVIEWS[assessment.review] : FORECASTS[assessment.type]).method)}</p>
       ${confidenceCard(assessment)}
       ${linkedEvidence(assessment)}
-      ${assessment.review && REVIEWS[assessment.review].contact && assessment.sourceRatios[CONTACTS[REVIEWS[assessment.review].contact].family]
-        ? `<p>${CONTACTS[REVIEWS[assessment.review].contact].method}</p>` : ''}
       ${caseEvidence(assessment)}
       ${options.length ? `
       ${assessment.deadline > state.shift + 1 ? verificationRow(district) : '<p>The next field reports arrive at the verdict. Decide using the evidence on file.</p>'}
@@ -457,7 +455,7 @@ function teamsView() {
       <div class="teams-body">
         <dl class="teams-stats"><div><dt>Total teams</dt><dd>${count(state.teams)}</dd></div><div><dt>Assigned</dt><dd>${count(state.teams - free)}</dd></div><div><dt>Available</dt><dd>${count(free)}</dd></div></dl>
         <p>Districts report on their own. Assigned teams can corroborate those reports and change confidence before a deadline.</p>
-        ${Object.entries(CONTACTS).map(([id, c]) => `<h3>${c.name}</h3><p>${c.scope} issued during the next ${CONTACT_SHIFTS} shifts qualify for an independent reading when the review opens. ${c.method} Accuracy: ${Math.round(100 * c.accuracy)}%.</p>
+        ${Object.entries(CONTACTS).map(([id, c]) => `<h3>${c.name}</h3><p>Covers new notices for ${c.scope} over the next ${CONTACT_SHIFTS} live shifts. ${plural(state.assignments[c.district], 'field team')} currently assigned in ${districtById[c.district].name}. The contact files an independent check even when the district has no team.</p>
           ${coverageThrough(state, id) > state.shift ? `<p>On duty through Shift ${count(coverageThrough(state, id))}</p>` : button('contact', '', `Book ${CONTACT_SHIFTS} shifts · ${CONTACT_COST} budget`, 'primary-button', `data-value="${id}" ${state.budget < CONTACT_COST ? 'disabled' : ''}`)}`).join('')}
         ${cost === null ? '<p>All seven team positions are filled.</p>' : `<div class="recruit-team">
           ${button('recruit', '', `${icon('plus')} Recruit a team for ${count(cost)}`, 'primary-button', cost > state.budget ? 'disabled' : '')}

@@ -1,12 +1,15 @@
 // Matched live decisions. Other files run unattended on both sides of each comparison.
-import { advanceShift, bookContact, hireReliefClerk, newGame, respond } from '../src/sim.js';
+import { CONTACTS, CONTACT_CHECKS } from '../src/incidents.js';
+import { CONTACT_SHIFTS, advanceShift, bookContact, hireReliefClerk, newGame, respond } from '../src/sim.js';
 
 const results = new Map();
 const responses = new Map();
 function compare(decision, paid, waited) {
-  const row = results.get(decision) ?? { better: 0, worse: 0, mixed: 0, tied: 0 };
+  const row = results.get(decision) ?? { better: 0, worse: 0, mixed: 0, tied: 0, cash: 0, trust: 0 };
   const cash = paid.budget - waited.budget;
   const trust = paid.trust - waited.trust;
+  row.cash += cash;
+  row.trust += trust;
   if (!cash && !trust) row.tied++;
   else if (cash >= 0 && trust >= 0) row.better++;
   else if (cash <= 0 && trust <= 0) row.worse++;
@@ -26,7 +29,7 @@ function finish(state, deadline, eligible) {
   return state;
 }
 
-for (let seed = 1; seed <= 32; seed++) {
+for (let seed = 1; seed <= 128; seed++) {
   let state = newGame(0);
   state.seed = Math.imul(seed, 2654435761) >>> 0;
   // Rotate the same four desks so every contact is sampled with and without local field coverage.
@@ -47,12 +50,14 @@ for (let seed = 1; seed <= 32; seed++) {
         responses.set(key, row);
       }
     }
-    if (shift % 6 === 1) {
-      for (const [id, review] of [['porter', 'bread'], ['dispatcher', 'rides']]) {
+    if ((shift - 1) % CONTACT_SHIFTS === 0) {
+      for (const [id, contact] of Object.entries(CONTACTS)) {
         const booked = bookContact(state, id);
         if (booked === state) continue;
-        const eligible = a => a.review === review && a.notice.shift > shift && a.notice.shift <= shift + 6;
-        compare(id, finish(booked, shift + 12, eligible), finish(state, shift + 12, eligible));
+        const eligible = a => CONTACT_CHECKS[a.review ?? a.type]?.id === id
+          && (a.notice?.shift ?? a.opened) > shift && (a.notice?.shift ?? a.opened) <= shift + CONTACT_SHIFTS;
+        const end = shift + CONTACT_SHIFTS + 6;
+        compare(`${id}, ${state.assignments[contact.district]} field teams`, finish(booked, end, eligible), finish(state, end, eligible));
       }
     }
     for (const lead of state.leads) {

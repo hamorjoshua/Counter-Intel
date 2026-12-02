@@ -127,3 +127,29 @@ test('committing to both files preserves their common verdict and the archive id
   }
   assert.fail('expected a second district chain');
 });
+
+test('standing contacts read only eligible new files and use the reliability of the specific record', () => {
+  let s = newGame(0);
+  const expected = { 'north-ward': ['dispatcher', .78], meals: ['dispatcher', .86], rides: ['dispatcher', .80],
+    easthaven: ['porter', .78], bread: ['porter', .92] };
+  const seen = new Set();
+  for (let i = 0; i < 500; i++) {
+    for (const id of Object.keys(CONTACTS)) s = bookContact(s, id);
+    s = advanceShift(s);
+    for (const file of s.assessments.filter(a => a.opened === s.shift)) {
+      const key = file.review ?? file.type;
+      const record = expected[key];
+      for (const [id, contact] of Object.entries(CONTACTS)) {
+        const ratio = file.sourceRatios[contact.family];
+        if (id !== record?.[0] || file.notice?.shift === 1) {
+          assert.equal(ratio, undefined);
+          continue;
+        }
+        const odds = Math.max(ratio, 1 / ratio);
+        assert.ok(Math.abs(odds / (1 + odds) - record[1]) < 1e-10);
+        seen.add(key);
+      }
+    }
+  }
+  assert.deepEqual(seen, new Set(Object.keys(expected)));
+});
