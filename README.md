@@ -41,4 +41,11 @@ The second table in `npm run balance` replays ferry openings from one unattended
 | Cargo quay | 12 | Better in 9, tied in 3 | Better in 9, worse in 3 |
 | Ferry terminal | 8 | Better in 2, tied in 6 | Worse in all 8 |
 
-For handoff, play the opening Breakwater assessment and check the launch quote before and after one shift. On a terminal-watch case, leave the district unstaffed and inspect the officer’s evidence on the next shift. The starting seed provides few terminal-watch cases. Try additional openings and watch whether players choose the early reservation before extending this mechanic to other districts.
+Run `npm run balance:sweep` for 16 different incident sequences from the regular opening deployment. The sweep excludes the fixed opening ferry and cases due after shift 200. Each comparison uses the same opening state and deadline for all choices. Both waiting and redeployment can issue an advisory when confidence reaches 74%. Booking comparisons include affordable reservations.
+
+| Harbor roster | Cases | Moving a team improved on waiting | Immediate booking improved on waiting | Waiting improved on immediate booking |
+| --- | ---: | ---: | ---: | ---: |
+| Cargo quay | 181 | 96 | 93 | 88 |
+| Ferry terminal | 163 | 19 | 37 | 126 |
+
+**Decision.** Keep the two rosters. A team added value much more often when the officer was away. The next incident experiment should give a second district a distinct verification decision and measure the share of cases where redeploying a team improves the outcome. Use the same seeds and compare budget and trust through each deadline.

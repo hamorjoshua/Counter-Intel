@@ -1,4 +1,4 @@
-import { advanceShift, assignTeams, availableTeams, newGame, respond } from '../src/sim.js';
+import { advanceShift, assignTeams, availableTeams, newGame, respond, responseOptions } from '../src/sim.js';
 
 function staffOpenCases(state) {
   for (const [district, teams] of Object.entries(state.assignments)) {
@@ -43,7 +43,7 @@ function simulate(strategy) {
   }
 }
 
-console.table(['Ignore', 'Dismiss', 'Fixed desks', 'Move desks'].flatMap(simulate));
+
 
 // Replay each ferry opening from the same unattended 200-shift timeline.
 // Compare whole-network resources at the deadline, including the desk that lost a team.
@@ -63,14 +63,18 @@ function replayFerry(state, ferry, policy) {
   return { budget: state.budget, trust: state.trust };
 }
 
-function compareFerryOpenings() {
-  const totals = new Map();
+function compareFerryOpenings(totals, seed) {
   let state = newGame(0);
+  if (seed !== undefined) state.seed = seed;
   while (state.shift <= 200) {
     const ferry = state.assessments.find((a) => a.watch && a.opened === state.shift && a.deadline <= 200);
-    if (ferry) {
+    if (ferry && (seed === undefined || state.shift > 1)) {
       const wait = replayFerry(state, ferry, 'Wait');
       for (const policy of ['Move one team', 'Reserve now']) {
+        if (policy === 'Reserve now') {
+          const reservation = responseOptions(state, ferry.id).find(({ id }) => id === 'narrow');
+          if (reservation.disabled) continue;
+        }
         const key = ferry.watch + policy;
         const row = totals.get(key) ?? { watch: ferry.watch, policy, cases: 0, cashVsWait: 0, trustVsWait: 0, better: 0, worse: 0 };
         const result = replayFerry(state, ferry, policy);
@@ -86,7 +90,13 @@ function compareFerryOpenings() {
     }
     state = advanceShift(state);
   }
-  console.table([...totals.values()]);
 }
 
-compareFerryOpenings();
+const totals = new Map();
+if (process.argv.includes('--sweep')) {
+  for (let i = 1; i <= 16; i++) compareFerryOpenings(totals, Math.imul(i, 2654435761) >>> 0);
+} else {
+  console.table(['Ignore', 'Dismiss', 'Fixed desks', 'Move desks'].flatMap(simulate));
+  compareFerryOpenings(totals);
+}
+console.table([...totals.values()]);
