@@ -386,3 +386,6 @@ h1 { font: 700 clamp(2.45rem, 4.7vw, 3.45rem)/1.015 var(--display); letter-spaci
 @media (max-width: 380px) {
   .resource-label { white-space: normal; }
 }
+
+.source-record select { max-width: 100%; font: inherit; padding: .4rem; }
+.source-record li { margin-block: .4rem; }

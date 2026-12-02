@@ -1,3 +1,4 @@
+import { roster, cutSource, recruitSource, RECRUIT_COST, INTRO_SHIFTS } from './sources.js';
 import { CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
@@ -45,6 +46,7 @@ let mapView = 'map';
 let watching = false;
 let selectedDistrict = 'breakwater';
 let selectedCase;
+let selectedSource;
 let returnReport;
 let savedOnDevice = true;
 let offscreen = document.hidden;
@@ -169,6 +171,33 @@ function routeArchive() {
   </section>`;
 }
 
+function sourceRecord(person, type) {
+  const counts = person.totals[type];
+  return counts ? `Right on ${counts.right} of ${counts.seen} settled cases of this kind` : 'No settled cases of this kind';
+}
+
+function sourceArchive() {
+  const people = Object.values(state.directory.people);
+  const person = state.directory.people[selectedSource];
+  const groups = DISTRICTS.map(d => `<optgroup label="${d.name}">${people.filter(p => p.district === d.id)
+    .map(p => `<option value="${p.id}" ${p.id === selectedSource ? 'selected' : ''}>${escape(p.name)}${p.retired ? ' · cut' : ''}</option>`).join('')}</optgroup>`);
+  const filter = `<label>Source record <select id="source-filter"><option value="">All archive entries</option>${groups.join('')}</select></label>`;
+  if (!person) return filter;
+  const active = roster(state, person.district);
+  const ready = active.filter(p => p.ready <= state.shift);
+  const types = Object.entries(person.totals);
+  const planted = types.reduce((sum, [, c]) => sum + c.plants, 0);
+  const endorsed = types.reduce((sum, [, c]) => sum + c.endorsed, 0);
+  return `${filter}<h3>${escape(person.name)} · ${districtById[person.district].name}</h3>
+    <p>${person.retired ? 'Cut on Shift ' + count(person.retired) : person.ready > state.shift ? 'Available on Shift ' + count(person.ready) : 'Available for interviews'}.</p>
+    ${types.length ? `<ul>${types.map(([key, c]) => `<li>${escape((REVIEWS[key] ?? FORECASTS[key]).title)} · right on ${c.right} of ${c.seen}</li>`).join('')}</ul>
+      <p>Supported the claim on ${endorsed} of ${planted} cases traced to planted notices. Counts use the last interview on each settled file.</p>` : '<p>No settled interviews yet.</p>'}
+    ${!person.retired && ready.includes(person) && ready.length > 1 ? button('cut-source', '', 'Cut ' + escape(person.name), 'text-button', `data-value="${person.id}"`) : ''}
+    ${active.length < 3 ? button('recruit-source', '', `Recruit in ${districtById[person.district].name} · ${RECRUIT_COST} budget`, 'primary-button', `data-value="${person.district}" ${state.budget < RECRUIT_COST ? 'disabled' : ''}`) : ''}
+    <p>Cutting ends future interviews immediately. A replacement needs ${RECRUIT_COST} budget and ${INTRO_SHIFTS} live shifts to join new files. Each district keeps one available source.</p>
+    ${person.cases.length ? `<h3>Recent settled interviews</h3><ol>${person.cases.map(c => `<li><strong>${escape(c.title)}</strong> · opened Shift ${c.opened}. ${c.calls.map(call => `Shift ${call.shift}: ${call.supports ? 'supported' : 'disputed'}`).join(', ')}. Shift ${c.closed}: ${c.truth ? 'event confirmed' : 'event cleared'}, ${c.planted ? 'planted' : 'genuine'} notice.</li>`).join('')}</ol>` : ''}`;
+}
+
 function archivePanel(full = false) {
   const entries = state.history ?? [];
   return `<section class="panel archive-panel" aria-labelledby="archive-title">
@@ -176,8 +205,9 @@ function archivePanel(full = false) {
       ${heading('archive-title', full ? 'Intelligence archive' : 'Latest reports', 'archive')}
       ${full ? '' : button('tab', '', `Open archive ${icon('arrow-right')}`, 'text-button', 'data-value="archive"')}
     </div>
-    ${full ? routeArchive() : ''}
-    ${archiveEntries(full ? entries : entries.slice(0, 3))}
+    ${full ? `<section class="notice-trail source-record">${sourceArchive()}</section>` : ''}
+    ${full && !selectedSource ? routeArchive() : ''}
+    ${full && selectedSource ? '' : archiveEntries(full ? entries : entries.slice(0, 3))}
   </section>`;
 }
 
@@ -253,6 +283,7 @@ function confidenceCard(assessment) {
     <div class="confidence-meter ${tint}" role="meter" aria-label="Chance if the notice is genuine" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${assessment.confidence}">
       <div style="width:${assessment.confidence}%"></div>
     </div>
+    ${assessment.interviews ? '<p>Interviews use the usual weight for this kind of case. Check the speaker’s record below.</p>' : ''}
   </section>`;
 }
 
@@ -263,12 +294,13 @@ function caseEvidence(assessment) {
     <ul class="evidence-list">
       ${recent.map((evidence) => {
         const repeated = assessment.evidence.some((earlier) => earlier.family === evidence.family && earlier.shift < evidence.shift);
-        const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.ratio > 1 ? 'Supports' : evidence.ratio < 1 ? 'Contradicts' : 'Background only';
+        const indication = repeated && !evidence.personId ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.ratio > 1 ? 'Supports' : evidence.ratio < 1 ? 'Contradicts' : 'Background only';
         const odds = Math.max(evidence.ratio, 1 / evidence.ratio);
-        const reliability = odds > 1 ? ` · ${Math.round(100 * odds / (1 + odds))}% source accuracy` : '';
+        const person = state.directory.people[evidence.personId];
+        const reliability = odds > 1 ? ` · ${Math.round(100 * odds / (1 + odds))}% ${person ? 'typical interview accuracy' : 'source accuracy'}` : '';
         return `<li>
           <span class="evidence-icon">${icon(repeated ? 'layers' : 'radio')}</span>
-          <div><strong>${escape(evidence.source)}</strong><p>${escape(evidence.detail)}</p></div>
+          <div><strong>${escape(evidence.source)}</strong><p>${escape(evidence.detail)}</p>${person ? button('source', 'Open ' + person.name + ' record', sourceRecord(person, assessment.review ?? assessment.type), 'text-button', `data-value="${person.id}"`) : ''}</div>
           <time>Shift ${count(evidence.shift)}<br><small class="evidence-status">${indication}${reliability}</small></time>
         </li>`;
       }).join('')}
@@ -574,6 +606,13 @@ function chooseCase(id) {
   selectedDistrict = assessment.districtId;
 }
 
+app.addEventListener('change', event => {
+  if (event.target.id !== 'source-filter') return;
+  selectedSource = event.target.value;
+  render();
+  document.querySelector('#source-filter')?.focus();
+});
+
 app.addEventListener('click', (event) => {
   const target = event.target.closest('button[data-action]');
   if (!target || target.disabled || offscreen || document.hidden) return;
@@ -581,7 +620,19 @@ app.addEventListener('click', (event) => {
   const { action, value, option, delta } = target.dataset;
   let message = '';
   switch (action) {
+    case 'source':
+      selectedSource = value;
+      view('archive');
+      break;
+    case 'cut-source': state = cutSource(state, value); break;
+    case 'recruit-source': {
+      const next = recruitSource(state, value);
+      if (next !== state) selectedSource = 'recruit-' + state.directory.next;
+      state = next;
+      break;
+    }
     case 'tab':
+      selectedSource = undefined;
       view(value);
       break;
     case 'view':

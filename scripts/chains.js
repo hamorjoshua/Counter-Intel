@@ -14,7 +14,7 @@ function record(key, forecast, truth) {
 const expiry = {};
 const firstSeen = new Map();
 for (let seed = 1; seed <= 128; seed++) {
-  let state = newGame(0);
+  let state = newGame(seed);
   state.seed = Math.imul(seed, 2654435761) >>> 0;
   for (let shift = 0; shift < 200; shift++) {
     for (const a of state.assessments.filter(a => a.opened === state.shift)) {
