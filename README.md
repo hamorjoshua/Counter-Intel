@@ -8,7 +8,7 @@ Every Breakwater ferry circular enters North Ward’s waiting list when it is is
 
 Open the trip assessment to trace the circular to its Breakwater case. The review starts at 27% before independent evidence: about 54% of ferry claims are true, and about half of cancelled trips have a replacement ride. The forwarded notice and press copies contribute zero evidence about missed rides. A cancelled ferry can still have a replacement ride. Field teams can interview travelers. While both cases are open, follow the circular from the clinic file to the ferry evidence. In Teams, 18 budget buys the next six live shifts of dispatcher coverage. The dispatcher monitors circulars issued during those six shifts. Book before the circular appears. Its clinic review opens with one independent reading, even if the booking has since ended. Around one reading in five is wrong. The booking can expire during a quiet stretch and renewing it costs another 18. You can send a confidential finding, publish a finding, or close the review.
 
-Each case combines its starting odds with the latest independent report from each source family. Field interviews are 88% accurate, or 94% with an archive brief. A positive ordinary interview multiplies the odds by 88/12 and a negative interview divides by the same factor. On a clinic case one positive interview gives 73% confidence, two give 95%, and one of each returns the estimate to 27%. The terminal watch uses 85% accuracy and the dispatcher uses 80%.
+Each case combines its starting odds with the latest independent report from each source family. When teams investigate an upcoming disruption, interviews are 75% accurate, or 80% with an archive brief. Starting from 54%, one supporting interview yields 78% confidence and two independent supporting interviews yield 91%. When checking a completed clinic trip, interviews with travelers are 88% accurate, or 94% with a brief. On a clinic case one positive interview gives 73% confidence, two give 95%, and one of each returns the estimate to 27%. The terminal watch uses 70% accuracy and the dispatcher uses 80%.
 
 The earlier balance tables below describe campaigns before linked transport reviews changed the case mix.
 
@@ -32,7 +32,7 @@ The production build works offline after its first full load. On a supported pho
 - **Teams** lets you move field teams between districts or recruit a permanent team. More reporting in one district means fewer teams are available elsewhere. Recruitment draws from the same budget as your responses.
 - **Archive** records reports, decisions, and the outcomes that later shifts reveal.
 
-The opening assessment starts with conflicting reports about a possible service cancellation in Breakwater. You can respond immediately or reassign a team from another district to gather more evidence before the assessment expires.
+The opening assessment starts with a harbor circular about a possible service cancellation in Breakwater. You can respond immediately or reassign a team from another district to gather more evidence before the assessment expires.
 
 Choose **1×**, **4×**, or **10×** to run live shifts, pause at any speed, or advance one shift at a time. A shift takes 18 seconds at 1×. Watch mode includes a 4× shortcut.
 

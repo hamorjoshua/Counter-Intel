@@ -198,7 +198,7 @@ function uncertainty(value) {
   if (value >= 60) return ['Evidence leans in favor', 'warn'];
   if (value <= 25) return ['Claim unlikely', 'neutral'];
   if (value <= 40) return ['Evidence leans against', 'neutral'];
-  return ['Evidence is mixed', 'warn'];
+  return ['Claim uncertain', 'warn'];
 }
 
 function signalStyle(from, to) {
@@ -233,7 +233,8 @@ function confidenceLabel(value) {
 }
 
 function confidenceCard(assessment) {
-  const [label, tint] = uncertainty(assessment.confidence);
+  const [label, tint] = Object.values(assessment.sourceRatios).some(ratio => ratio !== 1)
+    ? uncertainty(assessment.confidence) : ['Starting estimate', 'neutral'];
   return `<section class="confidence-card" aria-label="Confidence in the claim">
     <div class="confidence-heading"><div><h3>Confidence in the claim</h3><p>${label}</p></div>
       <strong class="confidence-value">${confidenceLabel(assessment.confidence)}<small>%</small></strong></div>
@@ -251,10 +252,12 @@ function caseEvidence(assessment) {
       ${recent.map((evidence) => {
         const repeated = assessment.evidence.some((earlier) => earlier.family === evidence.family && earlier.shift < evidence.shift);
         const indication = repeated ? evidence.source === 'Local press digest' ? 'Repeats earlier source' : 'Same source' : evidence.ratio > 1 ? 'Supports' : evidence.ratio < 1 ? 'Contradicts' : 'Background only';
+        const odds = Math.max(evidence.ratio, 1 / evidence.ratio);
+        const reliability = odds > 1 ? ` · ${Math.round(100 * odds / (1 + odds))}% source accuracy` : '';
         return `<li>
           <span class="evidence-icon">${icon(repeated ? 'layers' : 'radio')}</span>
           <div><strong>${escape(evidence.source)}</strong><p>${escape(evidence.detail)}</p></div>
-          <time>Shift ${count(evidence.shift)}<br><small class="evidence-status">${indication}</small></time>
+          <time>Shift ${count(evidence.shift)}<br><small class="evidence-status">${indication}${reliability}</small></time>
         </li>`;
       }).join('')}
     </ul>

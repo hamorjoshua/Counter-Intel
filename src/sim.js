@@ -18,7 +18,7 @@ const INCIDENTS = {
   breakwater: {
     title: 'Breakwater ferry suspension',
     subject: 'a ferry suspension',
-    claim: 'A harbor notice suggests crews are preparing to suspend the late ferry. The passenger timetable still lists a departure.',
+    claim: 'A harbor notice suggests crews are preparing to suspend the late ferry. The notice concerns the last scheduled crossing.',
     confirmed: 'The harbor authority suspended the late ferry.',
     cleared: 'The ferry ran at its advertised time.',
     routine: ['Both morning crossings docked on schedule.', 'The harbor office posted its evening sailings.'],
@@ -69,9 +69,9 @@ export const RELIEF_CLERK_COST = 12;
 export const CONTACT_COST = 18;
 export const CONTACT_SHIFTS = 6;
 export const CONTACT_ACCURACY = 0.8;
-const FIELD_ACCURACY = 0.88;
-const BRIEFED_ACCURACY = 0.94;
-const WATCH_ACCURACY = 0.85;
+const FIELD_ACCURACY = { ordinary: 0.75, clinic: 0.88 };
+const BRIEFED_ACCURACY = { ordinary: 0.8, clinic: 0.94 };
+const WATCH_ACCURACY = 0.70;
 const DISRUPTION_RATE = 0.54;
 const REPLACEMENT_RATE = 0.5;
 const CLINIC_PRIOR = Math.round(100 * DISRUPTION_RATE * (1 - REPLACEMENT_RATE));
@@ -178,7 +178,7 @@ function openAssessment(state, districtId, truth, deadline, lead) {
   state.assessments.push(assessment);
   evidence(state, assessment, assessment.notice?.id ?? 'bulletin', assessment.notice ? 'Breakwater harbor circular' : 'Circulating notice',
     lead ? `Forwarded from Breakwater, Shift ${lead.notice.shift}. The circular raises a possible ferry suspension. It contains no patient attendance record.` : incident.claim);
-  evidence(state, assessment, 'desk', 'District schedule', lead ? 'The appointment list has no transport outcome.' : 'The current public schedule shows no confirmed change.');
+  evidence(state, assessment, 'desk', 'District schedule', lead ? 'The appointment list has no transport outcome.' : 'The desk attached the regular timetable for reference. It predates the notice.');
   if (lead?.covered) {
     const accurate = fieldNoise(lead.notice.id + '-ride-ledger', lead.notice.shift, 0) < CONTACT_ACCURACY;
     const reportsMissedRide = accurate ? truth : !truth;
@@ -187,7 +187,7 @@ function openAssessment(state, districtId, truth, deadline, lead) {
     assessment.dispatcherReport = { detail, ratio: likelihoodRatio(CONTACT_ACCURACY, reportsMissedRide) };
     evidence(state, assessment, 'patient-dispatcher', 'Clinic ride dispatcher', detail, assessment.dispatcherReport.ratio);
   }
-  log(state, 'assessment', assessment.title, `Reports differ. The assessment closes at Shift ${deadline}.`, districtId);
+  log(state, 'assessment', assessment.title, `Assessment opened. Decision due on Shift ${deadline}.`, districtId);
   return assessment;
 }
 
@@ -218,8 +218,8 @@ function takeFieldReports(state) {
     if (assessment.watch === 'ferry' && state.shift === assessment.opened + 1) {
       const accurate = fieldNoise(assessment.id + '-watch', state.shift, 0) >= 1 - WATCH_ACCURACY;
       const corroborates = accurate ? truth : !truth;
-      const detail = corroborates ? 'The terminal officer saw the late ferry being taken off the boarding board.'
-        : 'The terminal officer saw passengers being called for the scheduled crossing.';
+      const detail = corroborates ? 'The terminal officer reports that crews appear to be preparing for a suspension.'
+        : 'The terminal officer reports that crews appear to be preparing for boarding.';
       evidence(state, assessment, 'terminal-watch', 'Terminal watch officer', detail, likelihoodRatio(WATCH_ACCURACY, corroborates));
     }
 
@@ -234,14 +234,15 @@ function takeFieldReports(state) {
         state.archiveBriefs--;
         briefAvailable = false;
       }
-      const accuracy = prepared ? BRIEFED_ACCURACY : FIELD_ACCURACY;
+      const reliability = prepared ? BRIEFED_ACCURACY : FIELD_ACCURACY;
+      const accuracy = assessment.transport ? reliability.clinic : reliability.ordinary;
       const correct = fieldNoise(assessment.id, state.shift, index) >= 1 - accuracy;
       const signal = correct ? truth : !truth;
       const source = `Field desk ${String.fromCharCode(65 + index)}`;
       const detail = assessment.transport
         ? (signal ? 'A district interview reports missed clinic rides on that trip.' : 'A district interview reports the travelers reached the clinic.')
         : signal
-        ? `An independent district contact confirmed preparations for ${incident.subject}.`
+        ? `A district contact reports signs of ${incident.subject}.`
         : `An independent district contact checked local arrangements and found no evidence of ${incident.subject}.`;
       evidence(state, assessment, `field-${index}`, source,
         prepared ? `${detail} An archive brief supported the check.` : detail, likelihoodRatio(accuracy, signal));
@@ -458,14 +459,15 @@ function migrateLinkedCases(previous) {
 
 function migrateEvidence(assessment) {
   if (assessment.sourceRatios) return assessment;
+  // Reports already filed used the pre-rebalance accuracy when their signals were drawn.
   function legacyRatio(item) {
     const supports = item.score > 0;
     if (item.family === 'patient-dispatcher') return likelihoodRatio(CONTACT_ACCURACY, supports);
-    if (item.family === 'terminal-watch') return likelihoodRatio(WATCH_ACCURACY, supports);
+    if (item.family === 'terminal-watch') return likelihoodRatio(0.85, supports);
     if (item.family.startsWith('field-')) {
       const index = Number(item.family.slice(6));
       const briefed = Math.abs(item.score) > Math.max(7, 25 - index * 4);
-      return likelihoodRatio(briefed ? BRIEFED_ACCURACY : FIELD_ACCURACY, supports);
+      return likelihoodRatio(briefed ? 0.94 : 0.88, supports);
     }
     return 1;
   }

@@ -42,9 +42,9 @@ test('only independent desk observations move confidence, and teams have to come
   const corroborated = advanceShift(twoDesks);
   assert.equal(assessment(noEvidence, firstCase).confidence, 54);
   assert.ok(assessment(noEvidence, firstCase).evidence.some((item) => item.source === 'Local press digest'));
-  assert.equal(assessment(observed, firstCase).confidence, 90);
-  assert.equal(assessment(corroborated, firstCase).confidence, 98);
-  assert.equal(assessment(observed, falseCase).confidence, 14);
+  assert.equal(assessment(observed, firstCase).confidence, 78);
+  assert.equal(assessment(corroborated, firstCase).confidence, 91);
+  assert.equal(assessment(observed, falseCase).confidence, 28);
   assert.ok(observed.report.reports.some((report) => report.districtId === 'breakwater' && report.evidenceId));
   assert.deepEqual(observed.assessments.map(({ id, deadline, truth }) => ({ id, deadline, truth })),
     corroborated.assessments.map(({ id, deadline, truth }) => ({ id, deadline, truth })));
@@ -167,7 +167,7 @@ test('one archive brief strengthens a field report per live shift', () => {
   const ordinary = advanceShift(start);
   const supported = advanceShift(prepared);
   assert.equal(supported.archiveBriefs, 2);
-  assert.equal(assessment(supported, firstCase).confidence, 95);
+  assert.equal(assessment(supported, firstCase).confidence, 82);
   assert.equal(assessment(supported, falseCase).confidence, assessment(ordinary, falseCase).confidence);
   assert.match(supported.report.reports.find(({ evidenceId }) => evidenceId?.includes('breakwater-1-2-field-0')).detail, /archive brief/);
 });
@@ -196,7 +196,7 @@ test('terminal watch files one independent report before the ferry deadline with
   const next = advanceShift(state);
   const observed = assessment(next, ferry.id);
   assert.ok(next.shift < observed.deadline);
-  assert.equal(observed.confidence, observed.evidence.at(-1).ratio > 1 ? 87 : 17);
+  assert.equal(observed.confidence, observed.evidence.at(-1).ratio > 1 ? 73 : 33);
   const following = assessment(advanceShift(next), ferry.id);
   assert.equal(following.evidence.filter(({ family }) => family === 'terminal-watch').length, 1);
   assert.equal(following.confidence, observed.confidence);
