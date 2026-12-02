@@ -389,3 +389,8 @@ h1 { font: 700 clamp(2.45rem, 4.7vw, 3.45rem)/1.015 var(--display); letter-spaci
 
 .source-record select { max-width: 100%; font: inherit; padding: .4rem; }
 .source-record li { margin-block: .4rem; }
+
+#district-reserves { margin-block: .65rem .25rem; }
+#district-reserves summary { cursor: pointer; }
+#district-reserves button { margin: .35rem .3rem 0 0; }
+#district-reserves button[aria-pressed="true"] { outline: 2px solid currentColor; }

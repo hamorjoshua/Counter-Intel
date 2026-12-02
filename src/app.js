@@ -1,3 +1,4 @@
+import { beginCampaign, reserveDistrict, services } from './operation.js';
 import { REVIEW_SIZE, cityRemit, mandates, startingStanding } from './standing.js';
 import { BRANCHES, FORWARDS, RECALL_FORWARDS, dispatchDesks } from './routing.js';
 import { trainingRemaining, interviewCapacity, interviewSlots, requestInterview, roster, cutSource, recruitSource, RECRUIT_COST, INTRO_SHIFTS } from './sources.js';
@@ -46,6 +47,7 @@ function heading(id, title, glyph) {
 let tab = 'network';
 let mapView = 'map';
 let watching = false;
+let reservesOpen = false;
 let selectedDistrict = 'breakwater';
 let selectedCase;
 let selectedSource;
@@ -75,7 +77,7 @@ function header() {
       </nav>
       <div class="clock">
         <div class="clock-label">${icon('clock-3')}<strong>Shift ${count(state.shift)}</strong></div>
-        <div class="clock-controls" role="group" aria-label="Shift controls">
+        <div class="clock-controls" role="group" aria-label="Shift controls" ${state.campaign.result ? 'inert' : ''}>
           ${button('pause', state.speed ? 'Pause shifts' : 'Resume shifts', icon(state.speed ? 'pause' : 'play'), 'clock-button')}
           <div class="clock-speeds" role="group" aria-label="Live shift speed">
             ${LIVE_SPEEDS.map((speed) => button('speed', `Run shifts at ${speed}×`, `${speed}×`, 'clock-button',
@@ -103,7 +105,7 @@ function view(next) {
 }
 
 function step(now) {
-  if (offscreen || document.hidden) return;
+  if (offscreen || document.hidden || state.campaign.result) return;
   state.elapsed += Math.max(0, now - previousFrame) * state.speed;
   previousFrame = now;
   if (state.elapsed >= SHIFT_MS) {
@@ -182,7 +184,7 @@ function sourceArchive() {
   const people = Object.values(state.directory.people);
   const person = state.directory.people[selectedSource];
   const groups = DISTRICTS.map(d => `<optgroup label="${d.name}">${people.filter(p => p.district === d.id)
-    .map(p => `<option value="${p.id}" ${p.id === selectedSource ? 'selected' : ''}>${escape(p.name)}${p.retired ? ' · cut' : ''}</option>`).join('')}</optgroup>`);
+    .map(p => `<option value="${p.id}" ${p.id === selectedSource ? 'selected' : ''}>${escape(p.name)}${p.lost ? ' · lost' : p.retired ? ' · cut' : ''}</option>`).join('')}</optgroup>`);
   const filter = `<label>Source record <select id="source-filter"><option value="">All archive entries</option>${groups.join('')}</select></label>`;
   if (!person) return filter;
   const active = roster(state, person.district);
@@ -191,13 +193,13 @@ function sourceArchive() {
   const planted = types.reduce((sum, [, c]) => sum + c.plants, 0);
   const endorsed = types.reduce((sum, [, c]) => sum + c.endorsed, 0);
   return `${filter}<h3>${escape(person.name)} · ${districtById[person.district].name}</h3>
-    <p>${person.retired ? 'Cut on Shift ' + count(person.retired) : person.ready > state.shift ? 'Available on Shift ' + count(person.ready) : 'Available for interviews'}.</p>
+    <p>${person.lost ? escape(person.lost) : person.retired ? 'Cut on Shift ' + count(person.retired) : person.ready > state.shift ? 'Available on Shift ' + count(person.ready) : 'Available for interviews'}.</p>
     ${trainingRemaining(person) && !person.retired ? `<p>Learning district rounds · ${trainingRemaining(person)} more settled files until available every shift. Interview shifts start at ${person.ready} and repeat every two shifts.</p>` : ''}
     ${types.length ? `<ul>${types.map(([key, c]) => `<li>${escape((REVIEWS[key] ?? FORECASTS[key]).title)} · right on ${c.right} of ${c.seen}</li>`).join('')}</ul>
       <p>Supported the claim on ${endorsed} of ${planted} cases traced to planted notices. Counts use the last interview on each settled file.</p>` : '<p>No settled interviews yet.</p>'}
     ${!person.retired && ready.includes(person) && ready.length > 1 ? button('cut-source', '', 'Cut ' + escape(person.name), 'text-button', `data-value="${person.id}"`) : ''}
     ${active.length < 3 ? button('recruit-source', '', `Recruit in ${districtById[person.district].name} · ${RECRUIT_COST} budget`, 'primary-button', `data-value="${person.district}" ${state.budget < RECRUIT_COST ? 'disabled' : ''}`) : ''}
-    <p>Cutting ends future interviews immediately. Recruits report on alternate shifts until they have interviewed on four settled files. A replacement needs ${RECRUIT_COST} budget and ${INTRO_SHIFTS} live shifts to join new files. Each district keeps one available source.</p>
+    <p>Cutting ends future interviews immediately. Recruits report on alternate shifts until they have interviewed on four settled files. A replacement needs ${RECRUIT_COST} budget and ${INTRO_SHIFTS * (state.campaign.influenced[person.district] ? 2 : 1)} live shifts to join new files.</p>
     ${person.cases.length ? `<h3>Recent settled interviews</h3><ol>${person.cases.map(c => `<li><strong>${escape(c.title)}</strong> · opened Shift ${c.opened}. ${c.calls.map(call => `Shift ${call.shift}: ${call.supports ? 'supported' : 'disputed'}`).join(', ')}. Shift ${c.closed}: ${c.truth ? 'event confirmed' : 'event cleared'}, ${c.planted ? 'planted' : 'genuine'} notice.</li>`).join('')}</ol>` : ''}`;
 }
 
@@ -215,6 +217,42 @@ function standingPanel(full) {
     </section>`;
 }
 
+const mission = 'Protect the Meridian Isles’ infrastructure. The Circular Office is a hostile network preparing to make essential services fail together. Most disruptions are routine. Compare reserve requests, linked failures and exposed courier papers across districts.';
+
+function campaignRecord(record) {
+  return `<h3>Campaign ${count(record.number)} · ${record.won ? 'Collapse contained' : 'Infrastructure collapse'}</h3>
+    <p>Score ${count(record.score)} / 100 · ${escape(record.network)}</p>
+    <ul>${record.findings.map(f => `<li>${escape(f.detail)}</li>`).join('')}</ul>
+    ${record.losses.map(row => `<p>Shift ${count(row.shift)} · ${escape(row.detail)}</p>`).join('')}`;
+}
+
+function campaignPanel() {
+  const c = state.campaign;
+  if (c.result) return `<section class="panel teams-body">${campaignRecord({number: c.number, losses: c.losses, ...c.result})}
+    ${button('next-campaign', '', 'Begin next campaign', 'primary-button')}</section>`;
+  const latest = c.ledger[0];
+  const choices = DISTRICTS.map(({id, name}) => {
+    const active = c.reserves.includes(id);
+    return button('reserve', '', name, 'text-button', `data-value="${id}" aria-pressed="${active}" ${!active && c.reserves.length >= 2 ? 'disabled' : ''}`);
+  }).join(' ');
+  return `<section class="panel teams-body"><h2>${c.attempt ? 'Emergency city inquiry' : 'Bureau brief · Campaign ' + count(c.number)}</h2>
+    ${c.start + 3 >= state.shift ? `<p>${mission}</p>` : ''}
+    ${c.attempt ? `<p>The Office has made its move. Desks report simultaneous interruptions. Reserves must be in place before Shift ${count(c.attempt.deadline)}.</p>` : ''}
+    ${latest ? `<p>Shift ${count(latest.shift)} · <strong>${escape(latest.title)}</strong> · ${escape(latest.detail)}</p>` : ''}
+    <details id="district-reserves" ${reservesOpen || c.attempt ? 'open' : ''}><summary>Stage district reserves · ${c.reserves.map(id => services[id]).join(', ') || 'unassigned'}</summary>
+    <p>Choose up to two districts. Their reserves protect witnesses and keep services running during the city inquiry. Select an assigned district again to release it.</p>
+    ${choices}</details></section>`;
+}
+
+function operationArchive() {
+  const c = state.campaign;
+  return `<section class="notice-trail"><h3>Bureau remit</h3><p>${mission}</p>
+    <p>During the attempt, keep services running in at least two affected districts. A staged reserve, advance protection of a preparation, an exposed cover notice or a confirmed city intervention can secure a desk.</p>
+    <p>Challenging a cover notice can identify a witness who disputed it. A reserve in their district provides protection before the verdict.</p>
+    <h3>Service chronology</h3>${archiveEntries(c.ledger)}
+    ${c.records.slice().reverse().map(campaignRecord).join('')}</section>`;
+}
+
 function archivePanel(full = false) {
   const entries = state.history ?? [];
   return `<section class="panel archive-panel" aria-labelledby="archive-title">
@@ -222,6 +260,7 @@ function archivePanel(full = false) {
       ${heading('archive-title', full ? 'Intelligence archive' : 'Latest reports', 'archive')}
       ${full ? '' : button('tab', '', `Open archive ${icon('arrow-right')}`, 'text-button', 'data-value="archive"')}
     </div>
+    ${full && !selectedSource ? operationArchive() : ''}
     ${standingPanel(full)}
     ${full ? `<section class="notice-trail source-record">${sourceArchive()}</section>` : ''}
     ${full && !selectedSource ? routeArchive() : ''}
@@ -645,6 +684,8 @@ function waitingLeadPanel() {
 }
 
 function render() {
+  const reserves = document.querySelector('#district-reserves');
+  if (reserves && !state.campaign.result) reservesOpen = reserves.open;
   const focused = document.activeElement?.closest('button[data-action]');
   const focusKey = focused && [focused.dataset.action, focused.dataset.value, focused.dataset.delta, focused.dataset.option].join('|');
   const [title, subtitle] = TITLES[tab];
@@ -659,10 +700,11 @@ function render() {
         </div>
       </div>
       ${returnNotice()}
-      ${awayWork()}
+      ${campaignPanel()}
+      ${state.campaign.result ? archivePanel(true) : `${awayWork()}
       ${waitingLeadPanel()}
       ${metrics()}
-      ${page()}
+      ${page()}`}
     </main>`;
   if (focusKey) {
     [...app.querySelectorAll('button[data-action]')].find(({ dataset }) =>
@@ -690,8 +732,17 @@ app.addEventListener('click', (event) => {
   if (!target || target.disabled || offscreen || document.hidden) return;
   step(Date.now());
   const { action, value, option, delta } = target.dataset;
+  if (state.campaign.result && !['next-campaign', 'tab', 'source'].includes(action)) return;
   let message = '';
   switch (action) {
+    case 'next-campaign':
+      reservesOpen = false;
+      state = beginCampaign(state);
+      previousFrame = Date.now();
+      selectedCase = selectedSource = undefined;
+      view('network');
+      break;
+    case 'reserve': state = reserveDistrict(state, value); break;
     case 'source':
       selectedSource = value;
       view('archive');
@@ -790,11 +841,12 @@ app.addEventListener('click', (event) => {
   if (message && announcement) announcement.textContent = message;
 });
 
-let state = newGame();
+let state = beginCampaign(newGame());
 try {
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (saved?.version === state.version && saved.assignments && Array.isArray(saved.assessments) && Number.isFinite(saved.savedAt)) {
     state = migrateTimeSettings(saved);
+    if (!state.campaign) state = beginCampaign(state);
     if (!offscreen) completeAwayWork(Date.now());
   }
 } catch {
