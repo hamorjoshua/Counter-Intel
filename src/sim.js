@@ -1,3 +1,4 @@
+import { startDirectory, interviewSlots, interviewOrder, interviewAccuracy, settleInterviews } from './sources.js';
 import { eventConfidence, fieldLookups, noticeKey, REGISTER_ACCURACY, traceStep } from './provenance.js';
 import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
 
@@ -122,6 +123,7 @@ function openAssessment(state, districtId, truth, deadline, type, lead, origin) 
     title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: honestRate * 100,
     sourceRatios: {}, evidence: [], truth,
   };
+  assessment.interviewOrder = interviewOrder(state, assessment);
   if (incident.link) {
     const target = REVIEWS[incident.link];
     const contactId = CONTACT_CHECKS[incident.link]?.id;
@@ -167,7 +169,7 @@ export function newGame(now = Date.now()) {
   const state = {
     version: 1, shift: 1, speed: 1, liveSpeed: 1, elapsed: 0, savedAt: now, seed: 248693,
     awayEnabled: true, awayElapsed: 0, archiveBriefs: 0,
-    coverage: {}, leads: [], budget: 108, trust: 72, teams: 4,
+    directory: startDirectory(now), coverage: {}, leads: [], budget: 108, trust: 72, teams: 4,
     assignments: { breakwater: 0, 'north-ward': 2, halcyon: 1, 'crown-hill': 0, twinbridge: 0, easthaven: 1 },
     assessments: [], pending: [], history: [], reopenAt: {}, report: { reports: [], events: [] },
   };
@@ -202,19 +204,27 @@ function takeFieldReports(state) {
         'The morning digest quotes the same notice already on file. It brings no independent confirmation.');
     }
 
-    for (let index = busy.has(districtId) ? 1 : 0; index < teams; index++) {
+    assessment.interviewOrder ??= interviewOrder(state, assessment);
+    const slots = interviewSlots(state, assessment, state.shift);
+    delete assessment.nextSource;
+    const interviews = Math.max(0, teams - Number(busy.has(districtId)));
+    for (const { person, index } of slots.slice(0, interviews)) {
       const prepared = briefAvailable;
       if (prepared) {
         state.archiveBriefs--;
         briefAvailable = false;
       }
       const accuracy = prepared ? incident.briefed : incident.accuracy;
-      const correct = fieldNoise(assessment.noiseId ?? assessment.id, state.shift, index) >= 1 - accuracy;
-      const signal = correct ? truth : !truth;
-      const source = `Field desk ${String.fromCharCode(65 + index)}`;
+      const correct = fieldNoise(assessment.noiseId ?? assessment.id, state.shift, index) >= 1 - interviewAccuracy(person, accuracy);
+      const planted = state.origins?.[noticeKey(assessment)]?.planted;
+      const echoesPlant = planted && person.compromised && fieldNoise(assessment.noiseId ?? assessment.id, state.shift, person.id) < .86;
+      const signal = echoesPlant || (correct ? truth : !truth);
+      assessment.interviews ??= {};
+      (assessment.interviews[person.id] ??= []).push({ shift: state.shift, supports: signal });
       const detail = signal ? incident.supports : incident.contradicts;
-      evidence(state, assessment, `field-${index}`, source,
+      evidence(state, assessment, `field-${index}`, person.name,
         prepared ? `${detail} An archive brief supported the check.` : detail, likelihoodRatio(accuracy, signal));
+      assessment.evidence.at(-1).personId = person.id;
     }
   }
 }
@@ -250,6 +260,7 @@ function resolution(state, assessment, choice) {
       : choice === 'narrow' ? 'The bureau sent its finding to the district.'
       : 'The district closed its review using the evidence on file.';
   }
+  settleInterviews(state, assessment, !!state.origins?.[noticeKey(assessment)]?.planted);
   const initialTrust = state.trust;
   state.budget = Math.max(0, state.budget + funding);
   state.trust = clamp(state.trust + trust, 0, 100);
@@ -401,7 +412,9 @@ function settleOrigins(state) {
 }
 
 export function advanceShift(previous) {
-  const state = structuredClone(previous);
+  const directory = previous.directory ?? startDirectory(previous.seed);
+  const state = structuredClone({ ...previous, directory: undefined });
+  state.directory = { ...directory, people: { ...directory.people } };
   state.shift++;
   state.report = { reports: [], events: [] };
   state.budget += 7 + Math.floor(state.trust / 25);
@@ -538,6 +551,7 @@ export function migrateTimeSettings(saved) {
   const liveSpeed = LIVE_SPEEDS.includes(previous.speed) ? previous.speed : previous.liveSpeed;
   return {
     ...previous,
+    directory: previous.directory ?? startDirectory(previous.seed),
     assessments: previous.assessments.map(upgradeCase),
     pending: previous.pending.map(p => ({ ...p, assessment: upgradeCase(p.assessment) })),
     coverage: previous.coverage ?? { dispatcher: previous.contactThrough ?? (previous.clinicContact ? previous.shift + 6 : 0) },

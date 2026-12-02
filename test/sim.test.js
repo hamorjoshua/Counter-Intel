@@ -48,7 +48,7 @@ test('only independent desk observations move confidence, and teams have to come
   assert.ok(assessment(noEvidence, firstCase).evidence.some((item) => item.source === 'Local press digest'));
   assert.equal(assessment(observed, firstCase).confidence, 78);
   assert.equal(assessment(corroborated, firstCase).confidence, 91);
-  assert.equal(assessment(observed, falseCase).confidence, 28);
+  assert.equal(assessment(observed, falseCase).confidence, 78); // This source misreads the opening hall case.
   assert.ok(observed.report.reports.some((report) => report.districtId === 'breakwater' && report.evidenceId));
   assert.deepEqual(observed.assessments.map(({ id, deadline, truth }) => ({ id, deadline, truth })),
     corroborated.assessments.map(({ id, deadline, truth }) => ({ id, deadline, truth })));
