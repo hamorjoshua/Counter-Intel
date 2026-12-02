@@ -18,7 +18,10 @@ test('a docket closes on settled outcomes and changes which actions can be filed
   assert.equal(s.standing.terms, 'ordinary');
   s = advanceShift(s);
   assert.equal(s.standing.terms, 'supervised');
-  assert.match(s.standing.findings[0].detail, /missed disruptions 4.*false public alerts 1.*sources cut 1/);
+  const { fields } = s.standing.findings[0];
+  assert.equal(fields['Missed disruptions'], 4);
+  assert.equal(fields['False public alerts'], 1);
+  assert.equal(fields['Sources cut'], 1);
   const ferry = s.assessments.find(f => f.type === 'breakwater' && !f.review);
   s.budget = 200;
   assert.equal(respond(s, ferry.id, 'broad'), s);

@@ -59,6 +59,29 @@ export function cutSource(state, id) {
   };
 }
 
+// Voice follows the person through later roster changes. Original sources have stable local slots.
+export function sourceVoice(person) {
+  return person.voice ?? Number(person.id.split('-').at(-1)) % 3;
+}
+
+function vacantVoice(people) {
+  const occupied = new Set(people.map(sourceVoice));
+  return [0, 1, 2].find(slot => !occupied.has(slot));
+}
+
+export function restoreVoices(directory) {
+  const people = Object.values(directory.people);
+  const missing = people.filter(p => !p.retired && p.id.startsWith('recruit-') && p.voice == null);
+  if (!missing.length) return directory;
+  const restored = { ...directory.people };
+  for (const p of missing) {
+    const others = Object.values(restored).filter(other => !other.retired && other.district === p.district &&
+      (!other.id.startsWith('recruit-') || other.voice != null));
+    restored[p.id] = { ...p, voice: vacantVoice(others) };
+  }
+  return { ...directory, people: restored };
+}
+
 export function recruitSource(state, district) {
   if (!Object.hasOwn(NAMES, district) || roster(state, district).length >= 3 || state.budget < RECRUIT_COST) return state;
   const { seed, next, people } = state.directory;
@@ -66,6 +89,7 @@ export function recruitSource(state, district) {
   const id = 'recruit-' + next;
   const name = FIRST[next % FIRST.length] + ' ' + LAST[Math.floor(next / FIRST.length) % LAST.length];
   const p = person(id, district, name, roll % 3 - 1, shuffle(roll) % 12 === 0, state.shift + INTRO_SHIFTS * (state.campaign?.influenced[district] ? 2 : 1));
+  p.voice = vacantVoice(roster(state, district));
   return { ...state, budget: state.budget - RECRUIT_COST, directory: { seed, next: next + 1, people: { ...people, [id]: p } } };
 }
 
