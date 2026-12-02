@@ -1,3 +1,5 @@
+import { CONTACT_CHECKS, CONTACTS, DISTRICT_TYPES, FORECASTS, REVIEWS } from './incidents.js';
+
 export const SHIFT_MS = 18_000;
 export const AWAY_WORK_MS = 5 * 60 * 1000;
 export const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
@@ -14,78 +16,34 @@ export const DISTRICTS = [
   { id: 'easthaven', name: 'Easthaven', x: 79, y: 60, icon: 'warehouse' },
 ];
 
-const INCIDENTS = {
-  breakwater: {
-    title: 'Breakwater ferry suspension',
-    subject: 'a ferry suspension',
-    claim: 'A harbor notice suggests crews are preparing to suspend the late ferry. The notice concerns the last scheduled crossing.',
-    confirmed: 'The harbor authority suspended the late ferry.',
-    cleared: 'The ferry ran at its advertised time.',
-    routine: ['Both morning crossings docked on schedule.', 'The harbor office posted its evening sailings.'],
-  },
-  'north-ward': {
-    title: 'North Ward clinic relocation',
-    subject: 'a clinic relocation',
-    claim: 'A notice at the clinic points visitors to a second entrance. Residents report that the clinic might be moving for the day.',
-    confirmed: 'The clinic relocated appointments to a temporary site.',
-    cleared: 'The clinic stayed open at its usual address.',
-    routine: ['The clinic published its appointment list.', 'Local service desks opened at their normal hours.'],
-  },
-  halcyon: {
-    title: 'Halcyon hall closure',
-    subject: 'a hall closure',
-    claim: 'A venue calendar shows a public rehearsal canceled. The district desk is checking whether the whole hall will close.',
-    confirmed: 'Halcyon Hall canceled the public program and shut for the day.',
-    cleared: 'Halcyon Hall hosted its program as advertised.',
-    routine: ['The public hall opened for its afternoon program.', 'The district desk circulated its events calendar.'],
-  },
-  'crown-hill': {
-    title: 'Crown Hill power interruption',
-    subject: 'a planned power interruption',
-    claim: 'A utility bulletin describes testing at the hill station. A circulating notice says the tests will interrupt power elsewhere.',
-    confirmed: 'The hill station’s test interrupted power to local services.',
-    cleared: 'The hill station finished testing without interrupting service.',
-    routine: ['The utilities desk reported normal local service.', 'The public works office published its maintenance schedule.'],
-  },
-  twinbridge: {
-    title: 'Twinbridge bus detour',
-    subject: 'a bus detour',
-    claim: 'The council marked out roadworks on the south approach. The bus desk is still listing stops on the bridge.',
-    confirmed: 'The south approach closed and buses were diverted.',
-    cleared: 'Buses used the bridge without a detour.',
-    routine: ['Buses used both bridge approaches this morning.', 'The transport desk checked its posted stop notices.'],
-  },
-  easthaven: {
-    title: 'Easthaven supply delay',
-    subject: 'a delivery delay',
-    claim: 'Community kitchens report a missing arrival time for their main delivery. The public depot schedule lists the cargo as ready.',
-    confirmed: 'The main delivery missed its scheduled arrival.',
-    cleared: 'The delivery reached community kitchens on time.',
-    routine: ['The food depot posted its delivery schedule.', 'Community kitchens reported that scheduled supplies arrived.'],
-  },
+const BULLETINS = {
+  breakwater: ['Both morning crossings docked on schedule.', 'The harbor office posted its evening sailings.'],
+  'north-ward': ['The clinic published its appointment list.', 'Local service desks opened at their normal hours.'],
+  halcyon: ['The public hall opened for its afternoon program.', 'The district desk circulated its events calendar.'],
+  'crown-hill': ['The utilities desk reported normal local service.', 'The public works office published its maintenance schedule.'],
+  twinbridge: ['Buses used both bridge approaches this morning.', 'The transport desk checked its posted stop notices.'],
+  easthaven: ['The food depot posted its delivery schedule.', 'Community kitchens reported that scheduled supplies arrived.'],
 };
 
 export const RELIEF_CLERK_COST = 12;
-export const CONTACT_COST = 18;
-export const CONTACT_SHIFTS = 6;
-export const CONTACT_ACCURACY = 0.8;
-const FIELD_ACCURACY = { ordinary: 0.75, clinic: 0.88 };
-const BRIEFED_ACCURACY = { ordinary: 0.8, clinic: 0.94 };
+export const CONTACT_COST = 12;
+export const CONTACT_SHIFTS = 36;
+export const CONTACT_ACCURACY = CONTACT_CHECKS.rides.accuracy;
 const WATCH_ACCURACY = 0.70;
-const DISRUPTION_RATE = 0.54;
-const REPLACEMENT_RATE = 0.5;
-const CLINIC_PRIOR = Math.round(100 * DISRUPTION_RATE * (1 - REPLACEMENT_RATE));
 const RECOVERY_COST = 18;
 const RECOVERY_TRUST_LOSS = 5;
-const TRANSPORT = {
-  title: 'North Ward patient transport review',
-  confirmed: 'Patients missed their clinic ride after the ferry cancellation.',
-  cleared: 'Patients reached the clinic.',
-};
+
+export function coverageThrough(state, id) {
+  return state.coverage?.[id] ?? 0;
+}
+
+export function bookContact(state, id) {
+  if (!Object.hasOwn(CONTACTS, id) || coverageThrough(state, id) > state.shift || state.budget < CONTACT_COST) return state;
+  return { ...state, coverage: { ...state.coverage, [id]: state.shift + CONTACT_SHIFTS }, budget: state.budget - CONTACT_COST };
+}
 
 export function retainClinicContact(state) {
-  if (state.contactThrough > state.shift || state.budget < CONTACT_COST) return state;
-  return { ...state, contactThrough: state.shift + CONTACT_SHIFTS, budget: state.budget - CONTACT_COST };
+  return bookContact(state, 'dispatcher');
 }
 
 const CHOICES = {
@@ -141,53 +99,70 @@ function confidenceFromEvidence(assessment) {
 function evidence(state, assessment, family, source, detail, ratio = 1) {
   const entry = { id: `${assessment.id}-${state.shift}-${family}`, family, source, detail, shift: state.shift, ratio };
   assessment.evidence.push(entry);
-  if (assessment.evidence.length > EVIDENCE_LIMIT) assessment.evidence.shift();
+  if (assessment.evidence.length > EVIDENCE_LIMIT) {
+    // Retain the latest readable report for every family contributing to the odds.
+    const superseded = assessment.evidence.findIndex((e, i, list) => list.slice(i + 1).some(next => next.family === e.family));
+    assessment.evidence.splice(Math.max(0, superseded), 1);
+  }
   assessment.sourceRatios[family] = ratio;
   assessment.confidence = confidenceFromEvidence(assessment);
   packet(state, assessment.districtId, source, detail, entry.id);
 }
 
-function openAssessment(state, districtId, truth, deadline, lead) {
-  const incident = lead ? TRANSPORT : INCIDENTS[districtId];
+function definition(a) {
+  return a.review ? REVIEWS[a.review] : FORECASTS[a.type ?? a.districtId];
+}
+
+export function routeLabel(notice) {
+  return `${districtName(notice.from)} → ${districtName(REVIEWS[notice.review].district)} · Shift ${notice.shift}`;
+}
+
+function openAssessment(state, districtId, truth, deadline, type, lead) {
+  const review = lead?.notice.review;
+  const incident = review ? REVIEWS[review] : FORECASTS[type];
+  const prior = review ? FORECASTS[lead.notice.type].rate * incident.chance : incident.rate;
   const assessment = {
-    id: `${districtId}-${state.shift}`, districtId, title: incident.title, summary: incident.claim,
-    opened: state.shift, deadline, confidence: 50, prior: lead ? CLINIC_PRIOR : DISRUPTION_RATE * 100, sourceRatios: {}, evidence: [], truth,
+    id: lead ? `review-${lead.notice.id}` : `${districtId}-${state.shift}`, districtId, type, review,
+    title: incident.title, summary: incident.claim, opened: state.shift, deadline, prior: prior * 100,
+    sourceRatios: {}, evidence: [], truth,
   };
-  if (districtId === 'breakwater') {
-    const notice = { id: 'harbor-' + state.shift, shift: state.shift, caseId: assessment.id, deadline };
+  if (incident.link) {
+    const target = REVIEWS[incident.link];
+    const contactId = CONTACT_CHECKS[incident.link]?.id;
+    const notice = { id: `notice-${assessment.id}`, caseId: assessment.id, shift: state.shift, deadline,
+      from: districtId, type, review: incident.link };
     assessment.notice = notice;
-    assessment.summary += ` Harbor circular · Shift ${notice.shift}.`;
-    state.transportLeads ??= [];
-    const replacementRide = fieldNoise(notice.id, state.seed, 3) >= 1 - REPLACEMENT_RATE;
-    state.transportLeads.push({ notice, covered: state.shift <= state.contactThrough, missedRide: truth && !replacementRide, replacementUsed: truth && replacementRide });
+    const follows = draw(state) < target.chance;
+    const covered = !!contactId && state.shift <= coverageThrough(state, contactId);
+    state.leads.push({ notice, truth: truth && follows, covered, replacementUsed: incident.link === 'rides' && truth && !follows, noiseSeed: state.seed });
+  }
+  if (state.shift > 1) assessment.noiseId = `${assessment.id}-${lead?.noiseSeed ?? state.seed}`;
+  if (!lead && type === 'breakwater') {
     // The harbor watch rotates between the ferry and the cargo quay every two shifts.
     const atFerry = state.shift % 4 >= 2;
     assessment.watch = atFerry ? 'ferry' : 'quay';
     assessment.title += atFerry ? ' · Terminal watch' : ' · Cargo watch';
     assessment.summary += atFerry
-      ? ` The harbor watch is at the terminal. Its independent check is due on Shift ${state.shift + 1}.`
+      ? ` The harbor watch is at the terminal. The officer sees preparations before boarding is final. The watch report is due on Shift ${state.shift + 1}.`
       : ' The watch is covering the cargo quay. Only an assigned field team can check the ferry. A standby launch is cheaper to reserve on the opening shift.';
   }
   if (lead) {
-    if (state.pending.some(p => p.assessment.id === assessment.id)) assessment.id += '-transport';
-    assessment.transport = true;
-    assessment.replacementUsed = lead.replacementUsed;
     assessment.notice = lead.notice;
-    assessment.summary = `Did patients miss their ride on the trip named in the Shift ${lead.notice.shift} Breakwater circular? The harbor notice concerns the ferry. Patients could have taken a replacement ride. Review the trip before the clinic closes its file.`;
+    if (lead.replacementUsed) assessment.replacementUsed = true;
   }
   state.assessments.push(assessment);
-  evidence(state, assessment, assessment.notice?.id ?? 'bulletin', assessment.notice ? 'Breakwater harbor circular' : 'Circulating notice',
-    lead ? `Forwarded from Breakwater, Shift ${lead.notice.shift}. The circular raises a possible ferry suspension. It contains no patient attendance record.` : incident.claim);
-  evidence(state, assessment, 'desk', 'District schedule', lead ? 'The appointment list has no transport outcome.' : 'The desk attached the regular timetable for reference. It predates the notice.');
-  if (lead?.covered) {
-    const accurate = fieldNoise(lead.notice.id + '-ride-ledger', lead.notice.shift, 0) < CONTACT_ACCURACY;
-    const reportsMissedRide = accurate ? truth : !truth;
-    const detail = reportsMissedRide ? 'The provisional ride list marks patients absent.'
-      : 'The provisional ride list marks patients present.';
-    assessment.dispatcherReport = { detail, ratio: likelihoodRatio(CONTACT_ACCURACY, reportsMissedRide) };
-    evidence(state, assessment, 'patient-dispatcher', 'Clinic ride dispatcher', detail, assessment.dispatcherReport.ratio);
+  const notice = assessment.notice;
+  evidence(state, assessment, notice?.id ?? `notice-${assessment.id}`, notice ? districtName(notice.from) + ' notice' : 'Circulating notice',
+    lead ? `Forwarded from ${districtName(notice.from)}: ${FORECASTS[notice.type].claim} This is the originating notice.` : incident.claim);
+  evidence(state, assessment, 'desk', 'District schedule', incident.background);
+  const check = CONTACT_CHECKS[review ?? type];
+  if (check && (lead ? lead.covered : state.shift <= coverageThrough(state, check.id))) {
+    const contact = CONTACTS[check.id];
+    const accurate = fieldNoise(assessment.id + contact.family, lead?.noiseSeed ?? state.seed, 0) < check.accuracy;
+    const supports = accurate ? truth : !truth;
+    evidence(state, assessment, contact.family, contact.name, (supports ? check.yes : check.no) + ' ' + check.method, likelihoodRatio(check.accuracy, supports));
   }
-  log(state, 'assessment', assessment.title, `Assessment opened. Decision due on Shift ${deadline}.`, districtId);
+  log(state, 'assessment', assessment.title, notice ? `${routeLabel(notice)}. ${FORECASTS[notice.type].title} / ${REVIEWS[notice.review].title}. Decision due Shift ${deadline}.` : `Decision due Shift ${deadline}.`, districtId, assessment.id);
   return assessment;
 }
 
@@ -195,15 +170,15 @@ export function newGame(now = Date.now()) {
   const state = {
     version: 1, shift: 1, speed: 1, liveSpeed: 1, elapsed: 0, savedAt: now, seed: 248693,
     awayEnabled: true, awayElapsed: 0, archiveBriefs: 0,
-    contactThrough: 0, budget: 108, trust: 72, teams: 4,
+    coverage: {}, leads: [], budget: 108, trust: 72, teams: 4,
     assignments: { breakwater: 0, 'north-ward': 2, halcyon: 1, 'crown-hill': 0, twinbridge: 0, easthaven: 1 },
     assessments: [], pending: [], history: [], reopenAt: {}, report: { reports: [], events: [] },
   };
   for (const district of ['north-ward', 'crown-hill', 'twinbridge', 'easthaven']) {
-    packet(state, district, 'District bulletin', INCIDENTS[district].routine[0]);
+    packet(state, district, 'District bulletin', BULLETINS[district][0]);
   }
-  openAssessment(state, 'halcyon', false, 5);
-  openAssessment(state, 'breakwater', true, 4);
+  openAssessment(state, 'halcyon', false, 5, 'halcyon');
+  openAssessment(state, 'breakwater', true, 4, 'breakwater');
   state.assessments.sort((first, second) => first.deadline - second.deadline);
   return state;
 }
@@ -213,10 +188,10 @@ function takeFieldReports(state) {
   for (const assessment of state.assessments) {
     const { districtId, truth } = assessment;
     const teams = state.assignments[districtId];
-    const incident = INCIDENTS[districtId];
+    const incident = definition(assessment);
 
     if (assessment.watch === 'ferry' && state.shift === assessment.opened + 1) {
-      const accurate = fieldNoise(assessment.id + '-watch', state.shift, 0) >= 1 - WATCH_ACCURACY;
+      const accurate = fieldNoise((assessment.noiseId ?? assessment.id) + '-watch', state.shift, 0) >= 1 - WATCH_ACCURACY;
       const corroborates = accurate ? truth : !truth;
       const detail = corroborates ? 'The terminal officer reports that crews appear to be preparing for a suspension.'
         : 'The terminal officer reports that crews appear to be preparing for boarding.';
@@ -224,7 +199,7 @@ function takeFieldReports(state) {
     }
 
     if (state.shift - assessment.opened > 1) {
-      evidence(state, assessment, assessment.notice?.id ?? 'bulletin', 'Local press digest',
+      evidence(state, assessment, assessment.notice?.id ?? assessment.bulletinFamily ?? `notice-${assessment.id}`, 'Local press digest',
         'The morning digest quotes the same notice already on file. It brings no independent confirmation.');
     }
 
@@ -234,16 +209,11 @@ function takeFieldReports(state) {
         state.archiveBriefs--;
         briefAvailable = false;
       }
-      const reliability = prepared ? BRIEFED_ACCURACY : FIELD_ACCURACY;
-      const accuracy = assessment.transport ? reliability.clinic : reliability.ordinary;
-      const correct = fieldNoise(assessment.id, state.shift, index) >= 1 - accuracy;
+      const accuracy = prepared ? incident.briefed : incident.accuracy;
+      const correct = fieldNoise(assessment.noiseId ?? assessment.id, state.shift, index) >= 1 - accuracy;
       const signal = correct ? truth : !truth;
       const source = `Field desk ${String.fromCharCode(65 + index)}`;
-      const detail = assessment.transport
-        ? (signal ? 'A district interview reports missed clinic rides on that trip.' : 'A district interview reports the travelers reached the clinic.')
-        : signal
-        ? `A district contact reports signs of ${incident.subject}.`
-        : `An independent district contact checked local arrangements and found no evidence of ${incident.subject}.`;
+      const detail = signal ? incident.supports : incident.contradicts;
       evidence(state, assessment, `field-${index}`, source,
         prepared ? `${detail} An archive brief supported the check.` : detail, likelihoodRatio(accuracy, signal));
     }
@@ -252,7 +222,7 @@ function takeFieldReports(state) {
 
 function resolution(state, assessment, choice) {
   const { districtId, truth } = assessment;
-  const incident = assessment.transport ? TRANSPORT : INCIDENTS[districtId];
+  const incident = definition(assessment);
   let funding = 0;
   let trust = 0;
   let explanation;
@@ -276,10 +246,10 @@ function resolution(state, assessment, choice) {
     explanation = 'The district continued service without disruption.';
   }
 
-  if (assessment.transport) {
-    explanation = choice === 'broad' ? 'The bureau published its finding for the trip review.'
-      : choice === 'narrow' ? 'The bureau sent its finding to the clinic.'
-      : 'The clinic closed its review using the evidence on file.';
+  if (assessment.review) {
+    explanation = choice === 'broad' ? 'The bureau published its finding for the district review.'
+      : choice === 'narrow' ? 'The bureau sent its finding to the district.'
+      : 'The district closed its review using the evidence on file.';
   }
   const initialTrust = state.trust;
   state.budget = Math.max(0, state.budget + funding);
@@ -287,10 +257,11 @@ function resolution(state, assessment, choice) {
   state.reopenAt[districtId] = state.shift + 3;
   const funds = funding > 0 ? ` +${funding} budget.` : funding < 0 ? ` Recovery cost ${Math.abs(funding)} budget.` : '';
   const influence = state.trust !== initialTrust ? ` Trust ${state.trust > initialTrust ? '+' : '−'}${Math.abs(state.trust - initialTrust)}.` : '';
-  const finding = assessment.transport && assessment.replacementUsed
-    ? 'Patients reached the clinic on a replacement ride.' : truth ? incident.confirmed : incident.cleared;
-  log(state, 'outcome', `${districtName(districtId)}: ${truth ? 'disruption confirmed' : 'report cleared'}`,
-    `${finding} ${explanation}${funds}${influence}`, districtId, assessment.id);
+  const finding = assessment.replacementUsed ? 'Patients reached the clinic on a replacement ride.'
+    : truth ? incident.confirmed : incident.cleared;
+  const origin = assessment.notice ? `${routeLabel(assessment.notice)}. ${FORECASTS[assessment.notice.type].title} / ${REVIEWS[assessment.notice.review].title}. ` : '';
+  log(state, 'outcome', `${assessment.title}: ${truth ? 'confirmed' : 'cleared'}`,
+    `${origin}${finding} ${explanation}${funds}${influence}`, districtId, assessment.id);
 }
 
 function closeAssessments(state) {
@@ -311,59 +282,69 @@ function closeAssessments(state) {
   });
 }
 
-function openWaitingLead(state) {
-  const lead = state.transportLeads.shift();
-  return openAssessment(state, 'north-ward', lead.missedRide, lead.notice.deadline, lead);
+function openWaitingLead(state, index) {
+  const [lead] = state.leads.splice(index, 1);
+  const { review, deadline, type } = lead.notice;
+  return openAssessment(state, REVIEWS[review].district, lead.truth, deadline, type, lead);
 }
 
-export function reliefClerkBlock(state) {
-  const lead = state.transportLeads?.[0];
+export function reliefClerkBlock(state, noticeId) {
+  const lead = state.leads.find(l => l.notice.id === noticeId);
   if (!lead || lead.notice.deadline <= state.shift) return 'The review window has closed.';
-  if (lead.notice.deadline === state.shift + 1) return 'Too late to hire: the next field reports arrive at the verdict.';
-  if (lead.notice.shift >= state.shift) return 'North Ward checks for a free desk next shift.';
-  if (state.assessments.some(a => a.districtId === 'north-ward')) return 'Respond to the open North Ward case to release its investigator.';
-  if (state.assessments.length >= 4) return 'Respond to an open case to free one of the four investigation slots.';
-  if (state.budget < RELIEF_CLERK_COST) return 'There is too little budget to hire a relief clerk.';
+  const district = REVIEWS[lead.notice.review].district;
+  if (lead.notice.deadline === state.shift + 1) return 'Too late to hire: the next interviews arrive at the verdict.';
+  if (lead.notice.shift >= state.shift) return 'The receiving desk checks for space next shift.';
+  if (state.assessments.some(a => a.districtId === district)) return `Respond to the open ${districtName(district)} case to release its investigator.`;
+  if (state.assessments.length >= 4) return 'Respond to an open case to free an investigation slot.';
+  if (state.budget < RELIEF_CLERK_COST) return 'Too little budget to hire a relief clerk.';
   return '';
 }
 
 export function hireReliefClerk(previous, noticeId) {
-  if (previous.transportLeads?.[0]?.notice.id !== noticeId || reliefClerkBlock(previous)) return previous;
+  if (reliefClerkBlock(previous, noticeId)) return previous;
   const state = structuredClone(previous);
   state.budget -= RELIEF_CLERK_COST;
-  const review = openWaitingLead(state);
-  log(state, 'response', 'Relief clerk opened the clinic desk', `The clerk handled the paperwork for ${RELIEF_CLERK_COST} budget. The trip review closes on Shift ${review.deadline}.`, 'north-ward', review.id);
+  const review = openWaitingLead(state, state.leads.findIndex(l => l.notice.id === noticeId));
+  log(state, 'response', 'Relief clerk opened the desk', `${routeLabel(review.notice)}. Clerk fee ${RELIEF_CLERK_COST} budget.`, review.districtId, review.id);
   return state;
 }
 
 function findNewCase(state) {
-  while (state.transportLeads?.length && state.transportLeads[0].notice.deadline <= state.shift) {
-    const { notice, missedRide } = state.transportLeads.shift();
-    let finding = 'Patients reached the clinic. No recovery was needed.';
-    if (missedRide) {
+  state.leads = state.leads.filter(({ notice, truth }) => {
+    if (notice.deadline > state.shift) return true;
+    const review = REVIEWS[notice.review];
+    let finding = review.cleared;
+    if (truth) {
       const trustLost = Math.min(state.trust, RECOVERY_TRUST_LOSS);
       state.budget = Math.max(0, state.budget - RECOVERY_COST);
       state.trust -= trustLost;
-      finding = `Patients missed their ride. Recovery cost ${RECOVERY_COST} budget. Trust −${trustLost}.`;
+      finding = `${review.confirmed} Recovery cost ${RECOVERY_COST} budget. Trust −${trustLost}.`;
     }
-    log(state, 'outcome', 'Clinic lead expired', `North Ward did not review the Shift ${notice.shift} circular. ${finding}`, 'north-ward');
-  }
+    log(state, 'outcome', review.title + ' expired', `${routeLabel(notice)}. ${FORECASTS[notice.type].title}: ${finding}`, review.district);
+    return false;
+  });
 
-  if (state.assessments.length >= 4) return;
-  const pendingDistricts = state.pending.map(({ assessment }) => assessment.districtId);
-  const available = DISTRICT_IDS.filter((id) => (state.reopenAt[id] ?? 0) <= state.shift
-    && !pendingDistricts.includes(id) && !state.assessments.some((item) => item.districtId === id));
-  if (!available.length) return;
-  const lead = state.transportLeads?.[0];
-  if (lead && lead.notice.shift < state.shift && available.includes('north-ward')) {
-    openWaitingLead(state);
-    return;
+  const available = DISTRICT_IDS.filter(id => (state.reopenAt[id] ?? 0) <= state.shift
+    && !state.pending.some(p => p.assessment.districtId === id) && !state.assessments.some(a => a.districtId === id));
+  // A busy receiving desk must not block other districts. Serve due notices before routine intake.
+  state.leads.sort((a, b) => a.notice.deadline - b.notice.deadline || a.notice.shift - b.notice.shift);
+  let opened = false;
+  for (const lead of [...state.leads]) {
+    if (state.assessments.length >= 4) break;
+    const district = REVIEWS[lead.notice.review].district;
+    if (lead.notice.shift >= state.shift || !available.includes(district)) continue;
+    openWaitingLead(state, state.leads.indexOf(lead));
+    available.splice(available.indexOf(district), 1);
+    opened = true;
   }
+  if (opened || !available.length || state.assessments.length >= 4) return;
   if (state.shift % 2 !== 0 && state.assessments.length >= 2) return;
   const district = available[Math.floor(draw(state) * available.length)];
-  const disrupted = draw(state) < DISRUPTION_RATE;
-  const deadline = state.shift + (draw(state) < 0.45 ? 3 : 4);
-  openAssessment(state, district, disrupted, deadline);
+  const types = DISTRICT_TYPES[district];
+  const type = types[Math.floor(draw(state) * types.length)];
+  const truth = draw(state) < FORECASTS[type].rate;
+  const deadline = state.shift + (draw(state) < 0.45 ? 3 : 4) + (FORECASTS[type].link ? 2 : 0);
+  openAssessment(state, district, truth, deadline, type);
 }
 
 export function advanceShift(previous) {
@@ -380,7 +361,7 @@ export function advanceShift(previous) {
   for (const district of DISTRICTS) {
     if (state.report.reports.some((report) => report.districtId === district.id)) continue;
     if ((state.shift + DISTRICT_IDS.indexOf(district.id)) % 3 === 0 && state.assignments[district.id] === 0) continue;
-    const updates = INCIDENTS[district.id].routine;
+    const updates = BULLETINS[district.id];
     packet(state, district.id, 'District bulletin', updates[state.shift % updates.length]);
   }
 
@@ -415,10 +396,10 @@ export function responseOptions(state, caseId) {
   const assessment = state.assessments.find(({ id }) => id === caseId);
   if (!assessment || assessment.deadline <= state.shift) return [];
   return Object.entries(CHOICES).map(([id, standard]) => {
-    if (assessment.transport) {
-      const labels = { broad: 'Publish a missed-ride finding', narrow: 'Send a confidential finding', dismiss: 'Close the trip review' };
+    if (assessment.review) {
+      const labels = { broad: 'Publish the finding', narrow: 'Send a confidential finding', dismiss: 'Close the review' };
       const details = { broad: 'A confirmed finding returns 90 budget and gains 8 trust. A false finding costs 10 trust.',
-        narrow: 'A confirmed finding returns 42 budget and gains 3 trust.', dismiss: 'An overlooked missed ride costs 18 budget and 5 trust.' };
+        narrow: 'A confirmed finding returns 42 budget and gains 3 trust.', dismiss: 'An overlooked disruption costs 18 budget and 5 trust.' };
       return { ...standard, id, label: labels[id], detail: details[id], disabled: standard.cost > state.budget };
     }
     const earlyReservation = id === 'narrow' && assessment.watch === 'quay' && state.shift === assessment.opened;
@@ -450,9 +431,9 @@ function migrateLinkedCases(previous) {
   const ferries = new Map(cases.filter(a => a.watch).map(a => [a.id, a.deadline]));
   for (const item of [...cases, ...(state.transportLeads ?? [])].filter(legacy)) {
     item.notice.deadline = ferries.get(item.notice.caseId) ?? state.shift;
-    if (item.transport && ferries.has(item.notice.caseId)) item.deadline = item.notice.deadline;
+    if ((item.transport || item.review === 'rides') && ferries.has(item.notice.caseId)) item.deadline = item.notice.deadline;
   }
-  state.assessments = state.assessments.filter(a => !a.transport || a.notice.deadline > state.shift);
+  state.assessments = state.assessments.filter(a => !(a.transport || a.review) || a.notice.deadline > state.shift);
   state.transportLeads = (state.transportLeads ?? []).filter(l => l.notice.deadline > state.shift);
   return state;
 }
@@ -473,7 +454,7 @@ function migrateEvidence(assessment) {
   }
   const evidence = assessment.evidence.map(item => ({ ...item, ratio: legacyRatio(item) }));
   const sourceRatios = Object.fromEntries(evidence.map(item => [item.family, item.ratio]));
-  const updated = { ...assessment, evidence, sourceRatios, prior: assessment.transport ? CLINIC_PRIOR : 100 * DISRUPTION_RATE };
+  const updated = { ...assessment, evidence, sourceRatios, prior: (assessment.transport || assessment.review === 'rides') ? 27 : 54 };
   if (assessment.dispatcherReport) {
     const ratio = likelihoodRatio(CONTACT_ACCURACY, assessment.dispatcherReport.score > 0);
     updated.dispatcherReport = { ...assessment.dispatcherReport, ratio };
@@ -485,12 +466,23 @@ function migrateEvidence(assessment) {
 
 export function migrateTimeSettings(saved) {
   const previous = migrateLinkedCases(saved);
+  function upgradeNotice(n) {
+    if (!n || n.review) return n;
+    return { ...n, type: 'breakwater', from: 'breakwater', review: 'rides' };
+  }
+  function upgradeCase(a) {
+    const assessment = migrateEvidence(a);
+    if (assessment.type) return assessment;
+    return { ...assessment, bulletinFamily: 'bulletin', type: assessment.transport ? 'breakwater' : assessment.districtId,
+      review: assessment.transport ? 'rides' : undefined, notice: upgradeNotice(assessment.notice) };
+  }
   const liveSpeed = LIVE_SPEEDS.includes(previous.speed) ? previous.speed : previous.liveSpeed;
   return {
     ...previous,
-    assessments: previous.assessments.map(migrateEvidence),
-    pending: previous.pending.map(p => ({ ...p, assessment: migrateEvidence(p.assessment) })),
-    contactThrough: previous.contactThrough ?? (previous.clinicContact ? previous.shift + CONTACT_SHIFTS : 0),
+    assessments: previous.assessments.map(upgradeCase),
+    pending: previous.pending.map(p => ({ ...p, assessment: upgradeCase(p.assessment) })),
+    coverage: previous.coverage ?? { dispatcher: previous.contactThrough ?? (previous.clinicContact ? previous.shift + 6 : 0) },
+    leads: previous.leads ?? (previous.transportLeads ?? []).map(l => ({ notice: upgradeNotice(l.notice), truth: l.missedRide, covered: l.covered, replacementUsed: l.replacementUsed })),
     liveSpeed: LIVE_SPEEDS.includes(liveSpeed) ? liveSpeed : 1,
     awayEnabled: previous.awayEnabled ?? (previous.speed !== 0),
     awayElapsed: previous.awayElapsed ?? 0,
