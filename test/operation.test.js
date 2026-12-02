@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advanceShift, assignTeams, catchUp, migrateTimeSettings, newGame, respond } from '../src/sim.js';
-import { beginCampaign, circuit, exposeCover, finishOperation, reserveDistrict, services } from '../src/operation.js';
+import { beginCampaign, circuit, exposeCover, finishOperation, recordService, reserveDistrict, services } from '../src/operation.js';
 import { investigate, noticeKey } from '../src/provenance.js';
 import { recruitSource } from '../src/sources.js';
 
@@ -66,7 +66,7 @@ test('a late deployment cannot reinforce a tested backup until it arrives', () =
 
 // This desk policy only reads case files, register verdicts and archived findings
 // available to a player. It never reads a route, preparation, plant flag or event truth.
-function workCases(state) {
+function workCases(state, strategy = 'original') {
   const files = [...state.assessments].sort((a, b) => a.deadline - b.deadline);
   const districts = [...new Set(files.map(f => f.districtId))];
   for (const id of Object.keys(state.assignments)) {
@@ -75,22 +75,25 @@ function workCases(state) {
   for (const id of districts) if (!state.assignments[id]) state = assignTeams(state, id, 1);
   for (const file of files) {
     const origin = state.origins?.[noticeKey(file)];
-    if (origin && !origin.check && !origin.request) state = investigate(state, file.id, 'team');
+    const inspect = strategy === 'original' || strategy === 'routine' ||
+      (strategy === 'selective' && origin?.trail[0].shift % 3 === 0);
+    if (inspect && origin && !origin.check && !origin.request) state = investigate(state, file.id, 'team');
     if (origin?.check?.missing) state = investigate(state, file.id, 'challenge');
-    if (file.deadline === state.shift + 1 && !origin?.check?.missing && file.confidence >= 45) {
-      state = respond(state, file.id, 'narrow');
+    if (file.deadline === state.shift + 1 && !origin?.check?.missing && file.confidence >= (strategy === 'original' ? 45 : 60)) {
+      state = respond(state, file.id, strategy !== 'original' && file.confidence >= 85 ? 'broad' : 'narrow');
     }
   }
   return state;
 }
 
-function chooseReserves(state) {
+function chooseReserves(state, byDisruptions = false) {
   const ranked = Object.entries(services).map(([id, name]) => {
     const ledger = state.campaign.ledger;
     const marked = ledger.filter(e => e.title.startsWith(name) && e.detail.includes('violet carbon')).length;
     const recovered = ledger.some(e => e.title === 'Courier papers recovered' && e.detail.includes(name));
     const tested = ledger.some(e => e.title.startsWith(name) && e.detail.includes('tested a backup'));
-    return { id, score: marked + 2 * tested + 4 * recovered };
+    const activity = byDisruptions ? ledger.filter(e => e.districtId === id).length : 2 * tested;
+    return { id, score: marked + activity + 4 * recovered };
   }).sort((a, b) => b.score - a.score);
   return ranked.slice(0, 2).reduce((s, row) => reserveDistrict(s, row.id), state);
 }
@@ -118,6 +121,79 @@ test('registers can turn up decoys and active play can contain the attempt using
   t.diagnostic(`Active desk contained ${wins} of 12 campaigns and found ${decoys} off-route marks.`);
   assert.ok(decoys > 0);
   assert.ok(wins >= 9, `Active desk contained ${wins} of 12 campaigns`);
+});
+
+test('different amounts of investigation leave room for casework wins and partial containment', t => {
+  for (const strategy of ['unassisted', 'none', 'selective', 'routine']) {
+    const tally = { contained: 0, partial: 0, collapse: 0 };
+    for (let seed = 0; seed < 18; seed++) {
+      const random = routeDraw(seed);
+      let state = newGame(seed);
+      state.seed = Math.floor(random() * 4294967296);
+      for (let campaign = 0; campaign < 2; campaign++) {
+        state = beginCampaign(state, random);
+        for (let shift = 0; shift < 140 && !state.campaign.result; shift++) {
+          state = workCases(state, strategy);
+          if (strategy !== 'unassisted' && state.campaign.attempt && !state.campaign.reserves.length) {
+            state = chooseReserves(state, true);
+          }
+          state = advanceShift(state);
+        }
+        assert.ok(state.campaign.result);
+        tally[state.campaign.result.outcome]++;
+      }
+    }
+    t.diagnostic(strategy + ' ' + JSON.stringify(tally));
+    assert.ok(tally.contained > 0 && tally.partial > 0);
+    if (strategy === 'routine') assert.ok(tally.contained > 18);
+  }
+});
+
+test('independent confirmed interventions or a corroborating contact earn mutual aid once', () => {
+  const state = beginCampaign(newGame(0), routeDraw(0));
+  const file = (district, id, truth, contact) =>
+    recordService(state, district, 'Service disruption', truth, 'narrow', { id }, true, contact);
+  file('breakwater', 'original', true);
+  file('breakwater', 'original', true);
+  file('breakwater', 'false alarm', false);
+  assert.equal(state.campaign.backups.breakwater.length, 1);
+  file('breakwater', 'independent', true);
+  file('breakwater', 'third notice', true);
+  assert.equal(state.campaign.backups.breakwater.length, 2);
+  file('easthaven', 'delivery', true, 'Easthaven receiving porter');
+  assert.equal(state.campaign.backups.easthaven.length, 2);
+  assert.ok(state.campaign.backups.easthaven.some(reason => reason.includes('porter')));
+});
+
+test('one holding service can restore a neighbor before the next campaign', () => {
+  const state = beginCampaign(newGame(0), routeDraw(0));
+  const [start, middle, end] = circuit(state);
+  state.campaign.backups[start] = ['tested backup', 'district mutual aid'];
+  finishOperation(state);
+  assert.equal(state.campaign.result.outcome, 'partial');
+  assert.match(state.campaign.result.findings[1].detail, /restored service/);
+  const next = beginCampaign(state, routeDraw(1));
+  assert.equal(next.campaign.records[0].outcome, 'partial');
+  assert.equal(next.campaign.failures[middle], undefined);
+  assert.equal(next.campaign.failures[end], 1);
+});
+
+test('the Office can change its onward delivery once and leave time to investigate', () => {
+  const state = beginCampaign(newGame(0), () => 0);
+  const initial = [...circuit(state)];
+  state.shift = 40;
+  state.campaign.pressure = 100;
+  const notice = { type: 'berth', cover: initial[0] };
+  exposeCover(state, notice);
+  exposeCover(state, notice);
+  assert.deepEqual(circuit(state).slice(0, 2), initial.slice(0, 2));
+  assert.ok(!initial.includes(circuit(state)[2]));
+  assert.equal(state.campaign.backups[initial[0]].length, 1);
+  const route = [...circuit(state)];
+  exposeCover(state, notice);
+  assert.deepEqual(circuit(state), route);
+  const attempt = until(state, c => c.attempt);
+  assert.ok(attempt.shift >= state.shift + 16);
 });
 
 test('a disputed cover can cost a named witness and an influenced desk takes longer to replace them', () => {

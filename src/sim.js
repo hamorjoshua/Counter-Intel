@@ -288,7 +288,9 @@ function resolution(state, assessment, choice) {
       : 'The district closed its review using the evidence on file.';
   }
   const source = state.origins?.[noticeKey(assessment)];
-  recordService(state, districtId, assessment.title, truth, choice, source, !assessment.review);
+  const contact = CONTACTS[CONTACT_CHECKS[assessment.review ?? assessment.type]?.id];
+  const corroboration = contact && assessment.sourceRatios[contact.family] > 1 ? contact.name : undefined;
+  recordService(state, districtId, assessment.title, truth, choice, source ?? { id: noticeKey(assessment) }, !assessment.review, corroboration);
   if (source?.cover) {
     const witness = Object.entries(assessment.interviews ?? {}).find(([, calls]) => !calls.at(-1).supports);
     if (witness) source.witness ??= witness[0];

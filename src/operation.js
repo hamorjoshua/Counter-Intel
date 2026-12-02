@@ -67,8 +67,8 @@ export function circuit(state) {
   return state.campaign.route ?? legacyRoutes[state.campaign.plan];
 }
 
-function note(state, title, detail) {
-  state.campaign.ledger.unshift({ shift: state.shift, type: 'oversight', title, detail });
+function note(state, title, detail, districtId) {
+  state.campaign.ledger.unshift({ shift: state.shift, type: 'oversight', title, detail, districtId });
 }
 
 export function tickOperation(state) {
@@ -76,7 +76,7 @@ export function tickOperation(state) {
   if (!c || c.ready) return;
   c.pressure++;
   c.rounds = Math.floor((state.shift - c.start) / 8);
-  if ((c.pressure >= 56 || c.rounds >= 12) && c.rounds >= 3) c.ready = true;
+  if ((c.pressure >= 56 || c.rounds >= 12) && c.rounds >= 3 && (!c.rerouted || state.shift - c.rerouted >= 16)) c.ready = true;
 }
 
 export function inspectDispatch(state, origin) {
@@ -99,7 +99,7 @@ function credit(c, district, reason) {
   c.backups[district] = [...reasons, reason];
 }
 
-export function recordService(state, district, title, truth, choice, origin, root = false) {
+export function recordService(state, district, title, truth, choice, origin, root = false, contactReport) {
   const c = state.campaign;
   if (!c) return;
   const committed = choice === 'narrow' || choice === 'broad';
@@ -120,19 +120,44 @@ export function recordService(state, district, title, truth, choice, origin, roo
       detail += ' Inspectors used the checked timetable to secure a second backup.';
     }
   }
-  if (committed && !c.tested?.[district]) {
-    (c.tested ??= {})[district] = true;
+  // Copies share an origin. Two verdicts from one chain cannot establish a service record.
+  const caseKey = origin?.id ?? title + '-' + state.shift;
+  const first = c.tested?.[district];
+  const separateNotice = typeof first === 'string' && first !== caseKey;
+  if (committed && !c.mutualAid?.[district] && (contactReport || separateNotice)) {
+    (c.mutualAid ??= {})[district] = true;
+    const reason = contactReport ? contactReport + ' confirmed the standby arrangements' : 'mutual aid earned on separate confirmed files';
+    credit(c, district, reason);
+    detail += ' A partner desk pledged relief after ' + (contactReport ? 'the contact corroborated the disruption.' : 'a second independent intervention.');
+  }
+  if (committed && first === true) c.tested[district] = caseKey;
+  if (committed && !first) {
+    (c.tested ??= {})[district] = caseKey;
     credit(c, district, title + ' (Shift ' + state.shift + ')');
     detail += ' The bureau tested a backup for the city inquiry.';
   }
-  note(state, services[district] + ' · ' + title, detail);
+  note(state, services[district] + ' · ' + title, detail, district);
   if (defended) return;
   c.failures[district] = (c.failures[district] ?? 0) + 1;
   if (c.failures[district] >= 2 && !c.influenced[district]) {
     c.influenced[district] = true;
-    const cause = services[district] + ' came under Office influence after repeated failures, most recently ' + title + '. Local circulars circulate more freely and introductions take six extra shifts.';
+    const cause = services[district] + ' came under Office influence after repeated failures, most recently ' + title + '. Local circulars circulate more freely, introductions take six extra shifts and the desk needs three lines of support during the city inquiry.';
     c.losses.push({ shift: state.shift, detail: cause });
     note(state, 'District desk compromised', cause);
+  }
+}
+
+function changeForwardingOrders(state) {
+  const c = state.campaign;
+  const [start, middle, last] = c.route;
+  const type = CITY_REFERRALS[start];
+  const first = BRANCHES[type].find(key => REVIEWS[key].district === middle);
+  const links = type === 'provisions' ? RECALL_FORWARDS : FORWARDS;
+  const alternate = links[first].map(key => REVIEWS[key].district).find(id => !c.route.includes(id));
+  if (alternate && !c.influenced[last]) {
+    c.route = [start, middle, alternate];
+    c.rerouted = state.shift;
+    note(state, 'Couriers change their forwarding orders', 'After the second exposure, inspectors found a cancelled onward delivery. The originating desk is still active. Compare new dispatches with records filed before this shift.');
   }
 }
 
@@ -141,9 +166,14 @@ export function exposeCover(state, origin) {
   if (!c) return;
   c.exposures++;
   c.pressure = Math.max(0, c.pressure - 4);
+  if (!c.rerouted && !c.ready && c.route && c.exposures === 2) changeForwardingOrders(state);
   if (!origin.cover) return;
-  credit(c, origin.cover, 'courier papers recovered from ' + FORECASTS[origin.type].title);
-  note(state, 'Courier papers recovered', FORECASTS[origin.type].title + ' diverted attention from a duplicate reserve request at ' + services[origin.cover] + '. Inspectors arranged a backup.');
+  const firstInspection = !c.inspected?.[origin.cover];
+  if (firstInspection) {
+    (c.inspected ??= {})[origin.cover] = true;
+    credit(c, origin.cover, 'courier papers recovered from ' + FORECASTS[origin.type].title);
+  }
+  note(state, 'Courier papers recovered', FORECASTS[origin.type].title + ' diverted attention from a duplicate reserve request at ' + services[origin.cover] + (firstInspection ? '. Inspectors arranged a backup.' : '. Inspectors confirmed the same backup remains available.'));
   const person = state.directory.people[origin.witness];
   if (!person || person.retired) return;
   if (reserveReady(state, person.district)) {
@@ -162,16 +192,27 @@ export function finishOperation(state) {
     const previous = c.backups[id];
     const reasons = typeof previous === 'string' ? [previous] : [...(previous ?? [])];
     if (reserveReady(state, id)) reasons.push('district reserve in position');
-    const held = reasons.length >= 2;
+    const required = c.influenced[id] ? 3 : 2;
+    const held = reasons.length >= required;
     const detail = held ? ' held with ' + reasons.join(' and ')
-      : reasons.length ? ' failed. Only one line of support was available: ' + reasons[0]
+      : reasons.length ? ' failed with ' + reasons.join(' and ') + (required === 3 ? '. Office influence left the desk needing three lines of support' : '. A second line was missing')
       : ' failed without a tested backup or a ready reserve';
     return { id, held, detail: services[id] + detail };
   });
   const held = findings.filter(f => f.held).length;
-  c.result = { won: held >= 2, score: held * 30 + Math.min(10, c.exposures * 2), findings,
+  const outcome = held >= 2 ? 'contained' : held === 1 ? 'partial' : 'collapse';
+  c.result = { outcome, won: held >= 2, score: held * 30 + Math.min(10, c.exposures * 2), findings,
     network: c.exposures ? 'Courier network exposed' : 'Courier network intact' };
-  for (const f of findings.filter(f => !f.held)) {
+  const failed = findings.filter(f => !f.held);
+  // The surviving desk can restore one neighboring service after a partial containment.
+  const survivor = findings.findIndex(f => f.held);
+  const recovery = outcome === 'partial' && failed.find(f =>
+    Math.abs(findings.indexOf(f) - survivor) === 1 && !c.influenced[f.id]);
+  for (const f of failed) {
+    if (f === recovery) {
+      f.detail += '. Relief from ' + services[findings[survivor].id] + ' restored service before handover.';
+      continue;
+    }
     c.influenced[f.id] = true;
     c.losses.push({ shift: state.shift, detail: f.detail + '. The desk enters the next campaign weakened.' });
   }

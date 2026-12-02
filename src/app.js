@@ -220,7 +220,7 @@ function standingPanel(full) {
 const mission = 'Protect the Meridian Isles’ infrastructure. The Circular Office is a hostile network preparing to make essential services fail together. Most disruptions are routine. Check issuing registers and compare duplicate paperwork against confirmed disruptions, downstream failures and exposed courier papers. Routine desks use the same stationery, and the Office copies it.';
 
 function campaignRecord(record) {
-  return `<h3>Campaign ${count(record.number)} · ${record.won ? 'Collapse contained' : 'Infrastructure collapse'}</h3>
+  return `<h3>Campaign ${count(record.number)} · ${record.won ? 'Collapse contained' : record.outcome === 'partial' ? 'Partial containment' : 'Infrastructure collapse'}</h3>
     <p>Score ${count(record.score)} / 100 · ${escape(record.network)}</p>
     <ul>${record.findings.map(f => `<li>${escape(f.detail)}</li>`).join('')}</ul>
     ${record.losses.map(row => `<p>Shift ${count(row.shift)} · ${escape(row.detail)}</p>`).join('')}`;
@@ -249,7 +249,8 @@ function campaignPanel() {
 function operationArchive() {
   const c = state.campaign;
   return `<section class="notice-trail"><h3>Bureau remit</h3><p>${mission}</p>
-    <p>During the attempt, keep services running in at least two affected districts. Each service needs two lines of support. The first confirmed bureau intervention in a district tests its local backup. Checking the register and acting on a preparation can secure a second. Exposing a cover supplies a backup at the desk it concealed. A ready reserve supplies one line.</p>
+    <p>During the attempt, keep services running in at least two affected districts. Each service needs two lines of support. A desk under Office influence needs three. The first confirmed bureau intervention in a district tests its local backup. A ready reserve supplies one line. If one service holds, it can restore a neighboring independent desk before handover.</p>
+    <p>A second confirmed intervention on a separate notice earns district mutual aid. A booked contact who corroborates a confirmed intervention can earn that pledge on the first file. Investigating and countering a preparation can secure additional support. Exposing a cover arranges a backup at the desk it concealed.</p>
     <p>Challenging a cover notice can identify a witness who disputed it. A reserve in their district provides protection before the verdict.</p>
     <h3>Service chronology</h3>${archiveEntries(c.ledger)}
     ${c.records.slice().reverse().map(campaignRecord).join('')}</section>`;
