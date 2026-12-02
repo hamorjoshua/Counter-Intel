@@ -65,6 +65,7 @@ const INCIDENTS = {
   },
 };
 
+export const RELIEF_CLERK_COST = 12;
 export const CONTACT_COST = 18;
 export const CONTACT_SHIFTS = 6;
 export const CONTACT_ACCURACY = 0.8;
@@ -152,6 +153,7 @@ function openAssessment(state, districtId, truth, deadline, lead) {
       : ' The watch is covering the cargo quay. Only an assigned field team can check the ferry. A standby launch is cheaper to reserve on the opening shift.';
   }
   if (lead) {
+    if (state.pending.some(p => p.assessment.id === assessment.id)) assessment.id += '-transport';
     assessment.transport = true;
     assessment.replacementUsed = lead.replacementUsed;
     assessment.notice = lead.notice;
@@ -292,6 +294,30 @@ function closeAssessments(state) {
   });
 }
 
+function openWaitingLead(state) {
+  const lead = state.transportLeads.shift();
+  return openAssessment(state, 'north-ward', lead.missedRide, lead.notice.deadline, lead);
+}
+
+export function reliefClerkBlock(state) {
+  const lead = state.transportLeads?.[0];
+  if (!lead || lead.notice.deadline <= state.shift) return 'The review window has closed.';
+  if (lead.notice.shift >= state.shift) return 'North Ward checks for a free desk next shift.';
+  if (state.assessments.some(a => a.districtId === 'north-ward')) return 'Respond to the open North Ward case to release its investigator.';
+  if (state.assessments.length >= 4) return 'Respond to an open case to free one of the four investigation slots.';
+  if (state.budget < RELIEF_CLERK_COST) return 'There is too little budget to hire a relief clerk.';
+  return '';
+}
+
+export function hireReliefClerk(previous, noticeId) {
+  if (previous.transportLeads?.[0]?.notice.id !== noticeId || reliefClerkBlock(previous)) return previous;
+  const state = structuredClone(previous);
+  state.budget -= RELIEF_CLERK_COST;
+  const review = openWaitingLead(state);
+  log(state, 'response', 'Relief clerk opened the clinic desk', `The clerk handled the paperwork for ${RELIEF_CLERK_COST} budget. The trip review closes on Shift ${review.deadline}.`, 'north-ward', review.id);
+  return state;
+}
+
 function findNewCase(state) {
   while (state.transportLeads?.length && state.transportLeads[0].notice.deadline <= state.shift) {
     const { notice } = state.transportLeads.shift();
@@ -305,8 +331,7 @@ function findNewCase(state) {
   if (!available.length) return;
   const lead = state.transportLeads?.[0];
   if (lead && lead.notice.shift < state.shift && available.includes('north-ward')) {
-    state.transportLeads.shift();
-    openAssessment(state, 'north-ward', lead.missedRide, lead.notice.deadline, lead);
+    openWaitingLead(state);
     return;
   }
   if (state.shift % 2 !== 0 && state.assessments.length >= 2) return;

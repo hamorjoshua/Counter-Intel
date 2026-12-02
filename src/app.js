@@ -3,7 +3,7 @@ import '@fontsource-variable/space-grotesk';
 import './style.css';
 import { icon } from './icons.js';
 import {
-  CONTACT_COST, CONTACT_SHIFTS, CONTACT_ACCURACY, retainClinicContact, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
+  RELIEF_CLERK_COST, reliefClerkBlock, hireReliefClerk, CONTACT_COST, CONTACT_SHIFTS, CONTACT_ACCURACY, retainClinicContact, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, DISTRICTS, HQ, LIVE_SPEEDS, SHIFT_MS, advanceShift,
   assignTeams, availableTeams, catchUp, migrateTimeSettings, newGame, recruitTeam,
   recruitmentCost, respond, responseOptions,
 } from './sim.js';
@@ -471,6 +471,19 @@ function page() {
   </div>${archivePanel()}`;
 }
 
+function waitingLeadPanel() {
+  const lead = state.transportLeads?.[0];
+  if (!lead) return '';
+  const block = reliefClerkBlock(state);
+  return `<section class="panel" aria-label="Waiting leads"><div class="teams-body">
+    <strong>Clinic transport lead waiting</strong>
+    <p>Breakwater circular from Shift ${count(lead.notice.shift)}. The review closes on Shift ${count(lead.notice.deadline)}. A free desk takes it automatically.</p>
+    ${state.shift > lead.notice.shift ? `<p>A relief clerk can handle North Ward’s pending paperwork and open the review now. Earlier decisions still take effect on schedule.</p>
+      ${button('relief-clerk', '', `Hire relief clerk · ${RELIEF_CLERK_COST} budget`, 'primary-button', `data-value="${escape(lead.notice.id)}" ${block ? 'disabled' : ''}`)}` : ''}
+    ${block ? `<p>${block}</p>` : ''}
+  </div></section>`;
+}
+
 function render() {
   const focused = document.activeElement?.closest('button[data-action]');
   const focusKey = focused && [focused.dataset.action, focused.dataset.value, focused.dataset.delta, focused.dataset.option].join('|');
@@ -487,7 +500,7 @@ function render() {
       </div>
       ${returnNotice()}
       ${awayWork()}
-      ${state.transportLeads?.length ? `<section class="panel" aria-label="Waiting leads"><div class="teams-body"><strong>Clinic transport lead waiting</strong><p>Breakwater harbor circular · Shift ${count(state.transportLeads[0].notice.shift)}. North Ward can open this review before the ferry verdict on Shift ${count(state.transportLeads[0].notice.deadline)}.${state.transportLeads.length > 1 ? ` ${count(state.transportLeads.length)} leads queued.` : ''}</p></div></section>` : ''}
+      ${waitingLeadPanel()}
       ${metrics()}
       ${page()}
     </main>`;
@@ -540,6 +553,16 @@ app.addEventListener('click', (event) => {
         message = 'Response recorded. Its outcome will be logged when the assessment closes.';
       }
       state = next;
+      break;
+    }
+    case 'relief-clerk': {
+      const next = hireReliefClerk(state, value);
+      if (next !== state) {
+        state = next;
+        view('assessments');
+        chooseCase(state.assessments.find(a => a.transport && a.notice.id === value).id);
+        message = 'The relief clerk opened the trip review.';
+      }
       break;
     }
     case 'contact': state = retainClinicContact(state); break;

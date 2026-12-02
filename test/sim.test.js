@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  retainClinicContact, CONTACT_COST, CONTACT_SHIFTS, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
+  hireReliefClerk, RELIEF_CLERK_COST, retainClinicContact, CONTACT_COST, CONTACT_SHIFTS, ARCHIVE_BRIEF_LIMIT, AWAY_WORK_MS, OFFLINE_LIMIT, DISTRICTS, newGame, advanceShift,
   assignTeams, availableTeams, responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
 } from '../src/sim.js';
 
@@ -231,6 +231,46 @@ test('a busy clinic can lose a lead, including after a save with the ferry respo
   assert.equal(state.transportLeads.length, 0);
   assert.ok(state.history.some(e => e.title === 'Clinic lead expired'));
   assert.ok(!until(state, 5).assessments.some(a => a.transport && a.notice.caseId === firstCase));
+});
+
+test('the same blocked circular can expire or open for a fee before its verdict', () => {
+  let state = newGame(0);
+  state.reopenAt['north-ward'] = 5;
+  const notice = state.transportLeads[0].notice;
+  assert.equal(hireReliefClerk(state, notice.id), state);
+  state = until(state, notice.deadline - 1);
+  assert.ok(advanceShift(state).history.some(e => e.title === 'Clinic lead expired'));
+  const poor = { ...state, budget: RELIEF_CLERK_COST - 1 };
+  assert.equal(hireReliefClerk(poor, notice.id), poor);
+  assert.equal(hireReliefClerk(state, 'old-circular'), state);
+  const paid = hireReliefClerk(state, notice.id);
+  assert.equal(paid.budget, state.budget - RELIEF_CLERK_COST);
+  assert.equal(hireReliefClerk(paid, notice.id), paid);
+  const trip = paid.assessments.find(a => a.transport);
+  assert.equal(trip.deadline, notice.deadline);
+  assert.equal(trip.evidence[0].family, notice.id);
+  const settled = advanceShift(JSON.parse(JSON.stringify(paid)));
+  assert.ok(settled.history.some(e => e.type === 'outcome' && e.caseId === trip.id));
+  assert.ok(!settled.history.some(e => e.title === 'Clinic lead expired'));
+});
+
+test('triaging a routine North Ward case keeps its response and original verdict date', () => {
+  let state = newGame(0);
+  for (let i = 0; i < 200; i++) {
+    state = advanceShift(state);
+    const lead = state.transportLeads?.[0];
+    const routine = state.assessments.find(a => a.districtId === 'north-ward' && !a.transport);
+    if (!routine || !lead || lead.notice.shift === state.shift) continue;
+    assert.equal(hireReliefClerk(state, lead.notice.id), state);
+    const committed = respond(state, routine.id, 'narrow');
+    const opened = hireReliefClerk(committed, lead.notice.id);
+    assert.ok(opened.assessments.some(a => a.transport && a.notice.id === lead.notice.id));
+    assert.deepEqual(opened.pending, committed.pending);
+    const atDeadline = until(opened, routine.deadline);
+    assert.ok(atDeadline.history.some(e => e.caseId === routine.id && e.type === 'outcome' && e.shift === routine.deadline));
+    return;
+  }
+  assert.fail('expected a blocked North Ward case in the default campaign');
 });
 
 test('the notice reaches a free clinic while the original ferry is still open', () => {
