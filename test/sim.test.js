@@ -221,35 +221,16 @@ test('each ferry circular queues one dated lead regardless of the ferry or patie
   assert.deepEqual(outcomes, new Set(['false/false', 'true/false', 'true/true']));
 });
 
-test('a waiting trip survives a busy district, pending response, cooldown and reload', () => {
+test('a busy clinic can lose a lead, including after a save with the ferry response pending', () => {
   let state = newGame(0);
-  const lead = state.transportLeads[0];
-  assert.equal(lead.replacementUsed, true);
-  // Model a save where North Ward already has a case when the notice arrives.
-  const existing = { ...state.assessments.find(a => a.districtId === 'halcyon'),
-    districtId: 'north-ward', id: 'north-ward-existing', deadline: 7 };
-  state.assessments.push(existing);
-  state = until(state, 4);
-  assert.equal(state.transportLeads[0].notice.id, lead.notice.id);
-  state = respond(state, existing.id, 'dismiss');
-  state = until(JSON.parse(JSON.stringify(state)), 9);
-  assert.equal(state.transportLeads[0].notice.id, lead.notice.id);
-  state = advanceShift(state);
-  const trip = state.assessments.find(a => a.transport);
-  assert.equal(trip.notice.id, lead.notice.id);
-  assert.equal(trip.deadline, state.shift + 4);
-  assert.equal(trip.confidence, trip.prior);
-  state.assignments['north-ward'] = 0;
-  const retained = retainClinicContact(state);
-  assert.equal(retained.budget, state.budget - CONTACT_COST);
-  assert.equal(retainClinicContact(retained), retained);
-  const poor = { ...state, budget: 0 };
-  assert.equal(retainClinicContact(poor), poor);
-  const filed = assessment(until(retained, 12), trip.id);
-  assert.equal(filed.evidence.filter(e => e.family === 'patient-dispatcher').length, 1);
-  assert.equal(Math.abs(filed.dispatcherReport.score), 18);
-  assert.equal(filed.evidence.find(e => e.source === 'Local press digest').family, lead.notice.id);
-  assert.equal(filed.confidence, filed.prior + filed.dispatcherReport.score);
+  state.reopenAt['north-ward'] = 5;
+  state = respond(state, firstCase, 'narrow');
+  state = until(state, 3);
+  assert.equal(state.transportLeads[0].notice.caseId, firstCase);
+  state = advanceShift(JSON.parse(JSON.stringify(state)));
+  assert.equal(state.transportLeads.length, 0);
+  assert.ok(state.history.some(e => e.title === 'Clinic lead expired'));
+  assert.ok(!until(state, 5).assessments.some(a => a.transport && a.notice.caseId === firstCase));
 });
 
 test('the notice reaches a free clinic while the original ferry is still open', () => {
@@ -280,7 +261,7 @@ test('dispatcher coverage expires on live shifts and errors can favor either out
   for (let i = 0; i < 3000; i++) {
     if (state.shift >= state.contactThrough) state = retainClinicContact(state);
     state = advanceShift(state);
-    for (const a of state.assessments.filter(a => a.transport && a.opened + 1 === state.shift && a.dispatcherReport)) {
+    for (const a of state.assessments.filter(a => a.transport && a.opened === state.shift && a.dispatcherReport)) {
       assert.equal(Math.abs(a.dispatcherReport.score), 18);
       assert.equal(a.confidence, a.prior + a.dispatcherReport.score);
       results.add([a.truth, a.dispatcherReport.score > 0].join('/'));
@@ -291,16 +272,52 @@ test('dispatcher coverage expires on live shifts and errors can favor either out
   assert.equal(results.size, 4);
 });
 
-test('an expired booking provides no new clinic reading until renewed', () => {
+test('booking on the notice shift or the clinic opening shift cannot buy that trip’s ledger', () => {
+  const opening = newGame(0);
+  for (const booked of [retainClinicContact(opening), retainClinicContact(advanceShift(opening))]) {
+    const next = until(booked, 3);
+    assert.equal(next.assessments.find(a => a.transport).dispatcherReport, undefined);
+  }
+});
+
+test('a covered circular retains its reading when the desk opens after the term ends', () => {
+  const booked = retainClinicContact(until(newGame(0), 9));
+  const last = until(booked, 15);
+  const lead = last.transportLeads.find(l => l.notice.shift === 15);
+  assert.equal(last.contactThrough, last.shift);
+  assert.equal(lead.covered, true);
+  const after = advanceShift(JSON.parse(JSON.stringify(last)));
+  const trip = after.assessments.find(a => a.transport && a.notice.id === lead.notice.id);
+  assert.ok(trip.dispatcherReport);
+  assert.equal(trip.deadline, lead.notice.deadline);
+});
+
+test('over 200 shifts every actionable clinic review closes by its ferry verdict', () => {
   let s = newGame(0);
-  const expiry = s.shift + CONTACT_SHIFTS;
-  s = retainClinicContact(s);
-  s.reopenAt['north-ward'] = expiry + 1;
-  s = until(s, expiry + 2);
-  const trip = s.assessments.find(a => a.transport);
-  assert.ok(trip);
-  assert.equal(trip.dispatcherReport, undefined);
-  const renewed = retainClinicContact(s);
-  assert.equal(renewed.budget, s.budget - CONTACT_COST);
-  assert.ok(assessment(advanceShift(renewed), trip.id).dispatcherReport);
+  let reviewed = 0;
+  for (let i = 0; i < 200; i++) {
+    for (const clinic of s.assessments.filter(a => a.transport)) {
+      const ferry = s.assessments.find(a => a.id === clinic.notice.caseId);
+      assert.ok(ferry);
+      assert.equal(clinic.deadline, ferry.deadline);
+      assert.ok(!s.history.some(e => e.type === 'outcome' && e.caseId === ferry.id));
+      if (clinic.opened === s.shift) reviewed++;
+    }
+    s = advanceShift(s);
+  }
+  assert.ok(reviewed > 0);
+});
+
+test('reloading an earlier preview aligns open clinic deadlines and clears already-resolved leads', () => {
+  const older = advanceShift(newGame(0));
+  const trip = older.assessments.find(a => a.transport);
+  delete trip.notice.deadline;
+  trip.deadline = 6;
+  const resumed = catchUp(older, older.savedAt).state;
+  assert.equal(resumed.assessments.find(a => a.transport).deadline, 4);
+  older.assessments = older.assessments.filter(a => !a.watch);
+  older.transportLeads = [{ notice: { ...trip.notice } }];
+  const settled = catchUp(older, older.savedAt).state;
+  assert.equal(settled.assessments.some(a => a.transport), false);
+  assert.deepEqual(settled.transportLeads, []);
 });

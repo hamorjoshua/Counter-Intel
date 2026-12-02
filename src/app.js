@@ -267,6 +267,7 @@ function linkedEvidence(assessment) {
     'text-button', `data-value="${escape(related.id)}"`) : '';
   return `<details><summary>Trace harbor circular · Shift ${count(shift)}</summary>
     <p>The Breakwater harbor office reported a possible suspension of the late ferry. Forwarded copies add no evidence about the patients.</p>
+    ${assessment.transport && !assessment.dispatcherReport ? '<p>No dispatcher reading was filed for this circular. New bookings cover future circulars.</p>' : ''}
     ${outcome ? `<p>${escape(outcome.title)} · Shift ${count(outcome.shift)}</p>` : ''}${link}</details>`;
 }
 
@@ -442,7 +443,7 @@ function teamsView() {
       <div class="teams-body">
         <dl class="teams-stats"><div><dt>Total teams</dt><dd>${count(state.teams)}</dd></div><div><dt>Assigned</dt><dd>${count(state.teams - free)}</dd></div><div><dt>Available</dt><dd>${count(free)}</dd></div></dl>
         <p>Districts report on their own. Assigned teams can corroborate those reports and change confidence before a deadline.</p>
-        <h3>North Ward clinic contact</h3><p>The dispatcher checks the provisional ride list once per open trip review. About ${Math.round(CONTACT_ACCURACY * 100)}% of readings are accurate. Coverage lasts ${CONTACT_SHIFTS} live shifts, including quiet ones.</p>
+        <h3>North Ward clinic contact</h3><p>Book before the harbor circular appears. For each circular issued during coverage, the dispatcher files one provisional ride-list reading when its clinic review opens. About ${Math.round(CONTACT_ACCURACY * 100)}% of readings are accurate. Coverage starts next shift and lasts ${CONTACT_SHIFTS} live shifts, including quiet ones.</p>
         ${state.contactThrough > state.shift ? `<p>Dispatcher on duty through Shift ${count(state.contactThrough)}</p>` : button('contact', '', `Book ${CONTACT_SHIFTS} shifts · ${CONTACT_COST} budget`, 'primary-button', state.budget < CONTACT_COST ? 'disabled' : '')}
         ${cost === null ? '<p>All seven team positions are filled.</p>' : `<div class="recruit-team">
           ${button('recruit', '', `${icon('plus')} Recruit a team for ${count(cost)}`, 'primary-button', cost > state.budget ? 'disabled' : '')}
@@ -486,7 +487,7 @@ function render() {
       </div>
       ${returnNotice()}
       ${awayWork()}
-      ${state.transportLeads?.length ? `<section class="panel" aria-label="Waiting leads"><div class="teams-body"><strong>Clinic transport lead waiting</strong><p>Breakwater harbor circular · Shift ${count(state.transportLeads[0].notice.shift)}. North Ward reviews the trip from the next shift, as soon as the clinic desk is available.${state.transportLeads.length > 1 ? ` ${count(state.transportLeads.length)} leads queued.` : ''}</p></div></section>` : ''}
+      ${state.transportLeads?.length ? `<section class="panel" aria-label="Waiting leads"><div class="teams-body"><strong>Clinic transport lead waiting</strong><p>Breakwater harbor circular · Shift ${count(state.transportLeads[0].notice.shift)}. North Ward can open this review before the ferry verdict on Shift ${count(state.transportLeads[0].notice.deadline)}.${state.transportLeads.length > 1 ? ` ${count(state.transportLeads.length)} leads queued.` : ''}</p></div></section>` : ''}
       ${metrics()}
       ${page()}
     </main>`;

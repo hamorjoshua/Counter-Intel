@@ -137,12 +137,12 @@ function openAssessment(state, districtId, truth, deadline, lead) {
     opened: state.shift, deadline, confidence: 50, prior: 47, evidence: [], truth,
   };
   if (districtId === 'breakwater') {
-    const notice = { id: 'harbor-' + state.shift, shift: state.shift, caseId: assessment.id };
+    const notice = { id: 'harbor-' + state.shift, shift: state.shift, caseId: assessment.id, deadline };
     assessment.notice = notice;
     assessment.summary += ` Harbor circular · Shift ${notice.shift}.`;
     state.transportLeads ??= [];
     const replacementRide = fieldNoise(notice.id, state.seed, 3) >= 0.5;
-    state.transportLeads.push({ notice, missedRide: truth && !replacementRide, replacementUsed: truth && replacementRide });
+    state.transportLeads.push({ notice, covered: state.shift <= state.contactThrough, missedRide: truth && !replacementRide, replacementUsed: truth && replacementRide });
     // The harbor watch rotates between the ferry and the cargo quay every two shifts.
     const atFerry = state.shift % 4 >= 2;
     assessment.watch = atFerry ? 'ferry' : 'quay';
@@ -161,6 +161,14 @@ function openAssessment(state, districtId, truth, deadline, lead) {
   evidence(state, assessment, assessment.notice?.id ?? 'bulletin', assessment.notice ? 'Breakwater harbor circular' : 'Circulating notice',
     lead ? `Forwarded from Breakwater, Shift ${lead.notice.shift}. The circular raises a possible ferry suspension. It contains no patient attendance record.` : incident.claim, lead ? 0 : 13);
   evidence(state, assessment, 'desk', 'District schedule', lead ? 'The appointment list has no transport outcome.' : 'The current public schedule shows no confirmed change.', lead ? 0 : -7);
+  if (lead?.covered) {
+    const accurate = fieldNoise(lead.notice.id + '-ride-ledger', lead.notice.shift, 0) < CONTACT_ACCURACY;
+    const reportsMissedRide = accurate ? truth : !truth;
+    const detail = reportsMissedRide ? 'The provisional ride list marks patients absent.'
+      : 'The provisional ride list marks patients present.';
+    assessment.dispatcherReport = { detail, score: reportsMissedRide ? 18 : -18 };
+    evidence(state, assessment, 'patient-dispatcher', 'Clinic ride dispatcher', detail, assessment.dispatcherReport.score);
+  }
   log(state, 'assessment', assessment.title, `Reports differ. The assessment closes at Shift ${deadline}.`, districtId);
   return assessment;
 }
@@ -188,15 +196,6 @@ function takeFieldReports(state) {
     const { districtId, truth } = assessment;
     const teams = state.assignments[districtId];
     const incident = INCIDENTS[districtId];
-
-    if (assessment.transport && state.shift <= state.contactThrough && !assessment.dispatcherReport) {
-      const accurate = fieldNoise(assessment.notice.id + '-ride-ledger', assessment.notice.shift, 0) < CONTACT_ACCURACY;
-      const reportsMissedRide = accurate ? truth : !truth;
-      const detail = reportsMissedRide ? 'The provisional ride list marks patients absent.'
-        : 'The provisional ride list marks patients present.';
-      assessment.dispatcherReport = { detail, score: reportsMissedRide ? 18 : -18 };
-      evidence(state, assessment, 'patient-dispatcher', 'Clinic ride dispatcher', detail, assessment.dispatcherReport.score);
-    }
 
     if (assessment.watch === 'ferry' && state.shift === assessment.opened + 1) {
       const accurate = fieldNoise(assessment.id + '-watch', state.shift, 0) >= 0.15;
@@ -294,6 +293,10 @@ function closeAssessments(state) {
 }
 
 function findNewCase(state) {
+  while (state.transportLeads?.length && state.transportLeads[0].notice.deadline <= state.shift) {
+    const { notice } = state.transportLeads.shift();
+    log(state, 'signal', 'Clinic lead expired', `North Ward could not review the Shift ${notice.shift} circular before the ferry verdict.`, 'north-ward');
+  }
 
   if (state.assessments.length >= 4) return;
   const pendingDistricts = state.pending.map(({ assessment }) => assessment.districtId);
@@ -303,7 +306,7 @@ function findNewCase(state) {
   const lead = state.transportLeads?.[0];
   if (lead && lead.notice.shift < state.shift && available.includes('north-ward')) {
     state.transportLeads.shift();
-    openAssessment(state, 'north-ward', lead.missedRide, state.shift + 4, lead);
+    openAssessment(state, 'north-ward', lead.missedRide, lead.notice.deadline, lead);
     return;
   }
   if (state.shift % 2 !== 0 && state.assessments.length >= 2) return;
@@ -387,7 +390,25 @@ export function respond(previous, caseId, optionId) {
   return state;
 }
 
-export function migrateTimeSettings(previous) {
+// Earlier preview saves gave clinic reviews a separate deadline.
+function migrateLinkedCases(previous) {
+  const legacy = a => a.notice && a.notice.deadline == null;
+  if (!previous.assessments.some(legacy) && !previous.pending.some(p => legacy(p.assessment))
+      && !previous.transportLeads?.some(legacy)) return previous;
+  const state = structuredClone(previous);
+  const cases = [...state.assessments, ...state.pending.map(p => p.assessment)];
+  const ferries = new Map(cases.filter(a => a.watch).map(a => [a.id, a.deadline]));
+  for (const item of [...cases, ...(state.transportLeads ?? [])].filter(legacy)) {
+    item.notice.deadline = ferries.get(item.notice.caseId) ?? state.shift;
+    if (item.transport && ferries.has(item.notice.caseId)) item.deadline = item.notice.deadline;
+  }
+  state.assessments = state.assessments.filter(a => !a.transport || a.notice.deadline > state.shift);
+  state.transportLeads = (state.transportLeads ?? []).filter(l => l.notice.deadline > state.shift);
+  return state;
+}
+
+export function migrateTimeSettings(saved) {
+  const previous = migrateLinkedCases(saved);
   const liveSpeed = LIVE_SPEEDS.includes(previous.speed) ? previous.speed : previous.liveSpeed;
   return {
     ...previous,
