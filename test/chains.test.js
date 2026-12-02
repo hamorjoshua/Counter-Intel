@@ -20,7 +20,7 @@ test('every route forwards one neutral notice for all three possible pairs of ou
         if (file.review) {
           reviewed.add(file.review);
           assert.equal(file.districtId, target.district);
-          assert.equal(file.prior, FORECASTS[n.type].rate * target.chance * 100);
+          assert.equal(file.prior, FORECASTS[n.type].rate * target.chance * (1 - (state.origins?.[n.id]?.risk ?? 0)) * 100);
           assert.ok(state.assessments.some(a => a.id === n.caseId));
           assert.ok(!state.history.some(e => e.caseId === n.caseId && e.type === 'outcome'));
         } else if (file.opened === shift) {

@@ -1,3 +1,4 @@
+import { caseEstimate, CONTACT_LOOKUP, investigate, noticeKey, provenanceOptions } from './provenance.js';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
 import './style.css';
@@ -234,7 +235,7 @@ function confidenceLabel(value) {
 }
 
 function confidenceCard(assessment) {
-  const [label, tint] = Object.values(assessment.sourceRatios).some(ratio => ratio !== 1)
+  const [label, tint] = (state.origins?.[noticeKey(assessment)]?.check || Object.values(assessment.sourceRatios).some(ratio => ratio !== 1))
     ? uncertainty(assessment.confidence) : ['Starting estimate', 'neutral'];
   return `<section class="confidence-card" aria-label="Confidence in the claim">
     <div class="confidence-heading"><div><h3>Confidence in the claim</h3><p>${label}</p></div>
@@ -273,9 +274,43 @@ function linkedEvidence(assessment) {
   const related = state.assessments.find(counterpart) ?? state.pending.find(p => counterpart(p.assessment))?.assessment;
   const title = assessment.review ? FORECASTS[n.type].title : REVIEWS[n.review].title;
   return `<section class="linked-file"><strong>${escape(routeLabel(n))}</strong>
-    <p>${escape(REVIEWS[n.review].claim)} When the originating disruption happens, this consequence follows about ${Math.round(100 * REVIEWS[n.review].chance)}% of the time. Forwarded copies share one source. Confidence uses the checks in this file.</p>
+    <p>${escape(REVIEWS[n.review].claim)} When the originating disruption happens, this consequence follows about ${Math.round(100 * REVIEWS[n.review].chance)}% of the time. Forwarded copies share one source. Each desk weighs its own event reports.</p>
     ${related ? button('case', '', 'Read ' + escape(related.title), 'text-button', `data-value="${escape(related.id)}"`)
       : `<p>${escape(title)} · waiting for a desk</p>`}</section>`;
+}
+
+function provenancePanel(file) {
+  const origin = state.origins?.[noticeKey(file)];
+  if (!origin) {
+    // Previously issued and introductory files retain their original evidence model.
+    const first = file.notice?.from ?? file.districtId;
+    const day = file.notice?.shift ?? file.opened;
+    const parts = [`${districtById[first].name} · first seen · Shift ${count(day)}`];
+    if (file.notice) parts.push(`${districtById[REVIEWS[file.notice.review].district].name} · copy received · Shift ${count(day)}`);
+    const files = [...state.assessments, ...state.pending.map(p => p.assessment)].filter(a => noticeKey(a) === noticeKey(file));
+    for (const a of files) {
+      for (const e of a.evidence.filter(e => e.source === 'Local press digest')) {
+        parts.push(`${districtById[a.districtId].name} · quoted in press digest · Shift ${count(e.shift)}`);
+      }
+    }
+    return `<section class="notice-trail"><h3>Notice trail</h3><ol>${parts.map(part => `<li>${part}</li>`).join('')}</ol></section>`;
+  }
+  const options = provenanceOptions(state, file);
+  const desk = districtById[origin.from].name;
+  const control = (action, label, enabled) => button('provenance', '', label, 'text-button',
+    `data-value="${escape(file.id)}" data-option="${action}" ${enabled ? '' : 'disabled'}`);
+  const trail = origin.trail.map(step => `<li>${districtById[step.district].name} · ${escape(step.action)} · Shift ${count(step.shift)}</li>`).join('');
+  return `<section class="notice-trail"><h3>Notice trail</h3><ol>${trail}</ol>
+    <p>Copies carry the original claim. The Circular Office sometimes slips false notices into circulation. About ${Math.round(origin.risk * 100)}% of notices arriving by this route are planted.</p>
+    ${origin.check ? `<p><strong>${origin.check.missing ? 'No matching register entry' : 'Register entry matches'}</strong> · ${escape(origin.check.reader)}, Shift ${origin.check.shift}. Late entries and copying errors make one check in ten misleading.</p>
+      <p>Estimated chance of a plant using this file’s reports and the shared register check: ${confidenceLabel(caseEstimate(file, origin).plant)}%.</p>` : ''}
+    ${origin.challenged ? `<p>Forgery challenge filed. Verdict on Shift ${origin.deadline}.</p>`
+      : origin.check?.missing && options.challenge ? `<p>Exposing a plant earns 6 trust. Accusing an honest desk costs 8.</p>${control('challenge', 'File forgery challenge', true)}`
+      : origin.request ? `<p>Register check requested. Keep a team in ${desk} through next shift.</p>`
+      : !origin.check && state.assessments.some(a => a.id === file.id) ? `<p>A team in ${desk} can spend its next interview checking the issuing register. A booked contact can check the same register immediately.</p>
+      ${control('team', 'Check register next shift', options.team)}
+      ${origin.contact ? control('contact', `Contact lookup · ${CONTACT_LOOKUP} budget`, options.contact) : ''}` : ''}
+  </section>`;
 }
 
 function assessmentPanel(assessment) {
@@ -293,6 +328,7 @@ function assessmentPanel(assessment) {
       <p class="assessment-summary">${escape(assessment.summary)} ${escape((assessment.review ? REVIEWS[assessment.review] : FORECASTS[assessment.type]).method)}</p>
       ${confidenceCard(assessment)}
       ${linkedEvidence(assessment)}
+      ${provenancePanel(assessment)}
       ${caseEvidence(assessment)}
       ${options.length ? `
       ${assessment.deadline > state.shift + 1 ? verificationRow(district) : '<p>The next field reports arrive at the verdict. Decide using the evidence on file.</p>'}
@@ -563,6 +599,7 @@ app.addEventListener('click', (event) => {
     case 'case':
       chooseCase(value);
       break;
+    case 'provenance': state = investigate(state, value, option); break;
     case 'respond': {
       const next = respond(state, value, option);
       if (state !== next) {

@@ -6,6 +6,10 @@ import {
   assignTeams, availableTeams, responseOptions, respond, catchUp, recruitTeam, recruitmentCost,
 } from '../src/sim.js';
 
+function posterior(prior, ratio) {
+  return Math.round(100 * prior * ratio / (100 - prior + prior * ratio));
+}
+
 const firstCase = 'breakwater-1';
 const falseCase = 'halcyon-1';
 
@@ -196,7 +200,7 @@ test('terminal watch files one independent report before the ferry deadline with
   const next = advanceShift(state);
   const observed = assessment(next, ferry.id);
   assert.ok(next.shift < observed.deadline);
-  assert.equal(observed.confidence, observed.evidence.at(-1).ratio > 1 ? 73 : 33);
+  assert.equal(observed.confidence, posterior(ferry.prior, observed.evidence.at(-1).ratio > 1 ? 7/3 : 3/7));
   const following = assessment(advanceShift(next), ferry.id);
   assert.equal(following.evidence.filter(({ family }) => family === 'terminal-watch').length, 1);
   assert.equal(following.confidence, observed.confidence);
@@ -321,9 +325,9 @@ test('clinic odds reflect one or two independent 88% interviews and opposing int
     const pair = assessment(advanceShift(state), clinic.id);
     const first = pair.sourceRatios['field-0'] > 1;
     const second = pair.sourceRatios['field-1'] > 1;
-    assert.equal(single.confidence, first ? 73 : 5);
+    assert.equal(single.confidence, posterior(clinic.prior, first ? 88/12 : 12/88));
     const positives = Number(first) + Number(second);
-    assert.equal(pair.confidence, [1, 27, 95][positives]);
+    assert.equal(pair.confidence, posterior(clinic.prior, (88/12) ** (2 * positives - 2)));
     seen.add(positives);
   }
   assert.deepEqual(seen, new Set([0, 1, 2]));
@@ -364,7 +368,7 @@ test('dispatcher coverage expires on live shifts and errors can favor either out
     if (state.shift >= state.coverage.dispatcher) state = retainClinicContact(state);
     state = advanceShift(state);
     for (const a of state.assessments.filter(a => a.review === 'rides' && a.opened === state.shift && a.sourceRatios['patient-dispatcher'])) {
-      assert.equal(a.confidence, a.sourceRatios['patient-dispatcher'] > 1 ? 60 : 8);
+      assert.equal(a.confidence, posterior(a.prior, a.sourceRatios['patient-dispatcher'] > 1 ? 4 : 1/4));
       results.add([a.truth, a.sourceRatios['patient-dispatcher'] > 1].join('/'));
       sampled++;
     }
@@ -383,8 +387,9 @@ test('booking on the notice shift or the clinic opening shift cannot buy that tr
 
 test('a covered circular retains its reading when the desk opens after the term ends', () => {
   let s = newGame(0);
+  // A term ending this shift was in force when the source notice was stamped.
   while (s.shift < 3000) {
-    if (s.shift >= (s.coverage.dispatcher ?? 0)) s = retainClinicContact(s);
+    s.coverage.dispatcher = s.shift + 1;
     s = advanceShift(s);
     const lead = s.leads.find(l => l.notice.review === 'rides' && l.notice.shift === s.coverage.dispatcher);
     if (!lead) continue;

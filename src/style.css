@@ -153,6 +153,12 @@ h1 { font: 700 clamp(2.45rem, 4.7vw, 3.45rem)/1.015 var(--display); letter-spaci
 .assessment-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; font-size: .69rem; color: #a6c5d4; font-weight: 800; }
 .assessment-meta > svg { width: 14px; height: 14px; color: #79c4cb; }
 .assessment-title { font: 700 clamp(1.38rem,2.3vw,1.93rem)/1.08 var(--display); letter-spacing: -.035em; color: #edf6fa; }
+.notice-trail { display: grid; gap: 7px; padding: 10px 12px; background: var(--deep); border: 1px solid var(--line); border-radius: 8px; font-size: .81rem; }
+.notice-trail h3 { font: 700 .92rem var(--display); }
+.notice-trail ol { margin: 0; padding-left: 1.4em; color: var(--bright); }
+.notice-trail li::marker { color: var(--cyan); }
+.notice-trail p { color: #acbfce; }
+.notice-trail button { justify-self: start; }
 .assessment-summary { font-size: .83rem; line-height: 1.44; color: #acbfce; }
 .confidence-card { display: grid; gap: 6px; border-radius: 7px; border: 1px solid #365866; background: #1b3440; padding: 8px 10px; }
 .confidence-card strong { color: #c4f6ee; }
