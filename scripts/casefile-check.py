@@ -1,0 +1,129 @@
+"""Sweep the specimen and exercise its filing, motion and persistence with Chromium."""
+import argparse
+from datetime import datetime, timezone
+from playwright.sync_api import sync_playwright, expect
+
+DEFAULT = 'http://localhost:3000/docs/ui/casefile/specimen.html'
+LAYOUT = """() => {
+  const errors = [];
+  if (document.documentElement.scrollWidth > innerWidth) errors.push('horizontal overflow');
+  const box = el => el.getBoundingClientRect();
+  const overlap = (a,b) => Math.min(a.right,b.right)-Math.max(a.left,b.left) > 1 &&
+    Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top) > 1;
+  for (const el of document.querySelectorAll('a,button,summary,label:has(input)')) {
+    if (el.closest('.sr-only') || el.matches('.skip-link') || !el.checkVisibility()) continue;
+    const r = box(el);
+    if (r.width < 43.99 || r.height < 43.99 || r.left < -.5 || r.right > innerWidth+.5)
+      errors.push(['target',el.textContent.trim(),r.x,r.width,r.height]);
+  }
+  for (const sel of ['.main-nav a','.map-pin','.pin-name','.station-strip > *','.grade-choice','.radio-option']) {
+    const groups = new Map();
+    for (const el of document.querySelectorAll(sel)) {
+      const parent = sel === '.pin-name' ? el.closest('.sector-map') : el.parentNode;
+      const siblings = groups.get(parent) || [];
+      if (siblings.some(other => overlap(box(el),box(other)))) errors.push(['overlap',sel,el.textContent]);
+      siblings.push(el); groups.set(parent,siblings);
+    }
+  }
+  const plates = [...document.querySelectorAll('main [data-object]')];
+  for (const plate of plates) {
+    const shape = getComputedStyle(plate);
+    const rect = box(plate);
+    if (shape.perspective !== 'none' || !new DOMMatrix(shape.transform === 'none' ? undefined : shape.transform).is2D)
+      errors.push(['projection',plate.dataset.object]);
+    if (rect.width > innerWidth || rect.left < -.5 || rect.right > innerWidth+.5)
+      errors.push(['plate bounds',plate.dataset.object]);
+    const sibling = plate.nextElementSibling;
+    if (sibling?.dataset.object && overlap(rect,box(sibling))) errors.push(['sheets overlap',plate.dataset.object,sibling.dataset.object]);
+  }
+  for (const map of document.querySelectorAll('.sector-map')) {
+    const r = box(map);
+    if (Math.abs(r.width/r.height - 900/420) > .01) errors.push('survey projection');
+  }
+  const nav = box(document.querySelector('.main-nav'));
+  for (const el of document.querySelectorAll('.decision-form label,.decision-form button')) {
+    if (box(el).bottom > nav.top+.5) errors.push(['decision obscured',el.textContent,box(el).bottom,nav.top]);
+  }
+  for (const el of document.querySelectorAll('main *,header *')) {
+    if (el.matches('svg,svg *') || !el.checkVisibility() || !el.textContent.trim()) continue;
+    if (parseFloat(getComputedStyle(el).fontSize)<13) errors.push(['type size',el.tagName]);
+  }
+  return errors;
+}"""
+
+def check(browser,url):
+    page = browser.new_page(viewport={'width':390,'height':844})
+    page.clock.set_fixed_time(datetime(2026,1,1,tzinfo=timezone.utc))
+    failures = []
+    page.on('pageerror',lambda e: failures.append(str(e)))
+    page.goto(url)
+    expect(page.locator('.decision-form')).to_be_visible()
+    page.evaluate('document.fonts.ready')
+    routes = ['report/R-002','station','reports','agents','agent/folio','sector/aldtor','hq','reference','report/R-001','report/R-003']
+    for route in routes:
+        page.goto(url+'#'+route)
+        page.wait_for_function("p => document.querySelector('main').dataset.page === p",arg=route.split('/')[0])
+        page.evaluate('scrollTo(0,0)')
+        for width in range(360,431):
+            page.set_viewport_size({'width':width,'height':844})
+            problems = page.evaluate(LAYOUT)
+            assert not problems,(route,width,problems)
+    for reduce in (False,True):
+        ctx=browser.new_context(viewport={'width':390,'height':844}, reduced_motion='reduce' if reduce else 'no-preference')
+        p=ctx.new_page()
+        p.clock.set_fixed_time(datetime(2026,1,1,tzinfo=timezone.utc))
+        p.goto(url)
+        p.evaluate("""() => { window.events=[]; document.addEventListener('animationstart',e=>events.push(e.animationName)); }""")
+        p.locator('.radio-option').last.click()
+        p.locator('.grade-choice').nth(2).click()
+        expect(p.locator('[name="belief"]:checked')).to_have_value('doubt')
+        p.locator('[value="send"]').click()
+        expect(p.locator('.impressions')).to_have_text('DoubtedSent')
+        p.wait_for_timeout(320)
+        assert p.evaluate("events.filter(e=>e==='strike').length") == int(not reduce)
+        p.locator('.main-nav a[href="#hq"]').click()
+        p.locator('[data-object="teleprinter"]').wait_for()
+        p.wait_for_timeout(520)
+        assert p.evaluate("events.filter(e=>e==='feed').length")==int(not reduce)
+        p.goto(url+'#report/R-002')
+        p.get_by_role('button',name='Advance day').click()
+        p.get_by_role('button',name='Advance day').click()
+        expect(p.locator('article .finding')).to_be_visible()
+        p.wait_for_timeout(250)
+        assert p.evaluate("events.filter(e=>e==='attach').length")==int(not reduce)
+        assert p.evaluate("events.filter(e=>e==='strike').length")==int(not reduce)
+        p.reload()
+        expect(p.locator('.impressions')).to_have_text('DoubtedSent')
+        assert p.evaluate("localStorage.getItem('counterintel-veyr-station-v1')") is None
+        ctx.close()
+    # A clock tick can deliver days in a batch. A repaint on the same day must be quiet.
+    timed=browser.new_page(viewport={'width':390,'height':844})
+    timed.clock.install(time=datetime(2026,1,1,tzinfo=timezone.utc))
+    timed.goto(url+'#station')
+    timed.locator('[data-object="routing-slip"]').wait_for()
+    timed.clock.fast_forward(91000)
+    expect(timed.locator('.docket-cell').first).to_contain_text('Day 2')
+    assert timed.locator('.report-row.insert').count() > 0
+    timed.clock.fast_forward(180000)
+    expect(timed.locator('.docket-cell').first).to_contain_text('Day 4')
+    timed.goto(url+'#report/R-002')
+    expect(timed.locator('.impressions')).to_have_text('Too late')
+    timed.close()
+    page.goto(url+'#agent/folio')
+    page.locator('[data-action="refer"]').click()
+    page.get_by_role('button',name='Cancel').click()
+    expect(page.locator('[data-action="refer"]')).to_be_visible()
+    page.locator('[data-action="refer"]').click()
+    page.get_by_role('button',name='Sign referral').click()
+    expect(page.get_by_role('dialog')).to_have_count(0)
+    expect(page.locator('[data-action="refer"]')).to_have_count(0)
+    assert not failures,failures
+    print('Passed 710 route/width checks, filing, save isolation, reload and motion checks.')
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--url',default=DEFAULT)
+    args=parser.parse_args()
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path='/usr/bin/chromium')
+        check(browser,args.url)
