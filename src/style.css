@@ -261,6 +261,15 @@ h1:focus:not(:focus-visible), main:focus:not(:focus-visible) { outline: none; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; } }
 
 .station-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; padding: 6px 0; margin-bottom: 12px; border-bottom: 1px solid var(--rule); font: 600 .78rem/1.4 var(--sans); }
+.strip-control { justify-content: center; }
+.file-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.pin-name svg { width: 13px; height: 13px; color: var(--red); }
+.map-caption { flex-wrap: wrap; }
+@media (max-width: 680px) {
+  .station-strip { justify-content: space-between; gap: 0 4px; font-size: .74rem; }
+  .strip-control { padding-inline: 0; }
+  .strip-control span { display: none; }
+}
 .file-heading { margin: 8px 0 16px; }
 .file-heading h1 { font-size: 1.65rem; }
 .file-heading p { font-size: .83rem; color: var(--muted); margin-top: 4px; }
@@ -279,3 +288,12 @@ a, button, select, summary, .radio-option { min-height: 44px; min-width: 44px; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, #assessment h3[tabindex="-1"]:focus { outline: none; }
 .manual-index { display: flex; flex-wrap: wrap; gap: 0 16px; margin-bottom: 12px; }
 .nav-button, .button, .filter-button { min-height: 44px; }
+
+.agent-row { position: relative; }
+.agent-file-link { display: inline-flex; align-items: center; text-decoration: none; }
+.agent-file-link::after { position: absolute; inset: 0; content: ''; }
+.subject-grades { width: auto; align-self: flex-start; margin: 5px 0; font-size: .78rem; }
+.subject-grades th, .subject-grades td { padding: 2px 10px 2px 0; }
+.subject-grades td:last-child { white-space: nowrap; }
+.agent-referral { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.agent-referral .referral-button { margin-top: 8px; color: var(--red); border: 1px solid currentColor; background: var(--sheet); }

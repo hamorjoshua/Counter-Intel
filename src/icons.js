@@ -1,6 +1,7 @@
 import archive from 'lucide-static/icons/archive.svg?raw';
 import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
 import arrowUpRight from 'lucide-static/icons/arrow-up-right.svg?raw';
+import bookOpen from 'lucide-static/icons/book-open.svg?raw';
 import calendarDays from 'lucide-static/icons/calendar-days.svg?raw';
 import chevronRight from 'lucide-static/icons/chevron-right.svg?raw';
 import clipboardList from 'lucide-static/icons/clipboard-list.svg?raw';
@@ -13,12 +14,14 @@ import mapPin from 'lucide-static/icons/map-pin.svg?raw';
 import radar from 'lucide-static/icons/radar.svg?raw';
 import radio from 'lucide-static/icons/radio.svg?raw';
 import skipForward from 'lucide-static/icons/skip-forward.svg?raw';
+import triangleAlert from 'lucide-static/icons/triangle-alert.svg?raw';
 import usersRound from 'lucide-static/icons/users-round.svg?raw';
 
 const icons = {
   'archive': archive,
   'arrow-right': arrowRight,
   'arrow-up-right': arrowUpRight,
+  'book-open': bookOpen,
   'calendar-days': calendarDays,
   'chevron-right': chevronRight,
   'clipboard-list': clipboardList,
@@ -31,6 +34,7 @@ const icons = {
   'radar': radar,
   'radio': radio,
   'skip-forward': skipForward,
+  'triangle-alert': triangleAlert,
   'users-round': usersRound,
 };
 

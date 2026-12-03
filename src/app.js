@@ -1,5 +1,6 @@
 import './style.css';
 import manual from '../OPERATIONS.md?raw';
+import { dateOf, filingDeadline, lastFilingDay } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
 import { icon } from './icons.js';
 import { SECTORS } from './content.js';
@@ -19,7 +20,6 @@ const tabs = [
 ];
 const pinPositions = [[45, 50], [53, 19], [20, 41], [78, 48], [21, 76], [61, 77]];
 const sectorNumbers = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-const dayLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const grades = {
   A: 'Reliable', B: 'Usually reliable', C: 'Fairly reliable',
   D: 'Usually unreliable', E: 'Unreliable', F: 'Insufficient record',
@@ -32,7 +32,6 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 const getSector = id => SECTORS.find(sector => sector.id === id);
-const dateOf = day => dayLabel.format(new Date(Date.UTC(1951, 10, 19 + Number(day) - 1)));
 const ref = id => String(id).toUpperCase();
 const href = (name, id) => '#' + name + (id === undefined ? '' : '/' + encodeURIComponent(String(id)));
 const link = (name, id, body, classes = '') =>
@@ -65,8 +64,8 @@ try {
 let view = stationView(state);
 const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
 function requirementText() {
-  const request = view.hq.requirement;
-  return request ? `Cable requested · ${escape(request.title)} · Before ${dateOf(request.day)} (${escape(request.id)})` :
+  const request = view.reports.find(r => r.id === view.hq.requirement?.id);
+  return request ? `Cable requested · ${escape(request.title)} · ${filingDeadline(request, view.day)} (${escape(request.id)})` :
     'No cable requested';
 }
 let lastRoute;
@@ -111,11 +110,16 @@ function pageHeading(title, detail = '') {
   return `<div class="${detail ? 'file-heading' : 'sr-only'}"><h1 tabindex="-1">${escape(title)}</h1>${detail ? '<p>' + escape(detail) + '</p>' : ''}</div>`;
 }
 
+const trustOnScale = trust => String(trust).replace('-', '−') + ' of ±10';
+
 function strip() {
+  const open = view.reports.filter(r => !r.decision).length;
   return `<div class="station-strip"><span>${dateOf(view.day)} · Day ${view.day}</span>
-    ${btn('advance', '', 'Advance day', 'button secondary')}
-    <span>HQ trust ${view.hq.trust}</span><span>${view.reports.filter(r => !r.decision).length} awaiting decision</span>
-    ${link('reference', undefined, 'Operations manual', 'text-link')}</div>`;
+    <button type="button" class="button secondary strip-control" data-action="advance" aria-label="Advance day" title="Advance day">
+      ${icon('skip-forward')}<span>Advance day</span></button>
+    <span>Trust ${trustOnScale(view.hq.trust)}</span><span title="${open} awaiting decision">${open} due</span>
+    <a class="text-link strip-control" href="#reference" aria-label="Operations manual" title="Operations manual">
+      ${icon('book-open')}<span>Operations manual</span></a></div>`;
 }
 
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
@@ -132,13 +136,6 @@ function referencePage() {
     ${paragraphs.map(p => '<p>' + escape(p).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') + '</p>').join('')}</section>`).join('');
 }
 
-function deadline(r) {
-  if (!r.eventDay) return 'No dated deadline';
-  const day = r.eventDay - 1;
-  if (day === view.day) return 'Cable today';
-  if (day === view.day + 1) return 'Cable tomorrow';
-  return 'Cable by ' + dateOf(day).split(' ').slice(0, 2).join(' ');
-}
 const requested = r => r.id === view.hq.requirement?.id;
 
 function reportStatus(r) {
@@ -152,7 +149,7 @@ function reportRows(reports) {
   return `<div class="report-list">${reports.map(r => {
     const agent = view.agents.find(a => a.id === r.agentId);
     return link('report', r.id, `<span class="report-row-main"><strong>${escape(r.title)} · ${escape(agent.codename)}</strong>
-      <small>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)} · ${deadline(r)} · ${reportStatus(r)} · Source ${r.sourceGrade} · Info ${r.credibility}${requested(r) ? ' · HQ request' : ''}</small></span>`, 'report-row');
+      <small>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)} · ${filingDeadline(r, view.day)} · ${reportStatus(r)} · Source ${r.sourceGrade} · Info ${r.credibility}${requested(r) ? ' · HQ request' : ''}</small></span>`, 'report-row');
   }).join('')}</div>`;
 }
 
@@ -162,7 +159,7 @@ function signs(r) {
 
 function station() {
   const open = view.reports.filter(r => !r.decision).sort((a,b) =>
-    Number(requested(b)) - Number(requested(a)) || (a.eventDay ?? Infinity) - (b.eventDay ?? Infinity));
+    Number(requested(b)) - Number(requested(a)) || (lastFilingDay(a) ?? Infinity) - (lastFilingDay(b) ?? Infinity));
   const sectorsWithOpenFiles = new Set(open.map(r => r.sectorId));
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
   return `${pageHeading('Station desk')}
@@ -171,8 +168,8 @@ function station() {
     <section class="panel map-panel">${panelTitle('Sector map', 'map-pin', '<span class="section-meta">City of Veyr</span>')}
       <div class="sector-map"><img class="map-art" src="${import.meta.env.BASE_URL}station-map.svg" alt="">
         ${SECTORS.map((s, i) => `<a href="${href('sector', s.id)}" class="map-pin${sectorsWithOpenFiles.has(s.id) ? ' has-reports' : ''}" aria-label="Open sector ${sectorNumbers[i]}, ${escape(s.name)}${sectorsWithOpenFiles.has(s.id) ? ', reports awaiting decision' : ''}${warnings.has(s.id) ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
-          <span class="pin-code">${sectorNumbers[i]}</span><span class="pin-name">${escape(s.name)}${warnings.has(s.id) ? ' ⚠' : ''}</span></a>`).join('')}
-      </div><div class="map-caption"><span>${icon('map-pin')} Select a sector to read its file</span><span class="map-key">Red pins · Reports awaiting decision · ⚠ Warning signs</span></div>
+          <span class="pin-code">${sectorNumbers[i]}</span><span class="pin-name">${escape(s.name)}${warnings.has(s.id) ? ' ' + icon('triangle-alert') : ''}</span></a>`).join('')}
+      </div><div class="map-caption"><span>${icon('map-pin')} Select a sector to read its file</span><span class="map-key">Red pins · Reports awaiting decision</span><span>${icon('triangle-alert')} Warning signs</span></div>
     </section>
     ${view.day === 1 ? '<p class="panel-body">Before your predecessor left, the eastern service quoted a passage from one of our cables.</p>' : ''}`;
 }
@@ -187,10 +184,11 @@ function sectorPage(id) {
     </section><section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
 }
 
-function reportsPage() {
-  const types = [['open', 'Awaiting decision', r => !r.decision], ['pending', 'Filed', r => r.decision && !r.outcome], ['settled', 'Findings', r => r.outcome], ['all', 'All reports', () => true]];
+function reportsPage(filter) {
+  const types = [['open', 'Awaiting decision', r => !r.decision], ['pending', 'Filed', r => r.decision && !r.outcome], ['settled', 'Findings', r => r.outcome], ['outgoing', 'Outgoing cables', r => r.decision?.disposition === 'send'], ['all', 'All reports', () => true]];
   const groups = types.map(([key, name, match]) => ({key, name, reports: view.reports.filter(match)}));
-  const group = groups.find(item => item.key === reportFilter);
+  const group = groups.find(item => item.key === filter) ?? groups.find(item => item.key === reportFilter);
+  reportFilter = group.key;
   return `${pageHeading('Report register')}
     <section class="panel"><div class="filter-bar" role="group" aria-label="Filter reports">
     ${groups.map(g => `<button type="button" class="filter-button ${g.key === reportFilter ? 'active' : ''}" data-action="filter" data-value="${g.key}" aria-pressed="${g.key === reportFilter}">${g.name} <span>${g.reports.length}</span></button>`).join('')}</div>
@@ -203,7 +201,7 @@ function outcomeText(r) {
     <h2>${r.outcome.truth ? 'Claim confirmed' : 'Claim contradicted'}</h2><p>${escape(r.outcome.detail)}</p></section>`;
 }
 
-function decisionPanel(r) {
+function decisionPanel(r, a) {
   if (r.decision?.disposition === 'archive') return '<div class="panel-body"><h3>Archived on the event date</h3><p>No cable sent</p></div>';
   if (r.decision) {
     const {day, belief, disposition} = r.decision;
@@ -223,6 +221,7 @@ function decisionPanel(r) {
     <fieldset><legend>How do you judge the claim?</legend>
       ${[['credit','Credit the claim'],['doubt','Doubt the claim']].map(([value,label]) =>
         `<label class="radio-option"><input type="radio" name="belief" value="${value}" required ${draftBelief.get(r.id) === value ? 'checked' : ''}> ${label}</label>`).join('')}</fieldset>
+    ${gradeSelect(a, r.subject)}
     <p>${r.eventDay ? `Finding due ${dateOf(r.eventDay + 1)}` : "Finding due in two days"}</p>
     <p class="requirement-note">${requested(r) ? 'HQ request · ' : ''}${r.reviewDays ? 'Review · ' + countLabel(r.reviewDays, 'day') : 'Review · On receipt'}</p>
     <div class="action-stack"><button class="button primary" type="submit" name="disposition" value="send">${icon('radio')} Send to HQ</button>
@@ -233,35 +232,37 @@ function decisionPanel(r) {
 function reportPage(id) {
   const r = view.reports.find(r => String(r.id) === id);
   const a = view.agents.find(a => a.id === r.agentId);
-  const evidence = [...r.evidence, ...r.laterEvidence].map(e => `<li class="evidence-item"><span class="evidence-head"><strong>${escape(e.source)}</strong><small>${r.decision && e.day > r.decision.day ? 'Received after filing · ' : ''}${e.echo ? 'Copy' : 'Independent record'} · ${e.supports ? 'Supports' : 'Disputes'}</small></span>
-      <p>${escape(e.text)}</p><small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(r.evidence.find(original => original.family === e.family && !original.echo)?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`).join('');
+  const received = [...r.evidence, ...r.laterEvidence];
+  const original = received.find(e => e.family === r.id + '/document' && !e.echo);
+  const evidence = received.map(e => `<li class="evidence-item"><span class="evidence-head"><strong>${escape(e.source)}</strong><small>${r.decision && e.day > r.decision.day ? 'Received after filing · ' : ''}${e.echo ? 'Copy' : 'Independent record'} · ${e.supports ? 'Supports' : 'Disputes'}</small></span>
+      <p>${escape(e.text)}</p><small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(original?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`).join('');
   return `${back('reports', 'Report register')}${pageHeading(r.title, ref(r.id) + ' · ' + getSector(r.sectorId).name + ' · ' + topicName(r.topic) + ' · Received day ' + r.opened)}
   <article class="panel file-sheet">
-    <section class="file-section"><span class="eyebrow">Claim under assessment${r.eventDay ? ' · Event ' + dateOf(r.eventDay) + ' · ' + deadline(r) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
-    </section><section id="assessment">${decisionPanel(r)}</section>
+    <section class="file-section"><span class="eyebrow">Claim under assessment${r.eventDay ? ' · Event ' + dateOf(r.eventDay) + ' · ' + filingDeadline(r, view.day) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
+    </section><section id="assessment">${decisionPanel(r, a)}</section>
     <section class="file-section"><h2>What’s at stake</h2>
-      ${r.previous ? '<p>Previous assignment · ' + link('report', r.previous, escape(r.previous), 'text-link') + '</p>' : ''}
       ${r.petitionText ? '<p>' + escape(r.petitionText) + ' Without a cable, the petitioner will act as if the claim is ' + (r.unaided ? 'true' : 'false') + '.</p>' : '<p>No petition on file</p>'}</section>
-    <section class="file-section"><span class="eyebrow">Source account</span><h2>${link('agent', a.id, escape(a.codename) + ' ' + icon('arrow-up-right'), 'source-link')}</h2>
+    <section class="file-section"><span class="eyebrow">Source account</span><header class="file-section-heading"><h2>${link('agent', a.id, escape(a.codename) + ' ' + icon('arrow-up-right'), 'source-link')}</h2>${help('questioning')}</header>
       <p>${escape(r.subject)} · ${escape(r.kind)}</p><blockquote>${escape(r.testimony)}</blockquote>
       ${a.canQuestion && !r.decision && !r.answer ? btn('question', r.id, 'Question the agent about this report') : ''}
-      ${help('questioning')}
       ${r.answer ? `<h3>Asked at the meeting · Day ${r.answer.day}</h3><blockquote>${escape(r.answer.text)}</blockquote>
         <p>Meeting account · ${escape(a.codename)} · ${r.answer.supports ? 'Supports' : 'Disputes'}</p>` : ''}<small>First account · ${a.codename} · ${r.supports ? 'Supports' : 'Disputes'}</small></section>
     ${r.peer ? `<section class="file-section"><h2>Independent account · ${link('agent', r.peer.agentId, escape(r.peer.agentId.toUpperCase()), 'source-link')}</h2>
       <p>${escape(r.peer.subject)} · ${escape(r.peer.kind)} · ${r.peer.supports ? 'Supports' : 'Disputes'} the claim</p><blockquote>${escape(r.peer.testimony)}</blockquote></section>` : ''}
-    <section class="file-section"><h2>Documentary evidence</h2>${help('reports')}<ul class="evidence-list">${evidence}</ul>
-      ${!r.evidence.length && !r.laterEvidence.length ? '<p>Awaiting independent records</p>' : ''}</section>
+    <section class="file-section"><header class="file-section-heading"><h2>Documentary evidence</h2>${help('reports')}</header><ul class="evidence-list">${evidence}</ul>
+      ${!original ? '<p>The document return may arrive on ' + dateOf(r.opened + 1) + '.</p>' : ''}
+      ${original && !received.some(e => e.echo) ? '<p>Sector digest expected ' + dateOf(original.day + 1) + '.</p>' : ''}
+      ${view.day < r.opened + 2 ? '<p>Liaison return expected ' + dateOf(r.opened + 2) + '.</p>' : ''}</section>
     ${outcomeText(r)}
-    <section class="panel side-sheet grading-sheet">${panelTitle('Grading sheet', 'layers')}<div class="panel-body">${fields([
+    <section class="panel side-sheet grading-sheet">${panelTitle('Grading sheet', 'layers', help('grades'))}<div class="panel-body">${fields([
       ['Source reliability', r.sourceGrade + ' · ' + grades[r.sourceGrade]],
       ['Information credibility', r.credibility + ' · ' + credibilityLabels[r.credibility]],
       ['Prior used for document estimate', r.prior + '%' + (r.prior === r.localPrior ? ' · local prior' : ' with city findings · ' + r.localPrior + '% locally')],
-      ['Claim probability from document odds', documentOdds(r)],
+      ...(r.evidence.length ? [['Claim probability from document odds', documentOdds(r)]] : []),
     ])}<p>Related findings · ${r.references.length ? r.references.map(id => { const ref = view.reports.find(f => f.id === id); return link('report', id, escape(ref ? id + ' · ' + getSector(ref.sectorId).name + ' · ' + ref.title : id), 'text-link'); }).join(' · ') : 'None on file'}</p>
-    ${gradeSelect(a, r.subject)} ${help('grades')}
+    ${r.previous ? '<p>Previous assignment · ' + link('report', r.previous, escape(r.previous), 'text-link') + '</p>' : ''}
     ${link('agent', a.id, `Review ${escape(a.codename)}’s record ${icon('arrow-right')}`, 'text-link')}</div></section>
-    <section class="file-section"><h2>Signs and warnings</h2>${signs(r).map(line => '<p>' + escape(line) + '</p>').join('') || '<p>None on file</p>'}${help('exposure')}</section></article>`;
+    <section class="file-section"><header class="file-section-heading"><h2>Signs and warnings</h2>${help('exposure')}</header>${signs(r).map(line => '<p>' + escape(line) + '</p>').join('') || '<p>None on file</p>'}</section></article>`;
 }
 
 function documentOdds(r) {
@@ -287,23 +288,24 @@ function agentList(agents) {
   return `<div class="agent-list">${agents.map(a => {
     const assessments = Object.entries(a.grades).map(([subject, letter]) => {
       const total = Object.values(a.record.subjects[subject] || {}).reduce((sum,k) => sum + k.total, 0);
-      return escape(subject) + ' ' + letter + (letter === 'F' && total >= 3 ? ' (Record sufficient to grade)' : '');
+      return `<tr><th scope="row">${escape(subject)}</th><td>${letter}</td><td>${letter === 'F' && total >= 3 ? 'Ready to grade' : ''}</td></tr>`;
     });
     const recent = view.reports.filter(r => r.agentId === a.id && !r.outcome).flatMap(signs);
-    return link('agent', a.id, `<span class="agent-row-main"><strong>${escape(a.codename)}</strong>
+    return `<article class="agent-row"><div class="agent-row-main">
+      <strong>${link('agent', a.id, escape(a.codename), 'agent-file-link')}${a.suspicion ? '<small> · Under review</small>' : ''}</strong>
       <small>${escape(a.access)} · ${escape(getSector(a.sectorId).name)}</small>
-      <small>${assessments.join(' · ')}</small><small>${escape(availability(a))}</small>
-      ${[...new Set(recent)].map(line => '<small>' + escape(line) + '</small>').join('')}</span>`, 'agent-row');
+      <table class="subject-grades"><caption class="sr-only">Subject grades for ${escape(a.codename)}</caption>
+        <thead class="sr-only"><tr><th>Subject</th><th>Grade</th><th>Record</th></tr></thead>
+        <tbody>${assessments.join('')}</tbody></table>
+      <small>${escape(availability(a))}</small>
+      ${[...new Set(recent)].map(line => '<small>' + escape(line) + '</small>').join('')}</div></article>`;
   }).join('')}</div>`;
 }
 
 function agentsPage() {
-  const suspect = view.agents.find(a => a.suspicion);
   return `${pageHeading('Agent files')}
     <section class="panel">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>
-    <div class="panel-body">
-      ${suspect ? `<p>You have marked ${link('agent', suspect.id, escape(suspect.codename), 'text-link')} for review.</p>` :
-        '<p>No agent under review</p>'}</div>`;
+    ${view.suspect ? '' : empty('No agent under review')}`;
 }
 
 function agentPage(id) {
@@ -316,7 +318,7 @@ function agentPage(id) {
     Object.entries(kinds).map(([kind, count]) => [subject + ' · ' + kind, count.correct + ' of ' + count.total + ' borne out']));
   return `${back('agents', 'Agent files')}${pageHeading(a.codename, a.access)}
     <div class="detail-grid"><div class="detail-column"><section class="panel file-sheet">${panelTitle('Handler’s file', 'users-round')}
-    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject], ['Meeting status', a.metToday ? 'Met today' : a.status]])}
+    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]])}
     <p>${escape(a.bio)}</p></div></section>
     <section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
@@ -329,42 +331,50 @@ function agentPage(id) {
     <aside class="detail-aside"><section class="panel side-sheet">${panelTitle('Agent meeting', 'clock-3', help('questioning'))}<div class="panel-body"><p>${meetingDetail}</p>
       ${btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)}
       ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)).join('')}</div></section>
-    <section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list')}<div class="panel-body">
-      ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')} ${help('grades')}
-      <p>Standing grades by subject</p>
-      </div></section><section class="panel side-sheet">${panelTitle('Private notebook', 'file-search')}<div class="panel-body">
+    <section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body">
+      ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
+      </div></section><section class="panel side-sheet">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
       <p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p>
       ${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', 'button secondary', Boolean(a.loss && !a.suspicion))}
-      ${a.suspicion && !a.loss ? `${help('exposure')}
+      ${a.suspicion && !a.loss ? `
       ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact')}
-      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent')}` : ''}</div></section></aside></div>`;
+      <div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
+      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}</div></section></aside></div>`;
 }
 
 function hqPage() {
   const sent = view.reports.filter(r => r.decision?.disposition === 'send');
+  const pending = sent.filter(r => !r.outcome);
+  const settled = sent.filter(r => r.outcome).sort((a, b) => b.outcome.day - a.outcome.day || b.decision.day - a.decision.day);
   const held = view.reports.filter(r => r.decision?.disposition === 'hold');
   const hq = view.hq;
-  const counts = [['Sent to HQ', hq.sent], ['Judgment upheld', hq.correct], ['Judgment overturned', hq.incorrect],
-    ['Outgoing cables awaiting finding', hq.pending], ['Held at station', held.length], ['Accurate priority cables', hq.responsive],
-    ['True priority claims held', hq.withheldPriority], ['All files awaiting finding', view.reports.filter(r => r.decision && !r.outcome).length],
-    ['Active agents', view.agents.filter(a => a.status === 'active').length]];
+  const counts = [['Cables proved right', hq.correct], ['Cables proved wrong', hq.incorrect],
+    ['Requested cables acted on in time and proved right', hq.responsive],
+    ['Requested reports held at station whose claims proved true', hq.withheldPriority]].filter(([, n]) => n);
+  // Early cables can have a filed letter without a numeric forecast.
+  const graded = sent.filter(r => r.decision.sourceGrade && r.decision.sourceGrade !== 'F');
+  const ungraded = sent.filter(r => r.decision.sourceGrade === 'F').length;
   const review = ['Cables acted on at receipt', 'One day of review', 'Two days of review'][hq.reviewDays];
   return `${pageHeading('Headquarters')}
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
-      <p>Station trust ${hq.trust} (−10 to +10) · ${review}</p>
+      <p>Station trust ${trustOnScale(hq.trust)} · ${review}</p>
       <p>${requirementText()}</p>
-      <table aria-label="Cable record"><tbody>${counts.filter(([,n]) => n).map(([label,n]) =>
-        `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table></div></section>
+      ${counts.length ? `<table aria-label="Cable record"><tbody>${counts.map(([label,n]) =>
+        `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>
     <section class="panel">${panelTitle('Grade calibration', 'archive', help('grades'))}<div class="panel-body">
-      <table><thead><tr><th>Filed grade</th><th>Source forecast</th><th>Accounts borne out</th><th>Cables upheld</th></tr></thead><tbody>
-      ${Object.entries(hq.grades).map(([g,n]) => {
-        const forecast = sent.find(r => r.sourceGrade === g && r.decision.forecast != null)?.decision.forecast;
+      ${graded.length ? `<table><thead><tr><th>Filed grade</th><th>Source forecast</th><th>Accounts borne out</th><th>Cables upheld</th></tr></thead><tbody>
+      ${Object.entries(hq.grades).filter(([g]) => graded.some(r => r.sourceGrade === g)).map(([g,n]) => {
+        const forecast = graded.find(r => r.sourceGrade === g && r.decision.forecast != null)?.decision.forecast;
         return `<tr><th scope="row">${g}</th><td>${grades[g]}${forecast == null ? '' : ' · ' + Math.round(100 * forecast) + '%'}</td>
-          <td>${n.correct} of ${n.total}</td><td>${n.cablesCorrect} of ${n.total}</td></tr>`;
-      }).join('')}</tbody></table></div></section>
-    <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio')}
-      ${sent.length ? reportRows(sent) : empty('No outgoing cables')}</section>
-    <section class="panel queue-panel">${panelTitle('Station copies', 'archive')}
+          ${n.total ? `<td>${n.correct} of ${n.total}</td><td>${n.cablesCorrect} of ${n.total}</td>` : '<td colspan="2">No scored findings yet</td>'}</tr>`;
+      }).join('')}</tbody></table>` : '<p>No graded cables on record.</p>'}
+      ${ungraded ? `<p>Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''}</div></section>
+    <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio', `<span class="section-meta">${sent.length}</span>`)}
+      ${pending.length ? '<h3 class="panel-body">Awaiting findings</h3>' + reportRows(pending) : ''}
+      ${settled.length ? '<h3 class="panel-body">Latest findings</h3>' + reportRows(settled.slice(0, 10)) : ''}
+      ${settled.length > 10 ? '<div class="panel-body">' + link('reports', 'outgoing', 'All outgoing cables in the Report register', 'text-link') + '</div>' : ''}
+      ${sent.length ? '' : empty('No outgoing cables')}</section>
+    <section class="panel queue-panel">${panelTitle('Station copies', 'archive', `<span class="section-meta">${held.length}</span>`)}
       ${held.length ? reportRows(held) : empty('No reports held')}</section>`;
 }
 
@@ -423,6 +433,8 @@ app.addEventListener('click', event => {
       break;
     case 'filter':
       reportFilter = value;
+      history.replaceState(null, '', href('reports', value));
+      lastRoute = location.hash;
       render();
       break;
     case 'advance':
@@ -430,9 +442,15 @@ app.addEventListener('click', event => {
       break;
     case 'resume':
     case 'suspend':
-    case 'refer':
       update(handleSuspect(state, value, action), 'Agent file updated.');
       break;
+    case 'refer': {
+      const agent = view.agents.find(a => a.id === value);
+      if (agent?.suspicion && !agent.loss && window.confirm(`Refer ${agent.codename} to headquarters and permanently withdraw the agent?`)) {
+        update(handleSuspect(state, value, action), 'Agent withdrawn.');
+      }
+      break;
+    }
     case 'suspect':
       update(noteSuspect(state, view.suspect === value ? null : value), 'Private notebook updated.');
       break;
