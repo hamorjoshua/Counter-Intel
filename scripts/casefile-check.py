@@ -25,6 +25,12 @@ LAYOUT = """() => {
       siblings.push(el); groups.set(parent,siblings);
     }
   }
+  const indexTabs=[...document.querySelectorAll('.index-tab')];
+  if (indexTabs.some((a,i) => indexTabs.slice(i+1).some(b=>overlap(box(a),box(b))))) errors.push('index tabs collide');
+  for (const ref of document.querySelectorAll('.order-ref')) {
+    if (!/^Standing orders §[1-7]$/.test(ref.textContent) || ref.parentElement.querySelectorAll('.order-ref').length!==1)
+      errors.push(['standing orders reference',ref.textContent]);
+  }
   const plates = [...document.querySelectorAll('main [data-object]')];
   for (const plate of plates) {
     const shape = getComputedStyle(plate);
@@ -34,7 +40,16 @@ LAYOUT = """() => {
     if (rect.width > innerWidth || rect.left < -.5 || rect.right > innerWidth+.5)
       errors.push(['plate bounds',plate.dataset.object]);
     const sibling = plate.nextElementSibling;
-    if (sibling?.dataset.object && overlap(rect,box(sibling))) errors.push(['sheets overlap',plate.dataset.object,sibling.dataset.object]);
+    if (sibling?.dataset.object && overlap(rect,box(sibling))) {
+      // Papers in the dossier lap at their blank edges. Text and action fields must stay clear.
+      const lap = rect.bottom - box(sibling).top;
+      if (plate.parentElement.matches('article.file-sheet') && lap <= 6) {
+        const text = document.createRange();
+        text.selectNodeContents(plate);
+        if ([...text.getClientRects()].some(r => r.height && r.bottom > box(sibling).top + .5))
+          errors.push(['overprinted edge',plate.dataset.object]);
+      } else errors.push(['unexpected overlap',plate.dataset.object,sibling.dataset.object]);
+    }
   }
   for (const map of document.querySelectorAll('.sector-map')) {
     const r = box(map);
@@ -68,18 +83,47 @@ def check(browser,url):
             page.set_viewport_size({'width':width,'height':844})
             problems = page.evaluate(LAYOUT)
             assert not problems,(route,width,problems)
+    page.goto(url+'#agents')
+    tabs=page.locator('.index-tab')
+    expect(tabs).to_have_count(6)
+    for tab in tabs.all():
+        code=tab.inner_text()
+        tab.click()
+        card=page.locator('.agent-row:visible')
+        expect(card).to_have_count(1)
+        expect(card.locator('a')).to_have_text(code+'’s card')
+        expect(card.locator('tbody tr')).to_have_count(2)
+        assert tab.get_attribute('aria-controls') == card.get_attribute('id')
+    page.goto(url+'#reports')
+    for tab in page.locator('.filter-button').all():
+        name=tab.get_attribute('data-value')
+        tab.click()
+        expect(page.locator('.filter-button[aria-pressed=true]')).to_have_attribute('data-value',name)
     for reduce in (False,True):
         ctx=browser.new_context(viewport={'width':390,'height':844}, reduced_motion='reduce' if reduce else 'no-preference')
         p=ctx.new_page()
         p.clock.set_fixed_time(datetime(2026,1,1,tzinfo=timezone.utc))
         p.goto(url)
         p.evaluate("""() => { window.events=[]; document.addEventListener('animationstart',e=>events.push(e.animationName)); }""")
+        p.evaluate('''() => {
+            window.strikes=0;
+            HTMLMediaElement.prototype.play=function(){ if(this.src.endsWith('/strike.wav')) strikes++; return Promise.resolve(); };
+        }''')
+        if reduce:
+            p.goto(url+'#hq')
+            p.locator('.station-settings summary').click()
+            toggle=p.get_by_role('button',name='Stamp sound')
+            expect(toggle).to_have_attribute('aria-pressed','false')
+            toggle.click()
+            p.goto(url+'#report/R-002')
+            p.evaluate('events.length=0')
         p.locator('.radio-option').last.click()
         p.locator('.grade-choice').nth(2).click()
         expect(p.locator('[name="belief"]:checked')).to_have_value('doubt')
         p.locator('[value="send"]').click()
         expect(p.locator('.impressions')).to_have_text('DoubtedSent')
         p.wait_for_timeout(320)
+        assert p.evaluate('strikes') == int(reduce)
         assert p.evaluate("events.filter(e=>e==='strike').length") == int(not reduce)
         p.locator('.main-nav a[href="#hq"]').click()
         p.locator('[data-object="teleprinter"]').wait_for()

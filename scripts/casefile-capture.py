@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
@@ -20,18 +21,22 @@ def save_image(data,path):
     return image.size
 
 def contact_sheet():
-    names=['manila','bond','carbon','buff','tape','board','clip','staple','flag','drawer','feed','ink']
-    sheet=Image.new('RGB',(1080,4*238),'#f5f1e8')
+    names=['manila','bond','carbon','buff','tape','board','clip','staple','flag','drawer','feed','ink','folder-tab','folder-face','folder-fold','cable-strip','drawer-lip','grade-circle']
+    sheet=Image.new('RGB',(1080,((len(names)+2)//3)*238),'#f5f1e8')
     draw=ImageDraw.Draw(sheet)
     font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',21)
     for i,name in enumerate(names):
         x,y=i%3*360+12,i//3*238+10
         src=Image.open(ART/(name+'.webp')).convert('RGBA')
         alpha=src.getchannel('A')
-        if name in ['clip','staple','flag','drawer']:
-            assert alpha.getextrema()==(0,255)
-            for corner in [(0,0),(src.width-1,0),(0,src.height-1),(src.width-1,src.height-1)]:
-                assert alpha.getpixel(corner)==0
+        if name in ['clip','staple','flag','drawer','cable-strip','grade-circle','folder-tab','folder-face','folder-fold','drawer-lip']:
+            if name=='grade-circle':
+                assert alpha.getextrema()[0]==0 and alpha.getextrema()[1]>150
+            elif name in ['clip','staple','flag','drawer','cable-strip']:
+                assert alpha.getextrema()==(0,255)
+            if name in ['clip','staple','flag','drawer','grade-circle']:
+                for corner in [(0,0),(src.width-1,0),(0,src.height-1),(src.width-1,src.height-1)]:
+                    assert alpha.getpixel(corner)==0
             # Check the extracted matte on alternating light and dark backgrounds.
             for j in range(2):
                 draw.rectangle((x+j*168,y,x+(j+1)*168-1,y+177),fill=('#52514a','#faf6ee')[j])
@@ -39,7 +44,8 @@ def contact_sheet():
         elif name=='ink':
             draw.rectangle((x,y,x+335,y+177),fill='#f8f2df')
             tile=Image.new('RGBA',src.size,'#80291f');tile.putalpha(alpha)
-            sheet.paste(tile,(x+68,y+9),tile)
+            tile.thumbnail((300,152))
+            sheet.paste(tile,(x+(336-tile.width)//2,y+(178-tile.height)//2),tile)
         else:
             for dy in range(0,178,src.height):
                 for dx in range(0,336,src.width):
@@ -66,6 +72,7 @@ def record(context,page):
         page.locator('.grade-choice').nth(2).click()
         page.wait_for_timeout(850)
         page.locator('button[value="send"]').click()
+        strike_ms=round((time.time()-frames[0][1])*1000)
         page.locator('.impressions').wait_for()
         page.wait_for_timeout(1200)
         cdp.send('Page.stopScreencast')
@@ -77,6 +84,7 @@ def record(context,page):
         lines.append(f"file '{frames[-1][0]}'")
         (folder/'frames.txt').write_text('\n'.join(lines))
         subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','frames.txt',
+                        '-i',str(ART/'strike.wav'),'-af',f'adelay={strike_ms},apad','-shortest','-c:a','aac',
                         '-vf','fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p',
                         '-crf','20','-movflags','+faststart',str(OUT/'filing.mp4')],cwd=folder,check=True)
 
@@ -93,7 +101,7 @@ def capture(browser,url):
     dims=save_image(page.screenshot(),OUT/'phone.webp')
     assert dims==(1170,2532),dims
     # Scroll real surfaces into range so Chromium resolves the same deferred plates and map.
-    for el in page.locator('main [data-object]').all():
+    for el in page.locator('main [data-object]:visible').all():
         el.scroll_into_view_if_needed()
     page.locator('.map-art').evaluate('(img) => img.decode()')
     page.wait_for_timeout(100)
@@ -111,11 +119,12 @@ def capture(browser,url):
         nav=page.locator('.main-nav')
         active=nav.locator('[aria-current]').inner_text().lower()
         path=close/('tabs-'+active+'.webp')
-        if not path.exists() or route in ['station','reports','agents','hq','reference']:
-            save_image(nav.screenshot(),path)
+        # Include the folder above the tab edge so the stock junction is visible.
+        b=nav.bounding_box()
+        save_image(page.screenshot(clip={'x':0,'y':b['y']-24,'width':390,'height':b['height']+24}),path)
         # Fixed navigation is outside the object and must not cover its lower edge.
         css=page.add_style_tag(content='.main-nav{visibility:hidden}')
-        for el in page.locator('main [data-object]').all():
+        for el in page.locator('main [data-object]:visible').all():
             name=el.get_attribute('data-object')
             if name in seen: continue
             el.scroll_into_view_if_needed()
@@ -126,12 +135,19 @@ def capture(browser,url):
             }''')
             save_image(page.screenshot(full_page=True,clip=rect,timeout=60000),close/(name+'.webp'))
             seen.add(name)
+        if route=='report/R-002':
+            for el in page.locator('.dossier-folder [data-object]:visible').all():
+                el.scroll_into_view_if_needed()
+            save_image(page.locator('.dossier-folder').screenshot(),close/'folder-with-sheets.webp')
         css.evaluate('(el)=>el.remove()')
         if route=='agent/folio':
             page.locator('[data-action="refer"]').click()
             dialog=page.get_by_role('dialog')
             save_image(dialog.screenshot(),close/'signed-referral.webp')
             dialog.get_by_role('button',name='Cancel').click()
+    page.goto(url+'#hq')
+    page.locator('.station-settings summary').click()
+    page.get_by_role('button',name='Stamp sound').click()
     page.goto(url+'#report/R-002')
     page.locator('.decision-form').wait_for()
     record(context,page)
@@ -139,7 +155,7 @@ def capture(browser,url):
     for _ in range(2):
         page.get_by_role('button',name='Advance day').click()
     page.locator('article .finding').wait_for()
-    for el in page.locator('article [data-object]').all():
+    for el in page.locator('article [data-object]:visible').all():
         el.scroll_into_view_if_needed()
     page.wait_for_timeout(300)
     save_image(page.locator('article .finding').screenshot(),close/'file-finding.webp')

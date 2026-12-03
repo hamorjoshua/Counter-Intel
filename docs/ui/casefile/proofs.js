@@ -18,14 +18,14 @@ export function appendProof({main,pages,view,outcomeText}) {
   const finding = element('div','');
   finding.innerHTML = outcomeText(returned);
   finding.firstChild.prepend(element('small','file-ref',returned.id+' · '+returned.title));
-  proofs.append(finding.firstChild);
+  const filed = element('section','return-file');
+  filed.append(element('h3','',returned.id+' · '+returned.title),element('p','',returned.claim),finding.firstChild);
+  proofs.append(filed);
   sample('station',pages.station(),':scope > [data-object]');
   const drawer = element('section','');
   drawer.innerHTML = pages.agents();
   stockRoute(drawer,'agents');
   const list = drawer.querySelector('.agent-list');
-  const chosen = list.querySelector('.flagged') ?? list.firstElementChild;
-  list.replaceChildren(chosen);
   proofs.append(list);
   sample('hq',pages.hq(),'[data-object="teleprinter"]');
   sample('reports',pages.reports(),'[data-object="register"]');
