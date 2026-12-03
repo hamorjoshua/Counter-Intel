@@ -194,8 +194,11 @@ function decisionPanel(r) {
   if (r.decision?.disposition === 'archive') return '<div class="panel-body"><h3>Archived on the event date</h3><p>The station sent no assessment before the event.</p></div>';
   if (r.decision) {
     const {day, belief, disposition} = r.decision;
+    const release = day + (r.decision.delay ?? 0);
+    const reply = view.day < release ? 'Headquarters has the cable under review until ' + dateOf(release) + '.' :
+      r.decision.acted ? 'Headquarters acted on the cable.' : 'The event had already taken place when headquarters released the cable.';
     return `<div class="panel-body"><h3>${disposition === 'send' ? 'Sent to headquarters' : 'Held at station'}</h3>
-      ${disposition === 'send' && r.eventDay ? '<p>' + (r.decision.acted ? 'Headquarters acted on the cable.' : 'Headquarters held the cable for review. The event had already taken place when the desk released it.') + '</p>' : ''}
+      ${disposition === 'send' && r.eventDay ? '<p>' + reply + '</p>' : ''}
       ${fields([['Filed', 'Day ' + day], ['HQ requirement at filing', r.decision.priority ? 'In scope' : 'Outside request'], ['Station judgment', belief === 'credit' ? 'Claim credited' : 'Claim doubted'], ...(r.outcome ? [['Station assessment', (belief === 'credit') === r.outcome.truth ? 'Upheld' : 'Overturned']] : [])])}
       <p>${r.outcome ? 'The finding is attached to the report.' : `A finding is due on day ${escape(r.matureDay)}.`}</p>
       ${link('hq', undefined, `HQ correspondence ${icon('arrow-right')}`, 'text-link')}</div>`;
@@ -205,7 +208,7 @@ function decisionPanel(r) {
       ${[['credit','Credit the claim'],['doubt','Doubt the claim']].map(([value,label]) =>
         `<label class="radio-option"><input type="radio" name="belief" value="${value}" required ${draftBelief.get(r.id) === value ? 'checked' : ''}> ${label}</label>`).join('')}</fieldset>
     <p>Send your judgment to headquarters or file it here. Filing seals the assessment. ${r.eventDay ? `The event takes place on ${dateOf(r.eventDay)}. The return is due the following day.` : "A finding follows two days later."}</p>
-    <p class="requirement-note">${requirementText()} ${view.hq.reviewDays ? "Allow one extra day for headquarters review." : ""}</p>
+    <p class="requirement-note">${requirementText()} ${r.reviewDays ? 'Allow ' + countLabel(r.reviewDays, 'day') + ' for headquarters review at this grade.' : 'Headquarters can act on receipt at this grade.'}</p>
     <div class="action-stack"><button class="button primary" type="submit" name="disposition" value="send">${icon('radio')} Send to HQ</button>
       <button class="button secondary" type="submit" name="disposition" value="hold">${icon('archive')} Hold at station</button></div>
   </form>`;
@@ -219,9 +222,9 @@ function reportPage(id) {
   return `${back('reports', 'Report register')}${pageHeading('Field report / ' + ref(r.id), r.title, getSector(r.sectorId).name + ' · ' + topicName(r.topic) + ' · Received day ' + r.opened)}
   <div class="detail-grid"><article class="panel file-sheet">
     ${panelTitle('Report file', 'file-text', grade(r))}
-    <section class="file-section"><span class="eyebrow">Claim under assessment</span><p class="claim-text">${escape(r.claim)}</p>
+    <section class="file-section"><span class="eyebrow">Claim under assessment${r.eventDay ? ' · ' + dateOf(r.eventDay) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
       ${r.previous ? '<p>Previous assignment · ' + link('report', r.previous, escape(r.previous), 'text-link') + '</p>' : ''}
-      ${r.petitionText ? '<p>' + escape(r.petitionText) + '</p>' : ''}</section>
+      ${r.petitionText ? '<p>' + escape(r.petitionText) + (r.renewed ? ' The papers have come back after the earlier loss.' : '') + ' Without a cable in time, the petitioner will proceed on the assumption that the claim is ' + (r.unaided ? 'true.' : 'false.') + '</p>' : ''}</section>
     <section class="file-section"><span class="eyebrow">Agent testimony</span><h2>${link('agent', a.id, escape(a.codename) + ' ' + icon('arrow-up-right'), 'source-link')}</h2>
       <blockquote>${escape(r.testimony)}</blockquote>${r.warning ? '<p>The porter said a plain-clothes visitor had asked when the agent last signed in.</p>' : ''}<small>${a.codename} ${r.supports ? 'supports' : 'disputes'} the claim.</small></section>
     <section class="file-section"><h2>Documentary evidence</h2><ul class="evidence-list">${evidence}</ul>
@@ -232,7 +235,7 @@ function reportPage(id) {
       ['Source reliability', r.sourceGrade + ' · ' + grades[r.sourceGrade]],
       ['Information credibility', r.credibility + ' · ' + credibilityLabels[r.credibility]],
       ['Prior plausibility', r.prior + '%'], ['Claim probability from documents', r.confidence + '%'],
-    ])}<p>The previous posting confirmed ${r.prior / 5} of 20 comparable ${escape(r.topic)} claims in ${escape(getSector(r.sectorId).name)}. Independent records update that estimate. Copies share their original’s weight. You judge the agent’s testimony separately.</p>
+    ])}<p>The desk starts from earlier ${escape(r.topic)} findings in ${escape(getSector(r.sectorId).name)}.${r.references.length ? ' The estimate takes account of ' + r.references.map(id => link('report', id, escape(id), 'text-link')).join(' and ') + '.' : ''} Independent records update that estimate. Copies share their original’s weight. You judge the agent’s testimony separately.</p>
     ${link('agent', a.id, `Review ${escape(a.codename)}’s record ${icon('arrow-right')}`, 'text-link')}</div></section></aside>
   </div>`;
 }
@@ -296,7 +299,7 @@ function hqPage() {
   return `${pageHeading('Station correspondence', 'Headquarters', 'The desk judges each cable against the finding that follows.')}
     <section class="panel hq-summary">${panelTitle('Reporting assessment', 'radio')}<div class="panel-body">
       <p class="requirement-note">${requirementText()}</p>
-      ${fields([['Standing', view.hq.reviewDays ? 'Cables held one day for review' : 'Cables accepted on receipt'], ['Station trust', view.hq.trust], ['Sent to HQ', view.hq.sent], ['Judgment upheld', view.hq.correct], ['Judgment overturned', view.hq.incorrect],
+      ${fields([['Standing', view.hq.reviewDays ? countLabel(view.hq.reviewDays, 'day') + ' to review an ungraded cable' : 'Ungraded cables accepted on receipt'], ['Station trust', view.hq.trust], ['Sent to HQ', view.hq.sent], ['Judgment upheld', view.hq.correct], ['Judgment overturned', view.hq.incorrect],
          ['Awaiting finding', view.hq.pending], ['Held at station', held.length], ['Accurate priority cables', view.hq.responsive], ['True priority claims held', view.hq.withheldPriority]])}</div></section>
     <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio')}
       ${sent.length ? reportRows(sent, true) : empty('Your first assessment sent to headquarters will appear here.')}</section>
