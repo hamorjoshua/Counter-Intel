@@ -16,6 +16,7 @@ const report = (state, id) => stationView(state).reports.find(f => f.id === id);
 test('the event closes the cable window and late evidence survives in both files', () => {
   const start = newGame(0, 5);
   const file = start.files[0];
+  start.trust = 4;
   file.eventDay = 2;
   file.documentDelay = 1;
   const sent = assessReport(start, file.id, 'credit', 'send');
@@ -37,7 +38,7 @@ test('sixty authored dossiers open in a single posting and their returns persist
   for (const dossier of DOSSIERS) {
     const file = state.files.findLast(f => f.dossierId === dossier.id);
     const r = desk.reports.find(r => r.id === file.id);
-    assert.equal(r.testimony, dossier.testimony[file.supports ? 'for' : 'against']);
+    assert.ok(r.testimony.includes(dossier.testimony[file.supports ? 'for' : 'against']));
     assert.ok(r.outcome.detail.startsWith(file.truth ? dossier.confirmed : dossier.contradicted));
     assert.ok(r.evidence.concat(r.laterEvidence).some(e => e.source === dossier.origin));
     assert.ok(state.network[dossier.agentId].facts[dossier.id]);
@@ -65,6 +66,7 @@ test('acting on a directed petition costs an appeal and brings another attempt s
   const lie = state.files.find(f => f.lie && f.opened === state.day);
   assert.ok(lie);
   state.trust = 0;
+  lie.eventDay = Math.max(lie.eventDay, state.day + 2);
   const belief = lie.supports ? 'credit' : 'doubt';
   const accepted = until(assessReport(state, lie.id, belief, 'send'), lie.eventDay + 1);
   const held = until(assessReport(state, lie.id, belief, 'hold'), lie.eventDay + 1);
@@ -114,14 +116,15 @@ test('a dated HQ request survives filing and grade, timeliness and accuracy affe
   const req = stationView(start).hq.requirement;
   const file = start.files.find(f => f.id === req.id);
   const id = report(start, file.id).agentId;
+  file.supports = file.truth;
   function send(grade, correct) {
     const belief = correct === file.truth ? 'credit' : 'doubt';
-    const state = assessReport(gradeAgent(start, id, grade), file.id, belief, 'send');
+    const state = assessReport(gradeAgent(start, id, report(start, file.id).subject, grade), file.id, belief, 'send');
     assert.deepEqual(stationView(state).hq.requirement, req);
     return until(state, file.eventDay + 1).trust;
   }
   assert.ok(send('A', true) > 0);
-  assert.ok(send('A', false) < send('C', false));
+  assert.ok(send('A', false) < send('A', true));
   assert.ok(until(start, file.eventDay + 1).trust < 0);
   const late = until(start, file.eventDay - 1);
   late.trust = -5;
@@ -160,6 +163,7 @@ test('previous-edition decisions retain their original finding clock and testimo
   const file = old.files[0];
   delete file.eventDay;
   file.dossierId = 'volumes';
+  file.petition = false;
   file.decision = { day: 1, belief: 'credit', disposition: 'send', sourceGrade: 'B', priority: true };
   old.files = [file];
   const migrated = restoreGame(JSON.stringify(old), 0);
@@ -195,10 +199,10 @@ test('holding, expiry and a cable delayed in review leave the same choice to the
 test('standing changes both the time and weight HQ gives a signed endorsement', () => {
   const start = newGame(0, 82);
   const f = stationView(start).reports[0];
-  const endorsed = gradeAgent(start, f.agentId, 'A');
+  const endorsed = gradeAgent(start, f.agentId, f.subject, 'A');
   const send = (trust, state) => report(assessReport({ ...state, trust }, f.id, 'credit', 'send'), f.id).decision;
   assert.equal(send(-1, endorsed).delay, 0);
-  assert.equal(send(-1, start).delay, 1);
+  assert.equal(send(-1, start).delay, 0);
   assert.equal(send(-8, endorsed).delay, 2);
   assert.ok(send(7, endorsed).gradeWeight > send(-1, endorsed).gradeWeight);
 });
@@ -209,9 +213,10 @@ test('a confirmed referral earns trust and the next source comes from the surviv
   const state = handleSuspect(noteSuspect(start, original), original, 'refer');
   assert.ok(state.trust > start.trust);
   assert.equal(stationView(state).agents.find(a => a.id === original).referral, 'confirmed');
-  const before = until(state, state.handler.successorDay - 1);
-  assert.equal(before.doubleAgent, original);
-  const next = advanceDay(restoreGame(JSON.stringify(before), 0));
+  let next = restoreGame(JSON.stringify(state), 0);
+  while (next.doubleAgent === original && next.day < 400) next = advanceDay(next);
+  const signs = stationView(next).reports.filter(r => r.agentId === next.doubleAgent && r.remark && r.opened < next.day);
+  assert.ok(new Set(signs.map(r => r.opened)).size >= 2);
   assert.ok(['rook', 'wick', 'seam'].includes(next.doubleAgent));
   assert.notEqual(next.doubleAgent, original);
   assert.equal(next.network[original].loss, state.network[original].loss);

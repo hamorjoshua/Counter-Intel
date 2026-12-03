@@ -20,8 +20,12 @@ const related = {
 const recurring = new Set(('hearing counsel effects letters pilots auditor lampoil dining allotment furnace apprentice ' +
   'delegate petitions radio cuttings escort coach fitters surgeon mailbags').split(' '));
 
+export function canRecur(dossier, facts) {
+  return !facts[dossier.id] || recurring.has(dossier.id) || Object.hasOwn(reversals, dossier.id);
+}
+
 export function assignment(files, facts, random) {
-  const available = files.filter(f => !facts[f.id] || recurring.has(f.id) || Object.hasOwn(reversals, f.id));
+  const available = files.filter(f => canRecur(f, facts));
   const visits = f => facts[f.id]?.count ?? 0;
   const least = Math.min(...available.map(visits));
   const choices = available.filter(f => visits(f) === least);

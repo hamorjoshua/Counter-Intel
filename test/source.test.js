@@ -1,0 +1,226 @@
+import test from 'node:test';
+import { DOSSIERS } from '../src/content.js';
+import { access } from '../src/accounts.js';
+import assert from 'node:assert/strict';
+import { newGame, advanceDay, assessReport, gradeAgent, meetAgent, stationView, restoreGame } from '../src/sim.js';
+
+test('honest observations within access outperform relayed accounts and the public breakdown matches settled files', () => {
+  let near = 0, nearRight = 0, far = 0, farRight = 0;
+  let outside = 0, outsideRight = 0, relayed = 0, relayedRight = 0;
+  const innocentSigns = new Set();
+  for (let seed = 1; seed <= 20; seed++) {
+    let state = newGame(0, seed);
+    for (let day = 0; day < 100; day++) state = advanceDay(state);
+    const desk = stationView(state);
+    for (const agent of desk.agents.filter(a => a.id !== state.doubleAgent)) {
+      const expected = {};
+      for (const r of desk.reports.filter(f => f.agentId === agent.id && f.outcome)) {
+        const correct = Number(r.supports === r.outcome.truth);
+        const counts = (expected[r.subject] ??= {})[r.kind] ??= { correct: 0, total: 0 };
+        counts.total++;
+        counts.correct += correct;
+        if (r.kind === 'Firsthand' && r.subject === agent.primarySubject) {
+          near++;
+          nearRight += correct;
+        } else if (r.kind === 'Firsthand') {
+          outside++;
+          outsideRight += correct;
+        } else if (r.subject === agent.primarySubject) {
+          relayed++;
+          relayedRight += correct;
+        } else if (r.kind === 'Relayed' && r.subject !== agent.primarySubject) {
+          assert.match(r.testimony, /had it from/);
+          far++;
+          farRight += correct;
+        }
+        if (r.remark) innocentSigns.add(agent.id);
+      }
+      assert.deepEqual(agent.record.subjects, expected);
+    }
+  }
+  assert.ok(near > 500 && far > 200);
+  assert.ok(nearRight / near > .82 && nearRight / near < .92);
+  assert.ok(outside > 50 && outsideRight / outside > .57 && outsideRight / outside < .81);
+  assert.ok(relayed > 50 && relayedRight / relayed < .76);
+  assert.ok(farRight / far < .62);
+  assert.deepEqual(innocentSigns, new Set(['rook', 'wick', 'seam']));
+});
+
+test('a question spends the same visit as fresh reporting and keeps both readings in one family', () => {
+  let completed = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const start = newGame(0, seed);
+    const first = stationView(start).reports[0];
+    const agent = first.agentId;
+    const questioned = meetAgent(start, agent, first.id);
+    const fresh = meetAgent(start, agent);
+    assert.equal(questioned.network[agent].exposure, fresh.network[agent].exposure);
+    assert.equal(questioned.network[agent].loss, fresh.network[agent].loss);
+    if (questioned.network[agent].loss) continue;
+    completed++;
+    assert.equal(fresh.files.length, start.files.length + 1);
+    assert.equal(questioned.files.length, start.files.length);
+    const filed = stationView(questioned).reports[0];
+    assert.equal(filed.answer.family, filed.family);
+    assert.deepEqual(filed.evidence, first.evidence);
+    assert.equal(filed.confidence, first.confidence);
+    assert.equal(filed.credibility, first.credibility);
+    assert.ok(filed.answer.text);
+    assert.equal(meetAgent(questioned, agent), questioned);
+    assert.equal(meetAgent(questioned, agent, first.id), questioned);
+    const sent = assessReport(start, first.id, 'credit', 'send');
+    assert.equal(meetAgent(sent, agent, first.id), sent);
+    const restored = restoreGame(JSON.stringify(questioned), 0);
+    assert.deepEqual(stationView(restored), stationView(questioned));
+  }
+  assert.ok(completed >= 10);
+});
+
+test('with sparse records all grades get ordinary review and endorsements have limited weight', () => {
+  const start = newGame(0, 72);
+  const r = stationView(start).reports[0];
+  for (const trust of [-8, -3, -1, 0, 2, 4]) {
+    let delay = 0, weight = Infinity;
+    for (const grade of 'ABCDEF') {
+      const state = gradeAgent({ ...start, trust }, r.agentId, r.subject, grade);
+      const filed = assessReport(state, r.id, 'credit', 'send');
+      const order = stationView(filed).reports[0].decision;
+      assert.ok(order.delay >= delay && order.gradeWeight <= weight);
+      delay = order.delay;
+      weight = order.gradeWeight;
+    }
+  }
+});
+
+test('a recorded account and meeting answer do not expose the current handler or an approach in progress', () => {
+  let state = newGame(0, 5);
+  const r = stationView(state).reports[0];
+  state = meetAgent(state, r.agentId, r.id);
+  const before = stationView(state);
+  state.handler.approach = 'wick';
+  state.handler.observations = 2;
+  state.handler.lastSign = state.day;
+  state.handler.credit = 100;
+  state.doubleAgent = state.rotation.find(id => id !== state.doubleAgent);
+  assert.deepEqual(stationView(state), before);
+});
+
+test('both directed and honest sources can correct, qualify or stand by a mistaken reading', () => {
+  const counts = [new Map(), new Map()];
+  for (let seed = 1; seed <= 240; seed++) {
+    const state = newGame(0, seed);
+    const file = state.files[0];
+    const source = stationView(state).reports[0].agentId;
+    file.supports = !file.truth;
+    file.kind = 'Firsthand';
+    for (const [i, directed] of [false, true].entries()) {
+      const role = directed ? source : state.rotation.find(id => id !== source);
+      const result = meetAgent({ ...state, doubleAgent: role }, source, file.id);
+      const reply = result.files[0].answer?.response;
+      if (reply) counts[i].set(reply, (counts[i].get(reply) ?? 0) + 1);
+    }
+  }
+  for (const responses of counts) assert.deepEqual(new Set(responses.keys()), new Set(['corrected', 'qualified', 'confirmed']));
+  assert.ok(counts[0].get('corrected') > counts[1].get('corrected'));
+});
+
+test('a checked source shifts attempts from firsthand access to weaker accounts', () => {
+  const own = DOSSIERS.find(d => d.id === 'coach');
+  const shifted = { close: 0, other: 0 };
+  const attempts = { close: 0, other: 0 };
+  for (let seed = 1; seed <= 800; seed++) {
+    const initial = newGame(0, seed);
+    initial.doubleAgent = own.agentId;
+    initial.handler.credit = 5;
+    const template = initial.files[0];
+    const earlier = Array.from({ length: 4 }, (_, i) => ({ ...template, id: 'old-' + i,
+      dossierId: own.id, opened: -5, eventDay: -3, kind: 'Firsthand', supports: true,
+      decision: { disposition: 'send', belief: 'credit' } }));
+    initial.files.push(...earlier);
+    const ordinary = meetAgent(initial, own.agentId);
+    for (const f of earlier) f.decision.disposition = 'hold';
+    const checked = meetAgent(initial, own.agentId);
+    if (checked.files.length === initial.files.length) continue;
+    const normal = ordinary.files[0], watched = checked.files[0];
+    const bucket = watched.kind === 'Firsthand' && access(DOSSIERS.find(d => d.id === watched.dossierId)).within ? 'close' : 'other';
+    attempts[bucket] += Number(watched.lie);
+    shifted[bucket] += Number(watched.lie) - Number(normal.lie);
+  }
+  assert.ok(attempts.close > 0 && attempts.other > 0);
+  assert.ok(shifted.close < -4 && shifted.other > 4, JSON.stringify({ shifted, attempts }));
+});
+
+test('subject grades are independent, persist, and inherit the former single grade on migration', () => {
+  const start = newGame(0, 7);
+  const r = stationView(start).reports[0];
+  const grades = start.network[r.agentId].grades;
+  const other = Object.keys(grades).find(s => s !== r.subject);
+  const marked = gradeAgent(gradeAgent(start, r.agentId, r.subject, 'D'), r.agentId, other, 'B');
+  const related = DOSSIERS.find(d => d.agentId === r.agentId && access(d).subject === other);
+  marked.files.push({ ...marked.files[0], id: 'another-open-file', dossierId: related.id, reversal: false, petition: false });
+  const both = stationView(marked).reports;
+  assert.equal(both[0].sourceGrade, 'D');
+  assert.equal(both.at(-1).sourceGrade, 'B');
+  assert.deepEqual(restoreGame(JSON.stringify(marked), 0), marked);
+  assert.equal(marked.network[r.agentId].grades[other], 'B');
+  for (const source of Object.values(start.network)) { delete source.grades; source.grade = 'C'; }
+  const migrated = restoreGame(JSON.stringify(start), 0);
+  assert.deepEqual(Object.values(migrated.network[r.agentId].grades), ['C', 'C']);
+});
+
+test('HQ scores a frozen forecast only on return and credits a justified downgrade even if the station doubts its source', () => {
+  const start = newGame(0, 18);
+  const r = stationView(start).reports[0];
+  const file = start.files[0];
+  // The warning goes against a clean record on the very same subject.
+  for (let i = 0; i < 6; i++) start.files.push({ ...file, id: 'earlier-' + i,
+    opened: -5, eventDay: -2, truth: true, supports: true, decision: null });
+  assert.equal(stationView(start).agents.find(a => a.id === r.agentId).record.correct, 6);
+  const settle = (grade, correct) => {
+    file.supports = correct ? file.truth : !file.truth;
+    const marked = gradeAgent(start, r.agentId, r.subject, grade);
+    const sent = assessReport(marked, r.id, file.truth ? 'credit' : 'doubt', 'send');
+    assert.equal(sent.files[0].decision.gradeAdjustment, undefined);
+    assert.equal(stationView(sent).hq.grades[grade].total, 0);
+    let state = gradeAgent(sent, r.agentId, r.subject, 'F');
+    while (state.day <= file.eventDay) state = advanceDay(state);
+    const view = stationView(state);
+    assert.deepEqual(view.hq.grades[grade], { total: 1, correct: Number(correct), cablesCorrect: 1 });
+    const result = view.reports.find(f => f.id === r.id).decision;
+    assert.equal(result.sourceGrade, grade);
+    return { trust: state.trust, score: result.gradeAdjustment };
+  };
+  for (const correct of [true, false]) {
+    const high = settle('A', correct), low = settle('D', correct);
+    assert.equal(high.score > 0, correct);
+    assert.equal(low.score > 0, !correct);
+    assert.equal(high.trust > low.trust, correct);
+  }
+});
+
+test('future cable weight follows confirmed predictions under that letter and ignores held assessments', () => {
+  const start = newGame(0, 22);
+  const r = stationView(start).reports[0];
+  const predictions = (correct, disposition = 'send') => {
+    const state = gradeAgent(start, r.agentId, r.subject, 'A');
+    for (let i = 0; i < 10; i++) state.files.push({ ...state.files[0], id: 'past-' + i, eventDay: -2,
+      opened: -5, truth: true, supports: correct,
+      decision: { disposition, sourceGrade: 'A', belief: 'credit', forecast: .94, day: -3 } });
+    const sent = assessReport(state, r.id, 'credit', 'send');
+    return sent.files[0].decision;
+  };
+  assert.ok(predictions(true).gradeWeight > predictions(false).gradeWeight);
+  assert.ok(predictions(true).delay < predictions(false).delay);
+  assert.deepEqual(predictions(true, 'hold'), predictions(false, 'hold'));
+});
+
+test('F gets ordinary review with fewer than three settled findings on its subject', () => {
+  const state = newGame(0, 16);
+  const r = stationView(state).reports[0];
+  const past = { ...state.files[0], eventDay: -2, opened: -5 };
+  for (let i = 0; i < 2; i++) state.files.push({ ...past, id: 'returned-' + i });
+  assert.equal(stationView(state).reports[0].reviewDays, 0);
+  assert.equal(assessReport(state, r.id, 'credit', 'send').files[0].decision.forecast, null);
+  state.files.push({ ...past, id: 'third-return' });
+  assert.equal(stationView(state).reports[0].reviewDays, 1);
+});
