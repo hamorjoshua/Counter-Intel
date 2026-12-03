@@ -263,7 +263,10 @@ function passDay(state) {
   }
   const op = state.service.active;
   if (op && !op.pending && state.day - op.since >= 15) settleStep(state, null);
-  if (!state.service.active && state.day >= state.service.nextDay) beginPlan(state.service, state.day, draw(state));
+  if (!state.service.active && state.day >= state.service.nextDay) beginPlan(state.service, state.day, () => draw(state), id => {
+    const d = dossiersById.get(id);
+    return canRecur(d, state.network[d.agentId].facts);
+  });
   routineReport(state);
   markRequest(state);
 }
@@ -357,7 +360,7 @@ export function handleSuspect(previous, id, action) {
     agent.referral = correct ? 'confirmed' : 'cleared';
     adjustTrust(state, correct ? 4 : -3);
     if (correct) {
-      if (state.service.active) closePlan(state, true);
+      if (state.service.active) closePlan(state, 'disrupted');
       if (state.handler.successor) {
         agent.loss += id === 'seam' ? ' The inquiry found her son’s residence permit among the service papers.' :
           ' The inquiry found the eastern pay office’s vouchers in the agent’s name.';
@@ -515,7 +518,7 @@ function reportView(state, file, records) {
     sourceGrade: decision?.sourceGrade ?? state.network[agentId].grades[access(base).subject],
     ...weighDocuments(prior, evidence), evidence,
     laterEvidence: decision ? availableEvidence(file, dossier, state.day).filter(e => e.day > decision.day) : [], decision: decision ? { ...decision } : null, matureDay,
-    outcome: settled ? { truth: file.truth, day: matureDay, harm: Boolean(file.harm), detail: (file.truth ? dossier.confirmed : dossier.contradicted) + (file.harm ? ' ' + cost[1] : '') + [file.cityFinding, ...(file.cityReturns ?? [])].filter(Boolean).map(entry => ' Day ' + entry.day + ': ' + entry.text).join('') } : null };
+    outcome: settled ? { truth: file.truth, day: matureDay, harm: Boolean(file.harm), detail: (file.truth ? dossier.confirmed : dossier.contradicted) + (file.harm && !file.harmFromTransfer ? ' ' + cost[1] : '') + [file.cityFinding, ...(file.cityReturns ?? [])].filter(Boolean).map(entry => ' Day ' + entry.day + ': ' + entry.text).join('') } : null };
 }
 
 // Only this projection goes to the interface. Settled facts can enter a file,
@@ -584,6 +587,15 @@ export function restoreGame(json, now = Date.now()) {
         /^[A-F]$/.test(state.network?.[id]?.grade))) ||
       !Array.isArray(state.files) || !state.files.every(validFile)) {
     throw new TypeError('The station file is incomplete or belongs to another edition.');
+  }
+  // The old three-plan ledger credited false steps. Retire its unfinished
+  // attempt without carrying that progress into an event-based operation.
+  if (state.service && state.service.started === undefined) {
+    const service = state.service;
+    service.abandoned = Number(Boolean(service.active));
+    service.started = service.completed + service.disrupted + service.abandoned;
+    if (service.active) service.nextDay = state.day + 7;
+    service.active = null;
   }
   if (state.service && !validService(state.service, state.files)) throw new TypeError('The city returns are incomplete.');
   if (state.version === OLD_VERSION) {

@@ -99,10 +99,12 @@ const verified = [];
 const warningReturns = { contradicted: 0, borneOut: 0, extraTrustOnContradictions: 0 };
 const results = [];
 for (const strategy of strategies) {
-  const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0, disrupted: 0, completed: 0 };
+  const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0, started: 0, disrupted: 0, completed: 0, abandoned: 0 };
   const standings = [];
+  const shapesPerGame = [];
   for (let seed = firstSeed; seed < firstSeed + runs; seed++) {
     let state = newGame(0, seed);
+    const shapes = new Set();
     let lastReferral = 0;
     let warning = null;
     const across = ['Read across sectors', 'Cross-checking detective'].includes(strategy);
@@ -190,9 +192,15 @@ for (const strategy of strategies) {
         const hold = strategy === 'Hold everything' || (strategy === 'Send only when confident' && !confident);
         state = assessReport(candidate, file.id, supports ? 'credit' : 'doubt', hold ? 'hold' : 'send');
       }
+      const starts = state.service.started;
       state = advanceDay(state);
+      if (state.service.started > starts) shapes.add(state.service.active.route.join('/'));
     }
     const desk = stationView(state);
+    shapesPerGame.push(shapes.size);
+    if (process.env.SHOW_SHAPES === '1') console.log(strategy, 'seed', seed, 'launch routes', [...shapes]);
+    totals.started += state.service.started;
+    totals.abandoned += state.service.abandoned;
     totals.disrupted += state.service.disrupted;
     totals.completed += state.service.completed;
     standings.push(desk.hq.trust);
@@ -222,7 +230,11 @@ for (const strategy of strategies) {
     totals.petitions += desk.reports.filter(r => r.petition && r.outcome).length;
     totals.harms += desk.reports.filter(r => r.outcome?.harm).length;
   }
-  results.push({ strategy, ...totals, disruptionPct: (100 * totals.disrupted / (totals.disrupted + totals.completed)).toFixed(1), harmPct: (100 * totals.harms / totals.petitions).toFixed(1),
+  const resolved = totals.disrupted + totals.completed + totals.abandoned;
+  results.push({ strategy, ...totals,
+    shapesMean: (shapesPerGame.reduce((sum, count) => sum + count, 0) / runs).toFixed(2),
+    shapesRange: Math.min(...shapesPerGame) + '–' + Math.max(...shapesPerGame),
+    disruptionPct: (100 * totals.disrupted / resolved).toFixed(1), harmPct: (100 * totals.harms / totals.petitions).toFixed(1),
     trustMean: (standings.reduce((a, b) => a + b, 0) / runs).toFixed(1),
     trustRange: Math.min(...standings).toFixed(1) + ' to ' + Math.max(...standings).toFixed(1) });
 }

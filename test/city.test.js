@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assignment } from '../src/assignments.js';
 import { DOSSIERS } from '../src/content.js';
-import { nextStep } from '../src/city.js';
-import { advanceDay, assessReport, handleSuspect, meetAgent, newGame, noteSuspect, sharedRisk, stationView } from '../src/sim.js';
+import { cityLinks, cityService, nextStep, settleStep } from '../src/city.js';
+import { advanceDay, assessReport, handleSuspect, meetAgent, newGame, noteSuspect, restoreGame, sharedRisk, stationView } from '../src/sim.js';
 
 test('a settled remand panel moves the railway estimate with a traceable reference', () => {
   const files = DOSSIERS.filter(d => d.id === 'escort');
@@ -56,39 +56,109 @@ test('a handler with the same report and budget more often passes when a second 
   assert.ok(avoided > 0 && attempted > 0);
 });
 
-function play(send) {
-  let state = newGame(0, 42);
-  const returns = [];
-  let fallback;
-  while (!state.service.completed && !state.service.disrupted && state.day < 90) {
-    const op = state.service.active;
-    const file = state.files.find(f => f.id === op?.pending);
-    if (file && !file.decision) {
-      returns.push(file.id);
-      if (op.files.length === 1) fallback = nextStep(state.service);
-      state.trust = 5;
-      state = assessReport(state, file.id, file.truth ? 'credit' : 'doubt', send ? 'send' : 'hold');
-    }
-    state = advanceDay(state);
-  }
-  return { state, returns, fallback };
+function posting() {
+  const state = newGame(0, 42);
+  state.service = { ...cityService(1), started: 1,
+    active: { route: ['hearing', 'escort'], files: [], pending: 'R-001', fallback: null, since: 1 } };
+  state.files = [
+    { ...state.files[0], id: 'R-001', dossierId: 'hearing', eventDay: 2, truth: true, petition: true, unaided: true },
+    { ...state.files[1], id: 'R-002', dossierId: 'escort', eventDay: 4, truth: true, petition: true, unaided: true },
+  ];
+  return state;
 }
 
-test('timely cables divert the next step and stop the plan, while silence costs the city', () => {
-  const stopped = play(true), missed = play(false);
-  assert.notEqual(stopped.fallback, missed.fallback);
-  for (const result of [stopped, missed]) {
-    assert.equal(result.returns.length, 3);
-    const reports = stationView(result.state).reports.filter(f => result.returns.includes(f.id));
-    assert.equal(new Set(reports.map(f => f.sectorId)).size, 3);
-    assert.ok(reports.every(r => r.outcome.detail.includes(' Day ')));
+test('only a timely correct warning about a true step stops the transfer', () => {
+  for (const truth of [true, false]) {
+    for (const [belief, disposition, trust] of [
+      ['credit', 'send', 5], ['credit', 'send', -8], ['doubt', 'send', 5], ['credit', 'hold', 5],
+    ]) {
+      const initial = posting();
+      const file = initial.files[0];
+      file.truth = truth;
+      initial.trust = trust;
+      const sent = assessReport(initial, file.id, belief, disposition);
+      const warned = sent.files[0].decision.acted && belief === 'credit';
+      const returned = advanceDay(advanceDay(sent));
+      assert.equal(returned.service.disrupted, Number(truth && warned));
+      assert.equal(returned.service.abandoned, Number(!truth));
+      assert.equal(returned.service.completed, 0);
+      if (truth && !warned) {
+        assert.deepEqual(returned.service.active.files, [file.id]);
+        assert.equal(nextStep(returned.service), 'escort');
+      } else assert.equal(returned.service.active, null);
+    }
   }
-  assert.equal(stopped.state.service.disrupted, 1);
-  assert.equal(missed.state.service.completed, 1);
-  assert.ok(missed.state.attention >= 1);
-  let state = missed.state;
-  while (state.day < missed.state.service.nextDay) state = advanceDay(state);
-  assert.ok(state.service.active);
+});
+
+test('a false endpoint leaves the service on the same leg and a failed fallback ends the attempt', () => {
+  const state = posting();
+  const op = state.service.active;
+  op.route = ['dining', 'borderboard'];
+  op.files = ['R-001'];
+  op.fallback = 'delegate';
+  state.files[1].truth = false;
+  settleStep(state, state.files[1]);
+  assert.equal(nextStep(state.service), 'delegate');
+  assert.deepEqual(op.files, ['R-001']);
+  assert.equal(state.service.disrupted + state.service.completed + state.service.abandoned, 0);
+  settleStep(state, null);
+  assert.equal(state.service.abandoned, 1);
+});
+
+test('completion harms the petitions and raises exposure only in the participating sectors', () => {
+  let state = posting();
+  for (let day = 0; day < 2; day++) state = advanceDay(state);
+  assert.equal(state.files.find(f => f.id === 'R-001').harm, false);
+  state.service.active.pending = 'R-002';
+  state = advanceDay(state);
+  const comparison = structuredClone(state);
+  comparison.service.active = null;
+  const baseline = advanceDay(comparison);
+  state = advanceDay(state);
+  assert.equal(state.service.completed, 1);
+  assert.ok(state.trust < baseline.trust);
+  for (const [id, person] of Object.entries(state.network)) {
+    if (['folio','wick'].includes(id)) assert.ok(person.exposure > baseline.network[id].exposure);
+    else assert.equal(person.exposure, baseline.network[id].exposure);
+  }
+  for (const id of ['R-001','R-002']) {
+    const report = stationView(state).reports.find(r => r.id === id);
+    assert.equal(report.outcome.harm, true);
+    assert.match(report.outcome.detail, /certified replacement/);
+  }
+  assert.ok(state.network.folio.facts.hearing.harm);
+  assert.ok(state.network.wick.facts.escort.harm);
+  while (state.day < state.service.nextDay) {
+    state = advanceDay(state);
+    if (state.service.active) break;
+  }
+  assert.equal(state.service.started, 2);
+});
+
+test('seeded postings follow linked dossiers to varied endpoints in two or three sectors', () => {
+  const shapes = new Set(), ends = new Set(), lengths = new Set();
+  for (let seed = 1; seed <= 100; seed++) {
+    let state = newGame(0, seed);
+    while (!state.service.active) state = advanceDay(state);
+    const route = state.service.active.route;
+    const sectors = route.map(id => DOSSIERS.find(d => d.id === id).sectorId);
+    assert.equal(new Set(sectors).size, route.length);
+    for (let i = 1; i < route.length; i++) {
+      assert.ok(cityLinks[route[i]]?.[1] === route[i-1] || cityLinks[route[i-1]]?.[1] === route[i]);
+    }
+    shapes.add(route.join('/'));
+    lengths.add(route.length);
+    ends.add(route.at(-1));
+  }
+  assert.deepEqual(lengths, new Set([2, 3]));
+  assert.ok(shapes.size > 12 && ends.size > 6);
+});
+
+test('an older posting keeps its settled history and retires an unfinished fixed plan', () => {
+  const state = posting();
+  state.service = { nextDay: 1, active: { plan: 0 }, disrupted: 2, completed: 3 };
+  const restored = restoreGame(JSON.stringify(state), 0);
+  assert.deepEqual(restored.service, { active: null, nextDay: 8, started: 6, disrupted: 2, completed: 3, abandoned: 1 });
 });
 
 test('identity and steps are invisible and a confirmed inquiry can interrupt the service', () => {
