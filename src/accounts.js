@@ -1,18 +1,14 @@
+import { relayed } from './relayed.js';
+import { questions, pressure } from './personnel-copy.js';
 // The first subject is the work the agent does. On the second, even a
 // firsthand detail can be a poor guide to what someone else will decide.
 const desks = {
-  folio: ['Court papers', 'Bench decisions', 'volumes effects blacklists letters petition counsel', 'another typist',
-    'I had the sheet on my desk. I read it again before it went upstairs.'],
-  rook: ['Pay accounts', 'River assignments', 'paychest auditor widow lampoil stores pilots', 'the relief cashier',
-    'I checked the entry against the counterfoil we keep at the quay.'],
-  seam: ['Household work', 'Residence decisions', 'dining allotment housekeeper clinic porter valises', 'the afternoon maid',
-    'I went through the linen room again when the housekeeper changed shifts.'],
-  moth: ['Works orders', 'Appointments', 'furnace presses records examination-records foreman doctor', 'the other maintenance man',
-    'I looked at the work ticket again. I kept my own half.'],
-  linnet: ['Words in session', 'Delegation business', 'petitions visitor admission cuttings delegate radio', 'the relief interpreter',
-    'I asked for the words a second time before I put my pencil down.'],
-  wick: ['Carriage work', 'Staff and passengers', 'coach fitters prisonvan mailbags saloon surgeon', 'the other carriage examiner',
-    'I went back to the same carriage before the foreman signed it out.'],
+  folio: ['Court papers', 'Bench decisions', 'volumes effects blacklists letters petition counsel'],
+  rook: ['Pay accounts', 'River assignments', 'paychest auditor widow lampoil stores pilots'],
+  seam: ['Household work', 'Residence decisions', 'dining allotment housekeeper clinic porter valises'],
+  moth: ['Works orders', 'Appointments', 'furnace presses records examination-records foreman doctor'],
+  linnet: ['Words in session', 'Delegation business', 'petitions visitor admission cuttings delegate radio'],
+  wick: ['Carriage work', 'Staff and passengers', 'coach fitters prisonvan mailbags saloon surgeon'],
 };
 
 export function subjectGrades(id, initial = 'F') {
@@ -31,23 +27,25 @@ export function access(dossier) {
 }
 
 export function sourceAccount(dossier, supports, kind) {
-  const line = dossier.testimony[supports ? 'for' : 'against'];
-  return kind === 'Relayed' ? 'I had it from ' + desks[dossier.agentId][3] + '. Their words were “' + line + '”' : line;
+  if (kind === 'Relayed') return (dossier.relayed ?? relayed[dossier.id])[supports ? 0 : 1];
+  return dossier.testimony[supports ? 'for' : 'against'];
 }
+
+const followups = {
+  hearing: ['I read the third line back to the clerk before he took the list.', 'I typed the list before anyone sat down.'],
+  effects: ['I remember the watch because of the photograph under the lid.', 'I saw the receipts at court. I was not there when the owners came.'],
+  dining: ['I know that cloth by the darn at the western end.', 'I counted the covers before the guests arrived.'],
+  furnace: ['I tried the oven circuit under load myself.', 'All I signed was the maintenance ticket. The order went through the counting house.'],
+  coach: ['I put my thumb on the socket and could still feel the edge under the paint.', 'My shift ended before the shunter came for the coach.'],
+  delegate: ['I read his title back to the chair before the secretary wrote it down.', 'I heard what the chair called him. I never saw him cast a vote.'],
+  auditor: ['I can still give you the amount of the advance to the pfennig.', 'I was at the wicket when the money went out. I never sat in on the audit.'],
+};
 
 export function answerText(dossier, response, kind, firstSupports) {
-  const id = dossier.agentId;
-  if (response === 'qualified') return kind === 'Relayed' ? 'That was how it was told to me. I never saw it myself.' :
-    'I can answer for what I saw. I may have read too much into it.';
-  if (response === 'corrected') {
-    const revised = sourceAccount(dossier, !firstSupports, kind);
-    return 'I gave you the wrong reading the first time. ' + revised;
-  }
-  return kind === 'Relayed' ? 'I asked ' + desks[id][3] + ' again. That is still their account.' : desks[id][4];
+  const words = questions[dossier.agentId];
+  if (response === 'corrected') return words[4] + ' ' + sourceAccount(dossier, !firstSupports, kind);
+  if (kind === 'Firsthand' && followups[dossier.id]) return followups[dossier.id][Number(response === 'qualified')];
+  return words[(kind === 'Relayed' ? 2 : 0) + Number(response === 'qualified')];
 }
 
-export const signs = {
-  rook: ['He asked whether the fee could be paid before the rent fell due.', 'He counted out two tram fares before he put his pay away.'],
-  wick: ['He brought his pension book. The entry for last month was still blank.', 'He asked whether the railway fund had written about his pension.'],
-  seam: ['She asked if the residence office would keep her son’s papers overnight.', 'She had folded her son’s renewal notice into her pay envelope.'],
-};
+export const signs = pressure;

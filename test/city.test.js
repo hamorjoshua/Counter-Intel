@@ -124,7 +124,7 @@ test('completion harms the petitions and raises exposure only in the participati
   for (const id of ['R-001','R-002']) {
     const report = stationView(state).reports.find(r => r.id === id);
     assert.equal(report.outcome.harm, true);
-    assert.match(report.outcome.detail, /certified replacement/);
+    assert.match(report.outcome.detail, id === 'R-001' ? /second sworn copy/ : /fresh sheet/);
   }
   assert.ok(state.network.folio.facts.hearing.harm);
   assert.ok(state.network.wick.facts.escort.harm);

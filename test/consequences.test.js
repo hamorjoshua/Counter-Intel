@@ -1,3 +1,5 @@
+import { sourceAccount } from '../src/accounts.js';
+import { petitions as petitionCopy } from '../src/finding-copy.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DOSSIERS } from '../src/content.js';
@@ -38,8 +40,10 @@ test('sixty authored dossiers open in a single posting and their returns persist
   for (const dossier of DOSSIERS) {
     const file = state.files.findLast(f => f.dossierId === dossier.id);
     const r = desk.reports.find(r => r.id === file.id);
-    assert.ok(r.testimony.includes(dossier.testimony[file.supports ? 'for' : 'against']));
-    assert.ok(r.outcome.detail.startsWith(file.truth ? dossier.confirmed : dossier.contradicted));
+    assert.equal(r.testimony, sourceAccount(dossier, file.supports, file.kind));
+    const expected = file.harm && !file.harmFromTransfer ? petitionCopy[dossier.id][file.truth ? 1 : 2] :
+      file.truth ? dossier.confirmed : dossier.contradicted;
+    assert.ok(r.outcome.detail.startsWith(expected));
     assert.ok(r.evidence.concat(r.laterEvidence).some(e => e.source === dossier.origin));
     assert.ok(state.network[dossier.agentId].facts[dossier.id]);
     for (const ref of r.references) assert.ok(report(state, ref).outcome.day <= r.opened);

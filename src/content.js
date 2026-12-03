@@ -59,7 +59,7 @@ const reporting = {
       testimony: { for: 'The receipt on my desk said “original volumes.” I sent it back once because the year was wrong.', against: 'I typed the covering letter myself. “Extracts enclosed.” The originals never get a covering letter.' },
       origin: 'Bindery docket', independent: { for: 'The registry binder has a repair order for six remand volumes.', against: 'The court binder has reserved a week for repairs to its remand books.' },
       echo: 'Bindery entry repeated in the stationers’ account.',
-      confirmed: 'The eastern registry signed for the books. Defence counsel must now apply across the boundary to consult them.',
+      confirmed: 'The eastern registry signed for the books. Defence counsel had to apply across the boundary to consult them.',
       contradicted: 'Only extracts went east. Counsel produced an original volume at the following sitting.',
     },
     {

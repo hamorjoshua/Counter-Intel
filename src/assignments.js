@@ -1,3 +1,4 @@
+import { relayed } from './relayed.js';
 import { cityLinks } from './city.js';
 // The related return bears on the next claim. A minus sign means confirmation
 // of the related claim weighs against this one.
@@ -103,6 +104,6 @@ const reversals = {
 export function dossierCopy(dossier, reversal) {
   if (!reversal) return dossier;
   const [claim, yes, no, forEntry, against, confirmed, contradicted] = reversals[dossier.id];
-  return { ...dossier, claim, testimony: { for: yes, against: no },
+  return { ...dossier, claim, relayed: relayed[dossier.id + 'Back'], testimony: { for: yes, against: no },
     independent: { for: forEntry, against }, confirmed, contradicted };
 }
