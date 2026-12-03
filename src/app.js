@@ -205,7 +205,7 @@ function decisionPanel(r) {
       ${[['credit','Credit the claim'],['doubt','Doubt the claim']].map(([value,label]) =>
         `<label class="radio-option"><input type="radio" name="belief" value="${value}" required ${draftBelief.get(r.id) === value ? 'checked' : ''}> ${label}</label>`).join('')}</fieldset>
     <p>Send your judgment to headquarters or file it here. Filing seals the assessment. ${r.eventDay ? `The event takes place on ${dateOf(r.eventDay)}. The return is due the following day.` : "A finding follows two days later."}</p>
-    <p class="requirement-note">${requirementText()}</p>
+    <p class="requirement-note">${requirementText()} ${view.hq.reviewDays ? "Allow one extra day for headquarters review." : ""}</p>
     <div class="action-stack"><button class="button primary" type="submit" name="disposition" value="send">${icon('radio')} Send to HQ</button>
       <button class="button secondary" type="submit" name="disposition" value="hold">${icon('archive')} Hold at station</button></div>
   </form>`;
@@ -296,7 +296,7 @@ function hqPage() {
   return `${pageHeading('Station correspondence', 'Headquarters', 'The desk judges each cable against the finding that follows.')}
     <section class="panel hq-summary">${panelTitle('Reporting assessment', 'radio')}<div class="panel-body">
       <p class="requirement-note">${requirementText()}</p>
-      ${fields([['Standing', view.hq.trust < -3 ? 'Cables held one day for review' : 'Cables accepted on receipt'], ['Station trust', view.hq.trust], ['Sent to HQ', view.hq.sent], ['Judgment upheld', view.hq.correct], ['Judgment overturned', view.hq.incorrect],
+      ${fields([['Standing', view.hq.reviewDays ? 'Cables held one day for review' : 'Cables accepted on receipt'], ['Station trust', view.hq.trust], ['Sent to HQ', view.hq.sent], ['Judgment upheld', view.hq.correct], ['Judgment overturned', view.hq.incorrect],
          ['Awaiting finding', view.hq.pending], ['Held at station', held.length], ['Accurate priority cables', view.hq.responsive], ['True priority claims held', view.hq.withheldPriority]])}</div></section>
     <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio')}
       ${sent.length ? reportRows(sent, true) : empty('Your first assessment sent to headquarters will appear here.')}</section>

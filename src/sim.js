@@ -53,8 +53,11 @@ function openReport(state, id, channel) {
   const directed = id === state.doubleAgent;
   const handler = state.handler;
   const lie = directed && petition && handler.credit >= 2 && state.day >= handler.waitUntil;
-  const supports = directed ? (lie ? !truth : truth) : reading(.82);
-  if (directed) handler.credit = lie ? 0 : Math.min(4, handler.credit + 1);
+  const supports = lie ? !truth : reading(directed ? .93 : .82);
+  if (directed) {
+    if (lie) handler.credit = 0;
+    else if (supports === truth) handler.credit = Math.min(4, handler.credit + 1);
+  }
   const file = {
     id: 'R-' + String(state.nextNumber++).padStart(3, '0'), dossierId, prior, truth, supports,
     opened: state.day, channel, eventDay, from: agent.place, previous: agent.lastReturn,
@@ -206,9 +209,13 @@ export function handleSuspect(previous, id, action) {
   return state;
 }
 
+function reviewDays(state) {
+  return state.trust < -3 ? 1 : 0;
+}
+
 function markRequest(state) {
   if (state.files.some(f => f.requested && f.eventDay > state.day)) return;
-  const upcoming = state.files.filter(f => f.eventDay > state.day && !f.decision);
+  const upcoming = state.files.filter(f => f.eventDay > state.day + reviewDays(state) && !f.decision);
   upcoming.sort((a, b) => a.eventDay - b.eventDay);
   if (upcoming.length) upcoming[0].requested = true;
 }
@@ -228,7 +235,7 @@ export function assessReport(previous, reportId, belief, disposition) {
   const dossier = dossiersById.get(file.dossierId);
   const priority = headquartersRequirement(state)?.id === file.id;
   const timely = disposition === 'send' && (file.eventDay == null || state.day < file.eventDay);
-  const acted = timely && (state.trust >= -3 || state.day + 1 < file.eventDay);
+  const acted = timely && (file.eventDay == null || state.day + reviewDays(state) < file.eventDay);
   file.decision = { belief, disposition, day: state.day, sourceGrade: state.network[dossier.agentId].grade, priority, timely, acted };
   return state;
 }
@@ -281,7 +288,7 @@ export function stationView(state) {
   const reports = state.files.map(file => reportView(state, file));
   const records = Object.fromEntries(agentIds.map(id => [id, { correct: 0, total: 0 }]));
   const hq = { sent: 0, correct: 0, incorrect: 0, pending: 0, held: 0,
-    responsive: 0, withheldPriority: 0, trust: state.trust, requirement: headquartersRequirement(state) };
+    responsive: 0, withheldPriority: 0, trust: state.trust, reviewDays: reviewDays(state), requirement: headquartersRequirement(state) };
   for (const report of reports) {
     const { decision, outcome } = report;
     if (outcome) {
