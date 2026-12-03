@@ -1,5 +1,7 @@
 """Capture the real specimen at 390 × 844 and 3 device pixels per CSS pixel."""
 import argparse
+import json
+import math
 import base64
 from datetime import datetime, timezone
 from io import BytesIO
@@ -21,7 +23,7 @@ def save_image(data,path):
     return image.size
 
 def contact_sheet():
-    names=['manila','bond','carbon','buff','tape','board','clip','staple','flag','drawer','feed','ink','folder-tab','folder-face','folder-fold','cable-strip','drawer-lip','grade-circle']
+    names=['manila','bond','carbon','buff','tape','board','clip','staple','flag','drawer','feed','ink','folder-tab','folder-face','folder-fold','cable-strip','drawer-lip','grade-circle','registry-front']
     sheet=Image.new('RGB',(1080,((len(names)+2)//3)*238),'#f5f1e8')
     draw=ImageDraw.Draw(sheet)
     font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',21)
@@ -54,7 +56,7 @@ def contact_sheet():
         draw.text((x,y+185),name,fill='#292923',font=font)
     sheet.save(OUT/'cutouts.webp',quality=94)
 
-def record(context,page):
+def record(context,page,leafing=False):
     with TemporaryDirectory() as scratch:
         folder=Path(scratch)
         frames=[]
@@ -67,6 +69,14 @@ def record(context,page):
         cdp.on('Page.screencastFrame',frame)
         cdp.send('Page.startScreencast',{'format':'jpeg','quality':92,'maxWidth':1170,'maxHeight':2532,'everyNthFrame':1})
         page.wait_for_timeout(800)
+        if leafing:
+            while not page.locator('.leaf-next').is_disabled():
+                page.locator('.leaf-next').click()
+                page.wait_for_timeout(1150)
+                paper=page.locator('.paper-bed > section:visible')
+                assert paper.evaluate('e=>e.scrollHeight<=e.clientHeight+2'),paper.get_attribute('data-key')
+            page.locator('.action-tab').click()
+            page.wait_for_timeout(650)
         page.locator('.radio-option').last.click()
         page.wait_for_timeout(800)
         page.locator('.grade-choice').nth(2).click()
@@ -85,87 +95,113 @@ def record(context,page):
         (folder/'frames.txt').write_text('\n'.join(lines))
         subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','frames.txt',
                         '-i',str(ART/'strike.wav'),'-af',f'adelay={strike_ms},apad','-shortest','-c:a','aac',
-                        '-vf','fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p',
-                        '-crf','20','-movflags','+faststart',str(OUT/'filing.mp4')],cwd=folder,check=True)
+                        '-threads','3','-vf','fps=30,scale=780:-2','-c:v','libx264','-pix_fmt','yuv420p',
+                        '-crf','20','-movflags','+faststart',str(OUT/('leafing.mp4' if leafing else 'filing.mp4'))],cwd=folder,check=True)
 
 def capture(browser,url):
     OUT.mkdir(exist_ok=True)
-    close=OUT/'objects'; close.mkdir(exist_ok=True)
-    context=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=3)
-    page=context.new_page()
-    page.clock.set_fixed_time(datetime(2026,1,1,tzinfo=timezone.utc))
-    page.goto(url)
-    page.locator('.decision-form').wait_for()
-    page.evaluate('document.fonts.ready')
-    page.wait_for_timeout(150)
+    close=OUT/'objects'
+    close.mkdir(exist_ok=True)
+    seen=set()
+    def open_station():
+        ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=3)
+        page=ctx.new_page()
+        page.clock.set_fixed_time(datetime(2026,1,1,tzinfo=timezone.utc))
+        page.goto(url)
+        page.locator('.decision-form').wait_for()
+        page.evaluate('document.fonts.ready')
+        return ctx,page
+    def plate(el,name):
+        el.scroll_into_view_if_needed()
+        page.wait_for_timeout(90)
+        save_image(el.screenshot(timeout=60000),close/(name+'.webp'))
+        seen.add(name)
+    def leaf_by_name(name):
+        page.locator('.enclosure-index summary').click()
+        page.get_by_role('button',name=name,exact=True).click()
+        page.wait_for_timeout(380)
+    def current_leaf():
+        return page.locator('.paper-bed > section:visible')
+    def expose_paper(paper,name):
+        # A recto proof shows the entire sheet, including writing below a short viewport.
+        css=page.add_style_tag(content='.paper-bed > section:not([hidden]){overflow:visible; min-height:0; max-height:none;} .main-nav,.turn-bar{visibility:hidden}')
+        plate(paper,name)
+        css.evaluate('e=>e.remove()')
+        page.evaluate('window.scrollTo(0,0)')
+    ctx,page=open_station()
+    page.wait_for_timeout(170)
     dims=save_image(page.screenshot(),OUT/'phone.webp')
     assert dims==(1170,2532),dims
-    # Scroll real surfaces into range so Chromium resolves the same deferred plates and map.
-    for el in page.locator('main [data-object]:visible').all():
-        el.scroll_into_view_if_needed()
-    page.locator('.map-art').evaluate('(img) => img.decode()')
-    page.wait_for_timeout(100)
-    page.evaluate('scrollTo(0,0)')
-    # Put the fixed tabs at the bottom of the single continuous print exposure.
-    css=page.add_style_tag(content='body{position:relative}.main-nav{position:absolute}')
-    full=save_image(page.screenshot(full_page=True,timeout=120000),OUT/'full.jpg')
-    css.evaluate('(el)=>el.remove()')
-    print('Phone',dims,'full page',full,flush=True)
-    seen=set()
-    for route in ['report/R-002','station','reports','agents','agent/folio','hq','reference']:
+    plate(page.locator('.dossier-folder'),'folder-with-sheets')
+    plate(page.locator('.jacket-head'),'folder')
+    plate(page.locator('[data-object=claim]'),'claim')
+    frames=[]
+    while True:
+        paper=current_leaf()
+        page.wait_for_timeout(400)
+        frames.append(Image.open(BytesIO(page.screenshot())).convert('RGB'))
+        face=int(paper.get_attribute('data-face'))
+        name=paper.get_attribute('data-object')
+        expose_paper(paper,name if face==1 else f'{name}-p{face}')
+        if page.locator('.leaf-next').is_disabled(): break
+        page.locator('.leaf-next').click()
+    w,h=frames[0].size
+    contact=Image.new('RGB',(3*w,math.ceil(len(frames)/3)*h),'#423d30')
+    for i,frame in enumerate(frames): contact.paste(frame,(i%3*w,i//3*h))
+    contact.save(OUT/'full.jpg',quality=88)
+    ctx.close()
+    ctx,page=open_station()
+    for route in ['station','reports','agents','agent/folio','hq','reference']:
         page.goto(url+'#'+route)
         page.locator('main[data-page="'+route.split('/')[0]+'"]').wait_for()
         page.evaluate('document.fonts.ready')
+        page.evaluate('scrollTo(0,0)')
         nav=page.locator('.main-nav')
-        active=nav.locator('[aria-current]').inner_text().lower()
-        path=close/('tabs-'+active+'.webp')
-        # Include the folder above the tab edge so the stock junction is visible.
-        b=nav.bounding_box()
-        save_image(page.screenshot(clip={'x':0,'y':b['y']-24,'width':390,'height':b['height']+24}),path)
-        # Fixed navigation is outside the object and must not cover its lower edge.
+        active=nav.locator('[aria-current]').get_attribute('href')[1:]
+        key={'reference':'manual','reports':'register','station':'desk','hq':'headquarters'}.get(active,active)
+        box=nav.bounding_box()
+        save_image(page.screenshot(clip={'x':0,'y':box['y']-18,'width':390,'height':box['height']+18}),close/('tabs-'+key+'.webp'))
         css=page.add_style_tag(content='.main-nav{visibility:hidden}')
         for el in page.locator('main [data-object]:visible').all():
             name=el.get_attribute('data-object')
-            if name in seen: continue
-            el.scroll_into_view_if_needed()
-            page.wait_for_timeout(70)
-            rect=el.evaluate('''e => {
-                const b=e.getBoundingClientRect(), x=Math.max(0,b.left-3), y=Math.max(0,b.top+scrollY-9);
-                return {x,y,width:Math.min(innerWidth,b.right+3)-x,height:b.bottom+scrollY+4-y};
-            }''')
-            save_image(page.screenshot(full_page=True,clip=rect,timeout=60000),close/(name+'.webp'))
-            seen.add(name)
-        if route=='report/R-002':
-            for el in page.locator('.dossier-folder [data-object]:visible').all():
-                el.scroll_into_view_if_needed()
-            save_image(page.locator('.dossier-folder').screenshot(),close/'folder-with-sheets.webp')
-        css.evaluate('(el)=>el.remove()')
+            if name not in seen: plate(el,name)
+        css.evaluate('e=>e.remove()')
         if route=='agent/folio':
             page.locator('[data-action="refer"]').click()
             dialog=page.get_by_role('dialog')
-            save_image(dialog.screenshot(),close/'signed-referral.webp')
+            plate(dialog,'signed-referral')
             dialog.get_by_role('button',name='Cancel').click()
-    page.goto(url+'#hq')
-    page.locator('.station-settings summary').click()
-    page.get_by_role('button',name='Stamp sound').click()
-    page.goto(url+'#report/R-002')
-    page.locator('.decision-form').wait_for()
-    record(context,page)
-    save_image(page.locator('#assessment').screenshot(),close/'filed-action.webp')
-    for _ in range(2):
-        page.get_by_role('button',name='Advance day').click()
-    page.locator('article .finding').wait_for()
-    for el in page.locator('article [data-object]:visible').all():
-        el.scroll_into_view_if_needed()
-    page.wait_for_timeout(300)
-    save_image(page.locator('article .finding').screenshot(),close/'file-finding.webp')
-    css=page.add_style_tag(content='.proofs{display:none} body{position:relative}.main-nav{position:absolute}')
-    page.evaluate('scrollTo(0,0)')
-    save_image(page.screenshot(full_page=True),OUT/'settled.jpg')
-    css.evaluate('(el)=>el.remove()')
-    context.close()
+    page.goto(url+'?proofs#station')
+    for el in page.locator('.proofs [data-object]:visible').all():
+        plate(el,el.get_attribute('data-object'))
+    ctx.close()
+    for leafing in (True,False):
+        ctx,page=open_station()
+        page.goto(url+'#hq')
+        page.locator('.station-settings summary').click()
+        page.get_by_role('button',name='Stamp sound').click()
+        page.goto(url+'#report/R-002')
+        page.locator('.decision-form').wait_for()
+        record(ctx,page,leafing)
+        if leafing:
+            ctx.close()
+            continue
+        expose_paper(current_leaf(),'filed-action')
+        for _ in range(2):
+            page.get_by_role('button',name='Advance day').click()
+        leaf_by_name('Headquarters Return')
+        expose_paper(current_leaf(),'file-finding')
+        save_image(page.screenshot(),OUT/'settled.jpg')
+        # The other return in the original review set belongs to its own archived jacket.
+        save=json.loads((ROOT/'docs/ui/saves/day-30-competent.json').read_text())
+        page.evaluate("""s=>{s.savedAt=Date.now();localStorage.setItem('counterintel-casefile-specimen-v1',JSON.stringify(s))}""",save)
+        page.goto(url+'#report/R-030')
+        page.reload()
+        leaf_by_name('Headquarters Return')
+        expose_paper(current_leaf(),'finding')
+        ctx.close()
     contact_sheet()
-    print('Object plates:',', '.join(sorted(seen)))
+    print(f'{len(frames)} page faces, {len(seen)} object proofs, five drawer states and two films.',flush=True)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--url',default=DEFAULT)

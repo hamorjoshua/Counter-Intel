@@ -6,7 +6,7 @@ These are reconstructions for a fictional western station. Printed headings iden
 
 | Document and physical model | Entries, authorship and circulation | Use in the file |
 | --- | --- | --- |
-| Registry jacket | The registry clerk types the subject, file number and sector on manila. The registry receipt date and event date follow the subject. The classification impression belongs to the jacket. | The jacket opens in the Register drawer. Its inside front cover carries the action sheet. |
+| Registry jacket | The registry clerk types the subject, file number and sector on manila. The registry receipt date follows the subject. The event date belongs on the bring-forward slip. The classification impression belongs to the jacket. | The jacket opens in the Register drawer. Its inside front cover carries the action sheet. |
 | Report Action Sheet | A printed station disposal form on bond, clipped inside the cover. The registry clerk enters the proposition under report. The head of station ticks an assessment, circles the source grade and strikes the disposal. The initial box stays blank until a decision. The office initials H.S. identify the head of station on the filed copy. | Send makes a headquarters copy. Hold keeps the station copy. The action tab is always available. |
 | Welfare Office Minute | A dated half-sheet from the welfare desk to the head of station, with the case reference. The duty officer records the petitioners' need and their intended course pending advice. For the counsel case the minute records the two applicants' inquiry about entrusting their papers to the western solicitor. The welfare desk signs W.O. | Read the possible consequence of silence in the officer's prose. A blank minute records an absent petition. |
 | Contact Report | A case officer's foolscap carbon, headed with the date and “Meeting with” the source's codename. The officer records the subject and means of knowledge and quotes the source. The handler's name from the personnel card signs the station copy. | Read what the source said. The source card and standing-orders reference remain accessible. |
@@ -37,6 +37,6 @@ Enclosure references are local registry marks assigned for the specimen. H.S., W
 
 ## Reading and review
 
-The front cover opens with its action sheet. Turn one enclosure at a time from its edge, swipe across the sheet, or choose its name from the enclosure index. The action tab returns directly to the pinned form. The report holds only its own papers. Other station objects are in their respective divisions and in the review gallery.
+The front cover opens with its action sheet. Turn one enclosure at a time from its edge, swipe across the sheet, or choose its name from the enclosure index. Long enclosures continue on the reverse, with the document heading and file reference repeated. The action tab returns directly to the pinned form. The report holds only its own papers. Other station objects are in their respective divisions and in the review gallery.
 
 Open `docs/ui/casefile/specimen.html` through the Vite server. Review exposures, the filing recording and the full-file leafing recording live in `docs/ui/casefile/review/`. The specimen has a separate browser save. Headquarters file settings control the optional stamp sound.

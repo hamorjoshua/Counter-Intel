@@ -1,15 +1,9 @@
 import manual from '../../OPERATIONS.md?raw';
-import {dateOf, lastFilingDay} from '../filing-deadline.js';
+import {dateOf,reportTiming,filingDeadline} from '../filing-deadline.js';
+import {element, mark, stamp, typePapers} from './paper.js';
+import {openDossier, closeFile} from './report-file.js';
 
 // Enhance the station's own rendered forms. Its delegated handlers still own every action.
-const element = (tag, cls, text) => {
-  const el = document.createElement(tag);
-  el.className = cls;
-  if (text !== undefined) el.textContent = text;
-  return el;
-};
-const stamp = text => element('span', 'stamp', text);
-const mark = (el, name) => { if (el) el.dataset.object = name; };
 const tabs = ['Desk', 'Register', 'Agents', 'Headquarters'];
 const orderIds = [...manual.matchAll(/^## (.+)$/gm)].map(([,title]) =>
   title.toLowerCase().replace(/^the /,'').split(' ')[0]);
@@ -23,10 +17,15 @@ function header(app, route, view) {
   const nav = app.querySelector('.main-nav');
   [...nav.children].forEach((a,i) => { a.textContent = tabs[i]; });
   const manual = app.querySelector('.station-strip a');
-  manual.textContent = 'Manual';
+  manual.textContent = 'Standing orders';
+  manual.setAttribute('aria-label','Standing orders');
   manual.className = 'binding-tab';
   if (route.page === 'reference') manual.setAttribute('aria-current','page');
   nav.append(manual);
+  const hq = nav.querySelector('[href="#hq"]');
+  hq.setAttribute('aria-label','Headquarters');
+  hq.replaceChildren(element('span','long-name','Headquarters'),element('span','short-name','H.Q.'));
+  manual.setAttribute('title','Standing orders');
   mark(nav, 'dividers');
   const strip = app.querySelector('.station-strip');
   mark(strip, 'docket');
@@ -45,7 +44,8 @@ function header(app, route, view) {
 function gradeFields(root) {
   for (const select of root.querySelectorAll('select[data-grade-agent]')) {
     const group = element('fieldset','grade-fields');
-    const legend = element('legend','',select.parentElement.firstChild.textContent.trim());
+    const legend = element('legend','','Source grade');
+    legend.append(element('span','grade-subject typescript',select.dataset.subject));
     const choices = element('div','grade-choices');
     for (const option of select.options) {
       const label = element('label','grade-choice');
@@ -59,96 +59,67 @@ function gradeFields(root) {
       label.append(input,element('span','',option.value));
       choices.append(label);
     }
-    group.append(legend,choices,element('small','grade-caption',select.selectedOptions[0].textContent));
+    group.append(legend,choices,element('small','grade-caption typescript',select.selectedOptions[0].textContent));
     select.parentElement.replaceWith(group);
   }
 }
 
-function dossier(main, r, view) {
-  const cover = main.querySelector('.file-heading');
-  mark(cover,'folder');
-  const filing = element('div','file-id');
-  filing.append(element('span','', 'Case file / '+r.id),stamp('Confidential'));
-  cover.prepend(filing);
-  filing.firstChild.textContent = r.id;
-  const detail = cover.querySelector('p');
-  detail.textContent = detail.textContent.slice(detail.textContent.indexOf(' · ')+3);
-  const file = main.querySelector('article.file-sheet');
-  const claim = file.firstElementChild;
-  mark(claim,'claim');
-  const timing = claim.querySelector('.eyebrow');
-  const [label,...dates] = timing.textContent.split(' · ');
-  timing.replaceChildren(element('span','',label),element('small','timing',dates.join(' · ')));
-  cover.append(timing.querySelector('.timing'));
-  if (lastFilingDay(r) !== null) cover.querySelector('.timing').title = 'Filing deadline · '+dateOf(lastFilingDay(r));
-  const decision = file.querySelector('#assessment');
-  mark(decision,'action-form');
-  if (r.decision) {
-    const imprints = element('div','impressions');
-    if (r.decision.disposition === 'archive') imprints.append(stamp('Too late'));
-    else imprints.append(stamp(r.decision.belief === 'credit' ? 'Credited' : 'Doubted'),
-      stamp(r.decision.disposition === 'send' ? 'Sent' : 'Held'));
-    decision.prepend(imprints);
-  } else if (lastFilingDay(r) !== null && lastFilingDay(r) < view.day) {
-    cover.append(stamp('Too late'));
+function stockRoute(root,page,view) {
+  const panelNames = {
+    station:['Registry Routing Slip','Sector Survey'],
+    agents:['Personnel Card Index'],
+    sector:['District Correspondence Register','Personnel Index'],
+    agent:['Personal Particulars','Contact History','Current Correspondence','Appointment Book','Source Assessment','Private Notebook'],
+    hq:['Station Return','Grade Calibration Schedule','Outgoing Cable Register','Retained Copies'],
+  };
+  if (panelNames[page]) {
+    root.querySelectorAll('.panel-heading h2').forEach((el,i) => {
+      if (panelNames[page][i]) el.textContent=panelNames[page][i];
+    });
   }
-  mark(decision.nextElementSibling,'petition');
-  const account = decision.nextElementSibling.nextElementSibling;
-  mark(account,'carbon-account');
-  if (r.answer) {
-    const note = element('section','answer-slip');
-    const title = account.querySelector('h3');
-    const answer = title.nextElementSibling;
-    title.before(note);
-    note.append(title,answer,answer.nextElementSibling);
-    mark(note,'meeting-answer');
-  }
-  if (r.peer) mark(account.nextElementSibling,'witness');
-  mark(file.querySelector('.evidence-list').closest('section'),'documents');
-  mark(file.querySelector('.grading-sheet'),'grading-sheet');
-  mark(file.lastElementChild,'warning-slip');
-  mark(file.querySelector('.finding'),'finding');
-
-  const jacket = element('div','dossier-folder');
-  const face = element('div','folder-face');
-  const back = main.querySelector('.back-link');
-  back.textContent = 'Report register';
-  cover.before(jacket);
-  jacket.append(cover,file);
-  filing.append(back);
-  face.append(cover.querySelector('h1'),filing.querySelector('.stamp'),detail,cover.querySelector('.timing'));
-  cover.append(face);
-  const options = decision.querySelectorAll('.radio-option');
-  if (options.length) {
-    const ticks = element('div','belief-fields');
-    options[0].before(ticks);
-    ticks.append(...options);
-  }
-  const actionSheet = element('div','action-sheet');
-  claim.before(actionSheet);
-  actionSheet.append(claim,decision);
-  for (const button of decision.querySelectorAll('[name="disposition"]')) {
-    button.replaceChildren(stamp(button.textContent.trim()));
-  }
-}
-
-function stockRoute(root,page) {
+  const officeLine = (parent,office,copy) => {
+    const line = element('div','office-line');
+    line.append(element('span','typescript',office),element('span','typescript',copy));
+    parent.append(line);
+  };
   if (page === 'station') {
     mark(root.querySelector('.panel'),'routing-slip');
     mark(root.querySelector('.map-panel'),'city-plan');
-    mark(root.querySelector(':scope > p.panel-body'),'memorandum');
+    const memo = root.querySelector(':scope > p.panel-body');
+    mark(memo,'memorandum');
+    if (memo) {
+      memo.replaceChildren(element('span','letterhead','Handover memorandum'),element('span','typescript','Before I left, the eastern service quoted a passage from one of our cables.'),element('small','typescript','Outgoing head of station · '+dateOf(1)));
+    }
+    officeLine(root.querySelector('.panel-heading').parentElement,'Registry / desk copy',dateOf(view.day));
   } else if (page === 'reports') {
     const register = root.querySelector('.panel');
     mark(register,'register');
     const leaf = element('div','register-leaf');
     const selected = register.querySelector('[aria-pressed="true"]');
-    leaf.append(element('h2','',selected.firstChild.textContent.trim()),register.lastElementChild);
+    leaf.append(element('h2','','Report Register'));
+    officeLine(leaf,'Division: '+selected.firstChild.textContent.trim(),dateOf(view.day));
+    leaf.append(register.lastElementChild);
     register.prepend(leaf);
   }
   else if (page === 'agents' || page === 'sector') {
-    cardIndex(root.querySelector('.agent-list'));
+    cardIndex(root.querySelector('.agent-list'),view);
   } else if (page === 'hq') {
-    mark(root.querySelector('.panel-body p:nth-child(2)'),'teleprinter');
+    officeLine(root.querySelector('.panel'),'Station registry',dateOf(view.day));
+    const received = root.querySelector('.panel-body p:nth-child(2)');
+    const form = element('section','message-form');
+    mark(form,'teleprinter');
+    const tape = element('p','message-tape');
+    const request = view.reports.find(r => r.id === view.hq.requirement?.id);
+    tape.textContent = request ? ('CABLE '+request.id+' '+request.title+' STOP').toUpperCase() : 'NIL REQUESTS STOP';
+    const heading = element('h2','','Received message');
+    const address = element('div','message-address');
+    for (const [label,value] of [['From','Headquarters'],['To','Veyr station'],['Date',dateOf(request?.opened ?? view.day)]]) {
+      const line = element('div','');
+      line.append(element('small','',label),element('span','typescript',value));
+      address.append(line);
+    }
+    form.append(heading,address,tape);
+    received.replaceWith(form);
     mark(root.querySelector('.panel'),'station-return');
     mark(root.querySelector('.queue-panel'),'outgoing');
   } else if (page === 'reference') {
@@ -160,7 +131,7 @@ function stockRoute(root,page) {
   }
 }
 
-function cardIndex(list) {
+function cardIndex(list,view) {
   if (!list || !list.children.length) return;
   mark(list,'drawer');
   const rows = [...list.children];
@@ -184,12 +155,19 @@ function cardIndex(list) {
     const leaf = element('div','index-leaf');
     leaf.style.setProperty('--n',i);
     const tab = element('button','index-tab',code);
+    const caption = 'V.S.   '+String(i+1).padStart(2,'0');
+    leaf.append(element('span','index-card-body',caption));
+    row.style.setProperty('--card-n',i);
+    row.style.setProperty('--card-count',rows.length);
+    row.prepend(element('div','lifted-tab',code));
     tab.type = 'button';
     tab.dataset.value = ref.hash;
     const flagged = Boolean(row.querySelector('strong small'));
-    if (flagged) tab.classList.add('flagged');
+    if (flagged) { tab.classList.add('flagged'); row.querySelector('.lifted-tab').classList.add('flagged'); }
     tab.setAttribute('aria-controls','card-'+ref.hash.slice(7));
     row.id = 'card-'+ref.hash.slice(7);
+    const person = view.agents.find(a => a.id === ref.hash.slice(7));
+    row.append(element('small','card-signature typescript',person.handler+' / '+dateOf(view.day)));
     tab.setAttribute('aria-label',code+' personnel card'+(flagged?', under review':''));
     tab.addEventListener('click',() => {
       if (tab.getAttribute('aria-pressed') === 'true') return;
@@ -204,6 +182,23 @@ function cardIndex(list) {
   show(current,false);
 }
 
+function registryEntries(main,view) {
+  const files = new Map(view.reports.map(r => [r.id,r]));
+  for (const row of main.querySelectorAll('.report-row')) {
+    const r = files.get(row.hash.slice(8));
+    if (!r) continue;
+    const line = element('span','register-entry');
+    const head = element('span','entry-docket');
+    head.append(element('span','typescript',r.id),element('span','typescript',dateOf(r.opened)));
+    line.append(head,element('strong','typescript',r.title),
+      element('span','typescript',r.agentId.toUpperCase()+' / '+r.subject));
+    if (view.hq.requirement?.id === r.id && !r.decision) line.append(element('small','registry-annotation','HQ calls for cable'));
+    line.append(element('small','typescript',r.decision ? reportTiming(r,view.day) : filingDeadline(r,view.day)));
+    const state = r.outcome ? (r.outcome.truth?'Confirmed':'Contradicted') : r.decision ? 'Filed' : 'Awaiting decision';
+    if (row.closest('[data-object="register"]')) line.append(stamp(state));
+    row.replaceChildren(line);
+  }
+}
 function references(main) {
   for (const ref of main.querySelectorAll('a[href^="#reference/"]')) {
     if (ref.closest('.manual-index')) continue;
@@ -215,7 +210,7 @@ function references(main) {
     ref.textContent = decodeURIComponent(ref.hash.slice(7)).toUpperCase()+'’s card';
   }
   for (const ref of main.querySelectorAll('a.text-link[href^="#report/"]')) {
-    ref.textContent = 'See '+ref.textContent.trim();
+    ref.textContent = 'See '+ref.hash.slice(8);
   }
   main.querySelectorAll('.back-link span[aria-hidden], a svg:not(.pin-name svg)').forEach(el=>el.remove());
   for (const page of main.querySelectorAll('section[id^="manual-"]')) {
@@ -226,6 +221,7 @@ function references(main) {
 
 function unavailableFields(main,view) {
   for (const button of main.querySelectorAll('button:disabled')) {
+    if (button.closest('.turn-bar')) continue;
     button.classList.add('unavailable');
     const body = button.closest('.panel-body');
     const label = body?.querySelector(':scope > p');
@@ -301,32 +297,31 @@ function applyEvents(app, view, route, r) {
     const text = document.createRange();
     text.selectNodeContents(tape);
     tape.style.setProperty('--lines', Math.max(1,text.getClientRects().length));
-    motion(tape,'transmit');
+    motion(tape.querySelector('.message-tape'),'transmit');
   }
   previous = view;
   previousRoute = routeKey;
 }
 
-export function present({app,route,view,pages,outcomeText}) {
+export function present({app,route,view,pages}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
   header(app,route,view);
   const file = route.page === 'report' && view.reports.find(r => r.id === route.value);
   if (file) {
-    dossier(main,file,view);
-    app.stationPresentation.appendProof?.({main,pages,view,outcomeText});
-  } else stockRoute(main,route.page);
+    openDossier(main,file,view);
+  } else {
+    closeFile();
+    stockRoute(main,route.page,view);
+    if (route.page === 'station' && new URLSearchParams(location.search).has('proofs')) {
+      app.stationPresentation.appendProof?.({main,pages});
+    }
+  }
   gradeFields(main);
-  for (const row of main.querySelectorAll('[data-object="register"] .report-row')) {
-    const r = view.reports.find(file => file.id === row.hash.slice(8));
-    if (r) row.append(stamp(r.outcome ? (r.outcome.truth ? 'Confirmed' : 'Contradicted') : r.decision ? 'Filed' : 'Awaiting decision'));
-  }
-  for (const finding of main.querySelectorAll('.finding')) {
-    mark(finding,'finding');
-    finding.prepend(stamp(finding.querySelector('h2').textContent.includes('confirmed') ? 'Confirmed' : 'Contradicted'));
-  }
+  registryEntries(main,view);
   for (const img of main.querySelectorAll('.map-art')) { img.loading='lazy'; img.src=new URL('/station-map.svg', location.origin).href; }
   references(main);
+  typePapers(main);
   unavailableFields(main,view);
   inkImpressions(main,route);
   soundField(main);
@@ -340,7 +335,6 @@ export function present({app,route,view,pages,outcomeText}) {
   main.querySelectorAll('[data-object]').forEach(el => observer.observe(el));
   applyEvents(app,view,route,file);
 }
-export {element, mark, stamp, stockRoute};
 
 export function confirmReferral(question) {
   const form = element('dialog','referral-dialog');

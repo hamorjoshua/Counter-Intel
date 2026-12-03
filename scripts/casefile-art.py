@@ -126,3 +126,8 @@ impact *= np.minimum(t*1500,1)
 with wave.open(str(ROOT/'strike.wav'),'wb') as audio:
     audio.setparams((1,2,rate,0,'NONE','not compressed'))
     audio.writeframes((impact*32767).astype('<i2').tobytes())
+
+# Blank enamel drawer and brass paper holder viewed straight on.
+front = unkey(Image.open(ROOT/'source/registry-front.png').convert('RGB'))
+front.thumbnail((780,325))
+front.save(ROOT/'registry-front.webp',quality=91)

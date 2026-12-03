@@ -59,6 +59,19 @@ def audit():
         clear=(band==0).any(axis=0)
         assert np.count_nonzero(np.diff(clear.astype(int))==1)>=20,'missing feed holes'
     assert np.any(cable[30:-30,:18,3]==0),'torn end'
+    # Light type strikes retain AA on the darkest fibres of tinted writing stock.
+    for name,stock,tint,ink in [
+        ('welfare','bond','e8debc','262119'), ('ledger','bond','ded8c0','262119'),
+        ('security minute','bond','dbd9cb','262119'), ('HQ return','bond','e9e1c8','262119'),
+        ('second carbon','carbon','d5e3d9','142331'), ('field carbon','carbon','ffffff','203449')
+    ]:
+        composite=textures[stock].astype(float)*color(tint)/255
+        # Include the deepest visible crease beneath the text.
+        composite=composite*.90+color('718387')*.10
+        ratios.append((contrast(composite,color(ink),mask_min*.87),name,'light strike'))
+    front=Image.open(ART/'registry-front.webp').convert('RGB')
+    w,h=front.size
+    ratios.append((contrast(np.asarray(front.crop((int(.12*w),int(.28*h),int(.88*w),int(.68*h)))),color('221f1b')),'drawer label','type'))
     lowest=min(ratios)
     assert lowest[0]>=4.5,lowest
     print(f'{len(ratios)} ink/stock pairs; minimum {lowest[0]:.2f}:1 ({lowest[2]} on {lowest[1]}).')

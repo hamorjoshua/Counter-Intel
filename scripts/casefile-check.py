@@ -56,6 +56,10 @@ LAYOUT = """() => {
     if (Math.abs(r.width/r.height - 900/420) > .01) errors.push('survey projection');
   }
   const nav = box(document.querySelector('.main-nav'));
+  const reader=document.querySelector('.reader');
+  if (reader && document.documentElement.scrollHeight>innerHeight+1) errors.push('report exceeds viewport');
+  const action=document.querySelector('#assessment');
+  if (action && !action.hidden && document.querySelector('.action-stack') && box(document.querySelector('.action-stack')).bottom>box(action).bottom+1) errors.push('disposal below paper edge');
   for (const el of document.querySelectorAll('.decision-form label,.decision-form button')) {
     if (box(el).bottom > nav.top+.5) errors.push(['decision obscured',el.textContent,box(el).bottom,nav.top]);
   }
@@ -83,6 +87,45 @@ def check(browser,url):
             page.set_viewport_size({'width':width,'height':844})
             problems = page.evaluate(LAYOUT)
             assert not problems,(route,width,problems)
+    for width,height in [(360,640),(375,667),(360,740),(430,932),(1024,768)]:
+        page.set_viewport_size({'width':width,'height':height})
+        assert not page.evaluate(LAYOUT),(width,height,page.evaluate(LAYOUT))
+        assert page.locator('.main-nav').is_visible()
+    page.set_viewport_size({'width':390,'height':844})
+    page.goto(url+'#report/R-002')
+    paper = page.locator('.paper-bed > section:visible')
+    expect(page.locator('.main-nav [aria-current]')).to_have_text('Register')
+    expect(paper).to_have_attribute('data-key','action')
+    edges=page.locator('.paper-edge').count()
+    page.locator('.leaf-next').click()
+    expect(paper).to_have_attribute('data-key','welfare')
+    assert page.locator('.paper-edge').count()==edges-1
+    # Pointer events on real sheet edges and a horizontal drag use the same turn as touch.
+    bed=page.locator('.paper-bed').bounding_box()
+    x,y=bed['x']+bed['width']-6,bed['y']+60
+    page.mouse.click(x,y)
+    expect(paper).to_have_attribute('data-key','contact')
+    page.mouse.move(x-50,y+35);page.mouse.down();page.mouse.move(x-175,y+37,steps=6);page.mouse.up()
+    expect(paper).to_have_attribute('data-key','addendum')
+    page.locator('.action-tab').click()
+    expect(paper).to_have_attribute('data-key','action')
+    page.locator('.enclosure-index summary').click()
+    page.get_by_role('button',name='Expense Ledger').click()
+    expect(paper).to_contain_text('Bar association expenses')
+    page.locator('.leaf-back').focus();page.keyboard.press('ArrowLeft')
+    expect(paper).to_have_attribute('data-key','second')
+    page.locator('.enclosure-index summary').click()
+    page.get_by_role('button',name='Source Assessment',exact=True).click()
+    turns=int(paper.get_attribute('data-faces'))
+    assert turns>=2
+    for face in range(1,turns+1):
+        expect(paper).to_have_attribute('data-face',str(face))
+        assert paper.evaluate('e=>e.scrollHeight<=e.clientHeight+2')
+        page.locator('.leaf-next').click()
+    expect(paper).to_have_attribute('data-key','registry')
+    page.locator('.leaf-back').click()
+    expect(paper).to_have_attribute('data-key','assessment-form')
+    expect(paper).to_have_attribute('data-face',str(turns))
     page.goto(url+'#agents')
     tabs=page.locator('.index-tab')
     expect(tabs).to_have_count(6)
@@ -105,9 +148,9 @@ def check(browser,url):
         p.clock.set_fixed_time(datetime(2026,1,1,tzinfo=timezone.utc))
         p.goto(url)
         p.evaluate("""() => { window.events=[]; document.addEventListener('animationstart',e=>events.push(e.animationName)); }""")
-        p.evaluate('''() => {
+        p.evaluate(r'''() => {
             window.strikes=0;
-            HTMLMediaElement.prototype.play=function(){ if(this.src.endsWith('/strike.wav')) strikes++; return Promise.resolve(); };
+            HTMLMediaElement.prototype.play=function(){ if(/\/strike(?:-[^/.]+)?\.wav$/.test(this.src)) strikes++; return Promise.resolve(); };
         }''')
         if reduce:
             p.goto(url+'#hq')
@@ -132,6 +175,9 @@ def check(browser,url):
         p.goto(url+'#report/R-002')
         p.get_by_role('button',name='Advance day').click()
         p.get_by_role('button',name='Advance day').click()
+        expect(p.locator('#assessment')).to_be_visible()
+        p.locator('.enclosure-index summary').click()
+        p.get_by_role('button',name='Headquarters Return').click()
         expect(p.locator('article .finding')).to_be_visible()
         p.wait_for_timeout(250)
         assert p.evaluate("events.filter(e=>e==='attach').length")==int(not reduce)
@@ -140,6 +186,13 @@ def check(browser,url):
         expect(p.locator('.impressions')).to_have_text('DoubtedSent')
         assert p.evaluate("localStorage.getItem('counterintel-veyr-station-v1')") is None
         ctx.close()
+    held=browser.new_page(viewport={'width':390,'height':844})
+    held.goto(url)
+    held.locator('.radio-option').first.click()
+    held.locator('[value="hold"]').click()
+    expect(held.locator('.impressions')).to_have_text('CreditedHeld')
+    expect(held.locator('#assessment')).to_contain_text('Station file only')
+    held.close()
     # A clock tick can deliver days in a batch. A repaint on the same day must be quiet.
     timed=browser.new_page(viewport={'width':390,'height':844})
     timed.clock.install(time=datetime(2026,1,1,tzinfo=timezone.utc))
