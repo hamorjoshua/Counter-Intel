@@ -87,6 +87,10 @@ def posting(browser, url, name, capture=True):
             page.set_viewport_size({'width':360,'height':640})
             assert not (issues := page.evaluate('checkStationLayout()')), (name,rid,'short phone',issues[:4])
         check(rid+' · '+page.locator('h1').inner_text(),rid)
+        for width in (360,390,430):
+            page.set_viewport_size({'width': width,'height': HEIGHT})
+            issues = page.evaluate('checkReportLeaves()')
+            assert not issues, (name,rid,width,issues[:4])
         for leaf in page.locator('.registry-paper:not(.action-paper)').all():
             model = leaf.get_attribute('class').replace('stock-loaded','').strip()
             if model in photographed:

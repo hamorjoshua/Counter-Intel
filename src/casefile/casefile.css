@@ -583,6 +583,7 @@ th { font:13px var(--printed); }
 .disposal-box .printed-disposal {grid-area:1/1;}
 .disposal-box:has(.impressions) .printed-disposal {opacity:.16;}
 .ribbon-run {display:inline; overflow-wrap:normal; word-break:normal; min-width:0;}
+.typed-word {white-space:nowrap;}
 .registry-entry .entry a {display:block;}
 .return-notice,.storage-notice,.empty-state {
   padding:12px 15px; background:#eee4ce var(--bond) center/320px;

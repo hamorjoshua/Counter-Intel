@@ -56,3 +56,20 @@ window.checkStationLayout = () => {
   }
   return issues;
 };
+
+// Each enclosure and its verso must undergo the rendered-text check while
+// visible, including documents in the retired and settled jackets.
+window.checkReportLeaves = () => {
+  const next = document.querySelector('.leaf-next');
+  const cover = document.querySelector('.action-tab');
+  cover.click();
+  let problems;
+  do {
+    const sheet = document.querySelector('.registry-paper:not([hidden])');
+    problems = checkStationLayout().map(issue => [sheet.dataset.key,sheet.dataset.face,issue]);
+    if (problems.length || next.disabled) break;
+    next.click();
+  } while (true);
+  cover.click();
+  return problems;
+};
