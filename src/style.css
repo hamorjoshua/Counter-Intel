@@ -259,3 +259,23 @@ h1:focus:not(:focus-visible), main:focus:not(:focus-visible) { outline: none; }
   .nav-button svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; } }
+
+.station-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; padding: 6px 0; margin-bottom: 12px; border-bottom: 1px solid var(--rule); font: 600 .78rem/1.4 var(--sans); }
+.file-heading { margin: 8px 0 16px; }
+.file-heading h1 { font-size: 1.65rem; }
+.file-heading p { font-size: .83rem; color: var(--muted); margin-top: 4px; }
+.report-row { display: block; }
+.report-row-main small { text-transform: none; font-size: .76rem; letter-spacing: normal; line-height: 1.45; }
+.panel + .panel { margin-top: 14px; }
+.back-link { margin-top: 0; }
+#assessment { border-block: 1px solid var(--rule); background: #f0f0e4; }
+.decision-form fieldset { display: flex; gap: 8px; flex-wrap: wrap; }
+.decision-form p { margin-block: 4px; }
+.select-label select { display: block; width: 100%; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--light-rule); padding: 5px; overflow-wrap: anywhere; }
+a, button, select, summary, .radio-option { min-height: 44px; min-width: 44px; }
+.text-link,.source-link { align-items: center; }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, #assessment h3[tabindex="-1"]:focus { outline: none; }
+.manual-index { display: flex; flex-wrap: wrap; gap: 0 16px; margin-bottom: 12px; }
+.nav-button, .button, .filter-button { min-height: 44px; }
