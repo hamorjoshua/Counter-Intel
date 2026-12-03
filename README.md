@@ -4,13 +4,17 @@ Veyr, November 1951. As head of station in a divided city, you have six agents a
 
 ## At the station
 
-Open a sector on the map to find its agent and the reports from that part of the city. A red pin marks a sector with a decision waiting. The six agents have sixty reporting questions between them, divided between people and movements. In a report, read the claim, then the agent’s own words. An agent may dispute the claim on the file. Record whether you credit the claim and decide whether to send your assessment to headquarters or hold it at the station.
+A report names the day something will happen. At South Station, for example, a returning party needs someone to sign the platform receipt. WICK describes what he saw in the carriage shop. A document may arrive with his report or the following day. The liaison office sends its own reading two days after the report opens.
 
-Each report carries two grades. The letter **A–F** is your assessment of its source. Start with **F** for an insufficient record and revise it in the agent’s file as evidence accumulates. The number **1–6** grades the information. The desk starts from a prior and updates the odds with independent documentary readings. Two copies of one document count once. You weigh the agent’s testimony yourself.
+Credit or doubt the claim, then send your assessment to headquarters or hold it at the station. Headquarters needs the cable **before the event day**. On that day an unanswered file goes to the archive. The next day the return records who signed or where the sitting took place. Later documents stay in the file with their arrival dates. Each sector has ten dossiers. A finding about the registry books or the court assessor stays in the sector file and can change the odds on another case. The grading sheet links the returns behind the estimate. Some findings settle a person's case for good. A new hearing or a proposed return of the books can bring the issue back.
 
-Two station days after you file, a finding records what happened. Compare each finding with what the agent actually said, including the subjects on which the agent was right or wrong. You can record a suspicion and revise it. Headquarters tracks the accuracy of your cables and which ones answered its current request. The request changes after four filings.
+A petition tells you what the petitioner plans to do without a cable. On a familiar assignment they follow the last arrangement. When the desk stays silent, or its cable spends too long in review, they make that choice themselves. A wrong choice can cost a week’s pay or another night in custody.
 
-A station day lasts 90 seconds. You can also advance a day yourself. Routine reporting continues while you are away, and open files wait for your decision. The station saves in this browser. Consecutive meetings with one agent bring an additional report each day and require a day of stand-down afterward.
+The letter **A–F** is your grade for the source. The number **1–6** grades the information. Independent documents update the odds. A copy carries the weight of its original only once. You weigh the personal account yourself. Headquarters requests a particular dated report. Accurate cables build trust, especially when they answer that request. A false A-grade cable costs more than a false C. Headquarters gives an endorsement more weight when the station has earned its confidence. Old judgments gradually lose weight. The report shows how much review its grade requires, from immediate action to two days.
+
+Compare what a source could see with the documents and the cost to the people involved. A meeting can bring a report before the next routine delivery. Repeated visits can draw attention, and an agent who disappears leaves the sector without a source. The notebook lets you suspend and resume contact. Referring a suspect to headquarters withdraws them permanently. A confirmed referral earns trust. An inquiry can also cost an innocent agent their job. After a withdrawal the eastern service may approach another member of the network whose family papers or income are at risk.
+
+A station day lasts 90 seconds. You can advance it at the desk. Time away can bring findings and missed deadlines. The station saves in this browser. Files from the first milestone retain their testimony, orders and original finding dates.
 
 ## Run locally
 
@@ -23,6 +27,7 @@ npm run dev
 
 ```sh
 npm test
+npm run simulate
 npm run build
 npm run preview
 ```
@@ -31,4 +36,4 @@ The production build in `dist/` can be served from a static host. On HTTPS or lo
 
 ## Project history
 
-Counterintel starts from [Spyish](https://github.com/hamorjoshua/Spyish) at commit [47276a3](https://github.com/hamorjoshua/Spyish/commit/47276a39445529d3e5f7d0e2c5b7763962d440e8). This first milestone covers the open-ended station desk, its agent network and headquarters reporting. A campaign reckoning belongs to a later milestone.
+Counterintel starts from [Spyish](https://github.com/hamorjoshua/Spyish) at commit [47276a3](https://github.com/hamorjoshua/Spyish/commit/47276a39445529d3e5f7d0e2c5b7763962d440e8). The second milestone follows the consequences of the station’s decisions across successive reports. A campaign reckoning belongs to a later milestone.

@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DOSSIERS } from '../src/content.js';
+import { assignment, dossierCopy } from '../src/assignments.js';
+import {
+  newGame, advanceDay, assessReport, gradeAgent, handleSuspect, meetAgent,
+  noteSuspect, restoreGame, stationView, catchUp, DAY_MS,
+} from '../src/sim.js';
+
+function until(state, day) {
+  while (state.day < day) state = advanceDay(state);
+  return state;
+}
+const report = (state, id) => stationView(state).reports.find(f => f.id === id);
+
+test('the event closes the cable window and late evidence survives in both files', () => {
+  const start = newGame(0, 5);
+  const file = start.files[0];
+  file.eventDay = 2;
+  file.documentDelay = 1;
+  const sent = assessReport(start, file.id, 'credit', 'send');
+  assert.equal(report(sent, file.id).decision.acted, true);
+  const closed = advanceDay(start);
+  assert.equal(report(closed, file.id).decision.disposition, 'archive');
+  assert.equal(closed, assessReport(closed, file.id, 'credit', 'send'));
+  assert.equal(report(closed, file.id).outcome, null);
+  const settled = report(until(sent, 3), file.id);
+  assert.equal(settled.outcome.truth, file.truth);
+  assert.equal(settled.evidence.length, 0);
+  assert.equal(settled.laterEvidence.length, 3);
+});
+
+test('sixty authored dossiers open in a single posting and their returns persist separately', () => {
+  const state = until(newGame(0, 11), 105);
+  const desk = stationView(state);
+  assert.equal(new Set(state.files.map(f => f.dossierId)).size, 60);
+  for (const dossier of DOSSIERS) {
+    const file = state.files.findLast(f => f.dossierId === dossier.id);
+    const r = desk.reports.find(r => r.id === file.id);
+    assert.equal(r.testimony, dossier.testimony[file.supports ? 'for' : 'against']);
+    assert.ok(r.outcome.detail.startsWith(file.truth ? dossier.confirmed : dossier.contradicted));
+    assert.ok(r.evidence.concat(r.laterEvidence).some(e => e.source === dossier.origin));
+    assert.ok(state.network[dossier.agentId].facts[dossier.id]);
+    for (const ref of r.references) assert.ok(report(state, ref).outcome.day <= r.opened);
+  }
+  assert.deepEqual(restoreGame(JSON.stringify(state), 0), state);
+});
+
+test('custody reverses the question and a related court finding changes its odds', () => {
+  const volumes = DOSSIERS.find(d => d.id === 'volumes');
+  const own = { truth: true, count: 1, id: 'R-001' };
+  const related = { truth: true, count: 1, id: 'R-002' };
+  const moved = assignment([volumes], { volumes: own, blacklists: related }, 0);
+  const stayed = assignment([volumes], { volumes: { ...own, truth: false }, blacklists: related }, 0);
+  assert.deepEqual(moved.references, [own.id, related.id]);
+  assert.equal(stayed.reversal, false);
+  assert.match(dossierCopy(volumes, moved.reversal).claim, /return the remand books/);
+  assert.notEqual(moved.prior, stayed.prior);
+  assert.notEqual(stayed.prior, assignment([volumes], { volumes: { ...own, truth: false } }, 0).prior);
+});
+
+test('acting on a directed petition costs an appeal and brings another attempt sooner', () => {
+  let state = newGame(0, 53);
+  while (!state.files.some(f => f.lie && f.opened === state.day) && state.day < 200) state = advanceDay(state);
+  const lie = state.files.find(f => f.lie && f.opened === state.day);
+  assert.ok(lie);
+  state.trust = 0;
+  const belief = lie.supports ? 'credit' : 'doubt';
+  const accepted = until(assessReport(state, lie.id, belief, 'send'), lie.eventDay + 1);
+  const held = until(assessReport(state, lie.id, belief, 'hold'), lie.eventDay + 1);
+  assert.ok(report(accepted, lie.id).outcome.harm);
+  assert.equal(report(held, lie.id).outcome.harm, lie.unaided !== lie.truth);
+  assert.ok(held.handler.waitUntil > accepted.handler.waitUntil);
+  assert.ok(accepted.handler.credit >= 2);
+  assert.ok(!until(held, held.handler.waitUntil - 1).files.some(f => f.lie && f.opened > lie.eventDay));
+});
+
+test('suspension stops all new reports, resumption restores access, and referral ends it', () => {
+  const start = newGame(0, 20);
+  for (const id of [start.doubleAgent, start.rotation.find(id => id !== start.doubleAgent)]) {
+    assert.equal(handleSuspect(start, id, 'refer'), start);
+    let state = noteSuspect(start, id);
+    state = handleSuspect(state, id, 'suspend');
+    assert.equal(meetAgent(state, id), state);
+    const count = s => stationView(s).reports.filter(f => f.agentId === id).length;
+    assert.equal(count(until(state, 15)), count(start));
+    state = handleSuspect(state, id, 'resume');
+    assert.ok(count(until(state, 15)) > count(start));
+    state = handleSuspect(state, id, 'refer');
+    assert.equal(count(until(state, 15)), count(start));
+    assert.equal(meetAgent(state, id), state);
+    assert.equal(stationView(state).agents.find(a => a.id === id).status, 'lost');
+    assert.equal(state.trust < start.trust, id !== start.doubleAgent);
+  }
+});
+
+test('meetings can permanently cost access, with danger visible only through observations', () => {
+  let state = newGame(0, 8);
+  const id = stationView(state).agents.find(a => a.canMeet).id;
+  let meetings = 0;
+  for (let i = 0; i < 180 && !state.network[id].loss; i++) {
+    const next = meetAgent(state, id);
+    if (next !== state) meetings++;
+    state = advanceDay(next);
+  }
+  assert.ok(meetings > 0 && state.network[id].loss);
+  const latest = state.files[0].opened;
+  const later = until(state, state.day + 20);
+  assert.ok(!stationView(later).reports.some(f => f.agentId === id && f.opened > latest));
+});
+
+test('a dated HQ request survives filing and grade, timeliness and accuracy affect standing', () => {
+  const start = newGame(0, 93);
+  const req = stationView(start).hq.requirement;
+  const file = start.files.find(f => f.id === req.id);
+  const id = report(start, file.id).agentId;
+  function send(grade, correct) {
+    const belief = correct === file.truth ? 'credit' : 'doubt';
+    const state = assessReport(gradeAgent(start, id, grade), file.id, belief, 'send');
+    assert.deepEqual(stationView(state).hq.requirement, req);
+    return until(state, file.eventDay + 1).trust;
+  }
+  assert.ok(send('A', true) > 0);
+  assert.ok(send('A', false) < send('C', false));
+  assert.ok(until(start, file.eventDay + 1).trust < 0);
+  const late = until(start, file.eventDay - 1);
+  late.trust = -5;
+  assert.equal(report(assessReport(late, file.id, 'credit', 'send'), file.id).decision.acted, false);
+});
+
+test('changing secrets behind received reports leaves the entire desk identical', () => {
+  const state = newGame(0, 24);
+  const before = stationView(state);
+  state.attention = 4;
+  state.handler = { credit: 4, waitUntil: 19 };
+  state.doubleAgent = state.rotation.find(id => id !== state.doubleAgent);
+  for (const agent of Object.values(state.network)) {
+    agent.place = 1 - agent.place;
+    agent.exposure = 8;
+  }
+  for (const file of state.files) {
+    file.lie = !file.lie;
+    file.truth = !file.truth;
+    file.harm = true;
+  }
+  assert.deepEqual(stationView(state), before);
+  assert.doesNotMatch(JSON.stringify(before), /"(handlerPlans|attention|exposure|lie|waitUntil|doubleAgent|seed|from|place)"/);
+});
+
+test('offline returns and archives are identical to advancing each day, including on reload', () => {
+  const start = newGame(0, 44);
+  const resumed = catchUp(start, DAY_MS * 300);
+  assert.deepEqual(stationView(resumed), stationView(until(start, 301)));
+  assert.deepEqual(restoreGame(JSON.stringify(resumed), DAY_MS * 300), resumed);
+});
+
+test('previous-edition decisions retain their original finding clock and testimony', () => {
+  const old = newGame(0, 7);
+  old.version = 'counterintel-station-1';
+  const file = old.files[0];
+  delete file.eventDay;
+  file.dossierId = 'volumes';
+  file.decision = { day: 1, belief: 'credit', disposition: 'send', sourceGrade: 'B', priority: true };
+  old.files = [file];
+  const migrated = restoreGame(JSON.stringify(old), 0);
+  const record = report(until(migrated, 3), file.id);
+  assert.equal(record.title, 'Custody volumes');
+  assert.equal(record.outcome.truth, file.truth);
+  assert.equal(record.decision.sourceGrade, 'B');
+});
+
+test('holding, expiry and a cable delayed in review leave the same choice to the petitioner', () => {
+  let start = newGame(0, 7);
+  while (!start.files.some(f => f.petition && !f.decision)) start = advanceDay(start);
+  const f = start.files.find(f => f.petition && !f.decision);
+  f.eventDay = start.day + 1;
+  start.trust = -8;
+  for (const truth of [true, false]) {
+    f.truth = truth;
+    const correct = truth ? 'credit' : 'doubt';
+    for (const unaided of [true, false]) {
+      f.unaided = unaided;
+      for (const order of [start, assessReport(start, f.id, correct, 'hold'), assessReport(start, f.id, correct, 'send')]) {
+        const returned = report(until(order, f.eventDay + 1), f.id);
+        assert.equal(returned.decision.acted, false);
+        assert.equal(returned.outcome.harm, unaided !== truth);
+      }
+      const fast = { ...start, trust: 8 };
+      const sent = assessReport(fast, f.id, correct, 'send');
+      assert.equal(report(until(sent, f.eventDay + 1), f.id).outcome.harm, false);
+    }
+  }
+});
+
+test('standing changes both the time and weight HQ gives a signed endorsement', () => {
+  const start = newGame(0, 82);
+  const f = stationView(start).reports[0];
+  const endorsed = gradeAgent(start, f.agentId, 'A');
+  const send = (trust, state) => report(assessReport({ ...state, trust }, f.id, 'credit', 'send'), f.id).decision;
+  assert.equal(send(-1, endorsed).delay, 0);
+  assert.equal(send(-1, start).delay, 1);
+  assert.equal(send(-8, endorsed).delay, 2);
+  assert.ok(send(7, endorsed).gradeWeight > send(-1, endorsed).gradeWeight);
+});
+
+test('a confirmed referral earns trust and the next source comes from the surviving vulnerable agents', () => {
+  const start = newGame(0, 6);
+  const original = start.doubleAgent;
+  const state = handleSuspect(noteSuspect(start, original), original, 'refer');
+  assert.ok(state.trust > start.trust);
+  assert.equal(stationView(state).agents.find(a => a.id === original).referral, 'confirmed');
+  const before = until(state, state.handler.successorDay - 1);
+  assert.equal(before.doubleAgent, original);
+  const next = advanceDay(restoreGame(JSON.stringify(before), 0));
+  assert.ok(['rook', 'wick', 'seam'].includes(next.doubleAgent));
+  assert.notEqual(next.doubleAgent, original);
+  assert.equal(next.network[original].loss, state.network[original].loss);
+  const alternate = structuredClone(next);
+  alternate.handler.successor = false;
+  alternate.doubleAgent = original;
+  assert.deepEqual(stationView(alternate), stationView(next));
+});
