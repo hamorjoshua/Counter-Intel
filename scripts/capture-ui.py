@@ -17,6 +17,11 @@ HEIGHT = 844
 CHECK_LAYOUT = """() => {
   const issues = [];
   if (document.documentElement.scrollWidth > innerWidth) issues.push('horizontal overflow');
+  for (const cell of document.querySelectorAll('.cable-counts td')) {
+    const number = document.createRange();
+    number.selectNodeContents(cell);
+    if (number.getClientRects().length > 1) issues.push(['cable count wraps', cell.textContent]);
+  }
   if (innerWidth === 390) {
     const items = [...document.querySelector('.station-strip').children];
     const centers = items.map(el => {

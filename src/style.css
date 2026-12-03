@@ -267,14 +267,23 @@ h1:focus:not(:focus-visible), main:focus:not(:focus-visible) { outline: none; }
 .map-caption { flex-wrap: wrap; }
 @media (max-width: 680px) {
   .station-strip { justify-content: space-between; gap: 0 4px; font-size: .74rem; }
-  .strip-control { padding-inline: 0; }
-  .strip-control span { display: none; }
+  .strip-control { gap: 3px; padding-inline: 3px; font-size: inherit; }
+  .strip-control svg { width: 14px; height: 14px; }
+}
+@media (max-width: 430px) {
+  .station-strip { column-gap: 2px; }
+  .strip-control { padding-inline: 1px; }
+}
+@media (max-width: 389px) {
+  .strip-year { display: none; }
 }
 .file-heading { margin: 8px 0 16px; }
 .file-heading h1 { font-size: 1.65rem; }
 .file-heading p { font-size: .83rem; color: var(--muted); margin-top: 4px; }
 .report-row { display: block; }
 .report-row-main small { text-transform: none; font-size: .76rem; letter-spacing: normal; line-height: 1.45; }
+.report-row-main .due-deadline { font: 700 1.25rem/1.2 var(--serif); }
+.due-deadline.due-today { color: var(--red); }
 .panel + .panel { margin-top: 14px; }
 .back-link { margin-top: 0; }
 #assessment { border-block: 1px solid var(--rule); background: #f0f0e4; }
@@ -283,6 +292,7 @@ h1:focus:not(:focus-visible), main:focus:not(:focus-visible) { outline: none; }
 .select-label select { display: block; width: 100%; }
 table { width: 100%; border-collapse: collapse; font-size: .85rem; }
 th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--light-rule); padding: 5px; overflow-wrap: anywhere; }
+.cable-counts td { width: 1%; min-width: 4ch; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 a, button, select, summary, .radio-option { min-height: 44px; min-width: 44px; }
 .text-link,.source-link { align-items: center; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, #assessment h3[tabindex="-1"]:focus { outline: none; }
