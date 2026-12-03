@@ -1,4 +1,3 @@
-import './style.css';
 import manual from '../OPERATIONS.md?raw';
 import { dateOf, expectedReturn, lastFilingDay, reportTiming } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
@@ -9,8 +8,9 @@ import {
   meetAgent, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
-const SAVE_KEY = 'counterintel-veyr-station-v1';
 const app = document.querySelector('#app');
+const presentation = app.stationPresentation;
+const SAVE_KEY = presentation?.saveKey ?? 'counterintel-veyr-station-v1';
 const announcement = document.querySelector('#announcement');
 const tabs = [
   ['station', 'Station desk', 'landmark'],
@@ -52,7 +52,7 @@ let state;
 try {
   const saved = localStorage.getItem(SAVE_KEY);
   try {
-    state = saved ? restoreGame(saved, Date.now()) : newGame();
+    state = saved ? restoreGame(saved, Date.now()) : (presentation?.initialState() ?? newGame());
   } catch {
     protectedSave = true;
     state = newGame();
@@ -389,6 +389,7 @@ function render(initial = false) {
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>${icon('landmark')} Veyr station</span></footer>`;
+  presentation?.render({app, route, view, pages, outcomeText});
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.page === 'reference' && route.value)) {
     window.scrollTo(0, 0);
@@ -419,7 +420,7 @@ function tick() {
   if (next !== state) update(next, 'A new station day has begun.');
 }
 
-app.addEventListener('click', event => {
+app.addEventListener('click', async event => {
   const control = event.target.closest('[data-action]');
   if (!control) return;
   const {action, value} = control.dataset;
@@ -443,7 +444,10 @@ app.addEventListener('click', event => {
       break;
     case 'refer': {
       const agent = view.agents.find(a => a.id === value);
-      if (agent?.suspicion && !agent.loss && window.confirm(`Refer ${agent.codename} to headquarters and permanently withdraw the agent?`)) {
+      if (!agent?.suspicion || agent.loss) break;
+      const question = `Refer ${agent.codename} to headquarters and permanently withdraw the agent?`;
+      const confirmed = presentation?.confirmReferral ? await presentation.confirmReferral(question) : window.confirm(question);
+      if (confirmed) {
         update(handleSuspect(state, value, action), 'Agent withdrawn.');
       }
       break;
