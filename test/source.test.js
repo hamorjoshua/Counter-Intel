@@ -172,6 +172,10 @@ test('HQ scores a frozen forecast only on return and credits a justified downgra
   const start = newGame(0, 18);
   const r = stationView(start).reports[0];
   const file = start.files[0];
+  // The warning goes against a clean record on the very same subject.
+  for (let i = 0; i < 6; i++) start.files.push({ ...file, id: 'earlier-' + i,
+    opened: -5, eventDay: -2, truth: true, supports: true, decision: null });
+  assert.equal(stationView(start).agents.find(a => a.id === r.agentId).record.correct, 6);
   const settle = (grade, correct) => {
     file.supports = correct ? file.truth : !file.truth;
     const marked = gradeAgent(start, r.agentId, r.subject, grade);
