@@ -30,15 +30,40 @@ const postings = [
 export const postingsByAgent = new Map(postings.map(([agent, dossierId, occasion, item, witness, places, testimony, origin, readings]) =>
   [agent, { dossierId, occasion, item, witness, places, testimony, origin, readings }]));
 
+const accounts = {
+  folio: ['The copyist told me the deputy’s name was on the third line.', 'The copyist said the captain had asked her to spell out his rank.'],
+  rook: ['The bank runner said he had left the small notes at the waterfront window.', 'The runner said the inland cashier had signed for the change.'],
+  seam: ['The maid told me the western steward had taken the cloth away himself.', 'The kitchen girl counted twelve napkins for Rosenfeld, she told me.'],
+  moth: ['The fitter told me the works doctor had tried the light with her left hand.', 'The wireman said the board doctor wanted the light moved to his right.'],
+  linnet: ['The porter told my relief he still had the hill room key.', 'My relief said the secretary had asked him to read the river address back.'],
+  wick: ['The other examiner said he had held the nurse’s case while she tried the step.', 'The fitter told me the escort wanted the box right under the guard’s seat.'],
+};
+
+const harmed = {
+  folio: ['The deputy judge took the third seat while counsel waited for the captain, and the prisoner spent another week on remand.',
+    'The captain took the third seat before counsel found him with the petition, and the prisoner remained on remand for the week.'],
+  rook: ['The waterfront clerk paid the shift while the deckhand waited inland, too late to draw his children’s allowance.',
+    'The inland clerk had the wage packets, and the deckhand who went to the waterfront lost the week’s allowance for his children.'],
+  seam: ['The commissioners lunched at the western residence and left while the former tenant waited in Rosenfeld.',
+    'The commissioners signed the luncheon book at Rosenfeld before the former tenant found them with her claim.'],
+  moth: ['The works doctor signed the fitness sheets while the apprentice sought the board doctor, and his name came off the pay roll.',
+    'The board doctor closed the examinations before the apprentice reached him with the appeal that would have kept him on shift.'],
+  linnet: ['The delegates met on the hill and closed the son’s file while his mother waited by the river.',
+    'The delegates signed at river headquarters and closed the missing man’s file before his mother reached the landing.'],
+  wick: ['The nurse signed for the party while the family sought the escort, and their father stayed in the compound overnight.',
+    'The service escort signed the receipt before the family reached the gate, and their father spent the night in the compound.'],
+};
+
 export function eventCopy(file, dossier) {
   const p = postingsByAgent.get(dossier.agentId);
   const next = 1 - file.from;
   const personnel = dossier.topic === 'personnel';
   const assign = place => personnel ? 'was assigned to ' + place : 'was at ' + place;
   return {
-    ...dossier, title: 'The ' + p.occasion,
+    ...dossier, harmed: harmed[dossier.agentId][file.truth ? next : file.from], title: 'The ' + p.occasion,
     claim: 'For the ' + p.occasion + ' on day ' + file.eventDay + ', the ' + p.item + ' will ' +
       (personnel ? 'go to ' : 'move to ') + p.places[next] + '.',
+    relayed: [accounts[dossier.agentId][next], accounts[dossier.agentId][file.from]],
     testimony: { for: p.testimony[next], against: p.testimony[file.from] }, origin: p.origin,
     independent: { for: p.readings[next], against: p.readings[file.from] },
     echo: 'The sector clerk copied the entry from the ' + p.origin.toLowerCase() + '.',

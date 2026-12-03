@@ -1,4 +1,7 @@
-import { witnesses, cityService, validService, beginPlan, nextStep, settleStep, closePlan } from './city.js';
+import { claims, laterReadings, thirdReading } from './continuations.js';
+import { losses } from './personnel-copy.js';
+import { petitions as petitionCopy } from './finding-copy.js';
+import { witnesses, reviseFiledReturn, cityService, validService, beginPlan, nextStep, settleStep, closePlan } from './city.js';
 import { AGENTS, DOSSIERS } from './content.js';
 import { DOCUMENT_ACCURACY, LIAISON_ACCURACY, weighDocuments } from './provenance.js';
 import { eventCopy, petitions } from './events.js';
@@ -133,7 +136,7 @@ function openReport(state, id, channel) {
   }
   const file = {
     id: 'R-' + String(state.nextNumber++).padStart(3, '0'), dossierId, prior, localPrior, truth, supports,
-    opened: state.day, channel, eventDay, references, reversal, unaided, previous: agent.lastReturn,
+    edition: earlier?.count ?? 0, opened: state.day, channel, eventDay, references, reversal, unaided, previous: agent.lastReturn,
     petition, renewed, lie, kind, remark, warning: agent.exposure >= 2 || (state.attention > 1 && draw(state) < .5),
     documentSupports: reading(DOCUMENT_ACCURACY), liaisonSupports: reading(LIAISON_ACCURACY),
     documentDelay: draw(state) < .35 ? 1 : 0, decision: null, harm: false,
@@ -149,8 +152,7 @@ function openReport(state, id, channel) {
       supports: directedPeer ? !truth : reading(direct ? (near ? .86 : .68) : .56) };
   }
   if (file.peer) {
-    file.peer.testimony = (file.peer.kind === 'Relayed' ? 'I had it from a colleague: ' : '') +
-      witness[file.peer.supports ? 2 : 3];
+    file.peer.testimony = witness[(file.peer.kind === 'Relayed' ? 4 : 2) + Number(!file.peer.supports)];
   }
   if (step) op.pending = file.id;
   state.files.unshift(file);
@@ -303,8 +305,16 @@ export function meetAgent(previous, agentId, reportId = null) {
   const recent = person.lastMeeting !== null && state.day - person.lastMeeting <= 6;
   agent.exposure += recent ? 3 : 1;
   const risk = .012 + .025 * agent.exposure + .03 * state.attention;
-  if (draw(state) < risk) {
-    agent.loss = 'The agent failed to return from the meeting. Their family received a receipt for the clothes they wore.';
+  const meetingRoll = draw(state);
+  if (meetingRoll < risk) {
+    // Attribute only the portion of the existing risk due to a recent transfer.
+    const operationExposure = state.files.reduce((sum, f) => {
+      if (dossiersById.get(f.dossierId).agentId !== agentId) return sum;
+      const returns = (f.cityReturns ?? []).filter(entry => entry.exposed);
+      return sum + returns.reduce((n, entry) => n + Math.max(0, 2 -
+        (Math.floor(state.day / 5) - Math.floor((entry.day - 1) / 5))), 0);
+    }, 0);
+    agent.loss = losses[agentId][Number(meetingRoll >= risk - .025 * Math.min(agent.exposure, operationExposure))];
   } else if (target) {
     const file = state.files.find(f => f.id === target.id);
     const remark = contactRemark(state, agentId);
@@ -353,10 +363,8 @@ export function handleSuspect(previous, id, action) {
   const state = structuredClone(previous);
   const agent = state.network[id];
   if (action === 'refer') {
-    agent.loss = id === state.doubleAgent
-      ? 'Headquarters withdrew the agent. The inquiry recovered the eastern service’s receipts for their reports.'
-      : 'Headquarters withdrew the agent. Their employer dismissed them when the inquiry reached the pay office.';
     const correct = id === state.doubleAgent;
+    agent.loss = losses[id][correct ? 2 : 3];
     agent.referral = correct ? 'confirmed' : 'cleared';
     adjustTrust(state, correct ? 4 : -3);
     if (correct) {
@@ -484,32 +492,63 @@ function availableEvidence(file, dossier, day) {
   if (day >= file.opened + 2) {
     readings.push({ family: `${file.id}/liaison`, source: 'Western liaison desk', echo: false, day: file.opened + 2,
       accuracy: LIAISON_ACCURACY, supports: file.liaisonSupports,
-      text: file.liaisonSupports ? 'The liaison office’s own return supports the claim.' : 'The liaison office’s own return disputes the claim.' });
+      text: dossier.title + (file.liaisonSupports ? ' · Favourable liaison return' : ' · Adverse liaison return') });
   }
   return readings;
 }
 
+const calendarDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
 function reportView(state, file, records) {
   const base = dossiersById.get(file.dossierId);
-  const dossier = file.from == null ? dossierCopy(base, file.reversal) : eventCopy(file, base);
+  let dossier = file.from == null ? dossierCopy(base, file.reversal) : eventCopy(file, base);
+  const edition = (file.edition ?? 0) % 3;
+  const key = base.id + (file.reversal ? 'Back' : '');
+  const later = edition && { ...laterReadings[key], ...(edition === 2 && thirdReading[key]) };
+  if (edition && claims[key] && file.from == null) {
+    dossier = { ...dossier, claim: claims[key][edition - 1],
+      echo: edition === 1 ? 'Digest extract · ' + dossier.origin : 'Registry copy · ' + dossier.origin };
+    dossier.independent = { for: later.for ?? dossier.independent.for, against: later.against ?? dossier.independent.against };
+    if (later?.confirmed) dossier.confirmed = later.confirmed;
+    if (later?.contradicted) dossier.contradicted = later.contradicted;
+    if (later?.relayed) dossier.relayed = later.relayed;
+    if (later?.firsthand) dossier.testimony = { for: later.firsthand[0], against: later.firsthand[1] };
+  }
   const { agentId, sectorId, topic, title, claim } = dossier;
   const { id, opened, supports, decision, prior, channel } = file;
   const evidence = availableEvidence(file, dossier, decision?.day ?? state.day);
   const matureDay = findingDay(file);
   const settled = matureDay != null && state.day >= matureDay;
   const cost = file.from != null ? petitions[agentId] : cases[base.id];
+  let finding = file.truth ? dossier.confirmed : dossier.contradicted;
+  if (settled && file.harm && !file.harmFromTransfer) {
+    const modern = file.from == null && petitionCopy[base.id];
+    if (modern) {
+      const credited = file.reversal && ['paychest', 'borderboard'].includes(base.id) ? !file.truth : file.truth;
+      finding = modern[credited ? 1 : 2];
+    } else finding = dossier.harmed;
+  }
+  if (settled) {
+    const returns = [file.cityFinding, ...(file.cityReturns ?? [])].filter(Boolean);
+    for (const entry of returns) {
+      if (entry.day > matureDay) {
+        const date = calendarDate.format(Date.UTC(1951, 10, 18 + entry.day));
+        finding += ' On ' + date + ', ' + entry.text.replace(/^[A-Z]/, letter => letter.toLowerCase());
+      } else finding += ' ' + entry.text;
+    }
+  }
   const delay = decision ? decision.delay ?? 0 : gradeReview(state, file, records).delay;
   return { id, opened, agentId, sectorId, topic, title, claim, prior, channel, supports,
     localPrior: file.localPrior ?? prior, eventDay: file.eventDay ?? null, previous: file.previous ?? null,
     petition: Boolean(file.petition), renewed: Boolean(file.renewed),
-    petitionText: file.petition ? cost[file.from != null && file.renewed ? 2 : 0] : null,
+    petitionText: file.petition ? (file.renewed ? (file.from != null ? cost[2] : later?.renewed ?? petitionCopy[base.id][0]) : later?.petition ?? cost[0]) : null,
     unaided: file.petition ? file.unaided ?? false : null, references: file.references ?? [],
     reviewDays: delay,
     warning: Boolean(file.warning),
     stale: file.eventDay != null && state.day >= file.eventDay,
     subject: access(base).subject, kind: file.kind ?? 'Unclassified', remark: file.remark ?? null,
     peer: file.peer ? { agentId: file.peer.agentId, subject: file.peer.subject, kind: file.peer.kind,
-      supports: file.peer.supports, testimony: file.peer.testimony, family: id + '/' + file.peer.agentId } : null,
+      supports: file.peer.supports, testimony: later?.peer && file.peer.kind === 'Firsthand' ? later.peer[Number(!file.peer.supports)] : file.peer.testimony, family: id + '/' + file.peer.agentId } : null,
     family: id + '/agent',
     answer: file.answer ? { family: id + '/agent', day: file.answer.day, response: file.answer.response,
       supports: file.answer.response === 'corrected' ? !supports : supports,
@@ -518,7 +557,7 @@ function reportView(state, file, records) {
     sourceGrade: decision?.sourceGrade ?? state.network[agentId].grades[access(base).subject],
     ...weighDocuments(prior, evidence), evidence,
     laterEvidence: decision ? availableEvidence(file, dossier, state.day).filter(e => e.day > decision.day) : [], decision: decision ? { ...decision } : null, matureDay,
-    outcome: settled ? { truth: file.truth, day: matureDay, harm: Boolean(file.harm), detail: (file.truth ? dossier.confirmed : dossier.contradicted) + (file.harm && !file.harmFromTransfer ? ' ' + cost[1] : '') + [file.cityFinding, ...(file.cityReturns ?? [])].filter(Boolean).map(entry => ' Day ' + entry.day + ': ' + entry.text).join('') } : null };
+    outcome: settled ? { truth: file.truth, day: matureDay, harm: Boolean(file.harm), detail: finding } : null };
 }
 
 // Only this projection goes to the interface. Settled facts can enter a file,
@@ -636,6 +675,22 @@ export function restoreGame(json, now = Date.now()) {
   if (state.handler.successorDay != null) {
     delete state.handler.successorDay;
     seekSource(state);
+  }
+  for (const file of state.files.filter(f => f.edition === undefined)) {
+    reviseFiledReturn(file);
+    const witness = witnesses[file.dossierId];
+    if (file.peer && witness?.[0] === file.peer.agentId) {
+      file.peer.testimony = witness[(file.peer.kind === 'Relayed' ? 4 : 2) + Number(!file.peer.supports)];
+    }
+    file.edition = 0;
+  }
+  for (const id of agentIds) {
+    const person = state.network[id];
+    if (person.loss?.startsWith('The agent failed to return')) person.loss = losses[id][0];
+    if (person.loss?.startsWith('Headquarters withdrew')) {
+      const suffix = person.loss.match(/ The inquiry found .+$/u)?.[0] ?? '';
+      person.loss = losses[id][person.referral === 'confirmed' ? 2 : 3] + suffix;
+    }
   }
   state.service ??= cityService(state.day);
   return catchUp(state, now);

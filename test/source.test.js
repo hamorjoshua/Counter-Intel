@@ -1,3 +1,4 @@
+import { relayed } from '../src/relayed.js';
 import test from 'node:test';
 import { DOSSIERS } from '../src/content.js';
 import { access } from '../src/accounts.js';
@@ -29,7 +30,8 @@ test('honest observations within access outperform relayed accounts and the publ
           relayed++;
           relayedRight += correct;
         } else if (r.kind === 'Relayed' && r.subject !== agent.primarySubject) {
-          assert.match(r.testimony, /had it from/);
+          assert.notEqual(r.testimony, DOSSIERS.find(d => d.title === r.title)?.testimony[r.supports ? 'for' : 'against']);
+          assert.doesNotMatch(r.testimony, /Their words were/);
           far++;
           farRight += correct;
         }
