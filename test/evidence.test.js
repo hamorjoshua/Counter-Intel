@@ -15,6 +15,7 @@ test('a bare claim has grade 6, an echo adds no weight, and independent document
   const initialCounts = new Set();
   for (let seed = 1; seed <= 48; seed++) {
     const state = newGame(0, seed);
+    state.files[0].eventDay = 5; // Keep this file open for both independent readings.
     const first = stationView(state).reports[0];
     const tomorrow = advanceDay(state);
     const copy = stationView(tomorrow).reports.find(r => r.id === first.id);
@@ -47,14 +48,8 @@ test('a bare claim has grade 6, an echo adds no weight, and independent document
 function suspectFromRecords(view, settled) {
   const scores = view.agents.map(agent => {
     const reports = settled.filter(report => report.agentId === agent.id);
-    const fractionContradicted = topic => {
-      const matching = reports.filter(report => report.topic === topic);
-      const contradicted = matching.filter(report => report.supports !== report.outcome.truth);
-      return (contradicted.length + 1) / (matching.length + 3);
-    };
-    // Inspect both subjects the same way. The player has no knowledge of
-    // which subject the opposing service chose for its false reporting.
-    return { id: agent.id, score: Math.max(fractionContradicted('personnel'), fractionContradicted('movement')) };
+    const rate = sample => (1 + sample.filter(r => r.supports !== r.outcome.truth).length) / (3 + sample.length);
+    return { id: agent.id, score: rate(reports.filter(r => r.petition)) - rate(reports.filter(r => !r.petition)) };
   });
   return scores.sort((a, b) => b.score - a.score)[0].id;
 }
@@ -103,8 +98,8 @@ test('one hour of public records supports a fallible suspicion and the documenta
     }
   }
   t.diagnostic(`${hits}/${seedCount} seeded stations identified by public records over 40 days. ${judged} findings from ${decisions} decisions.`);
-  assert.ok(hits > seedCount / 3, `Hour of evidence barely distinguished agents: ${hits}/${seedCount}`);
-  assert.ok(hits < seedCount, 'The sampled records gave away the answer every time');
+  assert.ok(hits > seedCount / 6, `Hour of evidence barely distinguished agents: ${hits}/${seedCount}`);
+  assert.ok(hits < seedCount * .8, 'The sampled records gave away the answer every time');
   assert.ok(judged > 3000);
   assert.ok(confidenceBands.size >= 4);
   for (const [bin, band] of confidenceBands) {

@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 import { SECTORS } from './content.js';
 import {
   newGame, restoreGame, stationView, catchUp, advanceDay, assessReport,
-  meetAgent, gradeAgent, noteSuspect,
+  meetAgent, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
 const SAVE_KEY = 'counterintel-veyr-station-v1';
@@ -63,8 +63,9 @@ try {
 let view = stationView(state);
 const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
 function requirementText() {
-  const {topic, remaining} = view.hq.requirement;
-  return `Headquarters requests ${topic === 'personnel' ? 'reporting on personnel' : 'movement reports'} for the next ${countLabel(remaining, 'filing')}.`;
+  const request = view.hq.requirement;
+  return request ? `Headquarters requests a cable on ${escape(request.title.toLowerCase())} before ${dateOf(request.day)} (${escape(request.id)}).` :
+    'Headquarters has no outstanding request.';
 }
 let lastRoute;
 let reportFilter = 'open';
@@ -114,6 +115,7 @@ function pageHeading(kicker, title, description) {
 
 function reportStatus(r) {
   if (r.outcome) return r.outcome.truth ? 'Claim confirmed' : 'Claim contradicted';
+  if (r.decision?.disposition === 'archive') return 'Archived';
   if (!r.decision) return 'Awaiting decision';
   return r.decision.disposition === 'send' ? 'Sent to HQ' : 'Held at station';
 }
@@ -127,7 +129,7 @@ function reportRows(reports, showStatus = false) {
     const agent = view.agents.find(a => a.id === r.agentId);
     return link('report', r.id, `<span class="file-number">${escape(ref(r.id))}</span>
       <span class="report-row-main"><small>${escape(getSector(r.sectorId).name)}${showStatus ? ' · ' + reportStatus(r) : ''}</small>
-        <strong>${escape(r.title)}</strong></span><span class="row-source">${escape(agent.codename)}</span>${grade(r)}${icon('chevron-right')}`, 'report-row');
+        <strong>${escape(r.title)}</strong>${!r.decision && r.eventDay ? '<small>Cable before ' + dateOf(r.eventDay) + '</small>' : ''}</span><span class="row-source">${escape(agent.codename)}</span>${grade(r)}${icon('chevron-right')}`, 'report-row');
   }).join('')}</div>`;
 }
 
@@ -189,9 +191,11 @@ function outcomeText(r) {
 }
 
 function decisionPanel(r) {
+  if (r.decision?.disposition === 'archive') return '<div class="panel-body"><h3>Archived on the event date</h3><p>The station sent no assessment before the event.</p></div>';
   if (r.decision) {
     const {day, belief, disposition} = r.decision;
     return `<div class="panel-body"><h3>${disposition === 'send' ? 'Sent to headquarters' : 'Held at station'}</h3>
+      ${disposition === 'send' && r.eventDay ? '<p>' + (r.decision.acted ? 'Headquarters acted on the cable.' : 'Headquarters held the cable for review. The event had already taken place when the desk released it.') + '</p>' : ''}
       ${fields([['Filed', 'Day ' + day], ['HQ requirement at filing', r.decision.priority ? 'In scope' : 'Outside request'], ['Station judgment', belief === 'credit' ? 'Claim credited' : 'Claim doubted'], ...(r.outcome ? [['Station assessment', (belief === 'credit') === r.outcome.truth ? 'Upheld' : 'Overturned']] : [])])}
       <p>${r.outcome ? 'The finding is attached to the report.' : `A finding is due on day ${escape(r.matureDay)}.`}</p>
       ${link('hq', undefined, `HQ correspondence ${icon('arrow-right')}`, 'text-link')}</div>`;
@@ -200,8 +204,8 @@ function decisionPanel(r) {
     <fieldset><legend>How do you judge the claim?</legend>
       ${[['credit','Credit the claim'],['doubt','Doubt the claim']].map(([value,label]) =>
         `<label class="radio-option"><input type="radio" name="belief" value="${value}" required ${draftBelief.get(r.id) === value ? 'checked' : ''}> ${label}</label>`).join('')}</fieldset>
-    <p>Send your judgment to headquarters or file it here. Filing seals the assessment. A finding follows two days later.</p>
-    <p class="requirement-note"><strong>HQ requirement</strong> · ${escape(topicName(view.hq.requirement.topic))}. This report ${r.topic === view.hq.requirement.topic ? 'addresses' : 'falls outside'} the current request.</p>
+    <p>Send your judgment to headquarters or file it here. Filing seals the assessment. ${r.eventDay ? `The event takes place on ${dateOf(r.eventDay)}. The return is due the following day.` : "A finding follows two days later."}</p>
+    <p class="requirement-note">${requirementText()}</p>
     <div class="action-stack"><button class="button primary" type="submit" name="disposition" value="send">${icon('radio')} Send to HQ</button>
       <button class="button secondary" type="submit" name="disposition" value="hold">${icon('archive')} Hold at station</button></div>
   </form>`;
@@ -210,16 +214,18 @@ function decisionPanel(r) {
 function reportPage(id) {
   const r = view.reports.find(r => String(r.id) === id);
   const a = view.agents.find(a => a.id === r.agentId);
-  const evidence = r.evidence.map(e => `<li class="evidence-item"><span class="evidence-head"><strong>${escape(e.source)}</strong><small>${e.echo ? 'Copy' : 'Independent record'} · ${e.supports ? 'Supports' : 'Disputes'}</small></span>
+  const evidence = [...r.evidence, ...r.laterEvidence].map(e => `<li class="evidence-item"><span class="evidence-head"><strong>${escape(e.source)}</strong><small>${r.decision && e.day > r.decision.day ? 'Received after filing · ' : ''}${e.echo ? 'Copy' : 'Independent record'} · ${e.supports ? 'Supports' : 'Disputes'}</small></span>
       <p>${escape(e.text)}</p><small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(r.evidence.find(original => original.family === e.family && !original.echo)?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`).join('');
   return `${back('reports', 'Report register')}${pageHeading('Field report / ' + ref(r.id), r.title, getSector(r.sectorId).name + ' · ' + topicName(r.topic) + ' · Received day ' + r.opened)}
   <div class="detail-grid"><article class="panel file-sheet">
     ${panelTitle('Report file', 'file-text', grade(r))}
-    <section class="file-section"><span class="eyebrow">Claim under assessment</span><p class="claim-text">${escape(r.claim)}</p></section>
+    <section class="file-section"><span class="eyebrow">Claim under assessment</span><p class="claim-text">${escape(r.claim)}</p>
+      ${r.previous ? '<p>Previous assignment · ' + link('report', r.previous, escape(r.previous), 'text-link') + '</p>' : ''}
+      ${r.petitionText ? '<p>' + escape(r.petitionText) + '</p>' : ''}</section>
     <section class="file-section"><span class="eyebrow">Agent testimony</span><h2>${link('agent', a.id, escape(a.codename) + ' ' + icon('arrow-up-right'), 'source-link')}</h2>
-      <blockquote>${escape(r.testimony)}</blockquote><small>${a.codename} ${r.supports ? 'supports' : 'disputes'} the claim.</small></section>
+      <blockquote>${escape(r.testimony)}</blockquote>${r.warning ? '<p>The porter said a plain-clothes visitor had asked when the agent last signed in.</p>' : ''}<small>${a.codename} ${r.supports ? 'supports' : 'disputes'} the claim.</small></section>
     <section class="file-section"><h2>Documentary evidence</h2><ul class="evidence-list">${evidence}</ul>
-      ${r.evidence.length === 0 ? '<p>Independent records have yet to arrive.</p>' : ''}</section>
+      ${!r.evidence.length && !r.laterEvidence.length ? '<p>Independent records have yet to arrive.</p>' : ''}</section>
     ${outcomeText(r)}</article>
     <aside class="detail-aside"><section class="panel side-sheet">${panelTitle('Station assessment', 'clipboard-list')}${decisionPanel(r)}</section>
     <section class="panel side-sheet grading-sheet">${panelTitle('Grading sheet', 'layers')}<div class="panel-body">${fields([
@@ -253,15 +259,15 @@ function agentPage(id) {
   const a = view.agents.find(a => a.id === id);
   const reports = view.reports.filter(r => r.agentId === a.id);
   const settledReports = reports.filter(r => r.outcome);
-  const restricted = a.status === 'resting';
+  const restricted = !a.canMeet;
   const canMeet = !restricted && !a.metToday;
-  const meetingDetail = restricted ? 'The handler has stood this agent down for the day.' :
+  const meetingDetail = a.loss ? escape(a.loss) : a.suspended ? 'Contact is suspended. Reports from this source have stopped.' : restricted ? 'The agent is waiting for the return on the current assignment.' :
     a.metToday ? 'Today’s meeting has taken place. Read the resulting report below.' :
     a.metYesterday ? 'You met yesterday. A second consecutive meeting brings a new report and requires a stand-down tomorrow.' :
-    'A meeting brings a fresh report. Meetings on consecutive days require a day of stand-down.';
+    'A meeting brings a fresh report. Repeated visits may draw attention to the agent.';
   return `${back('agents', 'Agent files')}${pageHeading('Agent personnel file', a.codename, a.access)}
     <div class="detail-grid"><div class="detail-column"><section class="panel file-sheet">${panelTitle('Handler’s file', 'users-round')}
-    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Meeting status', restricted ? 'Stood down' : a.metToday ? 'Met today' : 'Available']])}
+    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Meeting status', restricted ? a.status === 'active' ? 'Awaiting return' : a.status : a.metToday ? 'Met today' : 'Available']])}
     <p>${escape(a.bio)}</p></div></section>
     <section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
@@ -278,7 +284,10 @@ function agentPage(id) {
       <p>Applies to this agent’s open reports. Filed assessments retain their original grade.</p>
       </div></section><section class="panel side-sheet">${panelTitle('Private notebook', 'file-search')}<div class="panel-body">
       <p>${a.suspicion ? 'You have marked this agent for review.' : 'Record one agent you suspect of reporting under direction. You can revise this entry.'}</p>
-      ${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review')}</div></section></aside></div>`;
+      ${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', 'button secondary', Boolean(a.loss && !a.suspicion))}
+      ${a.suspicion && !a.loss ? `<p>Suspending contact stops meetings and routine reports. A referral ends contact permanently.</p>
+      ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact')}
+      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent')}` : ''}</div></section></aside></div>`;
 }
 
 function hqPage() {
@@ -287,7 +296,7 @@ function hqPage() {
   return `${pageHeading('Station correspondence', 'Headquarters', 'The desk judges each cable against the finding that follows.')}
     <section class="panel hq-summary">${panelTitle('Reporting assessment', 'radio')}<div class="panel-body">
       <p class="requirement-note">${requirementText()}</p>
-      ${fields([['Sent to HQ', view.hq.sent], ['Judgment upheld', view.hq.correct], ['Judgment overturned', view.hq.incorrect],
+      ${fields([['Standing', view.hq.trust < -3 ? 'Cables held one day for review' : 'Cables accepted on receipt'], ['Station trust', view.hq.trust], ['Sent to HQ', view.hq.sent], ['Judgment upheld', view.hq.correct], ['Judgment overturned', view.hq.incorrect],
          ['Awaiting finding', view.hq.pending], ['Held at station', held.length], ['Accurate priority cables', view.hq.responsive], ['True priority claims held', view.hq.withheldPriority]])}</div></section>
     <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio')}
       ${sent.length ? reportRows(sent, true) : empty('Your first assessment sent to headquarters will appear here.')}</section>
@@ -308,7 +317,7 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
-    <footer class="site-footer"><span>${icon('landmark')} Veyr station</span><span>One day every 90 seconds · Open files wait for you</span></footer>`;
+    <footer class="site-footer"><span>${icon('landmark')} Veyr station</span><span>One day every 90 seconds · Cables are due before the event</span></footer>`;
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && !initial) {
     window.scrollTo(0, 0);
@@ -352,13 +361,19 @@ app.addEventListener('click', event => {
     case 'advance':
       update(advanceDay(state), 'Advanced one station day.');
       break;
+    case 'resume':
+    case 'suspend':
+    case 'refer':
+      update(handleSuspect(state, value, action), 'Agent file updated.');
+      break;
     case 'suspect':
       update(noteSuspect(state, view.suspect === value ? null : value), 'Private notebook updated.');
       break;
     case 'meet': {
       const next = meetAgent(state, value);
       if (next === state) break;
-      update(next, 'New meeting report received.');
+      update(next, 'Meeting recorded.');
+      if (view.agents.find(a => a.id === value).loss) break;
       location.hash = href('report', view.reports[0].id);
       break;
     }
