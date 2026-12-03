@@ -16,6 +16,7 @@ const report = (state, id) => stationView(state).reports.find(f => f.id === id);
 test('the event closes the cable window and late evidence survives in both files', () => {
   const start = newGame(0, 5);
   const file = start.files[0];
+  start.trust = 4;
   file.eventDay = 2;
   file.documentDelay = 1;
   const sent = assessReport(start, file.id, 'credit', 'send');
@@ -37,7 +38,7 @@ test('sixty authored dossiers open in a single posting and their returns persist
   for (const dossier of DOSSIERS) {
     const file = state.files.findLast(f => f.dossierId === dossier.id);
     const r = desk.reports.find(r => r.id === file.id);
-    assert.equal(r.testimony, dossier.testimony[file.supports ? 'for' : 'against']);
+    assert.ok(r.testimony.includes(dossier.testimony[file.supports ? 'for' : 'against']));
     assert.ok(r.outcome.detail.startsWith(file.truth ? dossier.confirmed : dossier.contradicted));
     assert.ok(r.evidence.concat(r.laterEvidence).some(e => e.source === dossier.origin));
     assert.ok(state.network[dossier.agentId].facts[dossier.id]);
@@ -160,6 +161,7 @@ test('previous-edition decisions retain their original finding clock and testimo
   const file = old.files[0];
   delete file.eventDay;
   file.dossierId = 'volumes';
+  file.petition = false;
   file.decision = { day: 1, belief: 'credit', disposition: 'send', sourceGrade: 'B', priority: true };
   old.files = [file];
   const migrated = restoreGame(JSON.stringify(old), 0);
@@ -209,9 +211,10 @@ test('a confirmed referral earns trust and the next source comes from the surviv
   const state = handleSuspect(noteSuspect(start, original), original, 'refer');
   assert.ok(state.trust > start.trust);
   assert.equal(stationView(state).agents.find(a => a.id === original).referral, 'confirmed');
-  const before = until(state, state.handler.successorDay - 1);
-  assert.equal(before.doubleAgent, original);
-  const next = advanceDay(restoreGame(JSON.stringify(before), 0));
+  let next = restoreGame(JSON.stringify(state), 0);
+  while (next.doubleAgent === original && next.day < 400) next = advanceDay(next);
+  const signs = stationView(next).reports.filter(r => r.agentId === next.doubleAgent && r.remark && r.opened < next.day);
+  assert.ok(new Set(signs.map(r => r.opened)).size >= 2);
   assert.ok(['rook', 'wick', 'seam'].includes(next.doubleAgent));
   assert.notEqual(next.doubleAgent, original);
   assert.equal(next.network[original].loss, state.network[original].loss);

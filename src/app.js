@@ -226,7 +226,11 @@ function reportPage(id) {
       ${r.previous ? '<p>Previous assignment · ' + link('report', r.previous, escape(r.previous), 'text-link') + '</p>' : ''}
       ${r.petitionText ? '<p>' + escape(r.petitionText) + (r.renewed ? ' The papers have come back after the earlier loss.' : '') + ' Without a cable in time, the petitioner will proceed on the assumption that the claim is ' + (r.unaided ? 'true.' : 'false.') + '</p>' : ''}</section>
     <section class="file-section"><span class="eyebrow">Agent testimony</span><h2>${link('agent', a.id, escape(a.codename) + ' ' + icon('arrow-up-right'), 'source-link')}</h2>
-      <blockquote>${escape(r.testimony)}</blockquote>${r.warning ? '<p>The porter said a plain-clothes visitor had asked when the agent last signed in.</p>' : ''}<small>${a.codename} ${r.supports ? 'supports' : 'disputes'} the claim.</small></section>
+      <p>${escape(r.subject)} · ${escape(r.kind)}</p><blockquote>${escape(r.testimony)}</blockquote>
+      ${r.remark ? '<p>' + escape(r.remark) + '</p>' : ''}
+      ${r.answer ? `<h3>Asked at the meeting · Day ${r.answer.day}</h3><blockquote>${escape(r.answer.text)}</blockquote>
+        <p>${escape(a.codename)} now ${r.answer.supports ? 'supports' : 'disputes'} the claim. Both accounts come from the same source.</p>
+        ${r.answer.remark ? '<p>' + escape(r.answer.remark) + '</p>' : ''}` : ''}${r.warning ? '<p>The porter said a plain-clothes visitor had asked when the agent last signed in.</p>' : ''}<small>In the original account, ${a.codename} ${r.supports ? 'supports' : 'disputes'} the claim.</small></section>
     <section class="file-section"><h2>Documentary evidence</h2><ul class="evidence-list">${evidence}</ul>
       ${!r.evidence.length && !r.laterEvidence.length ? '<p>Independent records have yet to arrive.</p>' : ''}</section>
     ${outcomeText(r)}</article>
@@ -262,25 +266,27 @@ function agentPage(id) {
   const a = view.agents.find(a => a.id === id);
   const reports = view.reports.filter(r => r.agentId === a.id);
   const settledReports = reports.filter(r => r.outcome);
-  const restricted = !a.canMeet;
-  const canMeet = !restricted && !a.metToday;
-  const meetingDetail = a.loss ? escape(a.loss) : a.suspended ? 'Contact is suspended. Reports from this source have stopped.' : restricted ? 'The agent is waiting for the return on the current assignment.' :
-    a.metToday ? 'Today’s meeting has taken place. Read the resulting report below.' :
-    a.metYesterday ? 'You met yesterday. A second consecutive meeting brings a new report and requires a stand-down tomorrow.' :
-    'A meeting brings a fresh report. Repeated visits may draw attention to the agent.';
+  const openQuestions = reports.filter(r => !r.decision && !r.answer);
+  const meetingDetail = a.loss ? escape(a.loss) : a.suspended ? 'Contact is suspended.' :
+    a.metToday ? 'Today’s meeting has taken place.' : a.status === 'resting' ? 'The agent is stood down today.' :
+    'Ask about an open file or take a fresh report. Either visit can draw attention.';
+  const breakdown = Object.entries(a.record.subjects).flatMap(([subject, kinds]) =>
+    Object.entries(kinds).map(([kind, count]) => [subject + ' · ' + kind, count.correct + ' of ' + count.total + ' borne out']));
   return `${back('agents', 'Agent files')}${pageHeading('Agent personnel file', a.codename, a.access)}
     <div class="detail-grid"><div class="detail-column"><section class="panel file-sheet">${panelTitle('Handler’s file', 'users-round')}
-    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Meeting status', restricted ? a.status === 'active' ? 'Awaiting return' : a.status : a.metToday ? 'Met today' : 'Available']])}
+    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject], ['Meeting status', a.metToday ? 'Met today' : a.status]])}
     <p>${escape(a.bio)}</p></div></section>
     <section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
+    ${breakdown.length ? fields(breakdown) : ''}
     <p>Compare the agent’s own words with each finding, including reports you held at station.</p></div>
     ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
       `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong></div><span>${r.supports === r.outcome.truth ? 'Borne out' : 'Contradicted'}</span>`, 'record-row')).join('')}</div>` : ''}
     </section><section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${reports.some(r => !r.outcome) ? reportRows(reports.filter(r => !r.outcome), true) : empty('No outstanding reports from this agent.')}</section></div>
     <aside class="detail-aside"><section class="panel side-sheet">${panelTitle('Agent meeting', 'clock-3')}<div class="panel-body"><p>${meetingDetail}</p>
-      ${btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !canMeet)}</div></section>
+      ${btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)}
+      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)).join('')}</div></section>
     <section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list')}<div class="panel-body">
       <label class="select-label" for="agent-grade">Source reliability</label><select id="agent-grade" data-grade-agent="${escape(a.id)}">
       ${Object.entries(grades).map(([g, label]) => `<option value="${g}" ${g === a.grade ? 'selected' : ''}>${g} · ${label}</option>`).join('')}</select>
@@ -372,6 +378,15 @@ app.addEventListener('click', event => {
     case 'suspect':
       update(noteSuspect(state, view.suspect === value ? null : value), 'Private notebook updated.');
       break;
+    case 'question': {
+      const file = view.reports.find(r => r.id === value);
+      if (!file) break;
+      const next = meetAgent(state, file.agentId, value);
+      if (next === state) break;
+      update(next, 'Meeting recorded.');
+      if (view.reports.find(r => r.id === value).answer) location.hash = href('report', value);
+      break;
+    }
     case 'meet': {
       const next = meetAgent(state, value);
       if (next === state) break;
