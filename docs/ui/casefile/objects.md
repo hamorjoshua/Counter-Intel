@@ -1,38 +1,42 @@
-# Veyr station case file
+# The Veyr registry, November 1951
 
-Open `docs/ui/casefile/specimen.html` through the repository’s Vite dev server. The opening folder contains R-002, *Admission of counsel*, from the checked-in day-one posting. FOLIO has answered one question and the handler has marked her for review. Both entries come from ordinary station actions. The specimen keeps its own browser save and uses the station clock, so an open file can reach its deadline while the reader reviews it.
+These are reconstructions for a fictional western station. Printed headings identify the office that issued a form. Typed entries identify the individual case. A desk signature identifies responsibility. R-002 opens on the day-one posting after FOLIO's meeting. Its allegation, testimony, records, timing and eventual return come from the station simulation.
 
-Below the dossier, **Station papers** holds the other objects at reading size. Its separately numbered R-030 finding comes from the day-30 competent posting. The current file receives its own return on the day determined by the simulation. The file-stamp impressions at the back are a printer’s proof. The live controls use the matching impression only when the underlying state warrants it.
+## Papers inside a report jacket
 
-| Station object in 1951 | Information on it | How to use it |
+| Document and physical model | Entries, authorship and circulation | Use in the file |
 | --- | --- | --- |
-| Manila file cover | Registry number, classification impression, report title, sector, subject, receipt day, event and filing timing. The specimen uses *Confidential* as the visual classification. | Open a register entry and read the cover before the claim. |
-| Folder dividers and manual binding | Desk, Register, Agents, Headquarters and Manual. The open cover continues down through its fore edge into a longer tab of the same stock. | Use the fixed tabs at the foot of the file. They also work by keyboard. |
-| Docket strip | Station date, posting day, trust on its signed scale and number of files awaiting decision. | Read across four fields. Strike Advance to move one station day. |
-| Routing slip | Open reports, deadline, reporting source and existing register particulars. A red impression identifies a file due today. | Open a file by its entry. |
-| City survey | The original six districts of Veyr. Red numbered marks identify districts with open files. A warning mark accompanies the applicable place name. | Select a district by number or place name to inspect its sector file. |
-| Opening memorandum | The predecessor’s warning, typed on Veyr station letterhead. | Read it at the foot of the day-one desk. |
-| Bond claim sheet | The proposition under assessment. | Read it directly above the filing form. |
-| Printed action form | Belief, subject grade and its meaning, finding date, review time and disposition. | Tick Credit or Doubt, circle a letter in pencil, then strike the Send or Hold impression. The signed-off form bears the judgment and disposition. An archived file carries the late impression. |
-| Petition | The applicants’ request and their intended course without a cable. | Read the separate letter immediately behind the action form. |
-| Source and witness flimsies | Each speaker’s evidence, access, subject and position on the claim, in blue-black carbon. | Read each copy separately. Open the named agent’s card or question the source when available. |
-| Clipped meeting slip | The question’s returned answer, day, source and position. | Read it behind the account that prompted the meeting. |
-| Typed document copies | Document text, provenance, date, accuracy and the timing of outstanding returns. | Compare independent records with copies. |
-| Grading sheet | Source grade, credibility, prior, document odds and related files. | Read the typed entries and follow the source or related finding. |
-| Warning slip | The report’s existing signs or its empty-file entry. | Read it after the grading sheet, apart from either witness. |
-| Finding return and clip | Finding day, confirmation or contradiction and what actually happened. | Read the return when it joins the file. |
-| Ruled report register | Existing filter counts and entries, filing particulars and current status. | Choose a thumb-index tab on the right-hand edge, then open the typed file entry. |
-| Pressboard card-index drawer | The station’s personnel cards. A buff tab bears the codename. The card carries access, sector, both subject grades and availability. A red flag clip marks review. | Open a card by its tab. Choose any of six staggered codename tabs to lay its card flat. The codename reference on the card opens the personnel file. |
-| Handler’s sheet and private notebook | Personnel details, access, record and the handler’s pencil entry about review. | Inspect the agent, change the review entry or manage contact. |
-| Referral and signature field | The named agent and the permanent consequence of withdrawal. | Refer the agent, then sign the printed confirmation or cancel. |
-| Incoming teleprinter strip | The current headquarters request, including its file reference and timing. | Read the capitalized transmission between the two sprocket rows. The torn end and curled edge mark the length of the slip. |
-| Station return, calibration and outgoing carbons | Trust, cable record, filed grades, pending findings, sent and held reports. | Read the return and open the relevant report from correspondence. |
-| Standing-orders booklet | The existing operations manual and section index on stapled sheets. | Open Manual or follow a contextual reference. |
-| Empty and unavailable fields | A single typed empty-file line, or a struck field beside its existing availability reason. | Read the reason. Available actions remain ordinary keyboard and touch controls. |
-| Ink impressions | Classification, urgency, filing, expiry, judgments, dispositions and findings. | Read the wording as well as the color. The proof sheet collects the complete set. |
+| Registry jacket | The registry clerk types the subject, file number and sector on manila. The registry receipt date and event date follow the subject. The classification impression belongs to the jacket. | The jacket opens in the Register drawer. Its inside front cover carries the action sheet. |
+| Report Action Sheet | A printed station disposal form on bond, clipped inside the cover. The registry clerk enters the proposition under report. The head of station ticks an assessment, circles the source grade and strikes the disposal. The initial box stays blank until a decision. The office initials H.S. identify the head of station on the filed copy. | Send makes a headquarters copy. Hold keeps the station copy. The action tab is always available. |
+| Welfare Office Minute | A dated half-sheet from the welfare desk to the head of station, with the case reference. The duty officer records the petitioners' need and their intended course pending advice. For the counsel case the minute records the two applicants' inquiry about entrusting their papers to the western solicitor. The welfare desk signs W.O. | Read the possible consequence of silence in the officer's prose. A blank minute records an absent petition. |
+| Contact Report | A case officer's foolscap carbon, headed with the date and “Meeting with” the source's codename. The officer records the subject and means of knowledge and quotes the source. The handler's name from the personnel card signs the station copy. | Read what the source said. The source card and standing-orders reference remain accessible. |
+| Addendum to Contact Report | A narrower slip, dated on the follow-up meeting day, fastened to the contact report. The same handler quotes the answer and initials the addendum for the station file. | A meeting can add this paper while the report is open. |
+| Second Contact Report | A separately referenced carbon from the second source's handler. It has its own heading, meeting date, subject, quotation and signature. | Compare the witness's own words with the first account. |
+| Certified extract or registry copy | Each received record has its own sheet, originating office or register, receipt date and local enclosure reference. R-002 has an extract from the bar association expense ledger. A copied sector digest credits the underlying record. The registry clerk marks the copy for the station file. | Read each entry without station judgments written into the originating record. |
+| Source Assessment | The station's printed working form records the two grades, basis of testimony, account comparisons, the reliability estimate for each independent record, prior and document calculation. The assessing officer initials the file copy. | Review the numerical estimates here. A copied record carries its provenance and receives no additional independent weight. |
+| Registry Bring-forward Slip | A dated registry half-sheet lists headquarters' request, time allowed for review, filing deadline, event date and expected returns. The registry clerk initials the copy for the head of station. | Read outstanding items and their due dates, including returns expected after the deadline. |
+| Security Observation Minute | A small internal slip with the observer or reporting office, date and file reference. A porter's observation is attributed to the porter. A case officer enters contact observations under the handler's name. The blank form carries a dated nil entry. | Read observations apart from testimony. |
+| Headquarters Return | Headquarters registry types the case reference, return date, finding and account of what happened. The communications office signs for transmission to Veyr. The station attaches the return to its matching jacket. | This leaf arrives on the actual finding day. Read it alongside the initialled disposal. |
 
-## Review material
+Enclosure references are local registry marks assigned for the specimen. H.S., W.O., Registry and H.Q. are office signatures. The documentary reconstruction adds no named witness, monetary amount or event to the evidence.
 
-The phone exposure is 1170 × 2532 pixels. The continuous full-page exposure places the fixed dividers at the end so each sheet can be read. A separate exposure shows the entire open folder and its lapped sheets. Each navigation exposure includes the adjacent stock above the tab edge. Object exposures include clearance for the clip and paper edges. The recording uses real pointer actions to doubt the claim, grade the source and send the assessment. The specimen starts muted. Under Headquarters, Station file settings has a Stamp sound field. The review movie demonstrates the enabled strike.
+## The other station papers
 
-Run the server with `npm run dev -- --port 3000`. Run `python scripts/casefile-check.py` for phone widths, filing, confirmation, clock changes, persistence and motion. Run `python scripts/casefile-art-audit.py` for texture and cutout checks and `python scripts/casefile-capture.py` to regenerate the review images and movie. The capture script uses Python Playwright, Chromium, Pillow and FFmpeg. The plate generator and art audit also use NumPy.
+| Object | Real-world model and contents | Reader's action |
+| --- | --- | --- |
+| Station docket and routing slip | Registry daybook and dated circulation list. The clerk enters the day, trust, files due and the next disposal deadline. | Advance the date or open a named file. |
+| Sector survey and opening memorandum | Printed city plan with numbered sectors, together with the predecessor's station memorandum. | Open a district, inspect its files and read the warning. |
+| Report register | A ruled accession book with thumb-index divisions for pending, filed and returned papers. The registry clerk enters the file number, subject, source and status. | Choose a division and withdraw the corresponding jacket in the Register drawer. |
+| Personnel index and card | Six buff, tabbed record cards seen in plan. Each carries a codename, access, subject grades and availability. A red clip identifies the card marked for review. | Select a tab to lay out the whole card including its tab. |
+| Handler's file and notebook | A personnel history, record of contacts and a private pencilled review entry. The handler maintains the station copy. | Read the record, meet the source or enter a review. |
+| Referral | The head of station's signed request to headquarters naming the person to withdraw. | Sign or cancel the referral. |
+| Received message | A communications-office message blank holding the page-printer transmission, with punched feed margins, upper-case machine type, origin, destination and date. | Read the headquarters requirement as received. |
+| Station return, calibration schedule and outgoing correspondence | Local typed returns, a tabulated comparison of grades with findings and retained carbon copies of sent or held reports. | Inspect the station's record and open the corresponding file. |
+| Standing orders | A section-numbered, stapled office booklet kept at the end of the registry. | Consult the section cited on a form. |
+| Fixed registry front | Four labelled drawer fronts and the standing-orders binding. A withdrawn drawer projects ahead of its neighbours. | Change divisions. A report and its enclosure leaves share the Register position. |
+
+## Reading and review
+
+The front cover opens with its action sheet. Turn one enclosure at a time from its edge, swipe across the sheet, or choose its name from the enclosure index. The action tab returns directly to the pinned form. The report holds only its own papers. Other station objects are in their respective divisions and in the review gallery.
+
+Open `docs/ui/casefile/specimen.html` through the Vite server. Review exposures, the filing recording and the full-file leafing recording live in `docs/ui/casefile/review/`. The specimen has a separate browser save. Headquarters file settings control the optional stamp sound.
