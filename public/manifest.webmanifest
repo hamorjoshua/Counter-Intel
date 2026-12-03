@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "Spyish",
-  "short_name": "Spyish",
-  "description": "A mobile idle strategy game about assessing reports from the fictional Meridian Isles.",
+  "name": "Counterintel",
+  "short_name": "Counterintel",
+  "description": "A station reporting game set in Veyr, 1951.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111827",
-  "theme_color": "#111827",
+  "background_color": "#263832",
+  "theme_color": "#263832",
   "icons": [
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

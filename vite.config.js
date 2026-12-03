@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
-const publicFiles = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'meridian.webp'];
+const publicFiles = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'station-map.svg'];
 
 export default defineConfig({
   base: './',
@@ -28,7 +28,7 @@ export default defineConfig({
         fileName: 'sw.js',
         source: `
 const scope = self.registration.scope;
-const prefix = \`spyish:\${scope}:\`;
+const prefix = \`counterintel:\${scope}:\`;
 const cacheName = prefix + '${version}';
 const urls = ${precache}.map((path) => new URL(path, scope).href);
 const index = new URL('index.html', scope).href;
