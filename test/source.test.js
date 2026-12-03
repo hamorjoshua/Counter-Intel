@@ -35,6 +35,11 @@ test('honest observations within access outperform relayed accounts and the publ
         }
         if (r.remark) innocentSigns.add(agent.id);
       }
+      for (const r of desk.reports.filter(f => f.peer?.agentId === agent.id && f.outcome)) {
+        const bucket = (expected[r.peer.subject] ??= {})[r.peer.kind] ??= { correct: 0, total: 0 };
+        bucket.total++;
+        bucket.correct += Number(r.peer.supports === r.outcome.truth);
+      }
       assert.deepEqual(agent.record.subjects, expected);
     }
   }

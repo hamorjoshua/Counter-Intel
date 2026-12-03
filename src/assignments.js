@@ -1,3 +1,4 @@
+import { cityLinks } from './city.js';
 // The related return bears on the next claim. A minus sign means confirmation
 // of the related claim weighs against this one.
 const related = {
@@ -24,7 +25,7 @@ export function canRecur(dossier, facts) {
   return !facts[dossier.id] || recurring.has(dossier.id) || Object.hasOwn(reversals, dossier.id);
 }
 
-export function assignment(files, facts, random) {
+export function assignment(files, facts, random, network = {}) {
   const available = files.filter(f => canRecur(f, facts));
   const visits = f => facts[f.id]?.count ?? 0;
   const least = Math.min(...available.map(visits));
@@ -37,9 +38,14 @@ export function assignment(files, facts, random) {
   let prior = dossier.prior;
   if (neighbor) prior += neighbor.truth !== inverse ? 15 : -15;
   if (own) prior += own.truth ? 10 : -10;
+  const [sector, other, sign = 1] = cityLinks[dossier.id] ?? [];
+  const across = network[sector]?.facts[other];
+  const sectorPrior = Math.min(95, Math.max(5, prior));
+  if (across) prior += (across.truth ? 15 : -15) * sign;
+  prior = Math.min(95, Math.max(5, prior));
   const reversal = Boolean(own?.truth && Object.hasOwn(reversals, dossier.id));
   if (reversal) prior = 100 - prior;
-  return { dossier, prior, reversal, references: [own, neighbor].filter(Boolean).map(f => f.id) };
+  return { dossier, prior, localPrior: reversal ? 100 - sectorPrior : sectorPrior, reversal, references: [own, neighbor, across].filter(Boolean).map(f => f.id) };
 }
 
 // The first line identifies the person relying on this particular report.

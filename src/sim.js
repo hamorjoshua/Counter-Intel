@@ -1,3 +1,4 @@
+import { witnesses, cityService, validService, beginPlan, nextStep, settleStep, closePlan } from './city.js';
 import { AGENTS, DOSSIERS } from './content.js';
 import { DOCUMENT_ACCURACY, LIAISON_ACCURACY, weighDocuments } from './provenance.js';
 import { eventCopy, petitions } from './events.js';
@@ -90,29 +91,40 @@ function scrutiny(state, id) {
     (f.decision.belief === 'credit') !== f.supports))).length / 4;
 }
 
+export function sharedRisk(paired, step) {
+  return paired ? (step ? .85 : .45) : 1;
+}
+
 function openReport(state, id, channel) {
   const agent = state.network[id];
-  const { dossier, prior, references, reversal } = assignment(freshChoices(state, id), agent.facts, draw(state));
+  const choices = freshChoices(state, id);
+  const op = state.service.active;
+  const step = !op?.pending && choices.find(d => d.id === nextStep(state.service));
+  const { dossier, prior, localPrior, references, reversal } = assignment(step ? [step] : choices, agent.facts, draw(state), state.network);
   const dossierId = dossier.id;
   const truth = draw(state) < prior / 100;
   const reading = accuracy => draw(state) < accuracy ? truth : !truth;
-  const eventDay = state.day + 1 + Math.floor(draw(state) * 4);
+  // A handover visible at both counters is already in motion.
+  const eventDay = state.day + 1 + Math.floor(draw(state) * (witnesses[dossierId] ? 2 : 4));
   const earlier = agent.facts[dossierId];
   const petition = Boolean(cases[dossierId] && (earlier?.harm || draw(state) < .8));
   const renewed = Boolean(petition && earlier?.harm);
   const unaided = earlier ? earlier.truth !== reversal : draw(state) < dossier.prior / 100;
   const remark = contactRemark(state, id);
   const { within } = access(dossier);
-  const firsthand = draw(state) < (within ? .92 : .20);
+  // Someone at the originating desk often hears about the other end secondhand.
+  const firsthand = draw(state) < (within ? (witnesses[dossierId] ? .52 : .92) : .20);
   const kind = firsthand ? 'Firsthand' : 'Relayed';
   const directed = id === state.doubleAgent;
   const handler = state.handler;
   const plausible = firsthand && within;
   const cost = plausible ? 3 : 1;
   const checked = directed && petition ? scrutiny(state, id) : 0;
+  const witness = witnesses[dossierId];
+  const paired = witness && !state.network[witness[0]].loss && !state.network[witness[0]].suspended;
   const willingness = plausible ? .48 - .32 * checked : .40 + .28 * checked;
-  const lie = directed && petition && handler.credit >= cost && state.day >= handler.waitUntil &&
-    draw(state) < willingness;
+  const lie = directed && (petition || Boolean(step)) && handler.credit >= cost && state.day >= handler.waitUntil &&
+    draw(state) < willingness * sharedRisk(paired, step);
   const accuracy = firsthand ? (within ? .87 : .71) : (within ? .62 : .51);
   const supports = lie ? !truth : reading(accuracy);
   if (directed) {
@@ -120,12 +132,27 @@ function openReport(state, id, channel) {
     else if (supports === truth) handler.credit = Math.min(5, handler.credit + 1);
   }
   const file = {
-    id: 'R-' + String(state.nextNumber++).padStart(3, '0'), dossierId, prior, truth, supports,
+    id: 'R-' + String(state.nextNumber++).padStart(3, '0'), dossierId, prior, localPrior, truth, supports,
     opened: state.day, channel, eventDay, references, reversal, unaided, previous: agent.lastReturn,
     petition, renewed, lie, kind, remark, warning: agent.exposure >= 2 || (state.attention > 1 && draw(state) < .5),
     documentSupports: reading(DOCUMENT_ACCURACY), liaisonSupports: reading(LIAISON_ACCURACY),
     documentDelay: draw(state) < .35 ? 1 : 0, decision: null, harm: false,
   };
+  if (paired) {
+    const [peer, subject] = witness;
+    const near = subject === primarySubject(peer);
+    const direct = draw(state) < (near ? .9 : .32);
+    const directedPeer = peer === state.doubleAgent && (petition || Boolean(step)) &&
+      handler.credit >= 2 && state.day >= handler.waitUntil && draw(state) < .4 * sharedRisk(true, step);
+    if (directedPeer) handler.credit -= 2;
+    file.peer = { agentId: peer, subject, kind: direct ? 'Firsthand' : 'Relayed',
+      supports: directedPeer ? !truth : reading(direct ? (near ? .86 : .68) : .56) };
+  }
+  if (file.peer) {
+    file.peer.testimony = (file.peer.kind === 'Relayed' ? 'I had it from a colleague: ' : '') +
+      witness[file.peer.supports ? 2 : 3];
+  }
+  if (step) op.pending = file.id;
   state.files.unshift(file);
   agent.nextDay = Math.max(agent.nextDay, eventDay + 1);
 }
@@ -148,7 +175,7 @@ function newPosting() {
 export function newGame(now = Date.now(), seed = now) {
   const state = {
     version: SAVE_VERSION, day: 1, savedAt: now, seed: mix(seed >>> 0), nextNumber: 1,
-    network: {}, rotationIndex: 0, files: [], suspect: null, trust: 0, attention: 0,
+    service: cityService(1), network: {}, rotationIndex: 0, files: [], suspect: null, trust: 0, attention: 0,
     handler: { credit: 0, waitUntil: 0 },
   };
   state.doubleAgent = agentIds[Math.floor(draw(state) * agentIds.length)];
@@ -211,6 +238,7 @@ function passDay(state) {
       if (file.harm) state.attention = Math.min(4, state.attention + 2);
     }
     if (state.day !== findingDay(file)) continue;
+    if (state.service.active?.pending === file.id) settleStep(state, file);
     agent.lastReturn = file.id;
     remember(agent, file, file.from == null ? file.truth !== Boolean(file.reversal) : Boolean(agent.place));
     const order = file.decision;
@@ -233,6 +261,9 @@ function passDay(state) {
     state.attention = Math.max(0, state.attention - 1);
     for (const agent of Object.values(state.network)) agent.exposure = Math.max(0, agent.exposure - 1);
   }
+  const op = state.service.active;
+  if (op && !op.pending && state.day - op.since >= 15) settleStep(state, null);
+  if (!state.service.active && state.day >= state.service.nextDay) beginPlan(state.service, state.day, draw(state));
   routineReport(state);
   markRequest(state);
 }
@@ -326,6 +357,7 @@ export function handleSuspect(previous, id, action) {
     agent.referral = correct ? 'confirmed' : 'cleared';
     adjustTrust(state, correct ? 4 : -3);
     if (correct) {
+      if (state.service.active) closePlan(state, true);
       if (state.handler.successor) {
         agent.loss += id === 'seam' ? ' The inquiry found her son’s residence permit among the service papers.' :
           ' The inquiry found the eastern pay office’s vouchers in the agent’s name.';
@@ -359,14 +391,19 @@ function settledRecords(state) {
     const day = findingDay(file);
     if (day == null || day > state.day) continue;
     const dossier = dossiersById.get(file.dossierId);
-    const record = records[dossier.agentId];
-    const kinds = record.subjects[access(dossier).subject] ??= {};
-    const bucket = kinds[file.kind ?? 'Unclassified'] ??= { correct: 0, total: 0 };
     const correct = Number(file.truth === file.supports);
-    bucket.total++;
-    bucket.correct += correct;
-    record.total++;
-    record.correct += correct;
+    const accounts = [{ agentId: dossier.agentId, subject: access(dossier).subject, kind: file.kind, supports: file.supports }];
+    if (file.peer) accounts.push(file.peer);
+    for (const account of accounts) {
+      const record = records[account.agentId];
+      const kinds = record.subjects[account.subject] ??= {};
+      const bucket = kinds[account.kind ?? 'Unclassified'] ??= { correct: 0, total: 0 };
+      const right = Number(account.supports === file.truth);
+      bucket.total++;
+      bucket.correct += right;
+      record.total++;
+      record.correct += right;
+    }
     const order = file.decision;
     if (order?.disposition === 'send' && order.forecast !== undefined) {
       const entry = grades[order.sourceGrade];
@@ -460,7 +497,7 @@ function reportView(state, file, records) {
   const cost = file.from != null ? petitions[agentId] : cases[base.id];
   const delay = decision ? decision.delay ?? 0 : gradeReview(state, file, records).delay;
   return { id, opened, agentId, sectorId, topic, title, claim, prior, channel, supports,
-    eventDay: file.eventDay ?? null, previous: file.previous ?? null,
+    localPrior: file.localPrior ?? prior, eventDay: file.eventDay ?? null, previous: file.previous ?? null,
     petition: Boolean(file.petition), renewed: Boolean(file.renewed),
     petitionText: file.petition ? cost[file.from != null && file.renewed ? 2 : 0] : null,
     unaided: file.petition ? file.unaided ?? false : null, references: file.references ?? [],
@@ -468,6 +505,8 @@ function reportView(state, file, records) {
     warning: Boolean(file.warning),
     stale: file.eventDay != null && state.day >= file.eventDay,
     subject: access(base).subject, kind: file.kind ?? 'Unclassified', remark: file.remark ?? null,
+    peer: file.peer ? { agentId: file.peer.agentId, subject: file.peer.subject, kind: file.peer.kind,
+      supports: file.peer.supports, testimony: file.peer.testimony, family: id + '/' + file.peer.agentId } : null,
     family: id + '/agent',
     answer: file.answer ? { family: id + '/agent', day: file.answer.day, response: file.answer.response,
       supports: file.answer.response === 'corrected' ? !supports : supports,
@@ -476,7 +515,7 @@ function reportView(state, file, records) {
     sourceGrade: decision?.sourceGrade ?? state.network[agentId].grades[access(base).subject],
     ...weighDocuments(prior, evidence), evidence,
     laterEvidence: decision ? availableEvidence(file, dossier, state.day).filter(e => e.day > decision.day) : [], decision: decision ? { ...decision } : null, matureDay,
-    outcome: settled ? { truth: file.truth, day: matureDay, harm: Boolean(file.harm), detail: (file.truth ? dossier.confirmed : dossier.contradicted) + (file.harm ? ' ' + cost[1] : "") } : null };
+    outcome: settled ? { truth: file.truth, day: matureDay, harm: Boolean(file.harm), detail: (file.truth ? dossier.confirmed : dossier.contradicted) + (file.harm ? ' ' + cost[1] : '') + [file.cityFinding, ...(file.cityReturns ?? [])].filter(Boolean).map(entry => ' Day ' + entry.day + ': ' + entry.text).join('') } : null };
 }
 
 // Only this projection goes to the interface. Settled facts can enter a file,
@@ -519,6 +558,10 @@ function validFile(file) {
       !Number.isInteger(file.opened) || ![0, 1].includes(file.documentDelay) ||
       !(file.prior > 0 && file.prior < 100) ||
       ![file.truth, file.supports, file.documentSupports, file.liaisonSupports].every(value => typeof value === 'boolean')) return false;
+  if (file.peer && (!agentIds.includes(file.peer.agentId) ||
+      !Object.hasOwn(subjectGrades(file.peer.agentId), file.peer.subject) ||
+      !['Firsthand', 'Relayed'].includes(file.peer.kind) || typeof file.peer.supports !== 'boolean' ||
+      typeof file.peer.testimony !== 'string')) return false;
   const order = file.decision;
   return order === null || (order && ((['credit', 'doubt'].includes(order.belief) &&
     ['send', 'hold'].includes(order.disposition)) || (order.belief === null && order.disposition === 'archive')) && /^[A-F]$/.test(order.sourceGrade) && Number.isInteger(order.day));
@@ -542,6 +585,7 @@ export function restoreGame(json, now = Date.now()) {
       !Array.isArray(state.files) || !state.files.every(validFile)) {
     throw new TypeError('The station file is incomplete or belongs to another edition.');
   }
+  if (state.service && !validService(state.service, state.files)) throw new TypeError('The city returns are incomplete.');
   if (state.version === OLD_VERSION) {
     state.version = SAVE_VERSION;
     state.trust = state.attention = 0;
@@ -581,5 +625,6 @@ export function restoreGame(json, now = Date.now()) {
     delete state.handler.successorDay;
     seekSource(state);
   }
+  state.service ??= cityService(state.day);
   return catchUp(state, now);
 }

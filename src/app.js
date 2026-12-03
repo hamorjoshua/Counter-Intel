@@ -167,7 +167,7 @@ function station() {
 function sectorPage(id) {
   const sector = getSector(id);
   const assigned = view.agents.filter(a => a.sectorId === id);
-  const reports = view.reports.filter(r => r.sectorId === id);
+  const reports = view.reports.filter(r => r.sectorId === id || assigned.some(a => a.id === r.peer?.agentId));
   return `${back('station', 'Station desk')}${pageHeading('Sector ' + sectorNumbers[SECTORS.indexOf(sector)], sector.name, sector.description)}
     <div class="detail-grid"><section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text')}
     ${reports.length ? reportRows(reports, true) : empty('The station has received no reporting from this sector.')}
@@ -234,6 +234,8 @@ function reportPage(id) {
       ${r.answer ? `<h3>Asked at the meeting · Day ${r.answer.day}</h3><blockquote>${escape(r.answer.text)}</blockquote>
         <p>${escape(a.codename)} now ${r.answer.supports ? 'supports' : 'disputes'} the claim. Both accounts come from the same source.</p>
         ${r.answer.remark ? '<p>' + escape(r.answer.remark) + '</p>' : ''}` : ''}${r.warning ? '<p>The porter said a plain-clothes visitor had asked when the agent last signed in.</p>' : ''}<small>In the original account, ${a.codename} ${r.supports ? 'supports' : 'disputes'} the claim.</small></section>
+    ${r.peer ? `<section class="file-section"><h2>Independent account · ${link('agent', r.peer.agentId, escape(r.peer.agentId.toUpperCase()), 'source-link')}</h2>
+      <p>${escape(r.peer.subject)} · ${escape(r.peer.kind)} · ${r.peer.supports ? 'Supports' : 'Disputes'} the claim</p><blockquote>${escape(r.peer.testimony)}</blockquote></section>` : ''}
     <section class="file-section"><h2>Documentary evidence</h2><ul class="evidence-list">${evidence}</ul>
       ${!r.evidence.length && !r.laterEvidence.length ? '<p>Independent records have yet to arrive.</p>' : ''}</section>
     ${outcomeText(r)}</article>
@@ -241,8 +243,8 @@ function reportPage(id) {
     <section class="panel side-sheet grading-sheet">${panelTitle('Grading sheet', 'layers')}<div class="panel-body">${fields([
       ['Source reliability', r.sourceGrade + ' · ' + grades[r.sourceGrade]],
       ['Information credibility', r.credibility + ' · ' + credibilityLabels[r.credibility]],
-      ['Prior plausibility', r.prior + '%'], ['Claim probability from documents', r.confidence + '%'],
-    ])}<p>The desk starts from earlier ${escape(r.topic)} findings in ${escape(getSector(r.sectorId).name)}.${r.references.length ? ' The estimate takes account of ' + r.references.map(id => link('report', id, escape(id), 'text-link')).join(' and ') + '.' : ''} Independent records update that estimate. Copies share their original’s weight. You judge the agent’s testimony separately.</p>
+      ['Prior plausibility', r.localPrior === r.prior ? r.prior + '%' : r.localPrior + '% locally · ' + r.prior + '% with city findings'], ['Claim probability from documents', r.confidence + '%'],
+    ])}<p>The desk starts from the dossier and its related findings.${r.references.length ? ' The estimate takes account of ' + r.references.map(id => { const ref = view.reports.find(f => f.id === id); return link('report', id, escape(ref ? id + ' · ' + getSector(ref.sectorId).name + ' · ' + ref.title : id), 'text-link'); }).join(' and ') + '.' : ''} Independent records update that estimate. Copies share their original’s weight. You judge the agent’s testimony separately.</p>
     ${link('agent', a.id, `Review ${escape(a.codename)}’s record ${icon('arrow-right')}`, 'text-link')}</div></section></aside>
   </div>`;
 }
@@ -267,9 +269,9 @@ function agentsPage() {
 
 function agentPage(id) {
   const a = view.agents.find(a => a.id === id);
-  const reports = view.reports.filter(r => r.agentId === a.id);
+  const reports = view.reports.filter(r => r.agentId === a.id || r.peer?.agentId === a.id);
   const settledReports = reports.filter(r => r.outcome);
-  const openQuestions = reports.filter(r => !r.decision && !r.answer);
+  const openQuestions = reports.filter(r => r.agentId === a.id && !r.decision && !r.answer);
   const meetingDetail = a.loss ? escape(a.loss) : a.suspended ? 'Contact is suspended.' :
     a.metToday ? 'Today’s meeting has taken place.' : a.status === 'resting' ? 'The agent is stood down today.' :
     'Ask about an open file or take a fresh report. Either visit can draw attention.';
@@ -284,7 +286,7 @@ function agentPage(id) {
     ${breakdown.length ? fields(breakdown) : ''}
     <p>Compare the agent’s own words with each finding, including reports you held at station.</p></div>
     ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
-      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong></div><span>${r.supports === r.outcome.truth ? 'Borne out' : 'Contradicted'}</span>`, 'record-row')).join('')}</div>` : ''}
+      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong></div><span>${(r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth ? 'Borne out' : 'Contradicted'}</span>`, 'record-row')).join('')}</div>` : ''}
     </section><section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${reports.some(r => !r.outcome) ? reportRows(reports.filter(r => !r.outcome), true) : empty('No outstanding reports from this agent.')}</section></div>
     <aside class="detail-aside"><section class="panel side-sheet">${panelTitle('Agent meeting', 'clock-3')}<div class="panel-body"><p>${meetingDetail}</p>

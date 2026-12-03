@@ -3,7 +3,7 @@ import { newGame, stationView, advanceDay, assessReport, meetAgent, gradeAgent, 
 
 const strategies = ['Always wait', 'File at once', 'Meet constantly', 'Fair detective', 'Never act',
   'Hold everything', 'Send only when confident', 'Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure',
-  'Everyone A', 'Everyone F', 'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)'];
+  'Everyone A', 'Everyone F', 'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)', 'Sector desk', 'Read across sectors', 'Cross-checking detective'];
 const runs = 24;
 const firstSeed = Number(process.env.FIRST_SEED ?? 1);
 const days = 120;
@@ -24,7 +24,7 @@ function suspect(desk) {
 
 // This is the simulated player's estimate. The station never assigns odds
 // to a person's words. A repeat account revises a reading only once.
-function readSource(file, agent) {
+function readingOdds(file, agent) {
   const close = file.subject === agent.primarySubject;
   const direct = file.kind === 'Firsthand';
   const experience = agent.record.subjects[file.subject]?.[file.kind];
@@ -34,7 +34,27 @@ function readSource(file, agent) {
   if (file.answer?.response === 'corrected') reliability = Math.max(reliability, .78);
   const supports = file.answer?.supports ?? file.supports;
   const weight = reliability / (1 - reliability);
-  return file.confidence / (100 - file.confidence) * (supports ? weight : 1 / weight) >= 1;
+  return supports ? weight : 1 / weight;
+}
+
+function readSource(file, agent, desk, across, localOnly) {
+  let odds = file.confidence / (100 - file.confidence) * readingOdds(file, agent);
+  if (localOnly) {
+    odds *= (file.localPrior / (100 - file.localPrior)) / (file.prior / (100 - file.prior));
+  }
+  if (across && file.peer) odds *= readingOdds(file.peer, desk.agents.find(a => a.id === file.peer.agentId));
+  return odds >= 1;
+}
+
+function crossSuspect(desk) {
+  const scores = [];
+  for (const agent of desk.agents.filter(a => !a.loss)) {
+    const pairs = desk.reports.filter(r => r.peer && r.outcome && r.peer.supports !== r.supports &&
+      (r.agentId === agent.id || r.peer.agentId === agent.id));
+    const wrong = pairs.filter(r => (r.agentId === agent.id ? r.supports : r.peer.supports) !== r.outcome.truth).length;
+    if (wrong >= 2) scores.push({ id: agent.id, score: (wrong + 1) / (pairs.length + 3) });
+  }
+  return scores.sort((a,b) => b.score - a.score)[0]?.id;
 }
 
 function pressureSuspect(desk, since) {
@@ -79,13 +99,14 @@ const verified = [];
 const warningReturns = { contradicted: 0, borneOut: 0, extraTrustOnContradictions: 0 };
 const results = [];
 for (const strategy of strategies) {
-  const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0 };
+  const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0, disrupted: 0, completed: 0 };
   const standings = [];
   for (let seed = firstSeed; seed < firstSeed + runs; seed++) {
     let state = newGame(0, seed);
     let lastReferral = 0;
     let warning = null;
-    const reads = ['Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure', 'Everyone A', 'Everyone F',
+    const across = ['Read across sectors', 'Cross-checking detective'].includes(strategy);
+    const reads = across || strategy === 'Sector desk' || ['Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure', 'Everyone A', 'Everyone F',
       'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)'].includes(strategy);
     for (let day = 0; day < days; day++) {
       let desk = stationView(state);
@@ -105,6 +126,13 @@ for (const strategy of strategies) {
         const inquiryConfirmed = desk.agents.some(a => a.referral === 'confirmed');
         const id = !lastReferral ? suspect(desk) :
           strategy === 'Watch for pressure' && inquiryConfirmed ? pressureSuspect(desk, lastReferral) : null;
+        if (id) {
+          state = handleSuspect(noteSuspect(state, id), id, 'refer');
+          lastReferral = desk.day;
+        }
+      }
+      if (strategy === 'Cross-checking detective' && !lastReferral && day >= 60) {
+        const id = crossSuspect(desk);
         if (id) {
           state = handleSuspect(noteSuspect(state, id), id, 'refer');
           lastReferral = desk.day;
@@ -149,7 +177,7 @@ for (const strategy of strategies) {
         }
       }
       desk = stationView(state);
-      for (const file of desk.reports.filter(f => !f.decision)) {
+      for (const file of desk.reports.filter(f => !f.decision && strategy !== 'Never act')) {
         const agent = desk.agents.find(a => a.id === file.agentId);
         const candidate = strategy === 'Regrade each file' ?
           gradeAgent(state, agent.id, file.subject, recordGrade(agent, file.subject)) : state;
@@ -157,7 +185,7 @@ for (const strategy of strategies) {
           stationView(candidate).reports.find(r => r.id === file.id).reviewDays;
         if (desk.day < file.opened + 2 && (strategy === 'Always wait' ||
           (!['File at once', 'Hold everything'].includes(strategy) && desk.day + 1 + reviewDays < file.eventDay))) continue;
-        const supports = reads ? readSource(file, agent) : file.confidence > 75 ? true : file.confidence < 25 ? false : file.supports;
+        const supports = reads ? readSource(file, agent, desk, across, strategy === 'Sector desk') : file.confidence > 75 ? true : file.confidence < 25 ? false : file.supports;
         const confident = file.confidence >= 75 || file.confidence <= 25;
         const hold = strategy === 'Hold everything' || (strategy === 'Send only when confident' && !confident);
         state = assessReport(candidate, file.id, supports ? 'credit' : 'doubt', hold ? 'hold' : 'send');
@@ -165,6 +193,8 @@ for (const strategy of strategies) {
       state = advanceDay(state);
     }
     const desk = stationView(state);
+    totals.disrupted += state.service.disrupted;
+    totals.completed += state.service.completed;
     standings.push(desk.hq.trust);
     const harms = desk.reports.filter(f => f.outcome?.harm).length;
     if (strategy === 'Grade once') paired.set(seed, { trust: desk.hq.trust, harms });
@@ -192,7 +222,7 @@ for (const strategy of strategies) {
     totals.petitions += desk.reports.filter(r => r.petition && r.outcome).length;
     totals.harms += desk.reports.filter(r => r.outcome?.harm).length;
   }
-  results.push({ strategy, ...totals, harmPct: (100 * totals.harms / totals.petitions).toFixed(1),
+  results.push({ strategy, ...totals, disruptionPct: (100 * totals.disrupted / (totals.disrupted + totals.completed)).toFixed(1), harmPct: (100 * totals.harms / totals.petitions).toFixed(1),
     trustMean: (standings.reduce((a, b) => a + b, 0) / runs).toFixed(1),
     trustRange: Math.min(...standings).toFixed(1) + ' to ' + Math.max(...standings).toFixed(1) });
 }
