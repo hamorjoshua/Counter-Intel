@@ -116,14 +116,15 @@ test('a dated HQ request survives filing and grade, timeliness and accuracy affe
   const req = stationView(start).hq.requirement;
   const file = start.files.find(f => f.id === req.id);
   const id = report(start, file.id).agentId;
+  file.supports = file.truth;
   function send(grade, correct) {
     const belief = correct === file.truth ? 'credit' : 'doubt';
-    const state = assessReport(gradeAgent(start, id, grade), file.id, belief, 'send');
+    const state = assessReport(gradeAgent(start, id, report(start, file.id).subject, grade), file.id, belief, 'send');
     assert.deepEqual(stationView(state).hq.requirement, req);
     return until(state, file.eventDay + 1).trust;
   }
   assert.ok(send('A', true) > 0);
-  assert.ok(send('A', false) < send('C', false));
+  assert.ok(send('A', false) < send('A', true));
   assert.ok(until(start, file.eventDay + 1).trust < 0);
   const late = until(start, file.eventDay - 1);
   late.trust = -5;
@@ -198,7 +199,7 @@ test('holding, expiry and a cable delayed in review leave the same choice to the
 test('standing changes both the time and weight HQ gives a signed endorsement', () => {
   const start = newGame(0, 82);
   const f = stationView(start).reports[0];
-  const endorsed = gradeAgent(start, f.agentId, 'A');
+  const endorsed = gradeAgent(start, f.agentId, f.subject, 'A');
   const send = (trust, state) => report(assessReport({ ...state, trust }, f.id, 'credit', 'send'), f.id).decision;
   assert.equal(send(-1, endorsed).delay, 0);
   assert.equal(send(-1, start).delay, 0);

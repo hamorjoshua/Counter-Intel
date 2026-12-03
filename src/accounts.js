@@ -15,6 +15,11 @@ const desks = {
     'I went back to the same carriage before the foreman signed it out.'],
 };
 
+export function subjectGrades(id, initial = 'F') {
+  const [primary, other] = desks[id];
+  return { [primary]: initial, [other]: initial };
+}
+
 export function primarySubject(id) {
   return desks[id][0];
 }

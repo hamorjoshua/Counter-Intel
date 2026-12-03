@@ -82,7 +82,7 @@ test('with sparse records all grades get ordinary review and endorsements have l
   for (const trust of [-8, -3, -1, 0, 2, 4]) {
     let delay = 0, weight = Infinity;
     for (const grade of 'ABCDEF') {
-      const state = gradeAgent({ ...start, trust }, r.agentId, grade);
+      const state = gradeAgent({ ...start, trust }, r.agentId, r.subject, grade);
       const filed = assessReport(state, r.id, 'credit', 'send');
       const order = stationView(filed).reports[0].decision;
       assert.ok(order.delay >= delay && order.gradeWeight <= weight);
@@ -150,37 +150,73 @@ test('a checked source shifts attempts from firsthand access to weaker accounts'
   assert.ok(shifted.close < -4 && shifted.other > 4, JSON.stringify({ shifted, attempts }));
 });
 
-test('HQ compares the filed grade with settled findings on that subject and preserves its judgment', () => {
-  const initial = newGame(0, 7);
-  const file = initial.files[0];
-  const agent = stationView(initial).reports[0].agentId;
-  const order = (state, grade) => assessReport(gradeAgent(state, agent, grade), file.id,
-    file.truth ? 'credit' : 'doubt', 'send');
-  assert.equal(order(initial, 'F').files[0].decision.delay, 0);
-  assert.equal(order(initial, 'F').files[0].decision.gradeAdjustment, 0);
-  file.eventDay = 4;
-  // Three published findings out of six support this source, plus a seventh
-  // with its return still in transit. The seventh cannot affect today's grade.
-  for (let i = 0; i < 7; i++) initial.files.push({ ...file, id: 'prior-' + i,
-    opened: -4, eventDay: i === 6 ? 1 : -1, truth: true, supports: i < 3, decision: null });
-  const supported = order(initial, 'D'), overstated = order(initial, 'A'), ungraded = order(initial, 'F');
-  const read = s => s.files[0].decision;
-  assert.ok(read(supported).gradeAdjustment > 0 && read(overstated).gradeAdjustment < 0);
-  assert.ok(read(ungraded).delay > read(supported).delay);
-  assert.ok(read(overstated).delay > read(supported).delay);
-  const strong = structuredClone(initial);
-  for (const past of strong.files.filter(f => f.id.startsWith('prior-'))) past.supports = past.truth;
-  for (let i = 0; i < 6; i++) strong.files.push({ ...strong.files.at(-2), id: 'extra-' + i, eventDay: -1 });
-  assert.ok(read(order(strong, 'A')).gradeWeight > read(overstated).gradeWeight);
-  const unseen = structuredClone(initial);
-  unseen.files.at(-1).truth = !unseen.files.at(-1).truth;
-  assert.deepEqual(read(order(unseen, 'D')), read(supported));
-  const other = DOSSIERS.find(d => d.agentId === agent && access(d).subject !== stationView(initial).reports[0].subject);
-  for (let i = 0; i < 12; i++) unseen.files.push({ ...file, dossierId: other.id, id: 'other-' + i,
-    opened: -4, eventDay: -1, truth: true, supports: true, decision: null });
-  assert.deepEqual(read(order(unseen, 'D')), read(supported));
-  const atReturn = s => { while (s.day <= file.eventDay) s = advanceDay(s); return s; };
-  assert.ok(atReturn(supported).trust > atReturn(overstated).trust);
-  const changed = gradeAgent(supported, agent, 'A');
-  assert.deepEqual(atReturn(changed).files.find(f => f.id === file.id).decision, read(supported));
+test('subject grades are independent, persist, and inherit the former single grade on migration', () => {
+  const start = newGame(0, 7);
+  const r = stationView(start).reports[0];
+  const grades = start.network[r.agentId].grades;
+  const other = Object.keys(grades).find(s => s !== r.subject);
+  const marked = gradeAgent(gradeAgent(start, r.agentId, r.subject, 'D'), r.agentId, other, 'B');
+  const related = DOSSIERS.find(d => d.agentId === r.agentId && access(d).subject === other);
+  marked.files.push({ ...marked.files[0], id: 'another-open-file', dossierId: related.id, reversal: false, petition: false });
+  const both = stationView(marked).reports;
+  assert.equal(both[0].sourceGrade, 'D');
+  assert.equal(both.at(-1).sourceGrade, 'B');
+  assert.deepEqual(restoreGame(JSON.stringify(marked), 0), marked);
+  assert.equal(marked.network[r.agentId].grades[other], 'B');
+  for (const source of Object.values(start.network)) { delete source.grades; source.grade = 'C'; }
+  const migrated = restoreGame(JSON.stringify(start), 0);
+  assert.deepEqual(Object.values(migrated.network[r.agentId].grades), ['C', 'C']);
+});
+
+test('HQ scores a frozen forecast only on return and credits a justified downgrade even if the station doubts its source', () => {
+  const start = newGame(0, 18);
+  const r = stationView(start).reports[0];
+  const file = start.files[0];
+  const settle = (grade, correct) => {
+    file.supports = correct ? file.truth : !file.truth;
+    const marked = gradeAgent(start, r.agentId, r.subject, grade);
+    const sent = assessReport(marked, r.id, file.truth ? 'credit' : 'doubt', 'send');
+    assert.equal(sent.files[0].decision.gradeAdjustment, undefined);
+    assert.equal(stationView(sent).hq.grades[grade].total, 0);
+    let state = gradeAgent(sent, r.agentId, r.subject, 'F');
+    while (state.day <= file.eventDay) state = advanceDay(state);
+    const view = stationView(state);
+    assert.deepEqual(view.hq.grades[grade], { total: 1, correct: Number(correct), cablesCorrect: 1 });
+    const result = view.reports.find(f => f.id === r.id).decision;
+    assert.equal(result.sourceGrade, grade);
+    return { trust: state.trust, score: result.gradeAdjustment };
+  };
+  for (const correct of [true, false]) {
+    const high = settle('A', correct), low = settle('D', correct);
+    assert.equal(high.score > 0, correct);
+    assert.equal(low.score > 0, !correct);
+    assert.equal(high.trust > low.trust, correct);
+  }
+});
+
+test('future cable weight follows confirmed predictions under that letter and ignores held assessments', () => {
+  const start = newGame(0, 22);
+  const r = stationView(start).reports[0];
+  const predictions = (correct, disposition = 'send') => {
+    const state = gradeAgent(start, r.agentId, r.subject, 'A');
+    for (let i = 0; i < 10; i++) state.files.push({ ...state.files[0], id: 'past-' + i, eventDay: -2,
+      opened: -5, truth: true, supports: correct,
+      decision: { disposition, sourceGrade: 'A', belief: 'credit', forecast: .94, day: -3 } });
+    const sent = assessReport(state, r.id, 'credit', 'send');
+    return sent.files[0].decision;
+  };
+  assert.ok(predictions(true).gradeWeight > predictions(false).gradeWeight);
+  assert.ok(predictions(true).delay < predictions(false).delay);
+  assert.deepEqual(predictions(true, 'hold'), predictions(false, 'hold'));
+});
+
+test('F gets ordinary review with fewer than three settled findings on its subject', () => {
+  const state = newGame(0, 16);
+  const r = stationView(state).reports[0];
+  const past = { ...state.files[0], eventDay: -2, opened: -5 };
+  for (let i = 0; i < 2; i++) state.files.push({ ...past, id: 'returned-' + i });
+  assert.equal(stationView(state).reports[0].reviewDays, 0);
+  assert.equal(assessReport(state, r.id, 'credit', 'send').files[0].decision.forecast, null);
+  state.files.push({ ...past, id: 'third-return' });
+  assert.equal(stationView(state).reports[0].reviewDays, 1);
 });

@@ -1,9 +1,9 @@
 // Strategy decisions, including the inquiry result, use the public desk.
-import { newGame, stationView, advanceDay, assessReport, meetAgent, gradeAgent, noteSuspect, handleSuspect } from '../src/sim.js';
+import { newGame, stationView, advanceDay, assessReport, meetAgent, gradeAgent, gradeCredit, noteSuspect, handleSuspect } from '../src/sim.js';
 
 const strategies = ['Always wait', 'File at once', 'Meet constantly', 'Fair detective', 'Never act',
   'Hold everything', 'Send only when confident', 'Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure',
-  'Everyone A', 'Everyone F', 'Grade by subject', 'Two firsthand errors', 'Two firsthand errors (all A)'];
+  'Everyone A', 'Everyone F', 'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)'];
 const runs = 24;
 const firstSeed = Number(process.env.FIRST_SEED ?? 1);
 const days = 120;
@@ -53,23 +53,30 @@ function pressureSuspect(desk, since) {
   return candidates.sort((a, b) => b.score - a.score)[0]?.id;
 }
 
-function gradeFor(agent, file, strategy) {
-  if (strategy === 'Everyone A' || strategy === 'Two firsthand errors (all A)') return 'A';
-  if (strategy === 'Everyone F') return 'F';
-  if (strategy !== 'Grade by subject' || !file) {
-    const { correct, total } = agent.record;
-    return total < 4 ? 'F' : correct / total >= .8 ? 'B' : 'C';
-  }
-  const counts = Object.values(agent.record.subjects[file.subject] ?? {});
+function recordGrade(agent, subject) {
+  const counts = Object.values(agent.record.subjects[subject] ?? {});
   const n = counts.reduce((sum, count) => sum + count.total, 0);
   if (n < 3) return 'F';
   const right = counts.reduce((sum, count) => sum + count.correct, 0);
-  // The player reads the raw subject record and saves A for a longer run.
-  const rate = right / n;
-  if (n >= 6 && rate >= .9) return 'A';
-  return rate >= .75 ? 'B' : rate >= .55 ? 'C' : rate >= .4 ? 'D' : 'E';
+  const starting = agent.primarySubject === subject ? .82 : .55;
+  const rate = (right + 6 * starting) / (n + 6);
+  return rate >= .9 ? 'A' : rate >= .75 ? 'B' : rate >= .58 ? 'C' : rate >= .4 ? 'D' : 'E';
 }
 
+function warningSubject(desk) {
+  const pressure = pressureSuspect(desk, 0);
+  const id = pressure ?? suspect(desk);
+  if (!id) return null;
+  const agent = desk.agents.find(a => a.id === id);
+  const disputed = desk.reports.find(r => r.agentId === id && r.petition && r.outcome &&
+    r.supports !== r.outcome.truth && (pressure || (r.kind === 'Firsthand' && r.subject === agent.primarySubject)));
+  if (!disputed || !'ABC'.includes(agent.grades[disputed.subject])) return null;
+  return { id, subject: disputed.subject };
+}
+
+const paired = new Map();
+const verified = [];
+const warningReturns = { contradicted: 0, borneOut: 0, extraTrustOnContradictions: 0 };
 const results = [];
 for (const strategy of strategies) {
   const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0 };
@@ -77,8 +84,9 @@ for (const strategy of strategies) {
   for (let seed = firstSeed; seed < firstSeed + runs; seed++) {
     let state = newGame(0, seed);
     let lastReferral = 0;
+    let warning = null;
     const reads = ['Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure', 'Everyone A', 'Everyone F',
-      'Grade by subject', 'Two firsthand errors', 'Two firsthand errors (all A)'].includes(strategy);
+      'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)'].includes(strategy);
     for (let day = 0; day < days; day++) {
       let desk = stationView(state);
       if (strategy === 'Meet constantly') {
@@ -110,23 +118,72 @@ for (const strategy of strategies) {
           }
         }
       }
+      if (strategy === 'Grade once with suspicion' && !warning) warning = warningSubject(desk);
       for (const agent of desk.agents) {
-        const file = desk.reports.find(f => f.agentId === agent.id && !f.decision);
-        state = gradeAgent(state, agent.id, gradeFor(agent, file, strategy));
+        for (const [subject, current] of Object.entries(agent.grades)) {
+          let grade;
+          if (strategy === 'Everyone A' || strategy === 'Two firsthand errors (all A)') grade = 'A';
+          else if (strategy === 'Everyone F') grade = 'F';
+          else if (strategy.startsWith('Grade once')) {
+            grade = current === 'F' ? recordGrade(agent, subject) : current;
+            if (warning?.id === agent.id && warning.subject === subject) {
+              if (!warning.day) {
+                warning.day = desk.day;
+                warning.original = grade;
+                grade = 'ABCDE'['ABCDE'.indexOf(grade) + 1];
+              } else if (!warning.closed) {
+                const returns = desk.reports.filter(f => f.agentId === agent.id && f.subject === subject &&
+                  f.decision?.disposition === 'send' && f.decision.day >= warning.day && f.outcome);
+                if (returns.length >= 2 && returns.slice(0, 2).every(f => f.supports === f.outcome.truth)) {
+                  grade = warning.original;
+                  warning.closed = true;
+                }
+              }
+            }
+          } else if (strategy === 'Regrade each file') continue;
+          else {
+            const { correct, total } = agent.record;
+            grade = total < 4 ? 'F' : correct / total >= .8 ? 'B' : 'C';
+          }
+          state = gradeAgent(state, agent.id, subject, grade);
+        }
       }
       desk = stationView(state);
       for (const file of desk.reports.filter(f => !f.decision)) {
+        const agent = desk.agents.find(a => a.id === file.agentId);
+        const candidate = strategy === 'Regrade each file' ?
+          gradeAgent(state, agent.id, file.subject, recordGrade(agent, file.subject)) : state;
+        const reviewDays = candidate === state ? file.reviewDays :
+          stationView(candidate).reports.find(r => r.id === file.id).reviewDays;
         if (desk.day < file.opened + 2 && (strategy === 'Always wait' ||
-          (!['File at once', 'Hold everything'].includes(strategy) && desk.day + 1 + file.reviewDays < file.eventDay))) continue;
-        const supports = reads ? readSource(file, desk.agents.find(a => a.id === file.agentId)) : file.confidence > 75 ? true : file.confidence < 25 ? false : file.supports;
+          (!['File at once', 'Hold everything'].includes(strategy) && desk.day + 1 + reviewDays < file.eventDay))) continue;
+        const supports = reads ? readSource(file, agent) : file.confidence > 75 ? true : file.confidence < 25 ? false : file.supports;
         const confident = file.confidence >= 75 || file.confidence <= 25;
         const hold = strategy === 'Hold everything' || (strategy === 'Send only when confident' && !confident);
-        state = assessReport(state, file.id, supports ? 'credit' : 'doubt', hold ? 'hold' : 'send');
+        state = assessReport(candidate, file.id, supports ? 'credit' : 'doubt', hold ? 'hold' : 'send');
       }
       state = advanceDay(state);
     }
     const desk = stationView(state);
     standings.push(desk.hq.trust);
+    const harms = desk.reports.filter(f => f.outcome?.harm).length;
+    if (strategy === 'Grade once') paired.set(seed, { trust: desk.hq.trust, harms });
+    if (warning?.day) {
+      for (const f of desk.reports.filter(f => f.agentId === warning.id && f.subject === warning.subject &&
+        f.outcome && f.decision.disposition === 'send' && f.decision.day >= warning.day &&
+        f.decision.sourceGrade !== warning.original)) {
+        if (f.supports === f.outcome.truth) warningReturns.borneOut++;
+        else {
+          warningReturns.contradicted++;
+          warningReturns.extraTrustOnContradictions += f.decision.gradeAdjustment - gradeCredit(warning.original, false);
+        }
+      }
+    }
+    // Identity is used only for retrospective evaluation of a paired run.
+    if (strategy === 'Grade once with suspicion' && warning?.id === state.doubleAgent) {
+      const baseline = paired.get(seed);
+      verified.push({ seed, trustDelta: Number((desk.hq.trust - baseline.trust).toFixed(2)), harmsDelta: harms - baseline.harms });
+    }
     totals.expired += desk.reports.filter(r => r.decision?.disposition === 'archive').length;
     totals.wrongCables += desk.hq.incorrect;
     totals.lost += desk.agents.filter(a => a.loss).length;
@@ -141,3 +198,8 @@ for (const strategy of strategies) {
 }
 console.log(`Totals over shared seeds ${firstSeed}–${firstSeed + runs - 1}, ${days} days each. Trust is measured on the last day.`);
 console.table(results);
+
+console.log('Correctly suspected sources, paired with grade-once on the same seeds:');
+console.table(verified);
+
+console.log('Downgraded accounts and additional grade credit on subsequent contradictions:', warningReturns);

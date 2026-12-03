@@ -30,7 +30,7 @@ test('agent grades and suspicions are player annotations, independent of documen
   const start = newGame(0, 27);
   const report = stationView(start).reports[0];
   for (const grade of ['A', 'B', 'C', 'D', 'E', 'F']) {
-    const state = gradeAgent(start, report.agentId, grade);
+    const state = gradeAgent(start, report.agentId, report.subject, grade);
     const changed = findReport(state, report.id);
     assert.equal(changed.sourceGrade, grade);
     assert.equal(changed.confidence, report.confidence);
@@ -49,13 +49,13 @@ test('agent grades and suspicions are player annotations, independent of documen
 test('filing preserves the source grade, evidence and judgment as they stood when the cable was sent', () => {
   const initial = newGame(0, 15);
   const report = stationView(initial).reports[0];
-  const graded = gradeAgent(initial, report.agentId, 'C');
+  const graded = gradeAgent(initial, report.agentId, report.subject, 'C');
   const filed = assessReport(graded, report.id, 'doubt', 'send');
-  const revised = gradeAgent(filed, report.agentId, 'E');
+  const revised = gradeAgent(filed, report.agentId, report.subject, 'E');
   const settled = stepDays(revised, 2);
   const record = findReport(settled, report.id);
   assert.equal(record.decision.sourceGrade, 'C');
-  assert.equal(stationView(settled).agents.find(agent => agent.id === report.agentId).grade, 'E');
+  assert.equal(stationView(settled).agents.find(agent => agent.id === report.agentId).grades[report.subject], 'E');
   assert.equal(record.confidence, report.confidence);
   assert.deepEqual(record.evidence, report.evidence);
   const resumed = restoreGame(JSON.stringify(settled), settled.savedAt);

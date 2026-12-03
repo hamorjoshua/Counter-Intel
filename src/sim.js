@@ -3,7 +3,7 @@ import { DOCUMENT_ACCURACY, LIAISON_ACCURACY, weighDocuments } from './provenanc
 import { eventCopy, petitions } from './events.js';
 import { assignment, canRecur, cases, dossierCopy } from './assignments.js';
 
-import { access, answerText, primarySubject, signs, sourceAccount } from './accounts.js';
+import { access, answerText, primarySubject, subjectGrades, signs, sourceAccount } from './accounts.js';
 
 export const DAY_MS = 90_000;
 const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
@@ -153,7 +153,7 @@ export function newGame(now = Date.now(), seed = now) {
   };
   state.doubleAgent = agentIds[Math.floor(draw(state) * agentIds.length)];
   state.rotation = shuffled(state, agentIds);
-  for (const id of agentIds) state.network[id] = { grade: 'F', lastMeeting: null, restDay: null, ...newPosting() };
+  for (const id of agentIds) state.network[id] = { grades: subjectGrades(id), lastMeeting: null, restDay: null, ...newPosting() };
   for (let i = 0; i < 3; i++) routineReport(state);
   markRequest(state);
   return state;
@@ -182,13 +182,18 @@ function passDay(state) {
       if (findingDay(file) === state.day) {
         remember(agent, file, file.truth);
         agent.lastReturn = file.id;
+        const order = file.decision;
+        if (order?.disposition === 'send' && order.forecast !== undefined) {
+          order.gradeAdjustment = forecastScore(order.forecast, file.supports === file.truth);
+          adjustTrust(state, order.gradeAdjustment);
+        }
       }
       continue;
     }
     if (state.day === file.eventDay) {
       if (file.from != null) agent.place = file.truth ? 1 - file.from : file.from;
       if (!file.decision) {
-        file.decision = { belief: null, disposition: 'archive', day: state.day, sourceGrade: agent.grade,
+        file.decision = { belief: null, disposition: 'archive', day: state.day, sourceGrade: agent.grades[access(dossiersById.get(file.dossierId)).subject],
           priority: Boolean(file.requested), timely: false, acted: false };
       }
       const order = file.decision;
@@ -216,7 +221,12 @@ function passDay(state) {
       change = correct ? .55 + .25 * weight : -1.6 - .8 * weight;
       if (order.priority) change *= 1.5;
     } else if (file.requested || order?.timely) change = -1;
-    if (order?.disposition === 'send') change += order.gradeAdjustment ?? 0;
+    if (order?.disposition === 'send') {
+      if (order.forecast !== undefined) {
+        order.gradeAdjustment = forecastScore(order.forecast, file.supports === file.truth);
+      }
+      change += order.gradeAdjustment ?? 0;
+    }
     adjustTrust(state, change);
   }
   if (state.day % 5 === 0) {
@@ -281,10 +291,19 @@ export function meetAgent(previous, agentId, reportId = null) {
   return state;
 }
 
-export function gradeAgent(previous, agentId, grade) {
-  if (!agentIds.includes(agentId) || !['A', 'B', 'C', 'D', 'E', 'F'].includes(grade) || previous.network[agentId].grade === grade) return previous;
+export function gradeAgent(previous, id, subject, grade) {
+  const grades = previous.network[id]?.grades;
+  // Existing headless callers can still assign the same letter to both subjects.
+  if (grades && grade === undefined && Object.hasOwn(forecasts, subject)) {
+    if (Object.values(grades).every(letter => letter === subject)) return previous;
+    const state = structuredClone(previous);
+    state.network[id].grades = subjectGrades(id, subject);
+    return state;
+  }
+  if (!grades || !Object.hasOwn(grades, subject) || !Object.hasOwn(forecasts, grade) ||
+      grades[subject] === grade) return previous;
   const state = structuredClone(previous);
-  state.network[agentId].grade = grade;
+  state.network[id].grades[subject] = grade;
   return state;
 }
 
@@ -320,7 +339,21 @@ export function handleSuspect(previous, id, action) {
   return state;
 }
 
+// The letter forecasts the source's account, even when the cable disputes it.
+// Compare its squared prediction error to a standing, ungraded forecast.
+const forecasts = { A: .94, B: .82, C: .68, D: .50, E: .30, F: null };
+function forecastScore(forecast, borneOut) {
+  if (forecast === null) return 0;
+  const result = Number(borneOut);
+  return 12 * ((.70 - result) ** 2 - (forecast - result) ** 2);
+}
+
+export function gradeCredit(grade, borneOut) {
+  return forecastScore(forecasts[grade], borneOut);
+}
+
 function settledRecords(state) {
+  const grades = Object.fromEntries(Object.keys(forecasts).map(g => [g, { total: 0, correct: 0, cablesCorrect: 0 }]));
   const records = Object.fromEntries(agentIds.map(id => [id, { correct: 0, total: 0, subjects: {} }]));
   for (const file of state.files) {
     const day = findingDay(file);
@@ -334,35 +367,37 @@ function settledRecords(state) {
     bucket.correct += correct;
     record.total++;
     record.correct += correct;
+    const order = file.decision;
+    if (order?.disposition === 'send' && order.forecast !== undefined) {
+      const entry = grades[order.sourceGrade];
+      entry.total++;
+      entry.correct += correct;
+      entry.cablesCorrect += Number((order.belief === 'credit') === file.truth);
+    }
   }
-  return records;
+  return { agents: records, grades };
 }
 
 function standingReviewDays(trust) {
   return trust <= -6 ? 2 : Number(trust < -2);
 }
 
-const gradeLetters = 'ABCDE';
 function gradeReview(state, file, records) {
   const dossier = dossiersById.get(file.dossierId);
-  const grade = state.network[dossier.agentId].grade;
-  const subject = records[dossier.agentId].subjects[access(dossier).subject] ?? {};
-  let total = 0, correct = 0;
-  for (const bucket of Object.values(subject)) {
-    total += bucket.total;
-    correct += bucket.correct;
-  }
+  const { subject } = access(dossier);
+  const grade = state.network[dossier.agentId].grades[subject];
+  const forecast = forecasts[grade];
   const standingDelay = standingReviewDays(state.trust);
-  const weight = { A: 3, B: 2, C: 1, D: .5, E: .25, F: 0 }[grade] * (1 + state.trust / 15);
-  if (total < 3) return { delay: standingDelay, weight: weight * .25, adjustment: 0, basis: 'Insufficient subject record' };
-  // One observation in each direction tempers small samples.
-  const rate = (correct + 1) / (total + 2);
-  const expected = rate >= .90 ? 0 : rate >= .75 ? 1 : rate >= .56 ? 2 : rate >= .38 ? 3 : 4;
-  const gap = grade === 'F' ? 2 : Math.abs(gradeLetters.indexOf(grade) - expected);
-  const delay = Math.min(2, standingDelay + Number(gap >= 2));
-  const basis = grade === 'F' ? 'Subject record available' : gap === 0 ? 'Supported by subject record' :
-    gap === 1 ? 'Near subject record' : 'At odds with subject record';
-  return { delay, weight: weight / (1 + gap), adjustment: gap === 0 ? .8 : -.45 * gap, basis };
+  if (forecast === null) {
+    const kinds = records.agents[dossier.agentId].subjects[subject] ?? {};
+    const established = Object.values(kinds).reduce((n, k) => n + k.total, 0) >= 3;
+    return { grade, forecast, weight: 0, delay: Math.min(2, standingDelay + Number(established)) };
+  }
+  const { total, correct } = records.grades[grade];
+  const skill = (correct * gradeCredit(grade, true) + (total - correct) * gradeCredit(grade, false)) / (total + 6);
+  const weight = (1 + state.trust / 15) * Math.max(.25, Math.min(2, 1 + skill));
+  const delay = Math.max(0, Math.min(2, standingDelay + Number(skill < -.30) - Number(skill > .25)));
+  return { grade, forecast, weight, delay };
 }
 
 function markRequest(state) {
@@ -385,13 +420,11 @@ export function assessReport(previous, reportId, belief, disposition) {
   if (index < 0 || previous.files[index].decision || !['credit', 'doubt'].includes(belief) || !['send', 'hold'].includes(disposition)) return previous;
   const state = structuredClone(previous);
   const file = state.files[index];
-  const dossier = dossiersById.get(file.dossierId);
   const priority = headquartersRequirement(state)?.id === file.id;
   const timely = disposition === 'send' && (file.eventDay == null || state.day < file.eventDay);
-  const sourceGrade = state.network[dossier.agentId].grade;
-  const { delay, weight, adjustment, basis } = gradeReview(state, file, settledRecords(state));
+  const { grade: sourceGrade, delay, weight, forecast } = gradeReview(state, file, settledRecords(state));
   const acted = timely && (file.eventDay == null || state.day + delay < file.eventDay);
-  file.decision = { belief, disposition, day: state.day, sourceGrade, gradeWeight: weight, gradeAdjustment: adjustment, gradeBasis: basis, delay, priority, timely, acted };
+  file.decision = { belief, disposition, day: state.day, sourceGrade, gradeWeight: weight, forecast, delay, priority, timely, acted };
   return state;
 }
 
@@ -440,7 +473,7 @@ function reportView(state, file, records) {
       supports: file.answer.response === 'corrected' ? !supports : supports,
       text: answerText(dossier, file.answer.response, file.kind, supports), remark: file.answer.remark ?? null } : null,
     testimony: sourceAccount(dossier, supports, file.kind),
-    sourceGrade: decision?.sourceGrade ?? state.network[agentId].grade,
+    sourceGrade: decision?.sourceGrade ?? state.network[agentId].grades[access(base).subject],
     ...weighDocuments(prior, evidence), evidence,
     laterEvidence: decision ? availableEvidence(file, dossier, state.day).filter(e => e.day > decision.day) : [], decision: decision ? { ...decision } : null, matureDay,
     outcome: settled ? { truth: file.truth, day: matureDay, harm: Boolean(file.harm), detail: (file.truth ? dossier.confirmed : dossier.contradicted) + (file.harm ? ' ' + cost[1] : "") } : null };
@@ -452,7 +485,7 @@ export function stationView(state) {
   const records = settledRecords(state);
   const reports = state.files.map(file => reportView(state, file, records));
   const hq = { sent: 0, correct: 0, incorrect: 0, pending: 0, held: 0,
-    responsive: 0, withheldPriority: 0, trust: state.trust, reviewDays: standingReviewDays(state.trust), requirement: headquartersRequirement(state) };
+    responsive: 0, withheldPriority: 0, trust: state.trust, reviewDays: standingReviewDays(state.trust), grades: records.grades, requirement: headquartersRequirement(state) };
   for (const report of reports) {
     const { decision, outcome } = report;
     if (!decision || decision.disposition === 'archive') continue;
@@ -472,7 +505,7 @@ export function stationView(state) {
   }
   const agents = AGENTS.map(agent => {
     const person = state.network[agent.id];
-    return { ...agent, primarySubject: primarySubject(agent.id), grade: person.grade, record: records[agent.id],
+    return { ...agent, primarySubject: primarySubject(agent.id), grades: { ...person.grades }, record: records.agents[agent.id],
       loss: person.loss, referral: person.referral ?? null, suspended: person.suspended, canMeet: canVisit(state, agent.id) && freshChoices(state, agent.id).length > 0,
       canQuestion: canVisit(state, agent.id),
       status: person.loss ? 'lost' : person.suspended ? 'suspended' : person.restDay === state.day ? 'resting' : 'active', metToday: person.lastMeeting === state.day,
@@ -503,7 +536,9 @@ export function restoreGame(json, now = Date.now()) {
       !Number.isInteger(state.seed) || !Number.isInteger(state.nextNumber) || !agentIds.includes(state.doubleAgent) ||
       !Array.isArray(state.rotation) || state.rotation.length !== agentIds.length ||
       !Number.isInteger(state.rotationIndex) || state.rotationIndex < 0 || state.rotationIndex >= agentIds.length ||
-      !agentIds.every(id => state.rotation.includes(id) && /^[A-F]$/.test(state.network?.[id]?.grade)) ||
+      !agentIds.every(id => state.rotation.includes(id) && (state.network?.[id]?.grades ?
+        Object.keys(subjectGrades(id)).every(subject => /^[A-F]$/.test(state.network[id].grades[subject])) :
+        /^[A-F]$/.test(state.network?.[id]?.grade))) ||
       !Array.isArray(state.files) || !state.files.every(validFile)) {
     throw new TypeError('The station file is incomplete or belongs to another edition.');
   }
@@ -517,6 +552,10 @@ export function restoreGame(json, now = Date.now()) {
   // Recover the latest published arrangement in each sector of a pre-library save.
   for (const id of agentIds) {
     const agent = state.network[id];
+    if (!agent.grades) {
+      agent.grades = subjectGrades(id, agent.grade);
+      delete agent.grade;
+    }
     if (agent.facts) continue;
     agent.facts = {};
     if (agent.loss?.startsWith('Headquarters withdrew')) {
