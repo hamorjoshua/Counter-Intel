@@ -1,3 +1,5 @@
+import {present, confirmReferral} from './casefile/present.js';
+import {useMarkStore, clearMarks} from './casefile/action-sheet.js';
 import manual from '../OPERATIONS.md?raw';
 import { dateOf, expectedReturn, lastFilingDay, reportTiming } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
@@ -9,8 +11,9 @@ import {
 } from './sim.js';
 
 const app = document.querySelector('#app');
-const presentation = app.stationPresentation;
-const SAVE_KEY = presentation?.saveKey ?? 'counterintel-veyr-station-v1';
+const fixture = app.stationFixture;
+const SAVE_KEY = fixture?.saveKey ?? 'counterintel-veyr-station-v1';
+useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
   ['station', 'Station desk', 'landmark'],
@@ -49,10 +52,13 @@ const empty = message => `<p class="empty-state">${escape(message)}</p>`;
 let storageAvailable = true;
 let protectedSave = false;
 let state;
+let absenceDay;
 try {
   const saved = localStorage.getItem(SAVE_KEY);
   try {
-    state = saved ? restoreGame(saved, Date.now()) : (presentation?.initialState() ?? newGame());
+    if (!saved) clearMarks();
+    state = saved ? restoreGame(saved, Date.now()) : (fixture?.initialState() ?? newGame());
+    if (saved && state.day > JSON.parse(saved).day) absenceDay = state.day;
   } catch {
     protectedSave = true;
     state = newGame();
@@ -167,8 +173,7 @@ function station() {
         ${SECTORS.map((s, i) => `<a href="${href('sector', s.id)}" class="map-pin${sectorsWithOpenFiles.has(s.id) ? ' has-reports' : ''}" aria-label="Open sector ${sectorNumbers[i]}, ${escape(s.name)}${sectorsWithOpenFiles.has(s.id) ? ', reports awaiting decision' : ''}${warnings.has(s.id) ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
           <span class="pin-code">${sectorNumbers[i]}</span><span class="pin-name">${escape(s.name)}${warnings.has(s.id) ? ' ' + icon('triangle-alert') : ''}</span></a>`).join('')}
       </div><div class="map-caption"><span>${icon('map-pin')} Select a sector to read its file</span><span class="map-key">Red pins · Reports awaiting decision</span><span>${icon('triangle-alert')} Warning signs</span></div>
-    </section>
-    ${view.day === 1 ? '<p class="panel-body">Before your predecessor left, the eastern service quoted a passage from one of our cables.</p>' : ''}`;
+    </section>`;
 }
 
 function sectorPage(id) {
@@ -389,7 +394,7 @@ function render(initial = false) {
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>${icon('landmark')} Veyr station</span></footer>`;
-  presentation?.render({app, route, view, pages, outcomeText});
+  present({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.page === 'reference' && route.value)) {
     window.scrollTo(0, 0);
@@ -414,9 +419,12 @@ function update(next, message) {
   if (message) announcement.textContent = message;
 }
 
+let wasHidden = false;
 function tick() {
-  if (document.hidden) return;
+  if (document.hidden) { wasHidden = true; return; }
   const next = catchUp(state, Date.now());
+  if (wasHidden && next.day > state.day) absenceDay = next.day;
+  wasHidden = false;
   if (next !== state) update(next, 'A new station day has begun.');
 }
 
@@ -446,7 +454,7 @@ app.addEventListener('click', async event => {
       const agent = view.agents.find(a => a.id === value);
       if (!agent?.suspicion || agent.loss) break;
       const question = `Refer ${agent.codename} to headquarters and permanently withdraw the agent?`;
-      const confirmed = presentation?.confirmReferral ? await presentation.confirmReferral(question) : window.confirm(question);
+      const confirmed = await confirmReferral(question);
       if (confirmed) {
         update(handleSuspect(state, value, action), 'Agent withdrawn.');
       }
@@ -473,6 +481,8 @@ app.addEventListener('click', async event => {
       break;
     }
     case 'reset':
+      clearMarks();
+      absenceDay = undefined;
       protectedSave = false;
       draftBelief.clear();
       reportFilter = 'open';

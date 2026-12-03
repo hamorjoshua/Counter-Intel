@@ -42,3 +42,5 @@ The front cover opens with its action sheet. Turn one enclosure at a time from i
 Open `docs/ui/casefile/specimen.html` through the Vite server. Review exposures, the filing recording and the full-file leafing recording live in `docs/ui/casefile/review/`. The specimen has a separate browser save. Headquarters file settings control the optional stamp sound.
 
 Reproduce the round 4 exposures with `python docs/ui/casefile/capture.py` while the Vite server is listening on port 3000.
+
+The game and specimen share their presentation, fonts and working art in `src/casefile/`. The specimen still opens on its own fixture and save key. The live rollout gallery is in `rollout/index.html`. With Vite on port 3000, run `npm run test:ui` for the three-posting sweep, `python3 scripts/casefile_rollout.py` to refresh the full-page exposures, and `python3 scripts/record-station-day.py` to record the played day.

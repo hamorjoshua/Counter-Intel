@@ -31,7 +31,11 @@ export function typePapers(root) {
       plain = '';
     }
     chunks.append(plain);
-    el.replaceChildren(chunks);
+    // A link may be a flex container. Give all ribbon strikes one inline
+    // formatting context so its anonymous text runs cannot wrap independently.
+    const run = element('span','ribbon-run');
+    run.append(chunks);
+    el.replaceChildren(run);
     el.classList.add('typewritten');
     el.style.setProperty('--ribbon-x',(seed % 127)+'px');
   }

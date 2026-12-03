@@ -1,9 +1,12 @@
-import {element, stamp} from '../../../src/casefile/paper.js';
-import {dateOf} from '../../../src/filing-deadline.js';
+import {element, stamp} from './paper.js';
+import {dateOf} from '../filing-deadline.js';
 
 // F is both a valid pencil entry and the simulation's initial standing grade.
-// Store that distinction with the specimen, including a snapshot at filing.
-const prefix = 'counterintel-casefile-specimen-v1/marks/';
+// Store that distinction with the posting, including a snapshot at filing.
+let prefix;
+export function useMarkStore(saveKey) {
+  prefix = saveKey+'/marks/';
+}
 const memory = new Map();
 function mark(key, value) {
   if (value !== undefined) memory.set(key,value);
@@ -57,15 +60,19 @@ export function fillAction(sheet, main, r, fields) {
   const grades = group('Source grade · '+r.subject,'grade-choices');
   for (const value of 'ABCDEF') {
     const radio = choice(grades,'grade-choice','grade',value,value,d?.disposition !== 'archive' && value === letter);
+    const option = blank?.querySelector('option[value="'+value+'"]');
+    radio.setAttribute('aria-label',option?.textContent || 'Source grade '+value);
     Object.assign(radio.dataset,{gradeAgent:r.agentId,subject:r.subject});
     radio.onchange = () => recordGrade(radio);
   }
   const disposal = group('Disposal','disposal-boxes');
   for (const value of ['send','hold']) {
-    const button = element('button','disposal-box',value.toUpperCase());
+    const button = element('button','disposal-box');
+    button.append(element('span','printed-disposal',value.toUpperCase()));
     Object.assign(button,{type:'submit',name:'disposition',value});
     if (d?.disposition === value) {
       const imprint = stamp(value);
+      imprint.setAttribute('aria-hidden','true');
       imprint.classList.add('impressions');
       button.append(imprint);
     }

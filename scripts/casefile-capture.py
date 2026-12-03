@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = ROOT/'docs/ui/casefile/art'
+ART = ROOT/'src/casefile/art'
 OUT = ROOT/'docs/ui/casefile/review'
 DEFAULT = 'http://localhost:3000/docs/ui/casefile/specimen.html'
 
@@ -56,19 +56,39 @@ def contact_sheet():
         draw.text((x,y+185),name,fill='#292923',font=font)
     sheet.save(OUT/'cutouts.webp',quality=94)
 
-def record(context,page,leafing=False):
+def record_play(context,page,play,destination):
     with TemporaryDirectory() as scratch:
         folder=Path(scratch)
         frames=[]
         cdp=context.new_cdp_session(page)
         def frame(event):
             filename=f'frame-{len(frames):04}.jpg'
-            (folder/filename).write_bytes(base64.b64decode(event['data']))
-            frames.append((filename,event['metadata']['timestamp']))
+            data=base64.b64decode(event['data'])
+            # Chromium can deliver an empty frame while the first surface is painted.
+            if data.startswith(b'\xff\xd8') and data.endswith(b'\xff\xd9'):
+                (folder/filename).write_bytes(data)
+                frames.append((filename,event['metadata']['timestamp']))
             cdp.send('Page.screencastFrameAck',{'sessionId':event['sessionId']})
         cdp.on('Page.screencastFrame',frame)
         cdp.send('Page.startScreencast',{'format':'jpeg','quality':92,'maxWidth':1170,'maxHeight':2532,'everyNthFrame':1})
         page.wait_for_timeout(800)
+        strike_at=play()
+        strike_ms=round((strike_at-frames[0][1])*1000)
+        cdp.send('Page.stopScreencast')
+        assert len(frames)>3
+        lines=[]
+        for i,(name,timestamp) in enumerate(frames):
+            delay=frames[i+1][1]-timestamp if i+1<len(frames) else 1.2
+            lines.extend([f"file '{name}'",f'duration {delay:.4f}'])
+        lines.append(f"file '{frames[-1][0]}'")
+        (folder/'frames.txt').write_text('\n'.join(lines))
+        subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','frames.txt',
+                        '-i',str(ART/'strike.wav'),'-af',f'adelay={strike_ms},apad','-shortest','-c:a','aac',
+                        '-threads','3','-vf','fps=30,scale=780:-2','-c:v','libx264','-pix_fmt','yuv420p',
+                        '-crf','20','-movflags','+faststart',str(destination)],cwd=folder,check=True)
+
+def record(context,page,leafing=False):
+    def play():
         if leafing:
             while not page.locator('.leaf-next').is_disabled():
                 page.locator('.leaf-next').click()
@@ -82,21 +102,11 @@ def record(context,page,leafing=False):
         page.locator('.grade-choice').nth(2).click()
         page.wait_for_timeout(850)
         page.locator('button[value="send"]').click()
-        strike_ms=round((time.time()-frames[0][1])*1000)
+        strike_at=time.time()
         page.locator('.impressions').wait_for()
         page.wait_for_timeout(1200)
-        cdp.send('Page.stopScreencast')
-        assert len(frames)>3
-        lines=[]
-        for i,(name,timestamp) in enumerate(frames):
-            delay=frames[i+1][1]-timestamp if i+1<len(frames) else 1.2
-            lines.extend([f"file '{name}'",f'duration {delay:.4f}'])
-        lines.append(f"file '{frames[-1][0]}'")
-        (folder/'frames.txt').write_text('\n'.join(lines))
-        subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','frames.txt',
-                        '-i',str(ART/'strike.wav'),'-af',f'adelay={strike_ms},apad','-shortest','-c:a','aac',
-                        '-threads','3','-vf','fps=30,scale=780:-2','-c:v','libx264','-pix_fmt','yuv420p',
-                        '-crf','20','-movflags','+faststart',str(OUT/('leafing.mp4' if leafing else 'filing.mp4'))],cwd=folder,check=True)
+        return strike_at
+    record_play(context,page,play,OUT/('leafing.mp4' if leafing else 'filing.mp4'))
 
 def capture(browser,url):
     OUT.mkdir(exist_ok=True)
@@ -123,11 +133,7 @@ def capture(browser,url):
     def current_leaf():
         return page.locator('.paper-bed > section:visible')
     def expose_paper(paper,name):
-        # A recto proof shows the entire sheet, including writing below a short viewport.
-        css=page.add_style_tag(content='.paper-bed > section:not([hidden]){overflow:visible; min-height:0; max-height:none;} .main-nav,.turn-bar{visibility:hidden}')
         plate(paper,name)
-        css.evaluate('e=>e.remove()')
-        page.evaluate('window.scrollTo(0,0)')
     ctx,page=open_station()
     page.wait_for_timeout(170)
     dims=save_image(page.screenshot(),OUT/'phone.webp')
@@ -151,27 +157,31 @@ def capture(browser,url):
     contact.save(OUT/'full.jpg',quality=88)
     ctx.close()
     ctx,page=open_station()
-    for route in ['station','reports','agents','agent/folio','hq','reference']:
+    for route in ['station','report/R-002','reports','agents','agent/folio','hq','reference']:
         page.goto(url+'#'+route)
         page.locator('main[data-page="'+route.split('/')[0]+'"]').wait_for()
         page.evaluate('document.fonts.ready')
         page.evaluate('scrollTo(0,0)')
         nav=page.locator('.main-nav')
+        page.locator('.cabinet summary').click()
         active=nav.locator('[aria-current]').get_attribute('href')[1:]
         key={'reference':'manual','reports':'register','station':'desk','hq':'headquarters'}.get(active,active)
-        box=nav.bounding_box()
-        save_image(page.screenshot(clip={'x':0,'y':box['y']-18,'width':390,'height':box['height']+18}),close/('tabs-'+key+'.webp'))
-        css=page.add_style_tag(content='.main-nav{visibility:hidden}')
+        if route not in ('reports','agent/folio'):
+            box=nav.bounding_box()
+            save_image(page.screenshot(clip={'x':0,'y':0,'width':390,'height':box['y']+box['height']}),close/('tabs-'+key+'.webp'))
+        if key=='desk': plate(nav.locator('.station-strip'),'docket')
+        page.locator('.cabinet summary').click()
         for el in page.locator('main [data-object]:visible').all():
             name=el.get_attribute('data-object')
             if name not in seen: plate(el,name)
-        css.evaluate('e=>e.remove()')
         if route=='agent/folio':
             page.locator('[data-action="refer"]').click()
             dialog=page.get_by_role('dialog')
             plate(dialog,'signed-referral')
             dialog.get_by_role('button',name='Cancel').click()
     page.goto(url+'?proofs#station')
+    page.locator('.proofs').wait_for()
+    page.evaluate('document.fonts.ready')
     for el in page.locator('.proofs [data-object]:visible').all():
         plate(el,el.get_attribute('data-object'))
     ctx.close()
@@ -188,6 +198,7 @@ def capture(browser,url):
             continue
         expose_paper(current_leaf(),'filed-action')
         for _ in range(2):
+            page.locator('.cabinet summary').click()
             page.get_by_role('button',name='Advance day').click()
         leaf_by_name('Headquarters Return')
         expose_paper(current_leaf(),'file-finding')
@@ -200,6 +211,17 @@ def capture(browser,url):
         leaf_by_name('Headquarters Return')
         expose_paper(current_leaf(),'finding')
         ctx.close()
+    ctx,page=open_station()
+    assert page.locator('#assessment input:checked').count()==0
+    page.locator('.radio-option').first.click()
+    page.locator('.grade-choice').nth(1).click()
+    page.locator('button[value="hold"]').click()
+    page.locator('.impressions').wait_for()
+    page.reload()
+    page.locator('.disposal-box[value=hold] .stamp').wait_for()
+    assert page.locator('#assessment input[name=grade]:checked').input_value()=='B'
+    expose_paper(current_leaf(),'held-action')
+    ctx.close()
     contact_sheet()
     print(f'{len(frames)} page faces, {len(seen)} object proofs, five drawer states and two films.',flush=True)
 

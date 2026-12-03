@@ -3,8 +3,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps, ImageDraw, ImageEnhance
 
-ROOT = Path(__file__).resolve().parents[1] / 'docs/ui/casefile/art'
-stocks = Image.open(ROOT / 'source/stock-atlas.png').convert('RGB')
+REPO = Path(__file__).resolve().parents[1]
+ROOT = REPO / 'src/casefile/art'
+SOURCE = REPO / 'docs/ui/casefile/art/source'
+stocks = Image.open(SOURCE / 'stock-atlas.png').convert('RGB')
 width, height = stocks.size
 names = ['manila', 'bond', 'carbon', 'buff', 'tape', 'board']
 for i, name in enumerate(names):
@@ -35,7 +37,7 @@ for i, name in enumerate(names):
         surface = Image.fromarray((srgb*255).round().astype('uint8'))
     surface.save(ROOT / (name+'.webp'), quality=85)
 
-objects = Image.open(ROOT / 'source/objects-atlas.png').convert('RGB')
+objects = Image.open(SOURCE / 'objects-atlas.png').convert('RGB')
 w, h = objects.size
 for i, name in enumerate(['clip','staple','flag','drawer']):
     x, y = i % 2*w//2, i//2*h//2
@@ -65,7 +67,7 @@ tray = Image.open(ROOT/'drawer.webp')
 tray.crop((25,tray.height-55,tray.width-25,tray.height-2)).save(ROOT/'drawer-lip.webp',quality=90)
 
 # Cut the tab and scored fold from the same folder. Both keep their natural width/height ratio.
-master = Image.open(ROOT/'source/folder-and-tape.png').convert('RGB')
+master = Image.open(SOURCE/'folder-and-tape.png').convert('RGB')
 def unkey(region):
     pixels = np.asarray(region).astype(float)
     magenta = np.minimum(pixels[:,:,0], pixels[:,:,2])-pixels[:,:,1]
@@ -128,6 +130,6 @@ with wave.open(str(ROOT/'strike.wav'),'wb') as audio:
     audio.writeframes((impact*32767).astype('<i2').tobytes())
 
 # Blank enamel drawer and brass paper holder viewed straight on.
-front = unkey(Image.open(ROOT/'source/registry-front.png').convert('RGB'))
+front = unkey(Image.open(SOURCE/'registry-front.png').convert('RGB'))
 front.thumbnail((780,325))
 front.save(ROOT/'registry-front.webp',quality=91)
