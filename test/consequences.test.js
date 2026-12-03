@@ -66,6 +66,7 @@ test('acting on a directed petition costs an appeal and brings another attempt s
   const lie = state.files.find(f => f.lie && f.opened === state.day);
   assert.ok(lie);
   state.trust = 0;
+  lie.eventDay = Math.max(lie.eventDay, state.day + 2);
   const belief = lie.supports ? 'credit' : 'doubt';
   const accepted = until(assessReport(state, lie.id, belief, 'send'), lie.eventDay + 1);
   const held = until(assessReport(state, lie.id, belief, 'hold'), lie.eventDay + 1);
@@ -200,7 +201,7 @@ test('standing changes both the time and weight HQ gives a signed endorsement', 
   const endorsed = gradeAgent(start, f.agentId, 'A');
   const send = (trust, state) => report(assessReport({ ...state, trust }, f.id, 'credit', 'send'), f.id).decision;
   assert.equal(send(-1, endorsed).delay, 0);
-  assert.equal(send(-1, start).delay, 1);
+  assert.equal(send(-1, start).delay, 0);
   assert.equal(send(-8, endorsed).delay, 2);
   assert.ok(send(7, endorsed).gradeWeight > send(-1, endorsed).gradeWeight);
 });

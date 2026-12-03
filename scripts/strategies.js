@@ -2,8 +2,10 @@
 import { newGame, stationView, advanceDay, assessReport, meetAgent, gradeAgent, noteSuspect, handleSuspect } from '../src/sim.js';
 
 const strategies = ['Always wait', 'File at once', 'Meet constantly', 'Fair detective', 'Never act',
-  'Hold everything', 'Send only when confident', 'Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure'];
+  'Hold everything', 'Send only when confident', 'Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure',
+  'Everyone A', 'Everyone F', 'Grade by subject', 'Two firsthand errors', 'Two firsthand errors (all A)'];
 const runs = 24;
+const firstSeed = Number(process.env.FIRST_SEED ?? 1);
 const days = 120;
 
 function suspect(desk) {
@@ -26,7 +28,7 @@ function readSource(file, agent) {
   const close = file.subject === agent.primarySubject;
   const direct = file.kind === 'Firsthand';
   const experience = agent.record.subjects[file.subject]?.[file.kind];
-  const starting = direct ? (close ? .94 : .72) : .54;
+  const starting = direct ? (close ? .87 : .71) : .54;
   let reliability = (starting * 8 + (experience?.correct ?? 0)) / (8 + (experience?.total ?? 0));
   if (file.answer?.response === 'qualified') reliability = .5 + (reliability - .5) / 2;
   if (file.answer?.response === 'corrected') reliability = Math.max(reliability, .78);
@@ -51,14 +53,32 @@ function pressureSuspect(desk, since) {
   return candidates.sort((a, b) => b.score - a.score)[0]?.id;
 }
 
+function gradeFor(agent, file, strategy) {
+  if (strategy === 'Everyone A' || strategy === 'Two firsthand errors (all A)') return 'A';
+  if (strategy === 'Everyone F') return 'F';
+  if (strategy !== 'Grade by subject' || !file) {
+    const { correct, total } = agent.record;
+    return total < 4 ? 'F' : correct / total >= .8 ? 'B' : 'C';
+  }
+  const counts = Object.values(agent.record.subjects[file.subject] ?? {});
+  const n = counts.reduce((sum, count) => sum + count.total, 0);
+  if (n < 3) return 'F';
+  const right = counts.reduce((sum, count) => sum + count.correct, 0);
+  // The player reads the raw subject record and saves A for a longer run.
+  const rate = right / n;
+  if (n >= 6 && rate >= .9) return 'A';
+  return rate >= .75 ? 'B' : rate >= .55 ? 'C' : rate >= .4 ? 'D' : 'E';
+}
+
 const results = [];
 for (const strategy of strategies) {
   const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0 };
   const standings = [];
-  for (let seed = 1; seed <= runs; seed++) {
+  for (let seed = firstSeed; seed < firstSeed + runs; seed++) {
     let state = newGame(0, seed);
     let lastReferral = 0;
-    const reads = ['Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure'].includes(strategy);
+    const reads = ['Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure', 'Everyone A', 'Everyone F',
+      'Grade by subject', 'Two firsthand errors', 'Two firsthand errors (all A)'].includes(strategy);
     for (let day = 0; day < days; day++) {
       let desk = stationView(state);
       if (strategy === 'Meet constantly') {
@@ -82,10 +102,17 @@ for (const strategy of strategies) {
           lastReferral = desk.day;
         }
       }
+      if (strategy.startsWith('Two firsthand errors')) {
+        for (const agent of desk.agents.filter(a => !a.loss)) {
+          const count = agent.record.subjects[agent.primarySubject]?.Firsthand;
+          if (count && count.total - count.correct >= 2) {
+            state = handleSuspect(noteSuspect(state, agent.id), agent.id, 'refer');
+          }
+        }
+      }
       for (const agent of desk.agents) {
-        const { correct, total } = agent.record;
-        const grade = total < 4 ? 'F' : correct / total >= .8 ? 'B' : 'C';
-        state = gradeAgent(state, agent.id, grade);
+        const file = desk.reports.find(f => f.agentId === agent.id && !f.decision);
+        state = gradeAgent(state, agent.id, gradeFor(agent, file, strategy));
       }
       desk = stationView(state);
       for (const file of desk.reports.filter(f => !f.decision)) {
@@ -112,5 +139,5 @@ for (const strategy of strategies) {
     trustMean: (standings.reduce((a, b) => a + b, 0) / runs).toFixed(1),
     trustRange: Math.min(...standings).toFixed(1) + ' to ' + Math.max(...standings).toFixed(1) });
 }
-console.log(`Totals over ${runs} shared seeds, ${days} days each. Trust is measured on the last day.`);
+console.log(`Totals over shared seeds ${firstSeed}–${firstSeed + runs - 1}, ${days} days each. Trust is measured on the last day.`);
 console.table(results);

@@ -79,6 +79,17 @@ function freshChoices(state, id) {
   return sectorFiles[id].filter(f => !pending.has(f.id) && canRecur(f, state.network[id].facts));
 }
 
+function scrutiny(state, id) {
+  // The handler sees how the station treated recent close readings.
+  const recent = state.files.filter(f => {
+    const d = dossiersById.get(f.dossierId);
+    return d.agentId === id && f.kind === 'Firsthand' && access(d).within &&
+      (f.answer || ['send', 'hold'].includes(f.decision?.disposition));
+  }).slice(0, 4);
+  return recent.filter(f => f.answer || (f.decision && (f.decision.disposition !== 'send' ||
+    (f.decision.belief === 'credit') !== f.supports))).length / 4;
+}
+
 function openReport(state, id, channel) {
   const agent = state.network[id];
   const { dossier, prior, references, reversal } = assignment(freshChoices(state, id), agent.facts, draw(state));
@@ -98,9 +109,11 @@ function openReport(state, id, channel) {
   const handler = state.handler;
   const plausible = firsthand && within;
   const cost = plausible ? 3 : 1;
+  const checked = directed && petition ? scrutiny(state, id) : 0;
+  const willingness = plausible ? .48 - .32 * checked : .40 + .28 * checked;
   const lie = directed && petition && handler.credit >= cost && state.day >= handler.waitUntil &&
-    draw(state) < (plausible ? .82 : .16);
-  const accuracy = firsthand ? (within ? .98 : .74) : (within ? .62 : .51);
+    draw(state) < willingness;
+  const accuracy = firsthand ? (within ? .87 : .71) : (within ? .62 : .51);
   const supports = lie ? !truth : reading(accuracy);
   if (directed) {
     if (lie) handler.credit -= cost;
@@ -203,6 +216,7 @@ function passDay(state) {
       change = correct ? .55 + .25 * weight : -1.6 - .8 * weight;
       if (order.priority) change *= 1.5;
     } else if (file.requested || order?.timely) change = -1;
+    if (order?.disposition === 'send') change += order.gradeAdjustment ?? 0;
     adjustTrust(state, change);
   }
   if (state.day % 5 === 0) {
@@ -306,22 +320,55 @@ export function handleSuspect(previous, id, action) {
   return state;
 }
 
-function reviewDays(state, grade = 'F') {
-  if (state.trust >= 3) return 0;
-  if (state.trust <= -6) return 2;
-  if (state.trust < -2) return 1;
-  if (state.trust < 0 && !['A', 'B'].includes(grade)) return 1;
-  return ['D', 'E', 'F'].includes(grade) ? 1 : 0;
+function settledRecords(state) {
+  const records = Object.fromEntries(agentIds.map(id => [id, { correct: 0, total: 0, subjects: {} }]));
+  for (const file of state.files) {
+    const day = findingDay(file);
+    if (day == null || day > state.day) continue;
+    const dossier = dossiersById.get(file.dossierId);
+    const record = records[dossier.agentId];
+    const kinds = record.subjects[access(dossier).subject] ??= {};
+    const bucket = kinds[file.kind ?? 'Unclassified'] ??= { correct: 0, total: 0 };
+    const correct = Number(file.truth === file.supports);
+    bucket.total++;
+    bucket.correct += correct;
+    record.total++;
+    record.correct += correct;
+  }
+  return records;
 }
 
-function gradeWeight(state, grade) {
-  const endorsement = { A: 3, B: 2, C: 1, D: .5, E: .25, F: 0 }[grade];
-  return endorsement * (1 + state.trust / 15);
+function standingReviewDays(trust) {
+  return trust <= -6 ? 2 : Number(trust < -2);
+}
+
+const gradeLetters = 'ABCDE';
+function gradeReview(state, file, records) {
+  const dossier = dossiersById.get(file.dossierId);
+  const grade = state.network[dossier.agentId].grade;
+  const subject = records[dossier.agentId].subjects[access(dossier).subject] ?? {};
+  let total = 0, correct = 0;
+  for (const bucket of Object.values(subject)) {
+    total += bucket.total;
+    correct += bucket.correct;
+  }
+  const standingDelay = standingReviewDays(state.trust);
+  const weight = { A: 3, B: 2, C: 1, D: .5, E: .25, F: 0 }[grade] * (1 + state.trust / 15);
+  if (total < 3) return { delay: standingDelay, weight: weight * .25, adjustment: 0, basis: 'Insufficient subject record' };
+  // One observation in each direction tempers small samples.
+  const rate = (correct + 1) / (total + 2);
+  const expected = rate >= .90 ? 0 : rate >= .75 ? 1 : rate >= .56 ? 2 : rate >= .38 ? 3 : 4;
+  const gap = grade === 'F' ? 2 : Math.abs(gradeLetters.indexOf(grade) - expected);
+  const delay = Math.min(2, standingDelay + Number(gap >= 2));
+  const basis = grade === 'F' ? 'Subject record available' : gap === 0 ? 'Supported by subject record' :
+    gap === 1 ? 'Near subject record' : 'At odds with subject record';
+  return { delay, weight: weight / (1 + gap), adjustment: gap === 0 ? .8 : -.45 * gap, basis };
 }
 
 function markRequest(state) {
   if (state.files.some(f => f.requested && f.eventDay > state.day)) return;
-  const upcoming = state.files.filter(f => f.eventDay > state.day + reviewDays(state, state.network[dossiersById.get(f.dossierId).agentId].grade) && !f.decision);
+  const records = settledRecords(state);
+  const upcoming = state.files.filter(f => !f.decision && f.eventDay > state.day + gradeReview(state, f, records).delay);
   upcoming.sort((a, b) => a.eventDay - b.eventDay);
   if (upcoming.length) upcoming[0].requested = true;
 }
@@ -342,9 +389,9 @@ export function assessReport(previous, reportId, belief, disposition) {
   const priority = headquartersRequirement(state)?.id === file.id;
   const timely = disposition === 'send' && (file.eventDay == null || state.day < file.eventDay);
   const sourceGrade = state.network[dossier.agentId].grade;
-  const delay = reviewDays(state, sourceGrade);
+  const { delay, weight, adjustment, basis } = gradeReview(state, file, settledRecords(state));
   const acted = timely && (file.eventDay == null || state.day + delay < file.eventDay);
-  file.decision = { belief, disposition, day: state.day, sourceGrade, gradeWeight: gradeWeight(state, sourceGrade), delay, priority, timely, acted };
+  file.decision = { belief, disposition, day: state.day, sourceGrade, gradeWeight: weight, gradeAdjustment: adjustment, gradeBasis: basis, delay, priority, timely, acted };
   return state;
 }
 
@@ -369,7 +416,7 @@ function availableEvidence(file, dossier, day) {
   return readings;
 }
 
-function reportView(state, file) {
+function reportView(state, file, records) {
   const base = dossiersById.get(file.dossierId);
   const dossier = file.from == null ? dossierCopy(base, file.reversal) : eventCopy(file, base);
   const { agentId, sectorId, topic, title, claim } = dossier;
@@ -378,12 +425,13 @@ function reportView(state, file) {
   const matureDay = findingDay(file);
   const settled = matureDay != null && state.day >= matureDay;
   const cost = file.from != null ? petitions[agentId] : cases[base.id];
+  const delay = decision ? decision.delay ?? 0 : gradeReview(state, file, records).delay;
   return { id, opened, agentId, sectorId, topic, title, claim, prior, channel, supports,
     eventDay: file.eventDay ?? null, previous: file.previous ?? null,
     petition: Boolean(file.petition), renewed: Boolean(file.renewed),
     petitionText: file.petition ? cost[file.from != null && file.renewed ? 2 : 0] : null,
     unaided: file.petition ? file.unaided ?? false : null, references: file.references ?? [],
-    reviewDays: decision?.delay ?? reviewDays(state, state.network[agentId].grade),
+    reviewDays: delay,
     warning: Boolean(file.warning),
     stale: file.eventDay != null && state.day >= file.eventDay,
     subject: access(base).subject, kind: file.kind ?? 'Unclassified', remark: file.remark ?? null,
@@ -401,21 +449,12 @@ function reportView(state, file) {
 // Only this projection goes to the interface. Settled facts can enter a file,
 // but no station action releases the answer to the penetration question.
 export function stationView(state) {
-  const reports = state.files.map(file => reportView(state, file));
-  const records = Object.fromEntries(agentIds.map(id => [id, { correct: 0, total: 0, subjects: {} }]));
+  const records = settledRecords(state);
+  const reports = state.files.map(file => reportView(state, file, records));
   const hq = { sent: 0, correct: 0, incorrect: 0, pending: 0, held: 0,
-    responsive: 0, withheldPriority: 0, trust: state.trust, reviewDays: reviewDays(state), requirement: headquartersRequirement(state) };
+    responsive: 0, withheldPriority: 0, trust: state.trust, reviewDays: standingReviewDays(state.trust), requirement: headquartersRequirement(state) };
   for (const report of reports) {
     const { decision, outcome } = report;
-    if (outcome) {
-      const record = records[report.agentId];
-      const subject = record.subjects[report.subject] ??= {};
-      const count = subject[report.kind] ??= { correct: 0, total: 0 };
-      count.total++;
-      if (report.supports === outcome.truth) count.correct++;
-      record.total++;
-      if (report.supports === outcome.truth) records[report.agentId].correct++;
-    }
     if (!decision || decision.disposition === 'archive') continue;
     if (decision.disposition === 'hold') {
       hq.held++;
