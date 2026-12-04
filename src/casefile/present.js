@@ -15,6 +15,7 @@ let lastTransmission;
 let observer;
 
 function header(app, route, view) {
+  app.querySelector('.manual-link')?.remove();
   const nav = app.querySelector('.main-nav');
   [...nav.children].forEach((a,i) => { a.textContent = tabs[i]; });
   const manual = app.querySelector('.station-strip a');
@@ -106,6 +107,12 @@ function stockRoute(root,page,view) {
     parent.append(line);
   };
   if (page === 'station') {
+    const layout = root.querySelector('.desk-layout');
+    layout.replaceWith(...layout.querySelectorAll(':scope > section'));
+    root.querySelector('.panel-link').remove();
+    const survey = root.querySelector('.atlas-heading');
+    survey.className = 'panel-heading';
+    survey.replaceChildren(element('h2','','Sector Survey'));
     mark(root.querySelector('.panel'),'routing-slip');
     mark(root.querySelector('.map-panel'),'city-plan');
     root.querySelector('.map-caption > span').textContent = 'Veyr · sector boundaries';
