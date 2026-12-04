@@ -198,13 +198,59 @@ function remember(agent, file, truth) {
   agent.facts[file.dossierId] = { id: file.id, truth, count: (last?.count ?? 0) + 1, harm: file.harm };
 }
 
-function adjustTrust(state, amount) {
-  state.trust = Math.max(-10, Math.min(10, Math.round((state.trust + amount) * 100) / 100));
+function findingAdjustment(file) {
+  const order = file.decision;
+  if (file.eventDay == null) return order?.gradeAdjustment ?? 0;
+  let change = 0;
+  if (order?.acted) {
+    const correct = (order.belief === 'credit') === file.truth;
+    const weight = order.gradeWeight ?? 1;
+    change = correct ? .55 + .25 * weight : -1.6 - .8 * weight;
+    if (order.priority) change *= 1.5;
+  } else if (file.requested || order?.timely) change = -1;
+  if (order?.disposition === 'send') change += order.gradeAdjustment ?? 0;
+  return change;
+}
+
+function adjustTrust(state, amount, cause) {
+  const before = state.trust;
+  state.trust = Math.max(-10, Math.min(10, Math.round((before + amount) * 100) / 100));
+  if (state.trust !== before) state.lastTrustEntry = {delta:Math.round((state.trust-before)*100)/100,cause};
+}
+
+function dailyTrust(state) {
+  adjustTrust(state,-state.trust * .08,'daily review');
+}
+
+// Earlier editions kept the returns, but no dated referral entry. Only recover
+// a ledger from complete records that reconcile to the posted balance.
+function recoverTrustEntry(state) {
+  if (state.day===1 || Object.values(state.network).some(person => person.referral)) return;
+  const byDay = new Map();
+  for (const file of state.files) {
+    const day = findingDay(file);
+    if (!day || day > state.day) continue;
+    if (!byDay.has(day)) byDay.set(day,[]);
+    byDay.get(day).push(file);
+  }
+  const ledger = {trust:0};
+  const days = [...new Set([...byDay.keys(),state.day])].sort((a,b) => a-b);
+  let previousDay = 1;
+  for (const day of days) {
+    for (let d=previousDay+1; d<=day; d++) {
+      const previousTrust = ledger.trust;
+      dailyTrust(ledger);
+      if (ledger.trust===previousTrust) break;
+    }
+    for (const file of byDay.get(day) ?? []) adjustTrust(ledger,findingAdjustment(file),file.id);
+    previousDay = day;
+  }
+  if (ledger.trust===state.trust && ledger.lastTrustEntry) state.lastTrustEntry = ledger.lastTrustEntry;
 }
 
 function passDay(state) {
   state.day++;
-  adjustTrust(state, -state.trust * .08);
+  dailyTrust(state);
   for (const file of state.files) {
     const agent = state.network[dossiersById.get(file.dossierId).agentId];
     if (file.eventDay == null) {
@@ -214,7 +260,7 @@ function passDay(state) {
         const order = file.decision;
         if (order?.disposition === 'send' && order.forecast !== undefined) {
           order.gradeAdjustment = forecastScore(order.forecast, file.supports === file.truth);
-          adjustTrust(state, order.gradeAdjustment);
+          adjustTrust(state, order.gradeAdjustment,file.id);
         }
       }
       continue;
@@ -244,20 +290,10 @@ function passDay(state) {
     agent.lastReturn = file.id;
     remember(agent, file, file.from == null ? file.truth !== Boolean(file.reversal) : Boolean(agent.place));
     const order = file.decision;
-    let change = 0;
-    if (order?.acted) {
-      const correct = (order.belief === 'credit') === file.truth;
-      const weight = order.gradeWeight ?? 1;
-      change = correct ? .55 + .25 * weight : -1.6 - .8 * weight;
-      if (order.priority) change *= 1.5;
-    } else if (file.requested || order?.timely) change = -1;
-    if (order?.disposition === 'send') {
-      if (order.forecast !== undefined) {
-        order.gradeAdjustment = forecastScore(order.forecast, file.supports === file.truth);
-      }
-      change += order.gradeAdjustment ?? 0;
+    if (order?.disposition === 'send' && order.forecast !== undefined) {
+      order.gradeAdjustment = forecastScore(order.forecast, file.supports === file.truth);
     }
-    adjustTrust(state, change);
+    adjustTrust(state, findingAdjustment(file),file.id);
   }
   if (state.day % 5 === 0) {
     state.attention = Math.max(0, state.attention - 1);
@@ -366,7 +402,7 @@ export function handleSuspect(previous, id, action) {
     const correct = id === state.doubleAgent;
     agent.loss = losses[id][correct ? 2 : 3];
     agent.referral = correct ? 'confirmed' : 'cleared';
-    adjustTrust(state, correct ? 4 : -3);
+    adjustTrust(state, correct ? 4 : -3,id.toUpperCase()+' referral');
     if (correct) {
       if (state.service.active) closePlan(state, 'disrupted');
       if (state.handler.successor) {
@@ -492,7 +528,7 @@ function availableEvidence(file, dossier, day) {
   if (day >= file.opened + 2) {
     readings.push({ family: `${file.id}/liaison`, source: 'Western liaison desk', echo: false, day: file.opened + 2,
       accuracy: LIAISON_ACCURACY, supports: file.liaisonSupports,
-      text: dossier.title + (file.liaisonSupports ? ' · Favourable liaison return' : ' · Adverse liaison return') });
+      text: dossier.independent[file.liaisonSupports ? 'for' : 'against'] });
   }
   return readings;
 }
@@ -566,7 +602,7 @@ export function stationView(state) {
   const records = settledRecords(state);
   const reports = state.files.map(file => reportView(state, file, records));
   const hq = { sent: 0, correct: 0, incorrect: 0, pending: 0, held: 0,
-    responsive: 0, withheldPriority: 0, trust: state.trust, reviewDays: standingReviewDays(state.trust), grades: records.grades, requirement: headquartersRequirement(state) };
+    responsive: 0, withheldPriority: 0, trust: state.trust, lastTrustEntry:state.lastTrustEntry ?? null, reviewDays: standingReviewDays(state.trust), grades: records.grades, requirement: headquartersRequirement(state) };
   for (const report of reports) {
     const { decision, outcome } = report;
     if (!decision || decision.disposition === 'archive') continue;
@@ -693,5 +729,6 @@ export function restoreGame(json, now = Date.now()) {
     }
   }
   state.service ??= cityService(state.day);
+  if (!state.lastTrustEntry) recoverTrustEntry(state);
   return catchUp(state, now);
 }

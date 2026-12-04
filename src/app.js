@@ -1,5 +1,5 @@
-import {present, confirmReferral} from './casefile/present.js';
-import {useMarkStore, clearMarks} from './casefile/action-sheet.js';
+import {present, confirmAction} from './casefile/present.js';
+import {useMarkStore, clearMarks, readCable} from './casefile/action-sheet.js';
 import manual from '../OPERATIONS.md?raw';
 import { dateOf, expectedReturn, lastFilingDay, reportTiming } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
@@ -16,8 +16,8 @@ const SAVE_KEY = fixture?.saveKey ?? 'counterintel-veyr-station-v1';
 useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
-  ['station', 'Station desk', 'landmark'],
-  ['reports', 'Reports', 'file-text'],
+  ['station', 'Desk', 'landmark'],
+  ['reports', 'Register', 'file-text'],
   ['agents', 'Agents', 'users-round'],
   ['hq', 'Headquarters', 'radio'],
 ];
@@ -97,13 +97,15 @@ function header(page) {
   const active = ({ sector: 'station', report: 'reports', agent: 'agents' })[page] || page;
   return `<a class="skip-link" data-action="skip" href="#desk-content">Skip to desk</a>
     <header class="site-header"><div class="header-inner">
-      <a href="#station" class="wordmark" aria-label="Counterintel station desk">
-        <span class="wordmark-icon">${icon('radar')}</span><span>Counterintel</span>
-      </a>
-      <nav class="main-nav" aria-label="Station navigation">
-        ${tabs.map(([pageId, title, glyph]) => `<a href="#${pageId}" class="nav-button ${pageId === active ? 'active' : ''}" ${pageId === active ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${title}</span></a>`).join('')}
+      ${strip()}
+      <nav class="main-nav" data-object="dividers" aria-label="Station navigation">
+        ${tabs.map(([id,title]) => {
+          const count = id === 'reports' ? dueToday().length : id === 'hq' ? Number(Boolean(view.hq.requirement && readCable()!==view.hq.requirement.id)) : null;
+          const desc = id === 'reports' ? 'files due today' : 'unread cables';
+          return `<a href="#${id}" ${id === active ? 'aria-current="page"' : ''}><span>${title}</span>${count===null ? '' : `<small class="drawer-count" aria-label="${count} ${desc}">${count}</small>`}</a>`;
+        }).join('')}
+        <a href="#reference" class="binding-tab" aria-label="Standing orders" ${active==='reference'?'aria-current="page"':''}>Standing orders</a>
       </nav>
-      <span class="station-status">${icon('radio')} Veyr station</span>
     </div></header>`;
 }
 
@@ -111,18 +113,17 @@ function pageHeading(title, detail = '') {
   return `<div class="${detail ? 'file-heading' : 'sr-only'}"><h1 tabindex="-1">${escape(title)}</h1>${detail ? '<p>' + escape(detail) + '</p>' : ''}</div>`;
 }
 
-const trustOnScale = trust => String(trust).replace('-', '−') + ' of ±10';
+const trustOnScale = value => Number(value.toFixed(1)).toString().replace('-','−') + ' of ±10';
+const dueToday = () => view.reports.filter(r => !r.decision && lastFilingDay(r) === view.day);
 
 function strip() {
+  const due = dueToday().length;
   const open = view.reports.filter(r => !r.decision).length;
-  const date = dateOf(view.day);
-  const [day, month, year] = date.split(' ');
-  return `<div class="station-strip"><span title="${date}">${day} ${month}<span class="strip-year"> ${year}</span> · Day ${view.day}</span>
-    <button type="button" class="button secondary strip-control" data-action="advance" aria-label="Advance day" title="Advance day">
-      ${icon('skip-forward')}<span>Advance</span></button>
-    <span>Trust ${trustOnScale(Math.round(view.hq.trust))}</span><span title="${open} awaiting decision">${open} due</span>
-    <a class="text-link strip-control" href="#reference" aria-label="Operations manual" title="Operations manual">
-      ${icon('book-open')}<span>Manual</span></a></div>`;
+  return `<div class="station-strip" data-object="docket">
+    <span class="docket-cell"><small>${dateOf(view.day).replace(/ (\d{4})$/,'<span class="docket-year"> $1</span>')}</small><b>Day ${view.day}</b></span>
+    <a class="docket-cell trust-link" href="#hq/return" aria-label="Station Return, trust ${trustOnScale(view.hq.trust)}"><small>Trust</small><b>${trustOnScale(view.hq.trust)}</b></a>
+    <span class="docket-cell docket-files"><b class="${due ? 'due-ink' : ''}">Due today ${due}</b><small>Open ${open}</small></span>
+    <button type="button" class="strip-control" data-action="advance" aria-label="Advance day"><span>Advance</span></button></div>`;
 }
 
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
@@ -158,16 +159,21 @@ function signs(r) {
 function station() {
   const open = view.reports.filter(r => !r.decision).sort((a,b) =>
     Number(requested(b)) - Number(requested(a)) || (lastFilingDay(a) ?? Infinity) - (lastFilingDay(b) ?? Infinity));
-  const sectorsWithOpenFiles = new Set(open.map(r => r.sectorId));
+
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
   return `${pageHeading('Station desk')}
     <section class="panel">${panelTitle('Due', 'layers', help('cables'))}
     ${open.length ? reportRows(open, { leadWithDeadline: true }) : empty('No reports awaiting judgment')}</section>
     <section class="panel map-panel">${panelTitle('Sector map', 'map-pin', '<span class="section-meta">City of Veyr</span>')}
       <div class="sector-map"><img class="map-art" src="${import.meta.env.BASE_URL}station-map.svg" alt="">
-        ${SECTORS.map((s, i) => `<a href="${href('sector', s.id)}" class="map-pin${sectorsWithOpenFiles.has(s.id) ? ' has-reports' : ''}" aria-label="Open sector ${sectorNumbers[i]}, ${escape(s.name)}${sectorsWithOpenFiles.has(s.id) ? ', reports awaiting decision' : ''}${warnings.has(s.id) ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
-          <span class="pin-code">${sectorNumbers[i]}</span><span class="pin-name">${escape(s.name)}${warnings.has(s.id) ? ' ' + icon('triangle-alert') : ''}</span></a>`).join('')}
-      </div><div class="map-caption"><span>${icon('map-pin')} Select a sector to read its file</span><span class="map-key">Red pins · Reports awaiting decision</span><span>${icon('triangle-alert')} Warning signs</span></div>
+        ${SECTORS.map((s,i) => {
+          const files = open.filter(r => r.sectorId===s.id);
+          const first = files[0];
+          const label = first ? 'Open '+first.id+', '+s.name+', '+countLabel(files.length,'pending file') : 'Open '+s.name+' sector';
+          return `<a href="${first ? href('report',first.id) : href('sector',s.id)}" data-sector="${s.id}" class="map-pin${first?' has-reports':''}" aria-label="${escape(label)}${warnings.has(s.id)?', warning signs':''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
+            <span class="pin-code">${sectorNumbers[i]}${files.length>1?`<small class="pin-count">${files.length}</small>`:''}</span><span class="pin-name">${escape(s.name)}${warnings.has(s.id)?' '+icon('triangle-alert'):''}</span></a>`;
+        }).join('')}
+      </div><div class="map-caption"><span>Veyr · sector boundaries</span><span class="map-key">Red pins · pending files</span>${warnings.size?`<span class="map-warning">${icon('triangle-alert')} Warning signs · ${countLabel(warnings.size,'sector')}</span>`:''}</div>
     </section>`;
 }
 
@@ -355,6 +361,7 @@ function hqPage() {
   return `${pageHeading('Headquarters')}
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
       <p>Station trust ${trustOnScale(hq.trust)} · ${review}</p>
+      <p class="trust-entry">${hq.lastTrustEntry ? 'Last change '+(hq.lastTrustEntry.delta>0?'+':'−')+Math.abs(hq.lastTrustEntry.delta)+' after '+escape(hq.lastTrustEntry.cause) : view.day===1?'Opening balance':'Previous change unrecorded'}</p>
       ${counts.length ? `<table class="cable-counts" aria-label="Cable record"><tbody>${counts.map(([label,n]) =>
         `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>
     <section class="panel">${panelTitle('Grade calibration', 'archive', help('grades'))}<div class="panel-body">
@@ -388,16 +395,18 @@ function render(initial = false) {
   const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
-  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
+  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>${icon('landmark')} Veyr station</span></footer>`;
   present({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
-  if (!samePage && (!initial || route.page === 'reference' && route.value)) {
+  if (!samePage && (!initial || route.value && ['hq','reference'].includes(route.page))) {
     window.scrollTo(0, 0);
     const section = route.page === 'reference' && document.getElementById('manual-' + route.value);
-    const heading = section ? section.querySelector('h2') : app.querySelector('h1');
+    const destination = section || (route.page==='hq' && route.value==='return' && app.querySelector('#station-return'));
+    const heading = destination ? destination.querySelector('h2') : app.querySelector('h1');
+    heading.tabIndex = -1;
     heading.focus({preventScroll: true});
-    if (section) section.scrollIntoView();
+    if (destination) destination.scrollIntoView();
   } else if (samePage && previousFocus !== document.body) {
     const controls = app.querySelectorAll('a,button,select,input,summary,h1,main');
     const identity = el => [el.tagName, el.id, el.getAttribute('href'), el.dataset.action, el.dataset.value, el.dataset.gradeAgent, el.dataset.subject, el.name, el.tagName === 'SELECT' ? '' : el.value].join('|');
@@ -425,6 +434,10 @@ function tick() {
 }
 
 app.addEventListener('click', async event => {
+  if (event.target.closest('.trust-link') && location.hash==='#hq/return') {
+    app.querySelector('#station-return')?.scrollIntoView();
+    app.querySelector('#station-return h2')?.focus({preventScroll:true});
+  }
   const control = event.target.closest('[data-action]');
   if (!control) return;
   const {action, value} = control.dataset;
@@ -439,9 +452,14 @@ app.addEventListener('click', async event => {
       lastRoute = location.hash;
       render();
       break;
-    case 'advance':
+    case 'advance': {
+      const due = dueToday();
+      const day = state.day;
+      if (due.length && !await confirmAction('Due today: '+due.map(r => r.id+' · '+r.title).join('; ')+'. Advance with these papers unfiled?', {title:'Advance the station day?',accept:'Advance day'})) break;
+      if (state.day!==day) break;
       update(advanceDay(state), 'Advanced one station day.');
       break;
+    }
     case 'resume':
     case 'suspend':
       update(handleSuspect(state, value, action), 'Agent file updated.');
@@ -450,7 +468,7 @@ app.addEventListener('click', async event => {
       const agent = view.agents.find(a => a.id === value);
       if (!agent?.suspicion || agent.loss) break;
       const question = `Refer ${agent.codename} to headquarters and permanently withdraw the agent?`;
-      const confirmed = await confirmReferral(question);
+      const confirmed = await confirmAction(question);
       if (confirmed) {
         update(handleSuspect(state, value, action), 'Agent withdrawn.');
       }

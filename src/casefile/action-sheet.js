@@ -15,6 +15,7 @@ function mark(key, value) {
     return localStorage.getItem(prefix+key);
   } catch { return memory.get(key); }
 }
+export function readCable(id) { return mark('received-cable',id); }
 export function hasGrade(agent,subject,letter) {
   return letter !== 'F' || mark(agent+'/'+subject) === 'F';
 }
@@ -63,6 +64,8 @@ export function fillAction(sheet, main, r, fields) {
     Object.assign(radio.dataset,{gradeAgent:r.agentId,subject:r.subject});
     radio.onchange = () => recordGrade(radio);
   }
+  const gradeLabel = main.querySelector('.grading-sheet dd').textContent;
+  grades.after(element('small','grade-caption',r.sourceGrade==='F' ? 'F · No record yet' : gradeLabel));
   const disposal = group('Disposal','disposal-boxes');
   for (const value of ['send','hold']) {
     const button = element('button','disposal-box');
@@ -74,10 +77,28 @@ export function fillAction(sheet, main, r, fields) {
       imprint.classList.add('impressions');
       button.append(imprint);
     }
-    disposal.append(button);
+    const option = element('div','disposal-option');
+    const description = element('small','disposal-purpose',value==='send'?'Cable to headquarters':'Keep in station file');
+    description.id='disposal-'+value+'-purpose';
+    button.setAttribute('aria-describedby',description.id);
+    option.append(button,description);
+    disposal.append(option);
+  }
+  if (!d) {
+    const send = disposal.querySelector('[value="send"]');
+    const reason = element('small','send-reason','Tick an assessment to send.');
+    reason.id = 'assessment-required';
+    send.setAttribute('aria-describedby','disposal-send-purpose '+reason.id);
+    disposal.after(reason);
+    const sync = () => {
+      send.disabled = !belief.querySelector('input:checked');
+      reason.hidden = !send.disabled;
+    };
+    belief.addEventListener('change',sync);
+    sync();
   }
   const initial = element('div','initial-line');
-  initial.append(element('span','','Head of station · initials and date'),
+  initial.append(element('span','',d?.belief ? 'Head of station · initials and date' : 'Station initials'),
     element('span','pencil',d?.belief ? 'H.S.   '+dateOf(d.day) : ''));
   const strip = element('footer','registry-entry');
   strip.append(element('h3','','Registry entry'),fields([

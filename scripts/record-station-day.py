@@ -21,15 +21,13 @@ def record(browser,url):
     page.evaluate("""s=>{s.savedAt=Date.now();localStorage.setItem('counterintel-veyr-station-v1',JSON.stringify(s));
         localStorage.setItem('counterintel-stamp-sound','on')}""",save)
     page.reload()
-    page.locator('.cabinet-handle').wait_for()
+    page.locator('.main-nav').wait_for()
     page.evaluate('document.fonts.ready')
 
     def hold(ms=950):
         page.wait_for_timeout(ms)
 
     def drawer(name):
-        page.locator('.cabinet-handle').click()
-        hold(550)
         page.locator('.main-nav a[href="#'+name+'"]').click()
         hold()
 
@@ -56,6 +54,7 @@ def record(browser,url):
         expect(page.locator('.registry-entry')).to_contain_text('Headquarters and station file')
         hold(1200)
         page.get_by_role('button',name='Advance day').click()
+        if page.locator('dialog[open]').count(): page.get_by_role('dialog').get_by_role('button',name='Advance day').click()
         drawer('reports')
         page.locator('[data-value=settled]').click()
         hold()
