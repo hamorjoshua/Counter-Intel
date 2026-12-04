@@ -1,4 +1,5 @@
-import {dateOf, expectedReturn, lastFilingDay, filingDeadline} from '../filing-deadline.js';
+import {fillAction} from './action-sheet.js';
+import {dateOf, lastFilingDay, filingDeadline} from '../filing-deadline.js';
 import {SECTORS} from '../content.js';
 import {element, mark, seedOf, stamp, typed} from './paper.js';
 
@@ -13,6 +14,25 @@ function fields(pairs) {
   return dl;
 }
 const paragraph = text => element('p','typescript',text);
+// Transcription into the station copy retains the substance of each account.
+function testimony(text) {
+  const readings = [
+    ['You only bother with a second one if you are staying.', 'A second one means she is staying.'],
+    ['You do not put starch in hospital linen.', 'We never starch hospital linen.'],
+    ['It means you are the subject of the questions.', 'It means the person addressed is under questioning.'],
+    ['You could not print it', 'No printer could set it'],
+    ['You could walk under', 'I could walk under'],
+    ['Stores can tell you', 'Stores can say'],
+    ['I can tell you', 'I can say'],
+    ['I gave you the reading', 'I gave the reading'],
+    ['I should give you the sense', 'I should give the sense'],
+    ['You have his word for it.', 'That was his account.'],
+    ['I have given you', 'I have given'],
+    ['I can still give you', 'I can still give']
+  ];
+  for (const [spoken,entry] of readings) text = text.replace(spoken,entry);
+  return element('blockquote','typescript','“'+text+'”');
+}
 function sign(name,copy) {
   const end = element('footer','attestation');
   end.append(typed(name),element('small','',copy));
@@ -21,6 +41,7 @@ function sign(name,copy) {
 function ref(href,text) {
   const a = element('a','paper-ref',text);
   a.href = href;
+  a.setAttribute('aria-label',text);
   return a;
 }
 function documentLeaf(key,object,model,title,office,reference,day) {
@@ -58,30 +79,7 @@ function makePapers(main,r,view) {
   mark(claim,'claim');
   claim.append(element('h3','','Proposition reported'),paragraph(r.claim));
   action.append(claim);
-  if (!d) {
-    const form = main.querySelector('form[data-form="decision"]');
-    form.querySelectorAll(':scope > p').forEach(el => el.remove());
-    const checkboxes = element('div','belief-fields');
-    checkboxes.append(...form.querySelectorAll('.radio-option'));
-    form.querySelector('fieldset').append(checkboxes);
-    form.querySelector('legend').textContent = 'Assessment';
-    const stack = form.querySelector('.action-stack');
-    stack.prepend(element('h3','disposal-label','Disposal'));
-    for (const button of stack.querySelectorAll('button')) {
-      button.replaceChildren(stamp(button.value === 'send' ? 'Send' : 'Hold'));
-    }
-    action.append(form,sign('________','Head of station · initials'));
-  } else {
-    const impressions = element('div','impressions');
-    if (d.disposition === 'archive') {
-      impressions.append(stamp('Too late'));
-      action.append(impressions,paragraph('Closed on the event date. No cable sent.'),sign('Registry','Closed file · station copy'));
-    } else {
-      impressions.append(stamp(d.belief === 'credit' ? 'Credited' : 'Doubted'),stamp(d.disposition === 'send' ? 'Sent' : 'Held'));
-      action.append(impressions,fields([['Entered',dateOf(d.day)],['Source grade',r.sourceGrade],['Distribution',d.disposition === 'send' ? 'Headquarters and station file' : 'Station file only']]),sign('H.S.','Head of station'));
-    }
-    action.append(ref('#hq','Headquarters correspondence'));
-  }
+  fillAction(action,main,r,fields);
 
   const welfare = add('welfare','petition','welfare-paper','Welfare Office Minute','Welfare office  /  Veyr','/W');
   welfare.append(fields([['To','Head of station'],['Re',r.title]]));
@@ -89,7 +87,7 @@ function makePapers(main,r,view) {
     welfare.append(paragraph('Two applicants have asked me whether they should entrust their papers to western counsel.'),
       paragraph(r.unaided ? 'Unless I hear otherwise, they mean to keep the papers back.' : 'Unless I hear otherwise, they mean to give the solicitor their papers.'));
   } else if (r.petitionText) {
-    welfare.append(paragraph(r.petitionText),paragraph('Pending your advice, I understand the petitioner will proceed on the assumption that the report is '+(r.unaided ? 'correct.' : 'mistaken.')));
+    welfare.append(paragraph(r.petitionText),paragraph('Pending station advice, I understand the petitioner will proceed on the assumption that the report is '+(r.unaided ? 'correct.' : 'mistaken.')));
   } else welfare.append(paragraph('I have received no petition in this matter.'));
   welfare.append(sign('W.O.','Welfare officer · station copy'));
 
@@ -99,17 +97,16 @@ function makePapers(main,r,view) {
     sheet.dataset.tab = 'Contact Report · '+person.codename;
     sheet.append(element('p','subject-line typescript','Meeting with '+person.codename+', '+dateOf(r.opened)),
       fields([['Subject',account.subject],['Means of knowledge',account.kind]]),
-      element('blockquote','typescript','“'+account.testimony+'”'),sign(person.handler,'Reporting officer · station carbon'));
+      testimony(account.testimony),sign(person.handler,'Reporting officer · station carbon'));
     sheet.append(ref('#agent/'+person.id,person.codename+'’s card'));
     if (!second) {
       const question = main.querySelector('[data-action="question"]');
-      if (question) { question.textContent = 'Request a further statement'; sheet.append(question); }
-      const orders = ref('#reference/questioning','Standing orders');
-      sheet.querySelector('header').append(orders);
+      if (question) { question.textContent = 'Requisition for further statement'; sheet.append(question); }
+
       if (r.answer) {
         const slip = add('addendum','meeting-answer','addendum-paper','Addendum to Contact Report','Field section','/C.1a',r.answer.day);
         slip.append(fields([['Attached to',r.id+'/C.1'],['Source',person.codename]]),
-          element('blockquote','typescript','“'+r.answer.text+'”'),sign(person.handler,'Reporting officer · station carbon'));
+          testimony(r.answer.text),sign(person.handler,'Reporting officer · station carbon'));
       }
     }
   }
@@ -152,16 +149,22 @@ function makePapers(main,r,view) {
   if (r.outcome && d?.belief) assess.append(paragraph('The return '+((d.belief === 'credit') === r.outcome.truth ? 'upholds' : 'overturns')+' the station assessment.'));
   const related = new Set([r.previous,...r.references].filter(Boolean));
   for (const id of related) assess.append(ref('#report/'+id,'See '+id));
-  assess.querySelector('header').append(ref('#reference/grades','Standing orders'));
+
   assess.append(ref('#agent/'+source.id,source.codename+'’s card'),sign('H.S.','Assessing officer · retained copy'));
+
+  assess.append(ref('#reference/grades','See S.O. §3'));
 
   const bring = add('registry','bring-forward','registry-slip','Bring-forward Slip','Station registry','/B',view.day);
   const deadline = lastFilingDay(r);
-  const requisition = d ? d.priority : view.hq.requirement?.id === r.id;
-  bring.append(fields([['Cable called for',requisition ? 'Requested by headquarters' : 'No requisition'],['Time allowed for review',r.reviewDays ? r.reviewDays+' day'+(r.reviewDays>1?'s':'') : 'On receipt'],['Last day to file',deadline==null?'Undated':dateOf(deadline)],['Event',r.eventDay==null?'Undated':dateOf(r.eventDay)],['Return',r.matureDay==null?'Date to be entered':dateOf(r.matureDay)]]));
-  if (!original) bring.append(paragraph(expectedReturn(r,'document return',r.opened+1,true)));
-  if (original && !evidence.some(e => e.echo)) bring.append(paragraph(expectedReturn(r,'sector digest',original.day+1)));
-  if (view.day < r.opened+2) bring.append(paragraph(expectedReturn(r,'liaison return',r.opened+2)));
+  bring.append(fields([['Time allowed for review',r.reviewDays ? r.reviewDays+' day'+(r.reviewDays>1?'s':'') : 'On receipt'],['Last day to file',deadline==null?'Undated':dateOf(deadline)],['Event',r.eventDay==null?'Undated':dateOf(r.eventDay)],['Headquarters finding',r.matureDay==null?'Date pending':dateOf(r.matureDay)]]));
+  function due(name,day,provisional=false) {
+    const date = dateOf(day).replace(/ \d{4}$/,'');
+    bring.append(paragraph(name+(provisional ? ' expected ' : ' due ')+date+
+      (deadline!=null && day>deadline ? ' — after filing date' : '')));
+  }
+  if (!original) due('Documentary return',r.opened+1,true);
+  if (original && !evidence.some(e => e.echo)) due('Sector digest',original.day+1);
+  if (view.day < r.opened+2) due('Liaison return',r.opened+2);
   if (d?.disposition === 'send' && r.eventDay) bring.append(paragraph(view.day < d.day+(d.delay??0) ? 'Under review until '+dateOf(d.day+d.delay)+'.' : d.acted ? 'Headquarters acted on the cable.' : 'Cable released after the event.'));
   bring.append(sign('Registry','Copy to head of station'));
 
@@ -194,7 +197,9 @@ export function openDossier(main,r,view) {
   const cover = element('header','file-heading jacket-head');
   mark(cover,'folder');
   const index = element('div','jacket-index');
-  index.append(typed(r.id),ref('#reports','Report register'));
+  const reference = ref('#reports','Reg. / '+r.id);
+  reference.setAttribute('aria-label','See report register, '+r.id);
+  index.append(reference);
   const face = element('div','jacket-face');
   const title = element('h1','typescript',r.title);
   title.tabIndex = -1;
@@ -209,20 +214,19 @@ export function openDossier(main,r,view) {
   pin.setAttribute('aria-controls','assessment');
   const list = element('details','enclosure-index');
   const summary = element('summary','','Enclosures');
-  const choices = element('div','enclosure-menu');
-  list.append(summary,choices);
+  const choices = element('div','enclosure-choices');
+  const sides = element('div','enclosure-sides');
+  const menu = element('div','enclosure-menu');
+  menu.append(sides,choices);
+  list.append(summary,menu);
   tabs.append(pin,list);
   const frame = element('div','paper-bed');
   const edges = element('div','stack-edges');
   edges.setAttribute('aria-hidden','true');
   frame.append(edges,...papers);
-  const bar = element('div','turn-bar');
-  const prev = element('button','leaf-back','Turn back');
   const folio = element('span','folio-count');
   folio.setAttribute('aria-live','polite');
-  const next = element('button','leaf-next','Turn leaf');
-  bar.append(prev,folio,next);
-  folder.append(cover,tabs,frame,bar);
+  folder.append(cover,tabs,frame);
   main.querySelectorAll(':scope > :not(.station-strip):not(.storage-notice)').forEach(el => el.remove());
   main.append(folder);
 
@@ -231,7 +235,7 @@ export function openDossier(main,r,view) {
   function compose(paper) {
     if (paper === papers[0]) return [[]];
     // Keep the running head on the reverse. Break between entries or paragraphs.
-    const blocks = [...paper.children].filter(el => !el.matches('.paper-head'));
+    const blocks = [...paper.children].filter(el => !el.matches('.paper-head,.folio-count'));
     const inset = parseFloat(getComputedStyle(paper).marginTop) || 0;
     paper.style.setProperty('--paper-limit',(frame.clientHeight-inset-8)+'px');
     blocks.forEach(el => { el.hidden = true; });
@@ -259,6 +263,7 @@ export function openDossier(main,r,view) {
       choices.children[j].setAttribute('aria-pressed',String(i===j));
     });
     const paper = papers[i];
+    paper.append(folio);
     faces = compose(paper);
     openFace = targetFace<0 ? faces.length-1 : Math.min(targetFace,faces.length-1);
     faces.forEach((blocks,j) => blocks.forEach(el => { el.hidden = j!==openFace; }));
@@ -267,10 +272,15 @@ export function openDossier(main,r,view) {
     paper.scrollTop = 0;
     pin.setAttribute('aria-pressed',String(i===0));
     summary.textContent = i ? paper.dataset.tab || paper.getAttribute('aria-label') : 'Enclosures';
-    const side = faces.length===1 ? '' : faces.length===2 ? (openFace ? ' · verso' : ' · recto') : ' · p. '+(openFace+1)+' of '+faces.length;
+    const side = faces.length > 1 ? ' · '+(openFace+1)+'/'+faces.length : '';
     folio.textContent = (i+1)+' / '+papers.length+side;
-    prev.disabled = i===0;
-    next.disabled = i===papers.length-1 && openFace===faces.length-1;
+    sides.replaceChildren();
+    if (faces.length > 1) faces.forEach((_,n) => {
+      const item = element('button','',paper.getAttribute('aria-label')+' · page '+(n+1));
+      item.setAttribute('aria-pressed',String(openFace===n));
+      item.onclick = () => { turn(i,true,n); summary.focus({preventScroll:true}); };
+      sides.append(item);
+    });
     edges.replaceChildren();
     for (let j=papers.length-1;j>i;j--) {
       const edge = element('i','paper-edge');
@@ -296,8 +306,6 @@ export function openDossier(main,r,view) {
     if (to>=0 && to<faces.length) turn(active,true,to);
     else turn(active+direction,true,direction<0 ? -1 : 0);
   }
-  prev.onclick = () => step(-1);
-  next.onclick = () => step(1);
   pin.onclick = () => turn(0);
   folder.onkeydown = e => {
     if (list.open || e.target.closest('input,select,textarea') || e.altKey || e.ctrlKey) return;

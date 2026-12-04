@@ -5,6 +5,7 @@ from html import escape
 from datetime import datetime, timezone
 from pathlib import Path
 from struct import unpack
+from casefile_rollout import posting as capture_casefile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -12,55 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'docs' / 'ui'
 WIDTH = 390
 HEIGHT = 844
-# Check every rendered control, including controls below the fold.
-# The enclosing radio label accepts the tap on behalf of the native input.
-CHECK_LAYOUT = """() => {
-  const issues = [];
-  if (document.documentElement.scrollWidth > innerWidth) issues.push('horizontal overflow');
-  for (const cell of document.querySelectorAll('.cable-counts td')) {
-    const number = document.createRange();
-    number.selectNodeContents(cell);
-    if (number.getClientRects().length > 1) issues.push(['cable count wraps', cell.textContent]);
-  }
-  if (innerWidth === 390) {
-    const items = [...document.querySelector('.station-strip').children];
-    const centers = items.map(el => {
-      const r = el.getBoundingClientRect();
-      return r.top + r.height / 2;
-    });
-    if (Math.max(...centers) - Math.min(...centers) > 1 ||
-        items.some(el => el.matches('span') && el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) + 1)) {
-      issues.push('station strip wraps');
-    }
-  }
-  for (const control of document.querySelectorAll('a, button, select, summary, input')) {
-    if (control.matches('.skip-link') && document.activeElement !== control) continue;
-    const rect = (control.labels?.[0] && control.type === 'radio' ? control.labels[0] : control)
-      .getBoundingClientRect();
-    if (rect.width && rect.height && (rect.width < 44 || rect.height < 44)) {
-      issues.push([control.textContent.trim() || control.name || control.tagName, rect.width, rect.height]);
-    }
-  }
-  for (const control of document.querySelectorAll('[data-form="decision"] input, [data-form="decision"] select, [data-form="decision"] button')) {
-    const rect = control.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > innerHeight) issues.push(['decision below fold', control.outerHTML, rect.bottom]);
-  }
-  return issues;
-}"""
-
-
-def sweep(page, fixture, route):
-    for width in range(360, 431):
-        page.set_viewport_size({'width': width, 'height': HEIGHT})
-        issues = page.evaluate(CHECK_LAYOUT)
-        assert not issues, (fixture, route, width, issues)
-    page.set_viewport_size({'width': WIDTH, 'height': HEIGHT})
-
-
 def capture(browser, args, fixture):
+    if args.baseline_readme is None:
+        return capture_casefile(browser,args.url,fixture.stem)
     save = json.loads(fixture.read_text())
-    baseline = args.baseline_readme is not None
-    target = UI / ('before' if baseline else 'after') / fixture.stem
+    target = UI / 'before' / fixture.stem
     target.mkdir(parents=True, exist_ok=True)
     page = browser.new_page(viewport={'width': WIDTH, 'height': HEIGHT}, device_scale_factor=1)
     page.clock.set_fixed_time(datetime(2026, 1, 1, tzinfo=timezone.utc))
@@ -86,14 +43,14 @@ def capture(browser, args, fixture):
         ('agent', '#agent/rook', 'ROOK'),
         ('sector', sector, sector_title),
     ]
-    for report_id in (open_ids[:1] if baseline else open_ids):
+    for report_id in open_ids[:1]:
         # Keep one representative report image. Check the controls on every open file.
         name = 'report' if report_id == open_ids[0] else None
         pages.append((name, '#report/' + report_id, None))
     pages.append(('reference', '#reference', 'Operations manual'))
     for name, route, title in pages:
         page.goto(args.url.rstrip('/') + '/' + route)
-        if baseline and name == 'reference':
+        if name == 'reference':
             # The original interface's reference was the README operations manual.
             source = args.baseline_readme.read_text().split('## Operations manual')[1].split('## Run locally')[0]
             paragraphs = [escape(p).replace('**', '') for p in source.strip().split('\n\n')]
@@ -109,11 +66,8 @@ def capture(browser, args, fixture):
             height = page.evaluate('Math.max(innerHeight, document.documentElement.scrollHeight)')
             image = page.screenshot(path=target / (name + '.png'), full_page=True, animations='disabled')
             assert unpack('>II', image[16:24]) == (WIDTH, height), (fixture, name, height)
-        if not baseline:
-            sweep(page, fixture.stem, route)
     page.close()
-    details = 'baseline' if baseline else f'{len(open_ids)} open files checked'
-    print(f'{fixture.stem}: 8 full-page captures, {details}', flush=True)
+    print(f'{fixture.stem}: 8 baseline captures', flush=True)
 
 
 if __name__ == '__main__':

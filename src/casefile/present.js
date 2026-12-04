@@ -1,12 +1,13 @@
-import manual from '../../OPERATIONS.md?raw';
-import {dateOf,reportTiming,filingDeadline} from '../filing-deadline.js';
+import {hasGrade, recordGrade} from './action-sheet.js';
+import {SECTORS} from '../content.js';
+import {orders} from './standing-orders.js';
+import {dateOf,reportTiming,filingDeadline,lastFilingDay} from '../filing-deadline.js';
 import {element, mark, stamp, typePapers} from './paper.js';
 import {openDossier, closeFile} from './report-file.js';
 
 // Enhance the station's own rendered forms. Its delegated handlers still own every action.
 const tabs = ['Desk', 'Register', 'Agents', 'Headquarters'];
-const orderIds = [...manual.matchAll(/^## (.+)$/gm)].map(([,title]) =>
-  title.toLowerCase().replace(/^the /,'').split(' ')[0]);
+const orderIds = Object.keys(orders);
 let selectedAgent;
 let previous;
 let previousRoute;
@@ -22,10 +23,6 @@ function header(app, route, view) {
   manual.className = 'binding-tab';
   if (route.page === 'reference') manual.setAttribute('aria-current','page');
   nav.append(manual);
-  const hq = nav.querySelector('[href="#hq"]');
-  hq.setAttribute('aria-label','Headquarters');
-  hq.replaceChildren(element('span','long-name','Headquarters'),element('span','short-name','H.Q.'));
-  manual.setAttribute('title','Standing orders');
   mark(nav, 'dividers');
   const strip = app.querySelector('.station-strip');
   mark(strip, 'docket');
@@ -36,9 +33,34 @@ function header(app, route, view) {
   };
   const advance = strip.querySelector('button');
   const due = view.reports.filter(r => !r.decision).length;
-  strip.replaceChildren(cell(dateOf(view.day),'Day '+view.day),
-    cell('Trust',String(Math.round(view.hq.trust)).replace('-','−')+' of ±10'),
+  const date = dateOf(view.day);
+  const dateCell = cell(date.slice(0,-5),'Day '+view.day);
+  dateCell.querySelector('small').append(element('span','docket-year',date.slice(-5)));
+  dateCell.title = date;
+  strip.replaceChildren(dateCell,
+    cell('Trust',String(Math.round(view.hq.trust)).replace('-','−')),
     cell('Files due',String(due)),advance);
+  const cabinet = element('details','cabinet');
+  const active = nav.querySelector('[aria-current]');
+  const summary = element('summary','cabinet-handle');
+  summary.setAttribute('aria-label','Registry cabinet, '+active.textContent);
+  summary.append(element('b','drawer-pull',active.textContent));
+  nav.before(cabinet);
+  cabinet.append(summary,nav);
+  const file = view.reports.find(r => route.page === 'report' && r.id === route.value);
+  if (active && !active.matches('.binding-tab')) {
+    const jacket = element('span','withdrawn-file',file?.id || ({
+      '#station':'Desk papers','#reports':'Report register','#agents':'Personnel index','#hq':'Correspondence'
+    })[active.hash]);
+    jacket.setAttribute('aria-hidden','true');
+    active.prepend(jacket);
+  }
+  cabinet.after(strip);
+  cabinet.onkeydown = e => {
+    if (e.key === 'Escape') { cabinet.open = false; summary.focus(); }
+  };
+  for (const a of nav.querySelectorAll('a')) a.onclick = () => { cabinet.open=false; };
+
 }
 
 function gradeFields(root) {
@@ -53,8 +75,9 @@ function gradeFields(root) {
       input.type = 'radio';
       input.name = 'grade-' + select.dataset.gradeAgent + '-' + select.dataset.subject;
       input.value = option.value;
-      input.checked = option.selected;
+      input.checked = option.selected && hasGrade(select.dataset.gradeAgent,select.dataset.subject,option.value);
       Object.assign(input.dataset,select.dataset);
+      input.onchange = () => recordGrade(input);
       input.setAttribute('aria-label', option.textContent);
       label.append(input,element('span','',option.value));
       choices.append(label);
@@ -85,11 +108,13 @@ function stockRoute(root,page,view) {
   if (page === 'station') {
     mark(root.querySelector('.panel'),'routing-slip');
     mark(root.querySelector('.map-panel'),'city-plan');
-    const memo = root.querySelector(':scope > p.panel-body');
+    root.querySelector('.map-caption > span').textContent = 'Veyr · sector boundaries';
+    const memo = element('aside','');
     mark(memo,'memorandum');
-    if (memo) {
-      memo.replaceChildren(element('span','letterhead','Handover memorandum'),element('span','typescript','Before I left, the eastern service quoted a passage from one of our cables.'),element('small','typescript','Outgoing head of station · '+dateOf(1)));
-    }
+    memo.append(element('span','letterhead','Handover memorandum'),
+      element('p','typescript','Before I left, the eastern service quoted a passage from one of our cables.'),
+      element('small','typescript','Outgoing head of station · '+dateOf(1)));
+    root.append(memo);
     officeLine(root.querySelector('.panel-heading').parentElement,'Registry / desk copy',dateOf(view.day));
   } else if (page === 'reports') {
     const register = root.querySelector('.panel');
@@ -104,13 +129,15 @@ function stockRoute(root,page,view) {
   else if (page === 'agents' || page === 'sector') {
     cardIndex(root.querySelector('.agent-list'),view);
   } else if (page === 'hq') {
-    officeLine(root.querySelector('.panel'),'Station registry',dateOf(view.day));
-    const received = root.querySelector('.panel-body p:nth-child(2)');
+    const stationReturn = root.querySelector('.panel');
+    officeLine(stationReturn,'Station registry',dateOf(view.day));
     const form = element('section','message-form');
     mark(form,'teleprinter');
     const tape = element('p','message-tape');
     const request = view.reports.find(r => r.id === view.hq.requirement?.id);
-    tape.textContent = request ? ('CABLE '+request.id+' '+request.title+' STOP').toUpperCase() : 'NIL REQUESTS STOP';
+    const deadline = request && lastFilingDay(request);
+    tape.textContent = request ? ('RE '+request.id+' '+request.title+' STOP CABLE STATION ASSESSMENT OF FOLLOWING REPORT'+
+      (deadline != null ? ' BY '+dateOf(deadline).replace(/ \d{4}$/,'') : ' ON RECEIPT')+' STOP '+request.claim.replace(/[.!?]$/,'')+' STOP').toUpperCase() : 'NIL REQUESTS STOP';
     const heading = element('h2','','Received message');
     const address = element('div','message-address');
     for (const [label,value] of [['From','Headquarters'],['To','Veyr station'],['Date',dateOf(request?.opened ?? view.day)]]) {
@@ -119,11 +146,16 @@ function stockRoute(root,page,view) {
       address.append(line);
     }
     form.append(heading,address,tape);
-    received.replaceWith(form);
-    mark(root.querySelector('.panel'),'station-return');
+    stationReturn.before(form);
+    mark(stationReturn,'station-return');
     mark(root.querySelector('.queue-panel'),'outgoing');
   } else if (page === 'reference') {
-    root.querySelectorAll('[id^="manual-"]').forEach(s => mark(s,'manual-page'));
+    root.querySelector('h1').textContent = 'Standing orders';
+    for (const section of root.querySelectorAll('[id^="manual-"]')) {
+      const issued = orders[section.id.slice(7)];
+      if (issued) section.replaceChildren(section.querySelector('h2'),...issued.map(line => element('p','',line)));
+      mark(section,'manual-page');
+    }
   } else if (page === 'agent') {
     mark(root.querySelector('.detail-column .file-sheet'),'handler-sheet');
     mark(root.querySelector('.detail-aside section:last-child'),'notebook');
@@ -152,22 +184,37 @@ function cardIndex(list,view) {
     mark(row,'agent-card');
     const ref = row.querySelector('a');
     const code = ref.textContent.trim();
+    const person = view.agents.find(a => a.id === ref.hash.slice(7));
+    const caption = cardNumber(view,person.id);
+    row.style.setProperty('--card-n',i);
+    row.style.setProperty('--card-count',rows.length);
+    row.prepend(element('div','lifted-tab',caption));
+    const flagged = Boolean(row.querySelector('strong small'));
+    if (flagged) row.querySelector('.lifted-tab').classList.add('flagged');
+    row.id = 'card-'+ref.hash.slice(7);
+    ref.textContent = code+' · '+caption;
+    ref.setAttribute('aria-label','Open personnel file for '+code+', '+caption);
+    const flag = row.querySelector('strong small');
+    if (flag) flag.replaceWith(stamp('Under review'));
+    const body = row.querySelector('.agent-row-main');
+    const grades = body.querySelector('table');
+    const contact = grades.nextElementSibling.textContent;
+    const particulars = element('dl','paper-fields');
+    for (const [label,value] of [['Sector',SECTORS.find(s => s.id === person.sectorId)?.name],['Access',person.access],['Handler',person.handler],['Motive',person.motive],['Contact',contact]]) {
+      const pair = element('div','entry');
+      pair.append(element('dt','',label),element('dd','typescript',value));
+      particulars.append(pair);
+    }
+    body.replaceChildren(body.querySelector('strong'),particulars,element('h3','','Subject grades'),grades);
+    if (rows.length === 1) return;
     const leaf = element('div','index-leaf');
     leaf.style.setProperty('--n',i);
     const tab = element('button','index-tab',code);
-    const caption = 'V.S.   '+String(i+1).padStart(2,'0');
-    leaf.append(element('span','index-card-body',caption));
-    row.style.setProperty('--card-n',i);
-    row.style.setProperty('--card-count',rows.length);
-    row.prepend(element('div','lifted-tab',code));
     tab.type = 'button';
     tab.dataset.value = ref.hash;
-    const flagged = Boolean(row.querySelector('strong small'));
-    if (flagged) { tab.classList.add('flagged'); row.querySelector('.lifted-tab').classList.add('flagged'); }
-    tab.setAttribute('aria-controls','card-'+ref.hash.slice(7));
-    row.id = 'card-'+ref.hash.slice(7);
-    const person = view.agents.find(a => a.id === ref.hash.slice(7));
-    row.append(element('small','card-signature typescript',person.handler+' / '+dateOf(view.day)));
+    tab.setAttribute('aria-controls',row.id);
+    tab.append(element('small','card-number',caption));
+    if (flagged) tab.classList.add('flagged');
     tab.setAttribute('aria-label',code+' personnel card'+(flagged?', under review':''));
     tab.addEventListener('click',() => {
       if (tab.getAttribute('aria-pressed') === 'true') return;
@@ -178,8 +225,10 @@ function cardIndex(list,view) {
     leaf.append(tab);
     fan.append(leaf);
   });
-  list.prepend(fan);
-  show(current,false);
+  if (rows.length > 1) {
+    list.prepend(fan);
+    show(current,false);
+  }
 }
 
 function registryEntries(main,view) {
@@ -199,15 +248,29 @@ function registryEntries(main,view) {
     row.replaceChildren(line);
   }
 }
-function references(main) {
+function cardNumber(view,id) {
+  return 'V.S. '+String(view.agents.findIndex(a => a.id === id)+1).padStart(2,'0');
+}
+function references(main,view) {
   for (const ref of main.querySelectorAll('a[href^="#reference/"]')) {
     if (ref.closest('.manual-index')) continue;
+    if (!ref.closest('.assessment-paper,[data-object="routing-slip"],[data-object="station-return"]') &&
+        ref.hash !== '#reference/grades') { ref.remove(); continue; }
     const section = orderIds.indexOf(ref.hash.split('/')[1])+1;
-    ref.textContent = 'Standing orders §'+section;
+    ref.textContent = 'See S.O. §'+section;
+    ref.setAttribute('aria-label','Standing orders, section '+section);
     ref.classList.add('order-ref');
   }
   for (const ref of main.querySelectorAll('a[href^="#agent/"]')) {
-    ref.textContent = decodeURIComponent(ref.hash.slice(7)).toUpperCase()+'’s card';
+    if (ref.matches('.agent-file-link')) continue;
+    const id = decodeURIComponent(ref.hash.slice(7));
+    ref.textContent = cardNumber(view,id)+' — see personnel index';
+    ref.href = '#agents/'+id;
+    ref.setAttribute('aria-label','See personnel index card for '+id.toUpperCase());
+  }
+  for (const ref of main.querySelectorAll('a.text-link[href="#reports/outgoing"]')) {
+    ref.textContent = 'Reg. / Outgoing series';
+    ref.setAttribute('aria-label','See outgoing division of the report register');
   }
   for (const ref of main.querySelectorAll('a.text-link[href^="#report/"]')) {
     ref.textContent = 'See '+ref.hash.slice(8);
@@ -221,7 +284,7 @@ function references(main) {
 
 function unavailableFields(main,view) {
   for (const button of main.querySelectorAll('button:disabled')) {
-    if (button.closest('.turn-bar')) continue;
+    if (button.closest('.action-paper')) continue;
     button.classList.add('unavailable');
     const body = button.closest('.panel-body');
     const label = body?.querySelector(':scope > p');
@@ -250,7 +313,7 @@ function inkImpressions(main, route) {
   });
 }
 
-const soundKey = 'counterintel-specimen-stamp-sound';
+const soundKey = document.querySelector('#app').stationFixture ? 'counterintel-specimen-stamp-sound' : 'counterintel-stamp-sound';
 let audible = false;
 try { audible = localStorage.getItem(soundKey) === 'on'; } catch {}
 let strikingFile;
@@ -281,7 +344,7 @@ function applyEvents(app, view, route, r) {
     if (r?.decision && !reports.get(r.id)?.decision) {
       motion(app.querySelector('.impressions'),'strike');
       if (audible && strikingFile === r.id) {
-        new Audio(new URL('../../docs/ui/casefile/art/strike.wav',import.meta.url)).play().catch(() => {});
+        new Audio(new URL('./art/strike.wav',import.meta.url)).play().catch(() => {});
       }
       strikingFile = undefined;
     }
@@ -303,7 +366,7 @@ function applyEvents(app, view, route, r) {
   previousRoute = routeKey;
 }
 
-export function present({app,route,view,pages}) {
+export function present({app,route,view,pages,absenceDay,appendProof}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
   header(app,route,view);
@@ -312,15 +375,25 @@ export function present({app,route,view,pages}) {
     openDossier(main,file,view);
   } else {
     closeFile();
+    if (route.page === 'agents' && route.value) selectedAgent = '#agent/'+route.value;
     stockRoute(main,route.page,view);
     if (route.page === 'station' && new URLSearchParams(location.search).has('proofs')) {
-      app.stationPresentation.appendProof?.({main,pages});
+      appendProof?.({main,pages});
     }
+  }
+  if (absenceDay === view.day) {
+    const notice = element('aside','return-notice');
+    notice.setAttribute('role','status');
+    notice.append(element('h2','','Registry · return from absence'),
+      element('p','typescript','Station papers brought forward to '+dateOf(view.day)+'.'));
+    if (route.page === 'station') main.prepend(notice);
+    else app.querySelector('.main-nav').append(notice);
   }
   gradeFields(main);
   registryEntries(main,view);
-  for (const img of main.querySelectorAll('.map-art')) { img.loading='lazy'; img.src=new URL('/station-map.svg', location.origin).href; }
-  references(main);
+  for (const img of main.querySelectorAll('.map-art')) { img.loading='lazy'; img.src=new URL(import.meta.env.BASE_URL+'station-map.svg',document.baseURI).href; }
+  references(main,view);
+
   typePapers(main);
   unavailableFields(main,view);
   inkImpressions(main,route);

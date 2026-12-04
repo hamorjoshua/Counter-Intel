@@ -1,3 +1,5 @@
+import {present, confirmReferral} from './casefile/present.js';
+import {useMarkStore, clearMarks} from './casefile/action-sheet.js';
 import manual from '../OPERATIONS.md?raw';
 import { dateOf, expectedReturn, lastFilingDay, reportTiming } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
@@ -9,8 +11,9 @@ import {
 } from './sim.js';
 
 const app = document.querySelector('#app');
-const presentation = app.stationPresentation;
-const SAVE_KEY = presentation?.saveKey ?? 'counterintel-veyr-station-v1';
+const fixture = app.stationFixture;
+const SAVE_KEY = fixture?.saveKey ?? 'counterintel-veyr-station-v1';
+useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
   ['station', 'Station desk', 'landmark'],
@@ -49,10 +52,13 @@ const empty = message => `<p class="empty-state">${escape(message)}</p>`;
 let storageAvailable = true;
 let protectedSave = false;
 let state;
+let absenceDay;
 try {
   const saved = localStorage.getItem(SAVE_KEY);
   try {
-    state = saved ? restoreGame(saved, Date.now()) : (presentation?.initialState() ?? newGame());
+    if (!saved) clearMarks();
+    state = saved ? restoreGame(saved, Date.now()) : (fixture?.initialState() ?? newGame());
+    if (saved && state.day > JSON.parse(saved).day) absenceDay = state.day;
   } catch {
     protectedSave = true;
     state = newGame();
@@ -63,11 +69,6 @@ try {
 }
 let view = stationView(state);
 const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
-function requirementText() {
-  const request = view.reports.find(r => r.id === view.hq.requirement?.id);
-  return request ? `Cable requested · ${escape(request.title)} · ${reportTiming(request, view.day)} (${escape(request.id)})` :
-    'No cable requested';
-}
 let lastRoute;
 let reportFilter = 'open';
 const draftBelief = new Map();
@@ -167,8 +168,7 @@ function station() {
         ${SECTORS.map((s, i) => `<a href="${href('sector', s.id)}" class="map-pin${sectorsWithOpenFiles.has(s.id) ? ' has-reports' : ''}" aria-label="Open sector ${sectorNumbers[i]}, ${escape(s.name)}${sectorsWithOpenFiles.has(s.id) ? ', reports awaiting decision' : ''}${warnings.has(s.id) ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
           <span class="pin-code">${sectorNumbers[i]}</span><span class="pin-name">${escape(s.name)}${warnings.has(s.id) ? ' ' + icon('triangle-alert') : ''}</span></a>`).join('')}
       </div><div class="map-caption"><span>${icon('map-pin')} Select a sector to read its file</span><span class="map-key">Red pins · Reports awaiting decision</span><span>${icon('triangle-alert')} Warning signs</span></div>
-    </section>
-    ${view.day === 1 ? '<p class="panel-body">Before your predecessor left, the eastern service quoted a passage from one of our cables.</p>' : ''}`;
+    </section>`;
 }
 
 function sectorPage(id) {
@@ -302,7 +302,7 @@ function agentList(agents) {
 function agentsPage() {
   return `${pageHeading('Agent files')}
     <section class="panel">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>
-    ${view.suspect ? '' : empty('No agent under review')}`;
+    ${view.suspect ? '' : '<aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2><p class="typescript">No agent under review</p></aside>'}`;
 }
 
 function agentPage(id) {
@@ -355,16 +355,17 @@ function hqPage() {
   return `${pageHeading('Headquarters')}
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
       <p>Station trust ${trustOnScale(hq.trust)} · ${review}</p>
-      <p>${requirementText()}</p>
       ${counts.length ? `<table class="cable-counts" aria-label="Cable record"><tbody>${counts.map(([label,n]) =>
         `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>
     <section class="panel">${panelTitle('Grade calibration', 'archive', help('grades'))}<div class="panel-body">
-      ${graded.length ? `<table><thead><tr><th>Filed grade</th><th>Source forecast</th><th>Accounts borne out</th><th>Cables upheld</th></tr></thead><tbody>
-      ${Object.entries(hq.grades).filter(([g]) => graded.some(r => r.sourceGrade === g)).map(([g,n]) => {
+      ${graded.length ? Object.entries(hq.grades).filter(([g]) => graded.some(r => r.sourceGrade === g)).map(([g,n]) => {
         const forecast = graded.find(r => r.sourceGrade === g && r.decision.forecast != null)?.decision.forecast;
-        return `<tr><th scope="row">${g}</th><td>${grades[g]}${forecast == null ? '' : ' · ' + Math.round(100 * forecast) + '%'}</td>
-          ${n.total ? `<td>${n.correct} of ${n.total}</td><td>${n.cablesCorrect} of ${n.total}</td>` : '<td colspan="2">No scored findings yet</td>'}</tr>`;
-      }).join('')}</tbody></table>` : '<p>No graded cables on record.</p>'}
+        return `<table class="calibration"><caption>Filed grade ${g}</caption><tbody>
+          <tr><th scope="row">Source forecast</th><td>${grades[g]}${forecast == null ? '' : ' · ' + Math.round(100 * forecast) + '%'}</td></tr>
+          ${n.total ? `<tr><th scope="row">Accounts borne out</th><td>${n.correct} of ${n.total}</td></tr>
+          <tr><th scope="row">Cables upheld</th><td>${n.cablesCorrect} of ${n.total}</td></tr>` : '<tr><td colspan="2">No scored findings yet</td></tr>'}
+          </tbody></table>`;
+      }).join('') : '<p>No graded cables on record.</p>'}
       ${ungraded ? `<p>Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''}</div></section>
     <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio', `<span class="section-meta">${sent.length}</span>`)}
       ${pending.length ? '<h3 class="panel-body">Awaiting findings</h3>' + reportRows(pending) : ''}
@@ -389,7 +390,7 @@ function render(initial = false) {
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>${icon('landmark')} Veyr station</span></footer>`;
-  presentation?.render({app, route, view, pages, outcomeText});
+  present({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.page === 'reference' && route.value)) {
     window.scrollTo(0, 0);
@@ -414,9 +415,12 @@ function update(next, message) {
   if (message) announcement.textContent = message;
 }
 
+let wasHidden = false;
 function tick() {
-  if (document.hidden) return;
+  if (document.hidden) { wasHidden = true; return; }
   const next = catchUp(state, Date.now());
+  if (wasHidden && next.day > state.day) absenceDay = next.day;
+  wasHidden = false;
   if (next !== state) update(next, 'A new station day has begun.');
 }
 
@@ -446,7 +450,7 @@ app.addEventListener('click', async event => {
       const agent = view.agents.find(a => a.id === value);
       if (!agent?.suspicion || agent.loss) break;
       const question = `Refer ${agent.codename} to headquarters and permanently withdraw the agent?`;
-      const confirmed = presentation?.confirmReferral ? await presentation.confirmReferral(question) : window.confirm(question);
+      const confirmed = await confirmReferral(question);
       if (confirmed) {
         update(handleSuspect(state, value, action), 'Agent withdrawn.');
       }
@@ -473,6 +477,8 @@ app.addEventListener('click', async event => {
       break;
     }
     case 'reset':
+      clearMarks();
+      absenceDay = undefined;
       protectedSave = false;
       draftBelief.clear();
       reportFilter = 'open';

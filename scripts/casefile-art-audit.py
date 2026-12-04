@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ART = Path(__file__).resolve().parents[1]/'docs/ui/casefile/art'
+ART = Path(__file__).resolve().parents[1]/'src/casefile/art'
 def luminance(rgb):
     srgb = rgb.astype(float)/255
     linear = np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)

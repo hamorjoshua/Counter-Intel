@@ -28,7 +28,7 @@ LAYOUT = """() => {
   const indexTabs=[...document.querySelectorAll('.index-tab')];
   if (indexTabs.some((a,i) => indexTabs.slice(i+1).some(b=>overlap(box(a),box(b))))) errors.push('index tabs collide');
   for (const ref of document.querySelectorAll('.order-ref')) {
-    if (!/^Standing orders §[1-7]$/.test(ref.textContent) || ref.parentElement.querySelectorAll('.order-ref').length!==1)
+    if (!/^See S.O. §[1-7]$/.test(ref.textContent) || ref.parentElement.querySelectorAll('.order-ref').length!==1)
       errors.push(['standing orders reference',ref.textContent]);
   }
   const plates = [...document.querySelectorAll('main [data-object]')];
@@ -61,7 +61,7 @@ LAYOUT = """() => {
   const action=document.querySelector('#assessment');
   if (action && !action.hidden && document.querySelector('.action-stack') && box(document.querySelector('.action-stack')).bottom>box(action).bottom+1) errors.push('disposal below paper edge');
   for (const el of document.querySelectorAll('.decision-form label,.decision-form button')) {
-    if (box(el).bottom > nav.top+.5) errors.push(['decision obscured',el.textContent,box(el).bottom,nav.top]);
+    if (el.checkVisibility() && box(el).bottom > innerHeight+.5) errors.push(['decision obscured',el.textContent,box(el).bottom,nav.top]);
   }
   for (const el of document.querySelectorAll('main *,header *')) {
     if (el.matches('svg,svg *') || !el.checkVisibility() || !el.textContent.trim()) continue;
@@ -90,14 +90,14 @@ def check(browser,url):
     for width,height in [(360,640),(375,667),(360,740),(430,932),(1024,768)]:
         page.set_viewport_size({'width':width,'height':height})
         assert not page.evaluate(LAYOUT),(width,height,page.evaluate(LAYOUT))
-        assert page.locator('.main-nav').is_visible()
+        assert page.locator('.cabinet-handle').is_visible()
     page.set_viewport_size({'width':390,'height':844})
     page.goto(url+'#report/R-002')
     paper = page.locator('.paper-bed > section:visible')
-    expect(page.locator('.main-nav [aria-current]')).to_have_text('Register')
+    expect(page.locator('.cabinet-handle')).to_have_text('Register')
     expect(paper).to_have_attribute('data-key','action')
     edges=page.locator('.paper-edge').count()
-    page.locator('.leaf-next').click()
+    page.locator('.action-tab').press('ArrowRight')
     expect(paper).to_have_attribute('data-key','welfare')
     assert page.locator('.paper-edge').count()==edges-1
     # Pointer events on real sheet edges and a horizontal drag use the same turn as touch.
@@ -112,7 +112,7 @@ def check(browser,url):
     page.locator('.enclosure-index summary').click()
     page.get_by_role('button',name='Expense Ledger').click()
     expect(paper).to_contain_text('Bar association expenses')
-    page.locator('.leaf-back').focus();page.keyboard.press('ArrowLeft')
+    page.locator('.action-tab').press('ArrowLeft')
     expect(paper).to_have_attribute('data-key','second')
     page.locator('.enclosure-index summary').click()
     page.get_by_role('button',name='Source Assessment',exact=True).click()
@@ -121,20 +121,20 @@ def check(browser,url):
     for face in range(1,turns+1):
         expect(paper).to_have_attribute('data-face',str(face))
         assert paper.evaluate('e=>e.scrollHeight<=e.clientHeight+2')
-        page.locator('.leaf-next').click()
+        page.locator('.action-tab').press('ArrowRight')
     expect(paper).to_have_attribute('data-key','registry')
-    page.locator('.leaf-back').click()
+    page.locator('.action-tab').press('ArrowLeft')
     expect(paper).to_have_attribute('data-key','assessment-form')
     expect(paper).to_have_attribute('data-face',str(turns))
     page.goto(url+'#agents')
     tabs=page.locator('.index-tab')
     expect(tabs).to_have_count(6)
     for tab in tabs.all():
-        code=tab.inner_text()
+        code=tab.text_content().replace('V.S.',' · V.S.')
         tab.click()
         card=page.locator('.agent-row:visible')
         expect(card).to_have_count(1)
-        expect(card.locator('a')).to_have_text(code+'’s card')
+        expect(card.locator('a')).to_have_text(code)
         expect(card.locator('tbody tr')).to_have_count(2)
         assert tab.get_attribute('aria-controls') == card.get_attribute('id')
     page.goto(url+'#reports')
@@ -164,10 +164,11 @@ def check(browser,url):
         p.locator('.grade-choice').nth(2).click()
         expect(p.locator('[name="belief"]:checked')).to_have_value('doubt')
         p.locator('[value="send"]').click()
-        expect(p.locator('.impressions')).to_have_text('DoubtedSent')
+        expect(p.locator('.impressions')).to_have_text('send')
         p.wait_for_timeout(320)
         assert p.evaluate('strikes') == int(reduce)
         assert p.evaluate("events.filter(e=>e==='strike').length") == int(not reduce)
+        p.locator('.cabinet-handle').click()
         p.locator('.main-nav a[href="#hq"]').click()
         p.locator('[data-object="teleprinter"]').wait_for()
         p.wait_for_timeout(520)
@@ -183,15 +184,19 @@ def check(browser,url):
         assert p.evaluate("events.filter(e=>e==='attach').length")==int(not reduce)
         assert p.evaluate("events.filter(e=>e==='strike').length")==int(not reduce)
         p.reload()
-        expect(p.locator('.impressions')).to_have_text('DoubtedSent')
+        expect(p.locator('.impressions')).to_have_text('send')
         assert p.evaluate("localStorage.getItem('counterintel-veyr-station-v1')") is None
         ctx.close()
     held=browser.new_page(viewport={'width':390,'height':844})
     held.goto(url)
+    expect(held.locator('.grade-choice input:checked')).to_have_count(0)
     held.locator('.radio-option').first.click()
     held.locator('[value="hold"]').click()
-    expect(held.locator('.impressions')).to_have_text('CreditedHeld')
+    expect(held.locator('.impressions')).to_have_text('hold')
     expect(held.locator('#assessment')).to_contain_text('Station file only')
+    expect(held.locator('.grade-choice input:checked')).to_have_value('F')
+    held.reload()
+    expect(held.locator('.grade-choice input:checked')).to_have_value('F')
     held.close()
     # A clock tick can deliver days in a batch. A repaint on the same day must be quiet.
     timed=browser.new_page(viewport={'width':390,'height':844})
@@ -204,7 +209,7 @@ def check(browser,url):
     timed.clock.fast_forward(180000)
     expect(timed.locator('.docket-cell').first).to_contain_text('Day 4')
     timed.goto(url+'#report/R-002')
-    expect(timed.locator('.impressions')).to_have_text('Too late')
+    expect(timed.locator('.registry-entry')).to_contain_text('Closed on event date')
     timed.close()
     page.goto(url+'#agent/folio')
     page.locator('[data-action="refer"]').click()

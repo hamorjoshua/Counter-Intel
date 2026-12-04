@@ -11,13 +11,14 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
-    "simulate": "node scripts/strategies.js"
+    "simulate": "node scripts/strategies.js",
+    "test:ui": "python3 scripts/casefile_rollout.py --check-only"
   },
   "dependencies": {
-    "@fontsource-variable/manrope": "^5.2.6",
     "lucide-static": "^0.468.0"
   },
   "devDependencies": {
+    "playwright-core": "^1.65.2",
     "vite": "^7.2.0"
   }
 }

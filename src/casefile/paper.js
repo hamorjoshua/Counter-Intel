@@ -22,16 +22,26 @@ export function typePapers(root) {
     const text = el.textContent;
     if (!text.trim()) continue;
     let seed = seedOf((el.closest('[data-ref]')?.dataset.ref || el.closest('[data-object]')?.dataset.object || '') + text);
-    const chunks = document.createDocumentFragment();
-    let plain = '';
-    for (const c of text) {
-      seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
-      if (/\s/.test(c) || seed % 8 > 1) { plain += c; continue; }
-      chunks.append(plain, element('i','type-strike strike-'+(seed >>> 8) % 4,c));
-      plain = '';
+    // A link can be a flex container. Keep all strikes in one inline flow,
+    // and keep compound words and registry references together on the line.
+    const run = element('span','ribbon-run');
+    for (const token of text.match(/\s+|\S+/gu)) {
+      if (!token.trim()) {
+        run.append(token);
+        continue;
+      }
+      const word = element('span','typed-word');
+      let plain = '';
+      for (const letter of token) {
+        seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+        if (seed % 8 > 1) { plain += letter; continue; }
+        word.append(plain,element('i','type-strike strike-'+(seed >>> 8) % 4,letter));
+        plain = '';
+      }
+      word.append(plain);
+      run.append(word);
     }
-    chunks.append(plain);
-    el.replaceChildren(chunks);
+    el.replaceChildren(run);
     el.classList.add('typewritten');
     el.style.setProperty('--ribbon-x',(seed % 127)+'px');
   }
