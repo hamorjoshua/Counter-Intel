@@ -1,4 +1,4 @@
-import {illustration, presentStation, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
+import {illustration, photographicPrint, presentStation, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
 import {tradePrint} from './station/trade-prints.js';
@@ -310,7 +310,8 @@ function reportPage(id) {
   const evidence = received.map(e => {
     const paper = e.echo ? 'carbon' : e.family === r.id + '/liaison' ? 'wire' : 'record';
     return `<li class="evidence-item${e.echo ? ' copied-record' : ''} evidence-${paper}">${fixture ? '' : icon(paper)}<span class="evidence-head"><strong>${escape(e.source)}</strong><small class="evidence-kind">${r.decision && e.day > r.decision.day ? 'Received after filing · ' : ''}${e.echo ? 'Copy' : 'Independent record'} · ${e.supports ? 'Supports' : 'Disputes'}</small></span>
-      <p>${escape(e.text)}</p><small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(original?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`;
+      <p>${escape(e.text)}</p>
+      ${!fixture && e.photograph ? photographicPrint(e.photograph.plate, escape(e.photograph.caption)) : ''}<small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(original?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`;
   }).join('');
   const heading = `<header class="file-heading report-heading"><div class="file-index"><span class="eyebrow">${escape(r.id)} · ${escape(getSector(r.sectorId).name)}</span>
     ${requested(r) && !r.decision ? '<span class="request-mark">HQ request</span>' : ''}</div>
@@ -405,7 +406,8 @@ function agentPage(id) {
   const breakdown = Object.entries(a.record.subjects).flatMap(([subject, kinds]) =>
     Object.entries(kinds).map(([kind, count]) => [subject + ' · ' + kind, count.correct + ' of ' + count.total + ' borne out']));
   const profile = `<section class="panel file-sheet handler-profile">${panelTitle('Handler’s file', 'users-round')}
-    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]])}
+    <div class="panel-body"><div class="identity-record">${fixture ? '' : photographicPrint(a.id, 'ID photograph · '+escape(a.codename), true)}
+      ${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]])}</div>
     <p>${escape(a.bio)}</p></div></section>`;
   const record = `<section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}

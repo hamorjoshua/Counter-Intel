@@ -99,9 +99,11 @@ def posting(browser, url, name, capture=True):
             check('Register · '+group, 'register-'+group)
         go('agents')
         expect(page.locator('.agent-file-link')).to_have_count(6)
+        expect(page.locator('.photo-print')).to_have_count(0)
         check('Agent files', 'agents')
         for agent in view['agents']:
             go('agent/'+agent['id'])
+            expect(page.locator('.handler-profile .id-photo figcaption')).to_contain_text(agent['codename'])
             check(agent['codename'], 'agent-'+agent['id'])
         for route in ['hq','reference']:
             go(route)
@@ -116,6 +118,8 @@ def posting(browser, url, name, capture=True):
                     expect(page.locator('article')).to_contain_text(account.get('testimony') or account['text'])
             assert page.locator('.evidence-item p').all_text_contents() == [
                 e['text'] for e in r['evidence'] + r['laterEvidence']]
+            assert page.locator('.evidence-item .case-photo figcaption').all_text_contents() == [
+                e['photograph']['caption'] for e in r['evidence'] + r['laterEvidence'] if e.get('photograph')]
             if r.get('outcome'):
                 expect(page.locator('.finding')).to_contain_text(r['outcome']['detail'])
             expect(page.locator('.filing-dock button')).to_have_count(0 if r['decision'] else 4)

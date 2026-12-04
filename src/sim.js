@@ -500,9 +500,15 @@ function availableEvidence(file, dossier, day) {
   const firstDay = file.opened + file.documentDelay;
   const docFamily = `${file.id}/document`;
   if (day >= firstDay) {
+    const side = file.documentSupports ? 'for' : 'against';
+    const text = dossier.independent[side];
+    const original = dossiersById.get(file.dossierId);
+    // Revised and event records can reuse the dossier ID with a different enclosure.
+    const photograph = dossier.origin === original.origin && text === original.independent[side]
+      ? original.photographs?.[side] : undefined;
     readings.push({ family: docFamily, source: dossier.origin, echo: false, day: firstDay,
       accuracy: DOCUMENT_ACCURACY, supports: file.documentSupports,
-      text: dossier.independent[file.documentSupports ? 'for' : 'against'] });
+      text, ...(photograph ? {photograph} : {}) });
   }
   if (day >= firstDay + 1) {
     readings.push({ family: docFamily, source: 'Sector digest', echo: true, day: firstDay + 1,

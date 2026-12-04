@@ -167,6 +167,10 @@ const reporting = {
       id: 'stores', topic: 'movement', title: 'The floating stores',
       claim: 'The eastern river command will move its repair stores to a barge.',
       testimony: { for: 'I got a claim for a floating storekeeper’s allowance. First one I have seen since the ice broke.', against: 'I paid the shore warehouse rent in full. The river people always ask money back for an empty room.' },
+      photographs: {
+        for: { plate: 'barge', caption: 'Steel shelving fitted between the hull frames.' },
+        against: { plate: 'warehouse', caption: 'Repair stock in the shore warehouse.' },
+      },
       origin: 'River insurer’s survey', independent: { for: 'The insurer has valued a stores barge fitted with steel shelving.', against: 'The insurer’s survey puts the repair stock in the shore warehouse.' },
       echo: 'Insurer’s figure entered in the wharf valuation.',
       confirmed: 'The stores barge came into commission. Mechanics had to sign aboard to draw parts.',
@@ -369,6 +373,10 @@ const reporting = {
       id: 'records', topic: 'movement', title: 'Records in the counting house',
       claim: 'The eastern administration will move its industrial personnel files into the glassworks.',
       testimony: { for: 'They wanted another reading lamp at every table in the counting house. No machine sockets on that job at all.', against: 'I fitted a motor outlet between the old desks. Somebody expects to use that floor as a workshop.' },
+      photographs: {
+        for: { plate: 'cabinets', caption: 'Steel cabinets in the furniture pool.' },
+        against: { plate: 'benches', caption: 'Fitters’ benches in the furniture pool.' },
+      },
       origin: 'Government furniture pool', independent: { for: 'The pool has listed steel file cabinets for delivery to the counting house.', against: 'The pool has issued workshop benches for the counting house.' },
       echo: 'The pool’s order entered in the furniture journal.',
       confirmed: 'The personnel registry opened in the counting house. Former workers had to enter the factory to ask for their files.',

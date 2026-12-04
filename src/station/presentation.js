@@ -2,15 +2,25 @@ import {canUndoFiling,FILING_UNDO_MS} from '../sim.js';
 import {dateOf} from '../filing-deadline.js';
 import {element} from '../casefile/paper.js';
 
-const photos = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
+const portraits = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
 const prints = import.meta.glob('./art/prints/*.webp', {eager:true, import:'default', query:'?url'});
+
+const photographs = import.meta.glob('./art/photographs/*.webp', {eager:true, import:'default', query:'?url'});
+
+// Captions come from the authored personnel and evidence records.
+export function photographicPrint(plate, caption, personnel = false) {
+  const url = photographs['./art/photographs/'+plate+'.webp'];
+  return `<figure class="photo-print ${personnel ? 'id-photo' : 'case-photo'}">
+    <img src="${url}" alt="" width="${personnel ? 300 : 480}" height="${personnel ? 360 : 320}">
+    <figcaption>${caption}</figcaption></figure>`;
+}
 
 export function illustration(name, className = '') {
   return `<img class="print ${className}" src="${prints['./art/prints/'+name+'.webp']}" alt="" draggable="false">`;
 }
 
 export function portrait(id) {
-  return `<img class="portrait" src="${photos['./art/'+id+'.webp']}" alt="" width="100" height="100">`;
+  return `<img class="portrait" src="${portraits['./art/'+id+'.webp']}" alt="" width="100" height="100">`;
 }
 
 const soundKey = 'counterintel-stamp-sound';

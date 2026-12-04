@@ -434,7 +434,7 @@ th {font-weight:400}
 .station-title p {grid-column:1/-1}
 .station-title::after {content:'';grid-column:2;grid-row:1;height:16px;background:var(--lozenge) right center/50px 16px no-repeat,linear-gradient(var(--frame),var(--frame)) left center/calc(100% - 48px) 1px no-repeat}
 .station-strip {border-bottom:3px double #8b9982}
-.strip-control {border:1px solid #8a9b84;border-inline:3px double #758871;padding-inline:10px;background:#dce3d0}
+.strip-control {position:relative;border:1px solid #9d8252;padding-inline:14px}
 .panel,.station-settings,.manual-index,#assessment>.panel-body {border-color:var(--frame)}
 .panel-heading,.appointment .panel-heading,.routing-panel .panel-heading {
   min-height:48px;padding-block:6px;border-bottom:3px double #93a08a;
@@ -448,9 +448,10 @@ th {font-weight:400}
 }
 .routing-panel .panel-heading,.personnel-index .panel-heading,.appointment .panel-heading {border-inline-start:0;border-bottom-color:var(--brass)}
 .appointment .panel-heading .text-link {color:#f3e4bd}
-.panel-heading .section-meta {
+.panel-heading .section-meta,.register-head .section-meta {
   font-weight:bold;letter-spacing:.045em;color:var(--pine);padding:3px 7px 2px;background:#e4d1a5;
-  border-inline:3px double #86744c;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%);
+  padding-inline:11px;
 }
 .map-panel {position:relative;background:var(--deep);border:1px solid #6c755a;padding:8px}
 .map-panel::before {
@@ -496,7 +497,11 @@ th {font-weight:400}
 }
 .filter-button.active {background:#f3e6c5;color:#452e1e;border-top-color:#bd9256;font-weight:700}
 .filter-button.active::after {content:'';position:absolute;bottom:1px;left:calc(50% - 6px);width:12px;height:4px;background:#693e27;clip-path:polygon(0 0,100% 0,50% 100%)}
-.filter-button span {min-width:1.45em;padding-inline:3px;border-inline:1px solid #99a58e;color:inherit;font:700 1rem/1.1 var(--serif)}
+.filter-button span {
+  min-width:1.8em;padding:2px 7px;background:#465e4e;color:#fff1d2;font:700 1rem/1.1 var(--serif);
+  clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,5px 100%,0 50%);
+}
+.filter-button.active span {background:#71532f}
 .grades label {background:var(--field);border-color:#8c9b80}
 .grades label:has(:checked) {background:var(--engraving),var(--pine);color:#fff0ca;outline:1px solid var(--brass);outline-offset:-4px}
 
@@ -505,12 +510,13 @@ th {font-weight:400}
   position:relative;background:#f1efdf;color:var(--pine);border:1px solid #8e987f;
   border-radius:0;font-weight:700;padding:9px 15px;
 }
-.button::before,.disposition button::before,.undo-filing::before {
+.button::before,.disposition button::before,.undo-filing::before,.strip-control::before {
   content:'';position:absolute;inset:2px;border:9px solid transparent;
   border-image:url('./art/interface/cartouche.svg') 12 stretch;pointer-events:none;
 }
 .button.primary,.disposition button {background:var(--engraving),#335042;color:#fff3d4;border-color:#a6ae94}
-.disposition:first-child button,.undo-filing {background:#ebd8a7;color:#29382c;border-color:#dac397}
+.disposition:first-child button,.undo-filing,.strip-control {background:#ebd8a7;color:#29382c}
+.disposition:first-child button,.undo-filing {border-color:#dac397}
 .disposition button {display:flex;justify-content:center;align-items:center;gap:6px;padding:5px 8px}
 .disposition button svg {width:15px;height:15px}
 .dock-heading {padding-block:2px 6px;border-bottom:3px double #89957b}
@@ -538,4 +544,18 @@ th {font-weight:400}
   .map-panel::before {inset:1px;border-width:12px}
   .disposition {grid-template-columns:1.12fr 1fr 1fr}
   .disposition>span {padding-left:5px;gap:5px}
+}
+
+/* Documentary prints sit on the record stock, with the caption inside the white margin. */
+.identity-record {display:grid;grid-template-columns:minmax(86px,31%) minmax(0,1fr);gap:clamp(12px,2vw,22px);align-items:start}
+.identity-record .field-grid {border:0;padding:0}
+.identity-record + p {margin-top:14px}
+.handler-profile .panel-body {background:linear-gradient(#faf6e5c4,#faf6e5c4),url('../casefile/art/bond.webp') center/380px}
+.photo-print {margin:0;border:1px solid #a5a394;background:#fbfaf2;padding:5px}
+.photo-print img {width:100%;height:auto;display:block}
+.photo-print figcaption {font:.78rem/1.3 var(--type);color:#41463c;padding:6px 2px 1px}
+.id-photo {max-width:140px}
+.case-photo {width:min(100%,320px);margin:12px 0}
+@media (max-width:480px) {
+  .identity-record .field-grid {grid-template-columns:1fr;gap:7px}
 }
