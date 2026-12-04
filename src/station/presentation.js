@@ -3,6 +3,12 @@ import {dateOf} from '../filing-deadline.js';
 import {element} from '../casefile/paper.js';
 
 const photos = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
+const prints = import.meta.glob('./art/prints/*.webp', {eager:true, import:'default', query:'?url'});
+
+export function illustration(name, className = '') {
+  return `<img class="print ${className}" src="${prints['./art/prints/'+name+'.webp']}" alt="" draggable="false">`;
+}
+
 export function portrait(id) {
   return `<img class="portrait" src="${photos['./art/'+id+'.webp']}" alt="" width="100" height="100">`;
 }
@@ -23,8 +29,12 @@ export function toggleSound(button) {
   if (audible) playFileStamp();
 }
 
-export function playFileStamp() {
-  if (audible) new Audio(new URL('../casefile/art/strike.wav',import.meta.url)).play().catch(() => {});
+export function playFileStamp(disposition) {
+  if (!audible) return;
+  const sample = disposition === 'send'
+    ? new URL('./art/cable-strike.wav', import.meta.url)
+    : new URL('../casefile/art/strike.wav', import.meta.url);
+  new Audio(sample).play().catch(() => {});
 }
 
 let receiptTimer;

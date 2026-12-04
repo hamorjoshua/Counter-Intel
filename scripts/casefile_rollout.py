@@ -65,6 +65,13 @@ def posting(browser, url, name, capture=True):
         page.evaluate('document.fonts.ready')
 
     def check(label, slug):
+        # A failed illustration still occupies its CSS box and passes the geometry sweep.
+        bad_images = page.locator('img').evaluate_all("""async images => (await Promise.all(
+            images.map(async image => {
+                try { await image.decode(); return null; } catch { return image.currentSrc; }
+            })
+        )).filter(src => src !== null)""")
+        assert not bad_images, (name, label, bad_images)
         for width, height in SIZES:
             page.set_viewport_size({'width': width, 'height': height})
             page.evaluate('scrollTo(0,0)')
