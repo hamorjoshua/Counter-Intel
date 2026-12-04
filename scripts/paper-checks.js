@@ -23,7 +23,7 @@ window.checkStationLayout = () => {
   }
   for (const el of document.querySelectorAll('.typewritten')) {
     const source = paperSources.get(el);
-    if (el.textContent !== source || (visible(el) && el.innerText !== source.trim()))
+    if (el.textContent !== source || (visible(el) && el.innerText !== source))
       issues.push(['Ribbon transcription',source,el.innerText]);
     // Point shifts from individual strikes are intentional. Compare the tops
     // of native character ranges to catch words broken across flex items.
@@ -60,16 +60,27 @@ window.checkStationLayout = () => {
 // Each enclosure and its verso must undergo the rendered-text check while
 // visible, including documents in the retired and settled jackets.
 window.checkReportLeaves = () => {
-  const next = document.querySelector('.leaf-next');
+  const last = document.querySelector('.enclosure-choices button:last-child');
+  const seen = new Set();
+  const unread = new Set(document.querySelectorAll('.registry-paper .typewritten'));
+  if (!unread.size) return [['No typed fields in report']];
   const cover = document.querySelector('.action-tab');
   cover.click();
   let problems;
   do {
     const sheet = document.querySelector('.registry-paper:not([hidden])');
     problems = checkStationLayout().map(issue => [sheet.dataset.key,sheet.dataset.face,issue]);
-    if (problems.length || next.disabled) break;
-    next.click();
+    for (const field of sheet.querySelectorAll('.typewritten')) {
+      if (field.checkVisibility()) unread.delete(field);
+    }
+    const face = sheet.id+'/'+sheet.dataset.face;
+    if (seen.has(face)) problems.push(['Turn stalled',face]);
+    seen.add(face);
+    if (problems.length || (last.getAttribute('aria-controls') === sheet.id &&
+        sheet.dataset.face === sheet.dataset.faces)) break;
+    cover.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
   } while (true);
+  if (unread.size) problems.push(['Unseen typed fields', [...unread].map(el=>el.textContent)]);
   cover.click();
   return problems;
 };

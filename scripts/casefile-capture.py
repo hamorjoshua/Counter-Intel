@@ -1,4 +1,5 @@
 """Capture the real specimen at 390 × 844 and 3 device pixels per CSS pixel."""
+from casefile_controls import last_face, swipe_forward
 import argparse
 import json
 import math
@@ -90,8 +91,8 @@ def record_play(context,page,play,destination):
 def record(context,page,leafing=False):
     def play():
         if leafing:
-            while not page.locator('.leaf-next').is_disabled():
-                page.locator('.leaf-next').click()
+            while not last_face(page):
+                swipe_forward(page)
                 page.wait_for_timeout(1150)
                 paper=page.locator('.paper-bed > section:visible')
                 assert paper.evaluate('e=>e.scrollHeight<=e.clientHeight+2'),paper.get_attribute('data-key')
@@ -149,8 +150,8 @@ def capture(browser,url):
         face=int(paper.get_attribute('data-face'))
         name=paper.get_attribute('data-object')
         expose_paper(paper,name if face==1 else f'{name}-p{face}')
-        if page.locator('.leaf-next').is_disabled(): break
-        page.locator('.leaf-next').click()
+        if last_face(page): break
+        swipe_forward(page)
     w,h=frames[0].size
     contact=Image.new('RGB',(3*w,math.ceil(len(frames)/3)*h),'#423d30')
     for i,frame in enumerate(frames): contact.paste(frame,(i%3*w,i//3*h))
@@ -169,7 +170,7 @@ def capture(browser,url):
         if route not in ('reports','agent/folio'):
             box=nav.bounding_box()
             save_image(page.screenshot(clip={'x':0,'y':0,'width':390,'height':box['y']+box['height']}),close/('tabs-'+key+'.webp'))
-        if key=='desk': plate(nav.locator('.station-strip'),'docket')
+        if key=='desk': plate(page.locator('.station-strip'),'docket')
         page.locator('.cabinet summary').click()
         for el in page.locator('main [data-object]:visible').all():
             name=el.get_attribute('data-object')
@@ -198,7 +199,6 @@ def capture(browser,url):
             continue
         expose_paper(current_leaf(),'filed-action')
         for _ in range(2):
-            page.locator('.cabinet summary').click()
             page.get_by_role('button',name='Advance day').click()
         leaf_by_name('Headquarters Return')
         expose_paper(current_leaf(),'file-finding')

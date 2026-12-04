@@ -319,7 +319,7 @@ th { font:13px var(--printed); }
 .jacket-docket .typescript { font-size:13px; }
 .jacket-docket .stamp { font-size:13px; }
 .enclosure-tabs { display:flex; align-items:stretch; gap:5px; padding:0 12px; z-index:5; }
-.enclosure-tabs button,.enclosure-tabs summary,.turn-bar button { font:700 13px/1.15 var(--typed); }
+.enclosure-tabs button,.enclosure-tabs summary { font:700 13px/1.15 var(--typed); }
 .action-tab,.enclosure-index summary { background:#d2bc94 var(--buff) center/320px; border-radius:5px 7px 0 0; box-shadow:1px -1px 2px #77644377; }
 .enclosure-tabs .action-tab { flex:none; padding:0 10px; }
 .enclosure-tabs .action-tab[aria-pressed="true"] { background:#faf2de var(--bond) center/320px; }
@@ -389,9 +389,6 @@ th { font:13px var(--printed); }
 .watch-paper { margin:21px 6% 0; background-image:var(--bond); background-color:#dbd9cb; background-blend-mode:multiply; }
 .return-paper { margin:10px 1.5% 0; background-color:#e9e1c8; background-blend-mode:normal,multiply; }
 .return-paper.finding::after { top:0; right:6px; }
-.turn-bar { display:flex; flex:none; align-items:center; justify-content:space-between; padding:0 11px; }
-.turn-bar button { padding:0 6px; }
-.turn-bar button:disabled { color:#595044; text-decoration:line-through; }
 .folio-count { font-size:13px; }
 .card-fan { height:calc(71px + var(--count)*20px); padding:0 2px; }
 .card-fan::before { inset:16px 0 0; background-size:100% 22px; }
@@ -499,11 +496,11 @@ th { font:13px var(--printed); }
 }
 .paper-bed > .registry-paper:not(.action-paper) { max-height:var(--paper-limit,calc(100% - 8px)); }
 .paper-bed > :is(.contact-paper,.assessment-paper,.ledger-paper,.extract-paper) { min-height:var(--paper-limit,calc(100% - 8px)); }
-/* The daybook and division controls share one cabinet, opened on demand. */
-.site-header {position:relative; z-index:12; margin:0 auto; width:min(100%,700px);}
-.site-header .header-inner,#app:has(.reader) .site-header .header-inner {display:block; padding:0;}
+/* The fixed docket sits beside the pull, with the drawers beneath it when open. */
+.site-header {position:sticky; top:0; z-index:12; margin:0 auto; width:min(100%,700px);}
+.site-header .header-inner,#app:has(.reader) .site-header .header-inner {display:grid; grid-template-columns:minmax(108px,max-content) 1fr; justify-content:stretch; align-items:stretch; padding:0;}
 .site-header .wordmark,.site-header .station-status {display:none;}
-.cabinet {position:relative; color:#eee6d0;}
+.cabinet {position:static; color:#eee6d0;}
 .cabinet-handle {
   display:flex; justify-content:center; align-items:center; min-height:44px;
   background:linear-gradient(#767669 0,#56574b 9%,#494b40 85%,#313329);
@@ -511,7 +508,7 @@ th { font:13px var(--printed); }
 }
 .cabinet-handle::-webkit-details-marker {display:none;}
 .drawer-pull {
-  position:relative; min-width:154px; text-align:center; padding:1px 22px 4px;
+  position:relative; min-width:0; max-width:100%; text-align:center; padding:1px 4px 4px;
   font:700 14px/1.2 var(--typed); color:#352d22; text-transform:uppercase;
   background:#cfb993 var(--buff) center/300px; border:3px ridge #897551;
   border-bottom:5px outset #796647; border-radius:4px 4px 6px 6px;
@@ -523,7 +520,6 @@ th { font:13px var(--printed); }
 .cabinet .main-nav a[aria-current]:not(.binding-tab) {margin:12px -5px 2px; transform:translateY(2px); z-index:2; box-shadow:0 -10px 0 #292b23,0 4px #989580,0 7px 3px #22251c;}
 .withdrawn-file {position:absolute; bottom:100%; left:10%; max-width:80%; padding:2px 10px 0; border-radius:4px 6px 0 0; font:13px var(--typed); text-transform:none; background:#ddc69f var(--manila) center/300px; transform:rotate(-2deg); transform-origin:left bottom; box-shadow:0 -1px 1px #292419;}
 .cabinet .main-nav .binding-tab {grid-area:1/2/5/3; height:auto; writing-mode:vertical-rl; transform:none; margin:0; padding:9px; color:#392e21;}
-.cabinet .station-strip {grid-column:1/-1; margin:4px -9px 0; color:var(--ink);}
 .shell,.shell[data-page="report"] {padding-bottom:7px;}
 .reader {margin-top:2px;}
 .jacket-head::before {height:16px;}
@@ -538,9 +534,6 @@ th { font:13px var(--printed); }
 .enclosure-tabs {align-items:stretch; padding:0 10px; gap:3px;}
 .enclosure-index {min-width:0;}
 .enclosure-index summary {min-height:44px; height:100%; padding:3px 7px;}
-.turn-bar {margin-left:auto; gap:0; padding:0;}
-.turn-bar button {font:23px var(--printed); color:#594c36;}
-.turn-bar button:disabled {opacity:.32;text-decoration:none;}
 .registry-paper {font-size:17px;}
 .registry-paper p,.registry-paper blockquote {line-height:1.45;}
 .paper-ref:not(.order-ref),.paper-ref,.order-ref {text-decoration:none;}
@@ -571,8 +564,7 @@ th { font:13px var(--printed); }
   .action-paper .decision-form {gap:5px;}
   .initial-line {margin:7px 0;}
 }
-.jacket-index .folio-count {position:absolute; right:4%; bottom:7px;}
-.jacket-face {padding-right:85px;}
+
 .registry-entry .entry:last-child {min-height:50px;}
 .registry-entry .entry a {align-items:start; font:inherit;}
 .cabinet .main-nav {max-height:calc(100dvh - 44px); overflow-y:auto;}
@@ -590,3 +582,28 @@ th { font:13px var(--printed); }
   border-left:2px solid #9f614a; box-shadow:1px 2px 3px #5c513455;
 }
 .main-nav .return-notice {grid-column:1/-1; color:var(--ink);}
+
+.site-header .station-strip {
+  margin:0; padding:0 3px; color:var(--ink); gap:2px;
+  grid-template-columns:auto auto auto auto; justify-content:space-around;
+}
+.site-header .docket-cell {padding-inline:2px;}
+@media(max-width:379px) {.site-header .docket-year {display:none;}}
+.site-header .drawer-pull {overflow-wrap:normal; font-size:13px;}
+.site-header .strip-control {padding:0;}
+.site-header .strip-control span {padding:3px 1px 1px;}
+.cabinet-handle {height:100%;}
+.registry-paper > .folio-count {
+  position:absolute; top:50px; right:1px; writing-mode:vertical-rl;
+  color:#5e5646; pointer-events:none;
+}
+.calibration {margin:10px 0;}
+.calibration caption {text-align:left; font:700 15px var(--typed); padding:4px 0; border-bottom:2px solid var(--rule);}
+.calibration tbody {display:block;}
+.calibration tr {display:flex; flex-wrap:wrap; align-items:baseline; column-gap:8px; border-bottom:1px solid #988d7a;}
+.calibration th,.calibration td {border:0; white-space:nowrap;}
+.calibration td {margin-inline-start:auto;}
+.notebook-slip {max-width:30em; background:#ece2c9 var(--buff) center/320px;}
+.notebook-slip p {padding:6px 0; border-bottom:1px solid var(--rule);}
+.shell > .message-form[data-object="teleprinter"] {margin:10px 0;}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,#assessment h3[tabindex="-1"]:focus {outline:none;}

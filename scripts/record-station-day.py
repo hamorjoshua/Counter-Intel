@@ -1,4 +1,5 @@
 """Record one played station day in the competent day-30 posting."""
+from casefile_controls import swipe_forward
 import argparse
 from datetime import datetime, timezone
 import json
@@ -42,7 +43,7 @@ def record(browser,url):
         assert rid not in {r['id'] for r in save['files']}
         hold(1300)
         for _ in range(3):
-            page.locator('.leaf-next').click()
+            swipe_forward(page)
             hold(1200)
         page.locator('.action-tab').click()
         hold(600)
@@ -54,8 +55,6 @@ def record(browser,url):
         strike_at=time.time()
         expect(page.locator('.registry-entry')).to_contain_text('Headquarters and station file')
         hold(1200)
-        page.locator('.cabinet-handle').click()
-        hold(550)
         page.get_by_role('button',name='Advance day').click()
         drawer('reports')
         page.locator('[data-value=settled]').click()

@@ -33,8 +33,12 @@ function header(app, route, view) {
   };
   const advance = strip.querySelector('button');
   const due = view.reports.filter(r => !r.decision).length;
-  strip.replaceChildren(cell(dateOf(view.day),'Day '+view.day),
-    cell('Trust',String(Math.round(view.hq.trust)).replace('-','−')+' of ±10'),
+  const date = dateOf(view.day);
+  const dateCell = cell(date.slice(0,-5),'Day '+view.day);
+  dateCell.querySelector('small').append(element('span','docket-year',date.slice(-5)));
+  dateCell.title = date;
+  strip.replaceChildren(dateCell,
+    cell('Trust',String(Math.round(view.hq.trust)).replace('-','−')),
     cell('Files due',String(due)),advance);
   const cabinet = element('details','cabinet');
   const active = nav.querySelector('[aria-current]');
@@ -51,7 +55,7 @@ function header(app, route, view) {
     jacket.setAttribute('aria-hidden','true');
     active.prepend(jacket);
   }
-  nav.append(strip);
+  cabinet.after(strip);
   cabinet.onkeydown = e => {
     if (e.key === 'Escape') { cabinet.open = false; summary.focus(); }
   };
@@ -125,8 +129,8 @@ function stockRoute(root,page,view) {
   else if (page === 'agents' || page === 'sector') {
     cardIndex(root.querySelector('.agent-list'),view);
   } else if (page === 'hq') {
-    officeLine(root.querySelector('.panel'),'Station registry',dateOf(view.day));
-    const received = root.querySelector('.panel-body p:nth-child(2)');
+    const stationReturn = root.querySelector('.panel');
+    officeLine(stationReturn,'Station registry',dateOf(view.day));
     const form = element('section','message-form');
     mark(form,'teleprinter');
     const tape = element('p','message-tape');
@@ -142,8 +146,8 @@ function stockRoute(root,page,view) {
       address.append(line);
     }
     form.append(heading,address,tape);
-    received.replaceWith(form);
-    mark(root.querySelector('.panel'),'station-return');
+    stationReturn.before(form);
+    mark(stationReturn,'station-return');
     mark(root.querySelector('.queue-panel'),'outgoing');
   } else if (page === 'reference') {
     root.querySelector('h1').textContent = 'Standing orders';
@@ -180,20 +184,13 @@ function cardIndex(list,view) {
     mark(row,'agent-card');
     const ref = row.querySelector('a');
     const code = ref.textContent.trim();
-    const leaf = element('div','index-leaf');
-    leaf.style.setProperty('--n',i);
-    const tab = element('button','index-tab',code);
     const person = view.agents.find(a => a.id === ref.hash.slice(7));
     const caption = cardNumber(view,person.id);
-    tab.append(element('small','card-number',caption));
     row.style.setProperty('--card-n',i);
     row.style.setProperty('--card-count',rows.length);
     row.prepend(element('div','lifted-tab',caption));
-    tab.type = 'button';
-    tab.dataset.value = ref.hash;
     const flagged = Boolean(row.querySelector('strong small'));
-    if (flagged) { tab.classList.add('flagged'); row.querySelector('.lifted-tab').classList.add('flagged'); }
-    tab.setAttribute('aria-controls','card-'+ref.hash.slice(7));
+    if (flagged) row.querySelector('.lifted-tab').classList.add('flagged');
     row.id = 'card-'+ref.hash.slice(7);
     ref.textContent = code+' · '+caption;
     ref.setAttribute('aria-label','Open personnel file for '+code+', '+caption);
@@ -209,6 +206,15 @@ function cardIndex(list,view) {
       particulars.append(pair);
     }
     body.replaceChildren(body.querySelector('strong'),particulars,element('h3','','Subject grades'),grades);
+    if (rows.length === 1) return;
+    const leaf = element('div','index-leaf');
+    leaf.style.setProperty('--n',i);
+    const tab = element('button','index-tab',code);
+    tab.type = 'button';
+    tab.dataset.value = ref.hash;
+    tab.setAttribute('aria-controls',row.id);
+    tab.append(element('small','card-number',caption));
+    if (flagged) tab.classList.add('flagged');
     tab.setAttribute('aria-label',code+' personnel card'+(flagged?', under review':''));
     tab.addEventListener('click',() => {
       if (tab.getAttribute('aria-pressed') === 'true') return;
@@ -219,8 +225,10 @@ function cardIndex(list,view) {
     leaf.append(tab);
     fan.append(leaf);
   });
-  list.prepend(fan);
-  show(current,false);
+  if (rows.length > 1) {
+    list.prepend(fan);
+    show(current,false);
+  }
 }
 
 function registryEntries(main,view) {
@@ -276,7 +284,7 @@ function references(main,view) {
 
 function unavailableFields(main,view) {
   for (const button of main.querySelectorAll('button:disabled')) {
-    if (button.closest('.turn-bar,.action-paper')) continue;
+    if (button.closest('.action-paper')) continue;
     button.classList.add('unavailable');
     const body = button.closest('.panel-body');
     const label = body?.querySelector(':scope > p');

@@ -214,23 +214,18 @@ export function openDossier(main,r,view) {
   pin.setAttribute('aria-controls','assessment');
   const list = element('details','enclosure-index');
   const summary = element('summary','','Enclosures');
-  const choices = element('div','enclosure-menu');
-  list.append(summary,choices);
+  const choices = element('div','enclosure-choices');
+  const sides = element('div','enclosure-sides');
+  const menu = element('div','enclosure-menu');
+  menu.append(sides,choices);
+  list.append(summary,menu);
   tabs.append(pin,list);
   const frame = element('div','paper-bed');
   const edges = element('div','stack-edges');
   edges.setAttribute('aria-hidden','true');
   frame.append(edges,...papers);
-  const bar = element('div','turn-bar');
-  const prev = element('button','leaf-back','‹');
   const folio = element('span','folio-count');
   folio.setAttribute('aria-live','polite');
-  const next = element('button','leaf-next','›');
-  prev.setAttribute('aria-label','Previous page');
-  next.setAttribute('aria-label','Next page');
-  bar.append(prev,next);
-  index.append(folio);
-  tabs.append(bar);
   folder.append(cover,tabs,frame);
   main.querySelectorAll(':scope > :not(.station-strip):not(.storage-notice)').forEach(el => el.remove());
   main.append(folder);
@@ -240,7 +235,7 @@ export function openDossier(main,r,view) {
   function compose(paper) {
     if (paper === papers[0]) return [[]];
     // Keep the running head on the reverse. Break between entries or paragraphs.
-    const blocks = [...paper.children].filter(el => !el.matches('.paper-head'));
+    const blocks = [...paper.children].filter(el => !el.matches('.paper-head,.folio-count'));
     const inset = parseFloat(getComputedStyle(paper).marginTop) || 0;
     paper.style.setProperty('--paper-limit',(frame.clientHeight-inset-8)+'px');
     blocks.forEach(el => { el.hidden = true; });
@@ -268,6 +263,7 @@ export function openDossier(main,r,view) {
       choices.children[j].setAttribute('aria-pressed',String(i===j));
     });
     const paper = papers[i];
+    paper.append(folio);
     faces = compose(paper);
     openFace = targetFace<0 ? faces.length-1 : Math.min(targetFace,faces.length-1);
     faces.forEach((blocks,j) => blocks.forEach(el => { el.hidden = j!==openFace; }));
@@ -276,10 +272,15 @@ export function openDossier(main,r,view) {
     paper.scrollTop = 0;
     pin.setAttribute('aria-pressed',String(i===0));
     summary.textContent = i ? paper.dataset.tab || paper.getAttribute('aria-label') : 'Enclosures';
-    const side = faces.length===1 ? '' : faces.length===2 ? (openFace ? ' · verso' : ' · recto') : ' · p. '+(openFace+1)+' of '+faces.length;
+    const side = faces.length > 1 ? ' · '+(openFace+1)+'/'+faces.length : '';
     folio.textContent = (i+1)+' / '+papers.length+side;
-    prev.disabled = i===0;
-    next.disabled = i===papers.length-1 && openFace===faces.length-1;
+    sides.replaceChildren();
+    if (faces.length > 1) faces.forEach((_,n) => {
+      const item = element('button','',paper.getAttribute('aria-label')+' · page '+(n+1));
+      item.setAttribute('aria-pressed',String(openFace===n));
+      item.onclick = () => { turn(i,true,n); summary.focus({preventScroll:true}); };
+      sides.append(item);
+    });
     edges.replaceChildren();
     for (let j=papers.length-1;j>i;j--) {
       const edge = element('i','paper-edge');
@@ -305,8 +306,6 @@ export function openDossier(main,r,view) {
     if (to>=0 && to<faces.length) turn(active,true,to);
     else turn(active+direction,true,direction<0 ? -1 : 0);
   }
-  prev.onclick = () => step(-1);
-  next.onclick = () => step(1);
   pin.onclick = () => turn(0);
   folder.onkeydown = e => {
     if (list.open || e.target.closest('input,select,textarea') || e.altKey || e.ctrlKey) return;

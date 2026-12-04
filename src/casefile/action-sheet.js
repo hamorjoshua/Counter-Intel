@@ -2,7 +2,7 @@ import {element, stamp} from './paper.js';
 import {dateOf} from '../filing-deadline.js';
 
 // F is both a valid pencil entry and the simulation's initial standing grade.
-// Store that distinction with the posting, including a snapshot at filing.
+// Store that distinction for undecided forms. Filed forms use the simulation’s saved grade.
 let prefix;
 export function useMarkStore(saveKey) {
   prefix = saveKey+'/marks/';
@@ -32,10 +32,8 @@ export function fillAction(sheet, main, r, fields) {
   const form = element('form','decision-form');
   Object.assign(form.dataset,{form:'decision',report:r.id});
   const blank = main.querySelector('form[data-form="decision"]');
-  const filedKey = [r.id,r.opened,r.title].join('/');
-  const hasMark = d ? r.sourceGrade !== 'F' || mark(filedKey) === 'F' :
-    hasGrade(r.agentId,r.subject,r.sourceGrade);
-  const letter = hasMark ? r.sourceGrade : null;
+  const marked = Boolean(d) || hasGrade(r.agentId,r.subject,r.sourceGrade);
+  const letter = marked ? r.sourceGrade : null;
   const group = (title,cls) => {
     const field = element('fieldset','');
     const options = element('div',cls);
@@ -59,7 +57,7 @@ export function fillAction(sheet, main, r, fields) {
   }
   const grades = group('Source grade · '+r.subject,'grade-choices');
   for (const value of 'ABCDEF') {
-    const radio = choice(grades,'grade-choice','grade',value,value,d?.disposition !== 'archive' && value === letter);
+    const radio = choice(grades,'grade-choice','grade',value,value,value === letter);
     const option = blank?.querySelector('option[value="'+value+'"]');
     radio.setAttribute('aria-label',option?.textContent || 'Source grade '+value);
     Object.assign(radio.dataset,{gradeAgent:r.agentId,subject:r.subject});
@@ -78,7 +76,6 @@ export function fillAction(sheet, main, r, fields) {
     }
     disposal.append(button);
   }
-  form.onsubmit = () => mark(filedKey,form.querySelector('input[name=grade]:checked')?.value || 'blank');
   const initial = element('div','initial-line');
   initial.append(element('span','','Head of station · initials and date'),
     element('span','pencil',d?.belief ? 'H.S.   '+dateOf(d.day) : ''));

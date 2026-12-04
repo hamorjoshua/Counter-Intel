@@ -13,6 +13,8 @@ npm ci
 npm run dev
 ```
 
+The repository tests open the game in headless Chromium. They use `/usr/bin/chromium`, a browser specified by `CHROMIUM_PATH`, or the browser installed by `npx playwright-core install chromium`.
+
 ```sh
 npm test
 npm run simulate

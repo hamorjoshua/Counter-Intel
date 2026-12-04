@@ -69,11 +69,6 @@ try {
 }
 let view = stationView(state);
 const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
-function requirementText() {
-  const request = view.reports.find(r => r.id === view.hq.requirement?.id);
-  return request ? `Cable requested · ${escape(request.title)} · ${reportTiming(request, view.day)} (${escape(request.id)})` :
-    'No cable requested';
-}
 let lastRoute;
 let reportFilter = 'open';
 const draftBelief = new Map();
@@ -307,7 +302,7 @@ function agentList(agents) {
 function agentsPage() {
   return `${pageHeading('Agent files')}
     <section class="panel">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>
-    ${view.suspect ? '' : empty('No agent under review')}`;
+    ${view.suspect ? '' : '<aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2><p class="typescript">No agent under review</p></aside>'}`;
 }
 
 function agentPage(id) {
@@ -360,16 +355,17 @@ function hqPage() {
   return `${pageHeading('Headquarters')}
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
       <p>Station trust ${trustOnScale(hq.trust)} · ${review}</p>
-      <p>${requirementText()}</p>
       ${counts.length ? `<table class="cable-counts" aria-label="Cable record"><tbody>${counts.map(([label,n]) =>
         `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>
     <section class="panel">${panelTitle('Grade calibration', 'archive', help('grades'))}<div class="panel-body">
-      ${graded.length ? `<table><thead><tr><th>Filed grade</th><th>Source forecast</th><th>Accounts borne out</th><th>Cables upheld</th></tr></thead><tbody>
-      ${Object.entries(hq.grades).filter(([g]) => graded.some(r => r.sourceGrade === g)).map(([g,n]) => {
+      ${graded.length ? Object.entries(hq.grades).filter(([g]) => graded.some(r => r.sourceGrade === g)).map(([g,n]) => {
         const forecast = graded.find(r => r.sourceGrade === g && r.decision.forecast != null)?.decision.forecast;
-        return `<tr><th scope="row">${g}</th><td>${grades[g]}${forecast == null ? '' : ' · ' + Math.round(100 * forecast) + '%'}</td>
-          ${n.total ? `<td>${n.correct} of ${n.total}</td><td>${n.cablesCorrect} of ${n.total}</td>` : '<td colspan="2">No scored findings yet</td>'}</tr>`;
-      }).join('')}</tbody></table>` : '<p>No graded cables on record.</p>'}
+        return `<table class="calibration"><caption>Filed grade ${g}</caption><tbody>
+          <tr><th scope="row">Source forecast</th><td>${grades[g]}${forecast == null ? '' : ' · ' + Math.round(100 * forecast) + '%'}</td></tr>
+          ${n.total ? `<tr><th scope="row">Accounts borne out</th><td>${n.correct} of ${n.total}</td></tr>
+          <tr><th scope="row">Cables upheld</th><td>${n.cablesCorrect} of ${n.total}</td></tr>` : '<tr><td colspan="2">No scored findings yet</td></tr>'}
+          </tbody></table>`;
+      }).join('') : '<p>No graded cables on record.</p>'}
       ${ungraded ? `<p>Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''}</div></section>
     <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio', `<span class="section-meta">${sent.length}</span>`)}
       ${pending.length ? '<h3 class="panel-body">Awaiting findings</h3>' + reportRows(pending) : ''}
