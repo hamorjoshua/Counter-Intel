@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {readFile} from 'node:fs/promises';
+import {createServer} from 'vite';
+import {chromium} from 'playwright-core';
+
+const key = 'counterintel-veyr-station-v1';
+
+test('the reader can file each verdict with one tap while reading its evidence', async t => {
+  const server = await createServer({server:{host:'127.0.0.1',port:0},logLevel:'error'});
+  await server.listen();
+  t.after(() => server.close());
+  const url = server.resolvedUrls.local[0];
+  const executablePath = process.env.CHROMIUM_PATH ||
+    (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
+  const browser = await chromium.launch({executablePath});
+  t.after(() => browser.close());
+  const save = JSON.parse(await readFile(new URL('../docs/ui/saves/day-1.json',import.meta.url)));
+  for (const disposition of ['send','hold']) {
+    for (const belief of ['credit','doubt']) {
+      await t.test(belief+' and '+disposition, async () => {
+        const page = await browser.newPage({viewport:{width:360,height:640},hasTouch:true});
+        try {
+          await page.clock.setFixedTime(new Date(save.savedAt));
+          await page.goto(url);
+          await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
+          await page.reload();
+          await page.locator('.report-row[href="#report/R-002"]').tap();
+          const verdict = page.locator(`button[value="${disposition}"][data-belief="${belief}"]`);
+          const grade = disposition === 'hold' ? 'F' : 'C';
+          if (grade === 'C') await page.locator('.grades input[value="C"]').check();
+          const evidence = page.locator('.evidence-item p').first();
+          await evidence.evaluate(el => el.scrollIntoView({block:'center'}));
+          const before = await evidence.boundingBox();
+          const control = await verdict.boundingBox();
+          assert.ok(before.y >= 0 && before.y + before.height <= control.y);
+          assert.ok(control.y + control.height <= 640);
+          await verdict.tap();
+          await page.locator('.filing-receipt').waitFor();
+          const decision = await page.evaluate(key =>
+            JSON.parse(localStorage.getItem(key)).files.find(f => f.id === 'R-002').decision,key);
+          assert.equal(decision.belief,belief);
+          assert.equal(decision.disposition,disposition);
+          assert.equal(decision.sourceGrade,grade);
+          await page.reload();
+          assert.equal(await page.locator('.filing-dock button').count(),0);
+          assert.ok((await page.locator('.receipt-mark').textContent()).includes(belief === 'credit' ? 'Credited' : 'Doubted'));
+          await page.locator('.filing-receipt a').tap();
+          assert.notEqual(new URL(page.url()).hash,'#report/R-002');
+          await page.locator('.filing-dock').waitFor();
+        } finally {
+          await page.close();
+        }
+      });
+    }
+  }
+  await t.test('an accidental row can be corrected on the saved receipt', async () => {
+    const page = await browser.newPage({viewport:{width:320,height:568},hasTouch:true});
+    try {
+      await page.clock.install({time:new Date(save.savedAt)});
+      await page.clock.pauseAt(new Date(save.savedAt+1000));
+      await page.goto(url);
+      await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
+      await page.reload();
+      await page.locator('.report-row[href="#report/R-002"]').tap();
+      await page.locator('button[value=hold][data-belief=doubt]').tap();
+      await page.reload();
+      await page.getByRole('button',{name:'Undo filing R-002'}).tap();
+      assert.equal(await page.locator('.filing-dock button').count(),4);
+      await page.locator('button[value=send][data-belief=doubt]').tap();
+      await page.clock.fastForward(8001);
+      assert.equal(await page.getByRole('button',{name:'Undo filing R-002'}).count(),0);
+      await page.reload();
+      assert.equal(await page.getByRole('button',{name:'Undo filing R-002'}).count(),0);
+      assert.equal(await page.locator('.receipt-mark').innerText(),'DOUBTED · SENT TO HQ');
+    } finally {
+      await page.close();
+    }
+  });
+
+});

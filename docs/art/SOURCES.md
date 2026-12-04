@@ -21,3 +21,18 @@ The master images, derived plates and font licenses are in `docs/ui/casefile/`. 
 The masters are build sources. The running specimen requests the small derivatives, defers the map and activates paper plates as their sheets approach the viewport.
 
 Round 3 adds a fourth master, `art/source/registry-front.png`, an original ImageGen study of an unlettered enamel drawer and brass label holder. The keyed derivative `registry-front.webp` carries live drawer names. The message traffic uses the unmodified TTY28RA Book face, a reconstruction of the Murray normal-text typebox from rand-projects/teletypewriter-fonts. The upstream SIL Open Font License accompanies the font. [Teletypewriter fonts](https://github.com/rand-projects/teletypewriter-fonts/tree/main/tty/typebox/ts101)
+
+## Veyr station prints
+
+The live station uses original ImageGen illustrations in `src/station/art/`. The 1951 city survey and the six civilian likenesses from the first station desk supplied the geography and portrait references. The new prints use dark green carved shadows, warm ivory, sage and touches of rust.
+
+| Plate | Use in the station |
+| --- | --- |
+| City survey | A full-bleed aerial print under six interactive district markers. Current reports, warnings and findings supply the markings. |
+| Six street studies | The old law school, quay crane, requisitioned houses, glass furnaces, observatory and rail terminus identify district files and the reports opened there. |
+| Six portraits and six occupational studies | Each source has a consistent portrait in the directory and testimony. Their meeting sheet shows their civilian work, from SEAM’s needle and linen to WICK’s carriage fittings. |
+| Station interior and twelve desk objects | A lamp, window and telephone head the desk. The register, incoming folders, index cards, manual, teleprinter and notebook mark their respective files. Original returns, carbon copies, liaison traffic and petitions use different paper silhouettes. The rubber stamp accompanies a finding. |
+
+The cutouts retain transparency between objects and around the carved marks. Each has a clear outer margin. The browser typesets dates, testimony, document provenance and decisions as selectable text.
+
+With stamp sound enabled, a held assessment uses the original rubber stamp recording. A cable adds three short synthesized teleprinter impacts to the same strike in `src/station/art/cable-strike.wav`.

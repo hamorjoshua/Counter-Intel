@@ -1,5 +1,4 @@
 """Record one played station day in the competent day-30 posting."""
-from casefile_controls import swipe_forward
 import argparse
 from datetime import datetime, timezone
 import json
@@ -21,54 +20,43 @@ def record(browser,url):
     page.evaluate("""s=>{s.savedAt=Date.now();localStorage.setItem('counterintel-veyr-station-v1',JSON.stringify(s));
         localStorage.setItem('counterintel-stamp-sound','on')}""",save)
     page.reload()
-    page.locator('.cabinet-handle').wait_for()
+    page.locator('.main-nav').wait_for()
     page.evaluate('document.fonts.ready')
 
     def hold(ms=950):
         page.wait_for_timeout(ms)
 
-    def drawer(name):
-        page.locator('.cabinet-handle').click()
-        hold(550)
+    def visit(name):
         page.locator('.main-nav a[href="#'+name+'"]').click()
         hold()
 
     def play():
-        drawer('agents')
-        page.locator('.agent-row:visible .agent-file-link').click()
-        hold()
+        visit('agents')
+        page.locator('.agent-file-link').first.click()
         page.locator('[data-action=meet]').click()
-        page.locator('.action-paper').wait_for()
-        rid = page.locator('.decision-form').get_attribute('data-report')
+        form = page.locator('.filing-dock')
+        form.wait_for()
+        rid = form.get_attribute('data-report')
         assert rid not in {r['id'] for r in save['files']}
-        hold(1300)
-        for _ in range(3):
-            swipe_forward(page)
-            hold(1200)
-        page.locator('.action-tab').click()
-        hold(600)
-        page.locator('.radio-option').last.click()
-        hold(550)
-        page.locator('.grade-choice').nth(2).click()
-        hold(550)
-        page.locator('button[value=send]').click()
+        hold(1200)
+        page.locator('.account-section blockquote').first.scroll_into_view_if_needed()
+        hold(1200)
+        page.locator('.grades input[value=C]').check()
+        page.locator('.evidence-list').evaluate('el => el.scrollIntoView({block:"center"})')
+        hold(950)
+        form.locator('button[value=send][data-belief=doubt]').click()
         strike_at=time.time()
-        expect(page.locator('.registry-entry')).to_contain_text('Headquarters and station file')
+        expect(page.locator('.filing-receipt')).to_contain_text('Doubted · Sent to HQ')
         hold(1200)
         page.get_by_role('button',name='Advance day').click()
-        drawer('reports')
+        visit('reports')
         page.locator('[data-value=settled]').click()
-        hold()
         page.locator('.report-row[href="#report/R-031"]').click()
-        hold()
-        page.locator('.enclosure-index summary').click()
-        hold(550)
-        page.get_by_role('button',name='Headquarters Return').click()
-        expect(page.locator('.return-paper')).to_be_visible()
+        page.locator('.finding').scroll_into_view_if_needed()
         hold(1800)
         return strike_at
 
-    out = ROOT/'docs/ui/casefile/rollout/played-day.mp4'
+    out = ROOT/'docs/ui/visual-direction/played-day.mp4'
     out.parent.mkdir(exist_ok=True)
     record_play(context,page,play,out)
     context.close()

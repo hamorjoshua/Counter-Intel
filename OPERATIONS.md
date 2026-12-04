@@ -8,7 +8,7 @@ On some handovers, the same file contains two personal accounts. WICK can descri
 
 ## Cables and deadlines
 
-Filing seals the judgment and its grade. Credit or doubt the claim, then send your assessment to headquarters or hold it at the station. Headquarters must finish reviewing the cable **before the event day**. The filing deadline allows for the review time of the source grade on that file. On the event day an unanswered file goes to the archive. The next day the return records who signed or where the sitting took place. Later documents stay in the file with their arrival dates.
+Choose **Credit** or **Doubt** in the **Cable HQ** or **Hold here** row. The receipt offers **Undo** for eight seconds. Advancing the station day seals the filing immediately. Headquarters must finish reviewing the cable **before the event day**. The filing deadline allows for the review time of the source grade on that file. On the event day an unanswered file goes to the archive. The next day the return records who signed or where the sitting took place. Later documents stay in the file with their arrival dates.
 
 A petition tells you what the petitioner plans to do without a cable. On a familiar assignment they follow the last arrangement. When the desk stays silent, or its cable spends too long in review, they make that choice themselves. A wrong choice can cost a week’s pay or another night in custody.
 

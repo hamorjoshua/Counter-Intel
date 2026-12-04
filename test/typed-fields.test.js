@@ -5,11 +5,11 @@ import {readFile} from 'node:fs/promises';
 import {createServer} from 'vite';
 import {chromium} from 'playwright-core';
 
-test('every saved report retains its typed text on every enclosure face', async t => {
+test('the casefile specimen retains every saved report’s typed text on every enclosure face', async t => {
   const server = await createServer({server:{host:'127.0.0.1',port:0},logLevel:'error'});
   await server.listen();
   t.after(() => server.close());
-  const url = server.resolvedUrls.local[0];
+  const url = new URL('docs/ui/casefile/specimen.html',server.resolvedUrls.local[0]).href;
   const executablePath = process.env.CHROMIUM_PATH ||
     (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
   const browser = await chromium.launch({executablePath});
@@ -22,7 +22,7 @@ test('every saved report retains its typed text on every enclosure face', async 
         await page.addInitScript({path:'scripts/paper-checks.js'});
         await page.clock.setFixedTime(new Date(save.savedAt));
         await page.goto(url);
-        await page.evaluate(s => localStorage.setItem('counterintel-veyr-station-v1',JSON.stringify(s)),save);
+        await page.evaluate(s => localStorage.setItem('counterintel-casefile-specimen-v1',JSON.stringify(s)),save);
         await page.reload();
         for (const report of save.files) {
           await page.goto(url+'#report/'+report.id);

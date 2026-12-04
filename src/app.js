@@ -1,12 +1,15 @@
-import {present, confirmReferral} from './casefile/present.js';
+import {illustration, photographicPrint, presentStation, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
+import stationCompass from './station/art/interface/station-compass.svg';
+import cityPlan from './station/art/veyr.webp';
+import {tradePrint} from './station/trade-prints.js';
 import {useMarkStore, clearMarks} from './casefile/action-sheet.js';
 import manual from '../OPERATIONS.md?raw';
-import { dateOf, expectedReturn, lastFilingDay, reportTiming } from './filing-deadline.js';
+import { dateOf, expectedReturn, filingDeadline, lastFilingDay, reportTiming } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
 import { icon } from './icons.js';
 import { SECTORS } from './content.js';
 import {
-  newGame, restoreGame, stationView, catchUp, advanceDay, assessReport,
+  newGame, restoreGame, stationView, catchUp, advanceDay, assessReport, undoFiling,
   meetAgent, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
@@ -16,12 +19,12 @@ const SAVE_KEY = fixture?.saveKey ?? 'counterintel-veyr-station-v1';
 useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
-  ['station', 'Station desk', 'landmark'],
-  ['reports', 'Reports', 'file-text'],
+  ['station', 'Desk', 'landmark'],
+  ['reports', 'Register', 'register'],
   ['agents', 'Agents', 'users-round'],
-  ['hq', 'Headquarters', 'radio'],
+  ['hq', 'Headquarters', 'headquarters'],
 ];
-const pinPositions = [[45, 50], [53, 19], [20, 41], [78, 48], [21, 76], [61, 77]];
+const pinPositions = [[50, 48], [49, 13], [20, 33], [81, 32], [20, 75], [71, 79]];
 const sectorNumbers = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const grades = {
   A: 'Reliable', B: 'Usually reliable', C: 'Fairly reliable',
@@ -44,8 +47,8 @@ const btn = (action, value, body, classes = 'button secondary', disabled = false
 const countLabel = (n, singular, plural = singular + 's') => `${n} ${n === 1 ? singular : plural}`;
 const fields = pairs => `<dl class="field-grid">${pairs.map(([label, value]) =>
   `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
-const panelTitle = (title, glyph, end = '') =>
-  `<div class="panel-heading"><h2>${icon(glyph)}${escape(title)}</h2>${end}</div>`;
+const panelTitle = (title, glyph, end = '', print = '') =>
+  `<div class="panel-heading"><h2>${fixture ? icon(glyph) : print}${escape(title)}</h2>${end}</div>`;
 const back = (name, title) => link(name, undefined, `<span aria-hidden="true">←</span> ${escape(title)}`, 'back-link');
 const empty = message => `<p class="empty-state">${escape(message)}</p>`;
 
@@ -83,9 +86,23 @@ function save() {
   }
 }
 
+function latestPosting(now) {
+  if (protectedSave || !storageAvailable) return state;
+  let saved;
+  try { saved = localStorage.getItem(SAVE_KEY); }
+  catch { storageAvailable = false; return state; }
+  if (!saved) return state;
+  try { return restoreGame(saved, now); }
+  catch { protectedSave = true; return state; }
+}
+
 function readRoute() {
   let [page = 'station', value] = location.hash.slice(1).split('/');
   try { value = value && decodeURIComponent(value); } catch { value = undefined; }
+  if (!fixture && page === 'agents' && view.agents.some(a => a.id === value)) {
+    page = 'agent';
+    history.replaceState(null, '', href(page,value));
+  }
   if (page === 'report' && !view.reports.some(r => String(r.id) === value)) page = 'reports';
   if (page === 'agent' && !view.agents.some(a => String(a.id) === value)) page = 'agents';
   if (page === 'sector' && !getSector(value)) page = 'station';
@@ -98,16 +115,20 @@ function header(page) {
   return `<a class="skip-link" data-action="skip" href="#desk-content">Skip to desk</a>
     <header class="site-header"><div class="header-inner">
       <a href="#station" class="wordmark" aria-label="Counterintel station desk">
-        <span class="wordmark-icon">${icon('radar')}</span><span>Counterintel</span>
+        <img class="wordmark-icon" src="${stationCompass}" alt="" width="44" height="44"><span>Counterintel</span>
       </a>
       <nav class="main-nav" aria-label="Station navigation">
         ${tabs.map(([pageId, title, glyph]) => `<a href="#${pageId}" class="nav-button ${pageId === active ? 'active' : ''}" ${pageId === active ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${title}</span></a>`).join('')}
       </nav>
-      <span class="station-status">${icon('radio')} Veyr station</span>
+      <a class="manual-link" href="#reference" aria-label="Operations manual" title="Operations manual" ${page === 'reference' ? 'aria-current="page"' : ''}>${icon('book-open')}</a>
     </div></header>`;
 }
 
 function pageHeading(title, detail = '') {
+  if (!fixture) {
+    return `<header class="file-heading station-title"><h1 tabindex="-1">${escape(title)}</h1>
+      ${detail ? '<p>'+escape(detail)+'</p>' : ''}</header>`;
+  }
   return `<div class="${detail ? 'file-heading' : 'sr-only'}"><h1 tabindex="-1">${escape(title)}</h1>${detail ? '<p>' + escape(detail) + '</p>' : ''}</div>`;
 }
 
@@ -116,38 +137,49 @@ const trustOnScale = trust => String(trust).replace('-', '−') + ' of ±10';
 function strip() {
   const open = view.reports.filter(r => !r.decision).length;
   const date = dateOf(view.day);
-  const [day, month, year] = date.split(' ');
-  return `<div class="station-strip"><span title="${date}">${day} ${month}<span class="strip-year"> ${year}</span> · Day ${view.day}</span>
-    <button type="button" class="button secondary strip-control" data-action="advance" aria-label="Advance day" title="Advance day">
-      ${icon('skip-forward')}<span>Advance</span></button>
-    <span>Trust ${trustOnScale(Math.round(view.hq.trust))}</span><span title="${open} awaiting decision">${open} due</span>
-    <a class="text-link strip-control" href="#reference" aria-label="Operations manual" title="Operations manual">
-      ${icon('book-open')}<span>Manual</span></a></div>`;
+  return `<div class="station-strip"><div class="strip-date"><b>Day ${view.day}</b><span>${date}</span></div>
+    <span class="strip-trust">HQ trust <b>${Math.round(view.hq.trust)}</b></span>
+    <span class="strip-due">${open} open</span>
+    <button type="button" class="strip-control" data-action="advance" aria-label="Advance day">${icon('skip-forward')}<span>Advance day</span></button>
+    ${fixture ? '<a href="#reference">Manual</a>' : ''}</div>`;
 }
 
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
   const [title, ...paragraphs] = section.trim().split(/\n\s*\n/);
   return {title, id: title.toLowerCase().replace(/^the /, '').split(' ')[0], paragraphs};
 });
-const help = section => link('reference', section, 'How this works<span class="sr-only"> · ' +
+const help = section => link('reference', section, 'Manual<span class="sr-only"> · ' +
   escape(manualSections.find(item => item.id === section).title) + '</span>', 'text-link');
 
 function referencePage() {
+  const contents = manualSections.map(({title,id},i) => link('reference', id,
+    `<span class="section-number">§ ${i+1}</span><span>${escape(title)}</span>`, 'text-link')).join('');
+  const chapters = manualSections.map(({title,id,paragraphs},i) =>
+    `<section id="manual-${id}" class="panel panel-body manual-chapter"><header><span class="section-number">§ ${i+1}</span>
+      <h2 tabindex="-1">${escape(title)}</h2></header>${paragraphs.map(p => '<p>'+escape(p).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
+      ${fixture ? '' : btn('contents','','↑ Contents','text-link contents-return')}</section>`).join('');
   return pageHeading('Operations manual', 'Veyr station') +
-    '<nav class="manual-index" aria-label="Manual sections">' + manualSections.map(section => link('reference', section.id, escape(section.title), 'text-link')).join('') + '</nav>' + manualSections.map(({title, id, paragraphs}) =>
-    `<section id="manual-${id}" class="panel panel-body"><h2 tabindex="-1">${escape(title)}</h2>
-    ${paragraphs.map(p => '<p>' + escape(p).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') + '</p>').join('')}</section>`).join('');
+    `<div class="manual-book"><nav class="manual-index" aria-label="Manual sections"><h2 tabindex="-1">Contents</h2>${contents}</nav>
+    <div class="manual-pages">${chapters}</div></div>`;
 }
 
 const requested = r => r.id === view.hq.requirement?.id;
 
-function reportRows(reports, { leadWithDeadline = false } = {}) {
+function reportRows(reports, { leadWithDeadline = false, register = false } = {}) {
   return `<div class="report-list">${reports.map(r => {
     const agent = view.agents.find(a => a.id === r.agentId);
     const timing = reportTiming(r, view.day);
-    const deadline = leadWithDeadline ? `<strong class="due-deadline${lastFilingDay(r) === view.day ? ' due-today' : ''}">${timing}</strong>` : '';
-    return link('report', r.id, `<span class="report-row-main">${deadline}<strong>${escape(r.title)} · ${escape(agent.codename)}</strong>
-      <small>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)}${leadWithDeadline ? '' : ' · ' + timing}${r.decision ? '' : ' · Awaiting decision'} · Source ${r.sourceGrade} · Info ${r.credibility}${requested(r) ? ' · HQ request' : ''}</small></span>`, 'report-row');
+    let status = requested(r) && !r.decision ? '<span class="cable-request">HQ request</span>' : '';
+    if (register && r.decision?.belief) {
+      const {belief,disposition} = r.decision;
+      status = `<span class="registry-disposition">${belief === 'credit' ? 'Credited' : 'Doubted'} · ${disposition === 'send' ? 'Sent' : 'Held'}</span>`;
+    }
+    return link('report', r.id, `<span class="report-row-main">
+      <small class="registry-line"><span>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)}</span>${status}</small>
+      <strong>${escape(r.title)}</strong>
+      ${leadWithDeadline ? '<span class="report-excerpt">'+escape(r.claim)+'</span>' : ''}
+      <small class="row-foot"><span>${escape(agent.codename)}</span><span class="${!r.decision && lastFilingDay(r) <= view.day && lastFilingDay(r) != null ? 'urgent' : ''}">${escape(timing)}</span></small></span>
+      ${icon('chevron-right')}`, 'report-row');
   }).join('')}</div>`;
 }
 
@@ -155,28 +187,53 @@ function signs(r) {
   return [r.remark, r.answer?.remark, r.warning && 'Porter’s note · Visitor asking about ' + r.agentId.toUpperCase() + '’s hours'].filter(Boolean);
 }
 
+function filingOrder(a,b) {
+  return Number(requested(b)) - Number(requested(a)) || (lastFilingDay(a) ?? Infinity) - (lastFilingDay(b) ?? Infinity);
+}
+
 function station() {
-  const open = view.reports.filter(r => !r.decision).sort((a,b) =>
-    Number(requested(b)) - Number(requested(a)) || (lastFilingDay(a) ?? Infinity) - (lastFilingDay(b) ?? Infinity));
+  const open = view.reports.filter(r => !r.decision).sort(filingOrder);
   const sectorsWithOpenFiles = new Set(open.map(r => r.sectorId));
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
+  const returns = new Set(view.reports.filter(r => r.outcome && r.outcome.day >= view.day-1).map(r => r.sectorId));
+  const latest = view.reports.filter(r => r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
   return `${pageHeading('Station desk')}
-    <section class="panel">${panelTitle('Due', 'layers', help('cables'))}
-    ${open.length ? reportRows(open, { leadWithDeadline: true }) : empty('No reports awaiting judgment')}</section>
-    <section class="panel map-panel">${panelTitle('Sector map', 'map-pin', '<span class="section-meta">City of Veyr</span>')}
-      <div class="sector-map"><img class="map-art" src="${import.meta.env.BASE_URL}station-map.svg" alt="">
-        ${SECTORS.map((s, i) => `<a href="${href('sector', s.id)}" class="map-pin${sectorsWithOpenFiles.has(s.id) ? ' has-reports' : ''}" aria-label="Open sector ${sectorNumbers[i]}, ${escape(s.name)}${sectorsWithOpenFiles.has(s.id) ? ', reports awaiting decision' : ''}${warnings.has(s.id) ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
-          <span class="pin-code">${sectorNumbers[i]}</span><span class="pin-name">${escape(s.name)}${warnings.has(s.id) ? ' ' + icon('triangle-alert') : ''}</span></a>`).join('')}
-      </div><div class="map-caption"><span>${icon('map-pin')} Select a sector to read its file</span><span class="map-key">Red pins · Reports awaiting decision</span><span>${icon('triangle-alert')} Warning signs</span></div>
-    </section>`;
+    <div class="desk-layout"><section class="panel routing-panel">
+      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+countLabel(open.length,'file')+'</span>')}
+      ${open.length ? reportRows(open, {leadWithDeadline:true}) : empty('All reports filed. The desk is clear.')}
+      ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
+    <section class="panel map-panel"><div class="atlas-heading"><div><span class="eyebrow">Sector survey</span><h2>City of Veyr</h2></div>
+      <span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span></div>
+      <div class="sector-map"><img class="map-art" src="${cityPlan}" alt="" fetchpriority="high">
+        ${SECTORS.map((sector, i) => {
+          const open = sectorsWithOpenFiles.has(sector.id);
+          const warning = warnings.has(sector.id);
+          const returned = returns.has(sector.id);
+          return `<a href="${href('sector', sector.id)}" class="map-pin${open ? ' has-reports' : ''}${returned ? ' has-return' : ''}" aria-label="Open sector ${sectorNumbers[i]}, ${escape(sector.name)}${open ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
+            <span class="pin-code">${sectorNumbers[i]}${returned ? '<i class="return-dot" aria-hidden="true"></i>' : ''}</span><span class="pin-name">${escape(sector.name)}${warning ? ' '+icon('triangle-alert') : ''}</span></a>`;
+        }).join('')}
+      </div><div class="map-caption"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>
+        ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
+        ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
+    </section>
+    <aside class="city-news"><span class="eyebrow">${latest ? 'Latest finding · '+escape(getSector(latest.sectorId).name) : 'Handover memorandum'}</span>
+      <p>${latest ? escape(latest.outcome.detail) : '“Before I left, the eastern service quoted a passage from one of our cables.”'}</p>
+      ${latest ? link('report',latest.id,escape(latest.id)+' · '+dateOf(latest.outcome.day)+' '+icon('arrow-right'),'text-link') : '<small>Outgoing head of station · '+dateOf(1)+'</small>'}</aside></div>`;
 }
 
 function sectorPage(id) {
   const sector = getSector(id);
   const assigned = view.agents.filter(a => a.sectorId === id);
   const reports = view.reports.filter(r => r.sectorId === id || assigned.some(a => a.id === r.peer?.agentId));
-  return `${back('station', 'Station desk')}${pageHeading(sector.name, 'Sector ' + sectorNumbers[SECTORS.indexOf(sector)] + ' · ' + sector.description)}
-    <div class="detail-grid"><section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
+  const latest = reports.filter(r => r.sectorId === id && r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
+  const finding = latest ? `<aside class="sector-return"><span class="eyebrow">Latest finding · ${dateOf(latest.outcome.day)}</span>
+    <p>${escape(latest.outcome.detail)}</p>${link('report',latest.id,escape(latest.id)+' · '+escape(latest.title)+' '+icon('arrow-right'),'text-link')}</aside>` : '';
+  const i = SECTORS.indexOf(sector);
+  const districtHeading = `<header class="file-heading district-heading"><div class="district-name"><span class="eyebrow">Veyr · Sector ${sectorNumbers[i]}</span>
+    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${illustration(sector.id,'district-plate')}
+    <p>${escape(sector.description)}</p></header>`;
+  return `${back('station', 'Station desk')}${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
+    ${finding}<div class="detail-grid"><section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
     </section><section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
 }
@@ -186,10 +243,13 @@ function reportsPage(filter) {
   const groups = types.map(([key, name, match]) => ({key, name, reports: view.reports.filter(match)}));
   const group = groups.find(item => item.key === filter) ?? groups.find(item => item.key === reportFilter);
   reportFilter = group.key;
+  const labels = {open:'Open',pending:'Filed',settled:'Findings',outgoing:'Cables',all:'All'};
+  const reports = group.key === 'open' ? group.reports.sort(filingOrder) : group.reports;
   return `${pageHeading('Report register')}
-    <section class="panel"><div class="filter-bar" role="group" aria-label="Filter reports">
-    ${groups.map(g => `<button type="button" class="filter-button ${g.key === reportFilter ? 'active' : ''}" data-action="filter" data-value="${g.key}" aria-pressed="${g.key === reportFilter}">${g.name} <span>${g.reports.length}</span></button>`).join('')}</div>
-    ${group.reports.length ? reportRows(group.reports) : empty('There are no reports under this heading.')}</section>`;
+    <section class="panel register-panel"><div class="filter-bar" role="group" aria-label="Filter reports">
+    ${groups.map(g => `<button type="button" class="filter-button ${g.key === reportFilter ? 'active' : ''}" data-action="filter" data-value="${g.key}" aria-label="${g.name}, ${countLabel(g.reports.length,'file')}" aria-pressed="${g.key === reportFilter}">${fixture ? g.name : labels[g.key]} <span>${g.reports.length}</span></button>`).join('')}</div>
+    ${fixture ? '' : `<header class="register-head"><h2>${group.name}</h2><span class="section-meta">${countLabel(reports.length,'entry','entries')}</span></header>`}
+    ${reports.length ? reportRows(reports,{register:true}) : empty('No entries in this section.')}</section>`;
 }
 
 function outcomeText(r) {
@@ -214,6 +274,14 @@ function decisionPanel(r, a) {
       <p>${r.outcome ? 'Finding attached' : `Finding due · Day ${escape(r.matureDay)}`}</p>
       ${link('hq', undefined, `HQ correspondence ${icon('arrow-right')}`, 'text-link')}</div>`;
   }
+  if (!fixture) {
+    return `<form class="decision-form filing-dock" data-form="decision" data-report="${escape(r.id)}" aria-label="File assessment for ${escape(r.id)}">
+      <div class="dock-heading"><span class="eyebrow">File assessment</span><span>${escape(r.id)} · ${escape(filingDeadline(r,view.day))}</span></div>
+      <div class="filing-choices">${[['send','Cable HQ','radio'],['hold','Hold here','archive']].map(([value,label,glyph]) =>
+        `<div class="disposition"><span>${icon(glyph)}${label}</span>${['credit','doubt'].map(belief =>
+          `<button type="submit" name="disposition" value="${value}" data-belief="${belief}" aria-label="${belief === 'credit' ? 'Credit' : 'Doubt'} the claim and ${value === 'send' ? 'send to headquarters' : 'hold at station'}">${icon(belief)}${belief === 'credit' ? 'Credit' : 'Doubt'}</button>`).join('')}</div>`).join('')}</div>
+    </form>`;
+  }
   return `<form class="decision-form panel-body" data-form="decision" data-report="${escape(r.id)}">
     <fieldset><legend>How do you judge the claim?</legend>
       ${[['credit','Credit the claim'],['doubt','Doubt the claim']].map(([value,label]) =>
@@ -226,37 +294,50 @@ function decisionPanel(r, a) {
   </form>`;
 }
 
+function accountHeader(agent, account, label, showManual = false) {
+  return `<div class="account-byline">
+    <span class="eyebrow">${label}</span><header class="file-section-heading"><h2>${link('agent',agent.id,
+      escape(agent.codename)+' '+icon('arrow-up-right'),'source-link')}</h2>${showManual ? help('questioning') : ''}</header>
+    <p class="account-meta">${escape(account.subject)} · ${escape(account.kind)} · ${account.supports ? 'Supports' : 'Disputes'}</p>
+    </div>`;
+}
+
 function reportPage(id) {
   const r = view.reports.find(r => String(r.id) === id);
   const a = view.agents.find(a => a.id === r.agentId);
   const received = [...r.evidence, ...r.laterEvidence];
   const original = received.find(e => e.family === r.id + '/document' && !e.echo);
-  const evidence = received.map(e => `<li class="evidence-item"><span class="evidence-head"><strong>${escape(e.source)}</strong><small>${r.decision && e.day > r.decision.day ? 'Received after filing · ' : ''}${e.echo ? 'Copy' : 'Independent record'} · ${e.supports ? 'Supports' : 'Disputes'}</small></span>
-      <p>${escape(e.text)}</p><small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(original?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`).join('');
-  return `${back('reports', 'Report register')}${pageHeading(r.title, ref(r.id) + ' · ' + getSector(r.sectorId).name + ' · ' + topicName(r.topic) + ' · Received day ' + r.opened)}
+  const evidence = received.map(e => {
+    const paper = e.echo ? 'carbon' : e.family === r.id + '/liaison' ? 'wire' : 'record';
+    return `<li class="evidence-item${e.echo ? ' copied-record' : ''} evidence-${paper}">${fixture ? '' : icon(paper)}<span class="evidence-head"><strong>${escape(e.source)}</strong><small class="evidence-kind">${r.decision && e.day > r.decision.day ? 'Received after filing · ' : ''}${e.echo ? 'Copy' : 'Independent record'} · ${e.supports ? 'Supports' : 'Disputes'}</small></span>
+      <p>${escape(e.text)}</p>
+      ${!fixture && e.photograph ? photographicPrint(e.photograph.plate, escape(e.photograph.caption)) : ''}<small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(original?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`;
+  }).join('');
+  const heading = `<header class="file-heading report-heading"><div class="file-index"><span class="eyebrow">${escape(r.id)} · ${escape(getSector(r.sectorId).name)}</span>
+    ${requested(r) && !r.decision ? '<span class="request-mark">HQ request</span>' : ''}</div>
+    <h1 tabindex="-1">${escape(r.title)}</h1><p>${topicName(r.topic)} · Received ${dateOf(r.opened)}</p></header>`;
+  return `${back('reports', 'Report register')}${heading}
   <article class="panel file-sheet">
-    <section class="file-section"><span class="eyebrow">Claim under assessment${r.eventDay ? ' · Event ' + dateOf(r.eventDay) : ''} · ${reportTiming(r, view.day)}</span><p class="claim-text">${escape(r.claim)}</p>
-    </section><section id="assessment">${decisionPanel(r, a)}</section>
-    <section class="file-section"><h2>What’s at stake</h2>
-      ${r.petitionText ? '<p>' + escape(r.petitionText) + ' Without a cable, the petitioner will act as if the claim is ' + (r.unaided ? 'true' : 'false') + '.</p>' : '<p>No petition on file</p>'}</section>
-    <section class="file-section"><span class="eyebrow">Source account</span><header class="file-section-heading"><h2>${link('agent', a.id, escape(a.codename) + ' ' + icon('arrow-up-right'), 'source-link')}</h2>${help('questioning')}</header>
-      <p>${escape(r.subject)} · ${escape(r.kind)}</p><blockquote>${escape(r.testimony)}</blockquote>
-      ${a.canQuestion && !r.decision && !r.answer ? btn('question', r.id, 'Question the agent about this report') : ''}
-      ${r.answer ? `<h3>Asked at the meeting · Day ${r.answer.day}</h3><blockquote>${escape(r.answer.text)}</blockquote>
-        <p>Meeting account · ${escape(a.codename)} · ${r.answer.supports ? 'Supports' : 'Disputes'}</p>` : ''}<small>First account · ${a.codename} · ${r.supports ? 'Supports' : 'Disputes'}</small></section>
-    ${r.peer ? `<section class="file-section"><h2>Independent account · ${link('agent', r.peer.agentId, escape(r.peer.agentId.toUpperCase()), 'source-link')}</h2>
-      <p>${escape(r.peer.subject)} · ${escape(r.peer.kind)} · ${r.peer.supports ? 'Supports' : 'Disputes'} the claim</p><blockquote>${escape(r.peer.testimony)}</blockquote></section>` : ''}
+    <section class="file-section claim-section"><span class="eyebrow">Reported claim${r.eventDay ? ' · Event ' + dateOf(r.eventDay) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
+    </section><section id="assessment" aria-label="Station assessment">${decisionPanel(r, a)}</section>
+    <section class="file-section account-section">${accountHeader(a,r,'Source account',true)}<blockquote>${escape(r.testimony)}</blockquote>
+      ${a.canQuestion && !r.decision && !r.answer ? btn('question', r.id, 'Question '+escape(a.codename)) : ''}
+      ${r.answer ? `<div class="meeting-addendum"><span class="eyebrow">Meeting note · ${dateOf(r.answer.day)}</span>
+        <h3>${escape(a.codename)} · ${r.answer.supports ? 'Supports' : 'Disputes'}</h3><blockquote>${escape(r.answer.text)}</blockquote></div>` : ''}</section>
+    ${r.peer ? `<section class="file-section account-section">${accountHeader(view.agents.find(a => a.id === r.peer.agentId),r.peer,'Independent account')}<blockquote>${escape(r.peer.testimony)}</blockquote></section>` : ''}
     <section class="file-section"><header class="file-section-heading"><h2>Documentary evidence</h2>${help('reports')}</header><ul class="evidence-list">${evidence}</ul>
       ${!original ? '<p>' + expectedReturn(r, 'document return', r.opened + 1, true) + '</p>' : ''}
       ${original && !received.some(e => e.echo) ? '<p>' + expectedReturn(r, 'sector digest', original.day + 1) + '</p>' : ''}
       ${view.day < r.opened + 2 ? '<p>' + expectedReturn(r, 'liaison return', r.opened + 2) + '</p>' : ''}</section>
+    <section class="file-section"><h2>What’s at stake</h2>
+      ${r.petitionText ? '<p>' + escape(r.petitionText) + ' Without a cable, the petitioner will act as if the claim is ' + (r.unaided ? 'true' : 'false') + '.</p>' : '<p>No petition on file</p>'}</section>
     ${outcomeText(r)}
     <section class="panel side-sheet grading-sheet">${panelTitle('Grading sheet', 'layers', help('grades'))}<div class="panel-body">${fields([
       ['Source reliability', r.sourceGrade + ' · ' + grades[r.sourceGrade]],
       ['Information credibility', r.credibility + ' · ' + credibilityLabels[r.credibility]],
       ['Prior used for document estimate', r.prior + '%' + (r.prior === r.localPrior ? ' · local prior' : ' with city findings · ' + r.localPrior + '% locally')],
       ...(r.evidence.length ? [['Claim probability from document odds', documentOdds(r)]] : []),
-    ])}<p>Related findings · ${r.references.length ? r.references.map(id => { const ref = view.reports.find(f => f.id === id); return link('report', id, escape(ref ? id + ' · ' + getSector(ref.sectorId).name + ' · ' + ref.title : id), 'text-link'); }).join(' · ') : 'None on file'}</p>
+    ])}${!fixture ? fields([['HQ review',r.reviewDays ? countLabel(r.reviewDays,'day') : 'On receipt'], ['Finding expected',r.matureDay ? dateOf(r.matureDay) : 'After filing']]) : ''}${!fixture && !r.decision ? gradeSelect(a,r.subject) : ''}<p>Related findings · ${r.references.length ? r.references.map(id => { const ref = view.reports.find(f => f.id === id); return link('report', id, escape(ref ? id + ' · ' + getSector(ref.sectorId).name + ' · ' + ref.title : id), 'text-link'); }).join(' · ') : 'None on file'}</p>
     ${r.previous ? '<p>Previous assignment · ' + link('report', r.previous, escape(r.previous), 'text-link') + '</p>' : ''}
     ${link('agent', a.id, `Review ${escape(a.codename)}’s record ${icon('arrow-right')}`, 'text-link')}</div></section>
     <section class="file-section"><header class="file-section-heading"><h2>Signs and warnings</h2>${help('exposure')}</header>${signs(r).map(line => '<p>' + escape(line) + '</p>').join('') || '<p>None on file</p>'}</section></article>`;
@@ -268,6 +349,15 @@ function documentOdds(r) {
 }
 
 function gradeSelect(a, subject) {
+  if (!fixture) {
+    const selected = a.grades[subject];
+    const reads = Object.entries(a.record.subjects[subject] ?? {}).filter(([,n]) => n.total);
+    const returns = reads.length ? reads.map(([kind,n]) => escape(kind)+' · '+n.correct+' of '+n.total+' borne out').join('<br>') : 'No settled accounts on this subject';
+    return `<fieldset class="grade-field"><legend>Standing grade · ${escape(subject)}</legend><div class="grades">
+      ${Object.entries(grades).map(([g,label]) => `<label><input type="radio" name="grade-${a.id}-${escape(subject)}"
+        data-grade-agent="${a.id}" data-subject="${escape(subject)}" value="${g}" aria-label="${g} · ${label}" ${g === selected ? 'checked' : ''}><span>${g}</span></label>`).join('')}
+      </div><small>${selected} · ${grades[selected]}</small><small class="grade-returns">${returns}</small></fieldset>`;
+  }
   return `<label class="select-label">Standing grade · ${escape(subject)}
     <select data-grade-agent="${a.id}" data-subject="${escape(subject)}">
     ${Object.entries(grades).map(([g,label]) => `<option value="${g}" ${g === a.grades[subject] ? 'selected' : ''}>${g} · ${label}</option>`).join('')}</select></label>`;
@@ -290,19 +380,21 @@ function agentList(agents) {
     const recent = view.reports.filter(r => r.agentId === a.id && !r.outcome).flatMap(signs);
     return `<article class="agent-row"><div class="agent-row-main">
       <strong>${link('agent', a.id, escape(a.codename), 'agent-file-link')}${a.suspicion ? '<small> · Under review</small>' : ''}</strong>
-      <small>${escape(a.access)} · ${escape(getSector(a.sectorId).name)}</small>
-      <table class="subject-grades"><caption class="sr-only">Subject grades for ${escape(a.codename)}</caption>
+      <small class="person-access">${escape(a.access)} · ${escape(getSector(a.sectorId).name)}</small>
+      <table class="subject-grades"><caption>Subject grades<span class="sr-only"> for ${escape(a.codename)}</span></caption>
         <thead class="sr-only"><tr><th>Subject</th><th>Grade</th><th>Record</th></tr></thead>
         <tbody>${assessments.join('')}</tbody></table>
-      <small>${escape(availability(a))}</small>
+      <small class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${escape(availability(a))}</small>
       ${[...new Set(recent)].map(line => '<small>' + escape(line) + '</small>').join('')}</div></article>`;
   }).join('')}</div>`;
 }
 
 function agentsPage() {
+  const underReview = view.agents.find(a => a.id === view.suspect);
   return `${pageHeading('Agent files')}
-    <section class="panel">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>
-    ${view.suspect ? '' : '<aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2><p class="typescript">No agent under review</p></aside>'}`;
+    <section class="panel personnel-index">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>
+    <aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2>
+      ${underReview ? link('agent',underReview.id,escape(underReview.codename)+' · Under review '+icon('arrow-right'),'text-link') : '<p class="typescript">No agent under review</p>'}</aside>`;
 }
 
 function agentPage(id) {
@@ -313,30 +405,40 @@ function agentPage(id) {
   const meetingDetail = escape(availability(a));
   const breakdown = Object.entries(a.record.subjects).flatMap(([subject, kinds]) =>
     Object.entries(kinds).map(([kind, count]) => [subject + ' · ' + kind, count.correct + ' of ' + count.total + ' borne out']));
-  return `${back('agents', 'Agent files')}${pageHeading(a.codename, a.access)}
-    <div class="detail-grid"><div class="detail-column"><section class="panel file-sheet">${panelTitle('Handler’s file', 'users-round')}
-    <div class="panel-body">${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]])}
-    <p>${escape(a.bio)}</p></div></section>
-    <section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
+  const profile = `<section class="panel file-sheet handler-profile">${panelTitle('Handler’s file', 'users-round')}
+    <div class="panel-body"><div class="identity-record">${fixture ? '' : photographicPrint(a.id, 'ID photograph · '+escape(a.codename), true)}
+      ${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]])}</div>
+    <p>${escape(a.bio)}</p></div></section>`;
+  const record = `<section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
-    ${breakdown.length ? fields(breakdown) : ''}
-    <p>Filed and held reports</p></div>
+    ${fixture && breakdown.length ? fields(breakdown) : ''}
+    </div>
     ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
       `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div><span>Account ${(r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth ? 'borne out' : 'contradicted'}</span>`, 'record-row')).join('')}</div>` : ''}
-    </section><section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
-    ${reports.some(r => !r.outcome) ? reportRows(reports.filter(r => !r.outcome)) : empty('No open reports')}</section></div>
-    <aside class="detail-aside"><section class="panel side-sheet">${panelTitle('Agent meeting', 'clock-3', help('questioning'))}<div class="panel-body"><p>${meetingDetail}</p>
+    </section>`;
+  const reportsPanel = `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
+    ${reports.some(r => !r.outcome) ? reportRows(reports.filter(r => !r.outcome)) : empty('No open reports')}</section>`;
+  const appointment = `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
       ${btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)}
-      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)).join('')}</div></section>
-    <section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body">
+      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)).join('')}</div></section>`;
+  const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body">
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
-      </div></section><section class="panel side-sheet">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
+      </div></section>`;
+  const notebook = `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
       <p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p>
       ${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', 'button secondary', Boolean(a.loss && !a.suspicion))}
       ${a.suspicion && !a.loss ? `
       ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact')}
       <div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
-      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}</div></section></aside></div>`;
+      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}</div></section>`;
+  if (fixture) return `${back('agents','Agent files')}${pageHeading(a.codename,a.access)}
+    <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
+    <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
+  return `${back('agents','Agent files')}<header class="file-heading personnel-heading">${portrait(a.id)}
+    <div><span class="eyebrow">Personnel · ${escape(getSector(a.sectorId).name)}</span>
+    <h1 tabindex="-1">${escape(a.codename)}</h1><p>${escape(a.access)}</p></div></header>
+    <div class="personnel-work">${appointment}${profile}</div><div class="personnel-work">${assessment}${notebook}</div>
+    <div class="detail-grid">${reportsPanel}${record}</div>`;
 }
 
 function hqPage() {
@@ -352,9 +454,18 @@ function hqPage() {
   const graded = sent.filter(r => r.decision.sourceGrade && r.decision.sourceGrade !== 'F');
   const ungraded = sent.filter(r => r.decision.sourceGrade === 'F').length;
   const review = ['Cables acted on at receipt', 'One day of review', 'Two days of review'][hq.reviewDays];
-  return `${pageHeading('Headquarters')}
+  const request = view.reports.find(r => r.id === hq.requirement?.id);
+  const cableTitle = request ? request.title : 'No active request';
+  const cableState = !request ? 'Line clear' : !request.decision ? 'Assessment requested' :
+    request.decision.disposition === 'send' ? 'Cable filed' : 'Held at station';
+  const cable = `<section class="hq-cable"><header class="wire-heading"><div><span class="eyebrow">Correspondence</span>
+    <h2>Headquarters wire</h2><span class="wire-address">HQ → Veyr station</span></div>
+    </header><div class="wire-message"><div class="registry-line">
+    <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
+    <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`;
+  return `${pageHeading('Headquarters')}${fixture ? '' : cable}<div class="hq-ledgers">
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
-      <p>Station trust ${trustOnScale(hq.trust)} · ${review}</p>
+      ${fields([['Station trust',trustOnScale(hq.trust)],['Cable review',review]])}
       ${counts.length ? `<table class="cable-counts" aria-label="Cable record"><tbody>${counts.map(([label,n]) =>
         `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>
     <section class="panel">${panelTitle('Grade calibration', 'archive', help('grades'))}<div class="panel-body">
@@ -367,17 +478,17 @@ function hqPage() {
           </tbody></table>`;
       }).join('') : '<p>No graded cables on record.</p>'}
       ${ungraded ? `<p>Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''}</div></section>
-    <section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio', `<span class="section-meta">${sent.length}</span>`)}
+    </div><div class="hq-dispatch"><section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio', `<span class="section-meta">${sent.length}</span>`)}
       ${pending.length ? '<h3 class="panel-body">Awaiting findings</h3>' + reportRows(pending) : ''}
       ${settled.length ? '<h3 class="panel-body">Latest findings</h3>' + reportRows(settled.slice(0, 10)) : ''}
       ${settled.length > 10 ? '<div class="panel-body">' + link('reports', 'outgoing', 'All outgoing cables in the Report register', 'text-link') + '</div>' : ''}
       ${sent.length ? '' : empty('No outgoing cables')}</section>
     <section class="panel queue-panel">${panelTitle('Station copies', 'archive', `<span class="section-meta">${held.length}</span>`)}
-      ${held.length ? reportRows(held) : empty('No reports held')}</section>`;
+      ${held.length ? reportRows(held) : empty('No reports held')}</section></div>`;
 }
 
 function stationSettings() {
-  return `<details class="station-settings"><summary>Station file settings</summary><p>A new station replaces every report, agent grade and notebook entry on this device. The new network has its own source records.</p>
+  return `<details class="station-settings"><summary>Station file settings</summary>${fixture ? '' : soundControl()}<p>A new station replaces every report, agent grade and notebook entry on this device. The new network has its own source records.</p>
     ${btn('reset', '', 'Replace file and start a new station')}</details>`;
 }
 
@@ -389,8 +500,8 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
-    <footer class="site-footer"><span>${icon('landmark')} Veyr station</span></footer>`;
-  present({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
+    <footer class="site-footer"><span>Veyr station</span></footer>`;
+  (fixture?.present ?? presentStation)({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.page === 'reference' && route.value)) {
     window.scrollTo(0, 0);
@@ -400,7 +511,7 @@ function render(initial = false) {
     if (section) section.scrollIntoView();
   } else if (samePage && previousFocus !== document.body) {
     const controls = app.querySelectorAll('a,button,select,input,summary,h1,main');
-    const identity = el => [el.tagName, el.id, el.getAttribute('href'), el.dataset.action, el.dataset.value, el.dataset.gradeAgent, el.dataset.subject, el.name, el.tagName === 'SELECT' ? '' : el.value].join('|');
+    const identity = el => [el.tagName, el.id, el.getAttribute('href'), el.dataset.action, el.dataset.value, el.dataset.belief, el.dataset.gradeAgent, el.dataset.subject, el.name, el.tagName === 'SELECT' ? '' : el.value].join('|');
     const found = [...controls].find(el => identity(el) === identity(previousFocus));
     if (found && !found.disabled) found.focus({preventScroll: true});
   }
@@ -429,6 +540,31 @@ app.addEventListener('click', async event => {
   if (!control) return;
   const {action, value} = control.dataset;
   switch (action) {
+    case 'undo-filing': {
+      const now = Date.now();
+      const current = latestPosting(now);
+      const next = undoFiling(current, value, Number(control.dataset.enteredAt), now);
+      if (next !== current) {
+        update(next, 'Filing withdrawn. The report is open for assessment.');
+        app.querySelector('.filing-dock button')?.focus({preventScroll:true});
+      } else {
+        state = current;
+        view = stationView(state);
+        render();
+      }
+      break;
+    }
+    case 'contents': {
+      const contents = app.querySelector('.manual-index');
+      contents.querySelector('h2').focus({preventScroll:true});
+      contents.scrollIntoView();
+      history.replaceState(null,'',href('reference'));
+      lastRoute = location.hash;
+      break;
+    }
+    case 'sound':
+      toggleSound(control);
+      break;
     case 'skip':
       event.preventDefault();
       app.querySelector('main').focus();
@@ -450,7 +586,7 @@ app.addEventListener('click', async event => {
       const agent = view.agents.find(a => a.id === value);
       if (!agent?.suspicion || agent.loss) break;
       const question = `Refer ${agent.codename} to headquarters and permanently withdraw the agent?`;
-      const confirmed = await confirmReferral(question);
+      const confirmed = fixture?.confirmReferral ? await fixture.confirmReferral(question) : true;
       if (confirmed) {
         update(handleSuspect(state, value, action), 'Agent withdrawn.');
       }
@@ -503,14 +639,25 @@ app.addEventListener('submit', event => {
   if (form.dataset.form !== 'decision') return;
   const report = view.reports.find(r => String(r.id) === form.dataset.report);
   if (!report || report.decision) return;
-  const belief = new FormData(form).get('belief');
+  const belief = event.submitter?.dataset.belief ?? new FormData(form).get('belief');
   const disposition = event.submitter?.value;
-  const next = assessReport(state, report.id, belief, disposition);
-  if (next === state) return;
+  const now = Date.now();
+  const current = latestPosting(now);
+  const next = assessReport(current, report.id, belief, disposition, fixture ? undefined : now);
+  if (next === current) {
+    state = current;
+    view = stationView(state);
+    render();
+    return;
+  }
+  if (!fixture) playFileStamp(disposition);
   draftBelief.delete(report.id);
-  update(next, disposition === 'send' ? 'Assessment sent to headquarters.' : 'Assessment held at station.');
-  app.querySelector('#assessment h3')?.setAttribute('tabindex', '-1');
-  app.querySelector('#assessment h3')?.focus({preventScroll: true});
+  const filed = disposition === 'send' ? 'Assessment sent to headquarters.' : 'Assessment held at station.';
+  update(next, fixture ? filed : filed+' Undo is available for eight seconds.');
+  const receipt = app.querySelector('.receipt-mark, #assessment h3');
+  receipt?.classList.add('just-filed');
+  receipt?.setAttribute('tabindex','-1');
+  receipt?.focus({preventScroll:true});
 });
 
 window.addEventListener('hashchange', () => render());
@@ -519,7 +666,9 @@ document.addEventListener('visibilitychange', tick);
 window.addEventListener('storage', event => {
   if (event.key !== SAVE_KEY || !event.newValue) return;
   try {
-    state = restoreGame(event.newValue, Date.now());
+    const saved = localStorage.getItem(SAVE_KEY);
+    if (!saved) return;
+    state = restoreGame(saved, Date.now());
     view = stationView(state);
     protectedSave = false;
     render();

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import { advanceDay, assessReport, meetAgent, newGame, stationView } from '../src/sim.js';
 
 function posterior(prior, observations) {
@@ -41,6 +42,26 @@ test('a bare claim has grade 6, an echo adds no weight, and independent document
     ]));
   }
   assert.deepEqual(initialCounts, new Set([0, 1]));
+});
+
+test('a photographic enclosure follows the received original and its reading', () => {
+  const state = JSON.parse(readFileSync(new URL('../docs/ui/saves/day-1.json', import.meta.url)));
+  const file = state.files.find(f => f.dossierId === 'records');
+  const evidence = () => stationView(state).reports.find(r => r.id === file.id).evidence;
+  state.day = 1;
+  assert.deepEqual(evidence(), []);
+  state.day = 4;
+  for (const [supports, plate] of [[true, 'cabinets'], [false, 'benches']]) {
+    file.documentSupports = supports;
+    for (const truth of [false, true]) {
+      file.truth = truth;
+      const readings = evidence();
+      assert.deepEqual(readings.filter(r => r.photograph).map(r => r.photograph.plate), [plate]);
+      assert.equal(readings.find(r => r.photograph).source, 'Government furniture pool');
+    }
+  }
+  file.reversal = true;
+  assert.ok(evidence().every(r => !r.photograph));
 });
 
 // Use only the material visible to a player: directional testimony and the later

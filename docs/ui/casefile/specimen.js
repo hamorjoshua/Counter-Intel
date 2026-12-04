@@ -2,8 +2,11 @@ import firstDay from '../saves/day-1.json';
 import {meetAgent, noteSuspect} from '../../../src/sim.js';
 import {appendProof} from './proofs.js';
 
+import {present,confirmReferral} from '../../../src/casefile/present.js';
+
 const app = document.querySelector('#app');
 app.stationFixture = {
+  present, confirmReferral,
   saveKey: 'counterintel-casefile-specimen-v1',
   initialState() {
     const station = structuredClone(firstDay);

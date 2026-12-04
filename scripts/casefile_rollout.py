@@ -1,127 +1,136 @@
-"""Exercise the live routes at 360–430 CSS pixels and make 3× review exposures."""
+"""Exercise live posting routes, evidence, and filing controls across phone sizes."""
 import argparse
 from datetime import datetime, timezone
 from html import escape
 import json
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'docs/ui'
-OUT = UI / 'casefile/rollout'
-WIDTH, HEIGHT = 390, 844
 KEY = 'counterintel-veyr-station-v1'
+SIZES = [(320, 568), (360, 640), *((w, 844) for w in range(360, 431)), (430, 932), (761, 800), (1024, 768)]
+
+# The four filing buttons must stay hit-testable while the reader scrolls.
+LAYOUT = """() => {
+  const issues = [];
+  if (document.documentElement.scrollWidth > innerWidth) issues.push('Horizontal overflow');
+  for (const el of document.querySelectorAll('main a, .main-nav a, .manual-link, button, .grades label, summary')) {
+    if (!el.checkVisibility()) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 43.9 || r.height < 43.9 || r.left < -.5 || r.right > innerWidth + .5)
+      issues.push(['Target bounds', el.textContent, r.width, r.height]);
+    if (el.closest('.filing-dock') && !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+      issues.push(['Obscured filing control', el.textContent]);
+  }
+  for (const meta of document.querySelectorAll('.account-meta')) {
+    const box = meta.closest('.account-section').getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(meta);
+    if ([...range.getClientRects()].some(r => r.left < box.left || r.right > box.right))
+      issues.push('Account byline exceeds its section');
+  }
+  const date = document.querySelector('.strip-date').getBoundingClientRect();
+  const trust = document.querySelector('.strip-trust');
+  if (date.right >= trust.getBoundingClientRect().left || !parseFloat(getComputedStyle(trust).borderLeftWidth))
+    issues.push('Date and HQ trust run together');
+  return issues;
+}"""
 
 
 def posting(browser, url, name, capture=True):
     save = json.loads((UI / 'saves' / (name + '.json')).read_text())
-    target = OUT / name
-    if capture:
-        target.mkdir(parents=True, exist_ok=True)
-    page = browser.new_page(viewport={'width': WIDTH, 'height': HEIGHT}, device_scale_factor=3,
-                            reduced_motion='reduce')
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, reduced_motion='reduce')
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.add_init_script(path=ROOT / 'scripts/paper-checks.js')
-    page.clock.set_fixed_time(datetime(2026, 1, 1, tzinfo=timezone.utc))
+    page.clock.set_fixed_time(datetime.fromtimestamp(save['savedAt'] / 1000, timezone.utc))
     page.goto(url)
-    page.evaluate("""([key,s]) => {
-      s.savedAt=Date.now(); localStorage.setItem(key,JSON.stringify(s));
-    }""", [KEY, save])
+    page.evaluate('([key,s]) => localStorage.setItem(key,JSON.stringify(s))', [KEY, save])
     page.reload()
-    page.locator('.cabinet').wait_for()
-    assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).day", KEY) == save['day']
-    prints = []
+    page.locator('main[data-page=station]').wait_for()
+    # Use the public station projection as an independent transcript for this posting.
+    view = page.evaluate("""async ([key,base]) => {
+      const {stationView} = await import(new URL('src/sim.js',base));
+      return stationView(JSON.parse(localStorage.getItem(key)));
+    }""", [KEY, url.rstrip('/') + '/'])
+    assert view['day'] == save['day']
+    out = UI / 'visual-direction' / name
+    images = []
 
     def go(route):
         page.goto(url.rstrip('/') + '/#' + route)
-        page.wait_for_function("route=>document.querySelector('main')?.dataset.page === route",
+        page.wait_for_function("page => document.querySelector('main')?.dataset.page===page",
                                arg=route.split('/')[0])
         page.evaluate('document.fonts.ready')
 
-    def check(label, filename):
-        # Check every integer width, then expose the normal 390px phone.
-        for width in range(360, 431):
-            page.set_viewport_size({'width': width, 'height': HEIGHT})
-            problems = page.evaluate('checkStationLayout()')
-            assert not problems, (name, label, width, problems[:4])
-        page.set_viewport_size({'width': WIDTH, 'height': HEIGHT})
-        if capture:
+    def check(label, slug):
+        # A failed illustration still occupies its CSS box and passes the geometry sweep.
+        bad_images = page.locator('img').evaluate_all("""async images => (await Promise.all(
+            images.map(async image => {
+                try { await image.decode(); return null; } catch { return image.currentSrc; }
+            })
+        )).filter(src => src !== null)""")
+        assert not bad_images, (name, label, bad_images)
+        for width, height in SIZES:
+            page.set_viewport_size({'width': width, 'height': height})
             page.evaluate('scrollTo(0,0)')
-            page.screenshot(path=target / (filename+'.jpg'), full_page=True, quality=86,
-                            animations='disabled')
-        prints.append((label,filename))
+            assert not (issues := page.evaluate(LAYOUT)), (name, label, width, issues[:3])
+            if page.locator('.filing-dock').count():
+                page.locator('.evidence-list').evaluate('el => el.scrollIntoView({block:"center"})')
+                assert not (issues := page.evaluate(LAYOUT)), (name, label, 'reading evidence', width, issues[:3])
+        if capture:
+            out.mkdir(parents=True, exist_ok=True)
+            page.set_viewport_size({'width': 390, 'height': 844})
+            page.evaluate('scrollTo(0,0)')
+            page.screenshot(path=out / (slug+'.jpg'), full_page=True, quality=85)
+            images.append((label, slug))
         assert not errors, errors
 
-    go('station')
-    check('Desk','desk')
-    for group in ['open','pending','settled','outgoing','all']:
-        go('reports/'+group)
-        check('Register · '+group,'register-'+group)
-    go('agents')
-    ids = page.locator('.index-tab').evaluate_all("els=>els.map(e=>e.dataset.value.slice(7))")
-    for agent in ids:
-        go('agents/'+agent)
-        check(agent.upper()+' · index card','card-'+agent)
-        go('agent/'+agent)
-        check(agent.upper()+' · handler’s file','handler-'+agent)
-    go('station')
-    sectors = page.locator('.map-pin').evaluate_all("els=>els.map(e=>e.hash.slice(1))")
-    for route in sectors:
-        go(route)
-        check(page.locator('h1').inner_text(),'sector-'+route.split('/')[1])
-    go('hq')
-    check('Headquarters','headquarters')
-    page.locator('.station-settings summary').click()
-    check('Station file settings','settings')
-    go('reference')
-    check('Standing orders','orders')
-    # Photograph every file in each posting and each distinct kind of enclosure.
-    photographed = set()
-    for report in save['files']:
-        rid = report['id']
-        go('report/'+rid)
-        expect(page.locator('.decision-form')).to_have_attribute('data-report',rid)
-        if not report.get('decision'):
-            page.set_viewport_size({'width':360,'height':640})
-            assert not (issues := page.evaluate('checkStationLayout()')), (name,rid,'short phone',issues[:4])
-        check(rid+' · '+page.locator('h1').inner_text(),rid)
-        for width in (360,390,430):
-            page.set_viewport_size({'width': width,'height': HEIGHT})
-            issues = page.evaluate('checkReportLeaves()')
-            assert not issues, (name,rid,width,issues[:4])
-        for leaf in page.locator('.registry-paper:not(.action-paper)').all():
-            model = leaf.get_attribute('class').replace('stock-loaded','').strip()
-            if model in photographed:
-                continue
-            photographed.add(model)
-            key = leaf.get_attribute('id')
-            page.locator('.enclosure-index summary').click()
-            page.locator('.enclosure-menu [aria-controls="'+key+'"]').click()
-            check(rid+' · '+leaf.get_attribute('aria-label'),rid+'-'+key)
-    go('station')
-    page.locator('.cabinet-handle').click()
-    check('Registry cabinet','cabinet')
-    go('agent/'+(save.get('suspect') or 'folio'))
-    if not page.locator('[data-action=refer]').count():
-        page.locator('[data-action=suspect]').click()
-    page.locator('[data-action=refer]').click()
-    check('Referral for signature','referral')
-    page.get_by_role('button',name='Cancel').click()
-    page.evaluate("""key=>{const s=JSON.parse(localStorage.getItem(key));s.savedAt=Date.now()-180000;
-       localStorage.setItem(key,JSON.stringify(s));}""",KEY)
-    page.goto(url.rstrip('/')+'/#station')
-    page.reload()
-    page.locator('.return-notice').wait_for()
-    check('Return from absence','return-notice')
-    if capture:
-        links = '\n'.join(f'<li><a href="{slug}.jpg">{escape(label)}</a></li>' for label,slug in prints)
-        (target/'index.html').write_text(f'<!doctype html><html lang="en"><meta charset="utf-8">'
-            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{name} · case file</title>'
-            f'<main><h1>{name} · review exposures</h1><ul>{links}</ul></main></html>\n')
-    page.close()
-    print(f'{name}: {len(prints)} views × 71 widths', flush=True)
+    try:
+        go('station')
+        expect(page.locator('.map-pin')).to_have_count(6)
+        check('Desk', 'desk')
+        for link in page.locator('.map-pin').evaluate_all("els=>els.map(el=>el.hash.slice(1))"):
+            go(link)
+            check('Sector '+link.split('/')[1], link.replace('/', '-'))
+        for group in ['open','pending','settled','outgoing','all']:
+            go('reports/'+group)
+            check('Register · '+group, 'register-'+group)
+        go('agents')
+        expect(page.locator('.agent-file-link')).to_have_count(6)
+        expect(page.locator('.photo-print')).to_have_count(0)
+        check('Agent files', 'agents')
+        for agent in view['agents']:
+            go('agent/'+agent['id'])
+            expect(page.locator('.handler-profile .id-photo figcaption')).to_contain_text(agent['codename'])
+            check(agent['codename'], 'agent-'+agent['id'])
+        for route in ['hq','reference']:
+            go(route)
+            check(route, route)
+        for r in view['reports']:
+            go('report/'+r['id'])
+            expect(page.locator('h1')).to_have_text(r['title'])
+            expect(page.locator('.claim-text')).to_have_text(r['claim'])
+            expect(page.locator('blockquote').first).to_have_text(r['testimony'])
+            for account in [r.get('peer'),r.get('answer')]:
+                if account:
+                    expect(page.locator('article')).to_contain_text(account.get('testimony') or account['text'])
+            assert page.locator('.evidence-item p').all_text_contents() == [
+                e['text'] for e in r['evidence'] + r['laterEvidence']]
+            assert page.locator('.evidence-item .case-photo figcaption').all_text_contents() == [
+                e['photograph']['caption'] for e in r['evidence'] + r['laterEvidence'] if e.get('photograph')]
+            if r.get('outcome'):
+                expect(page.locator('.finding')).to_contain_text(r['outcome']['detail'])
+            expect(page.locator('.filing-dock button')).to_have_count(0 if r['decision'] else 4)
+            check(r['id']+' · '+r['title'], r['id'])
+        if capture:
+            links = ''.join(f'<li><a href="{slug}.jpg">{escape(label)}</a></li>' for label,slug in images)
+            (out/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8">'
+                                          '<title>Station views</title><ul>'+links+'</ul></html>')
+    finally:
+        page.close()
+    print(f"{name}: {len(view['reports'])} files and all station routes at {len(SIZES)} sizes",flush=True)
 
 
 if __name__ == '__main__':
