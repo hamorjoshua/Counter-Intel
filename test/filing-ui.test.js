@@ -55,4 +55,28 @@ test('the reader can file each verdict with one tap while reading its evidence',
       });
     }
   }
+  await t.test('an accidental row can be corrected on the saved receipt', async () => {
+    const page = await browser.newPage({viewport:{width:320,height:568},hasTouch:true});
+    try {
+      await page.clock.install({time:new Date(save.savedAt)});
+      await page.clock.pauseAt(new Date(save.savedAt+1000));
+      await page.goto(url);
+      await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
+      await page.reload();
+      await page.locator('.report-row[href="#report/R-002"]').tap();
+      await page.locator('button[value=hold][data-belief=doubt]').tap();
+      await page.reload();
+      await page.getByRole('button',{name:'Undo filing R-002'}).tap();
+      assert.equal(await page.locator('.filing-dock button').count(),4);
+      await page.locator('button[value=send][data-belief=doubt]').tap();
+      await page.clock.fastForward(8001);
+      assert.equal(await page.getByRole('button',{name:'Undo filing R-002'}).count(),0);
+      await page.reload();
+      assert.equal(await page.getByRole('button',{name:'Undo filing R-002'}).count(),0);
+      assert.equal(await page.locator('.receipt-mark').innerText(),'DOUBTED · SENT TO HQ');
+    } finally {
+      await page.close();
+    }
+  });
+
 });

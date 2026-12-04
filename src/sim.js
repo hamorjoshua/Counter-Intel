@@ -10,6 +10,7 @@ import { assignment, canRecur, cases, dossierCopy } from './assignments.js';
 import { access, answerText, primarySubject, subjectGrades, signs, sourceAccount } from './accounts.js';
 
 export const DAY_MS = 90_000;
+export const FILING_UNDO_MS = 8_000;
 const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
 
 const FINDING_DELAY = 2;
@@ -284,6 +285,9 @@ export function catchUp(previous, now = Date.now()) {
   const gap = now - previous.savedAt;
   if (gap < 0) return { ...previous, savedAt: now };
   if (gap < DAY_MS) return previous;
+  // A filing made at the bell still gets its full grace period. The station
+  // clock catches up from the same timestamp once the receipt is sealed.
+  if (previous.files.some(file => canUndoFiling(file.decision, previous.day, now))) return previous;
   const days = Math.floor(Math.min(gap, OFFLINE_LIMIT) / DAY_MS);
   const state = structuredClone(previous);
   state.savedAt = now - gap % DAY_MS;
@@ -463,7 +467,7 @@ function headquartersRequirement(state) {
   return { id: file.id, title: (file.from == null ? dossier : eventCopy(file, dossier)).title, day: file.eventDay, topic: dossier.topic };
 }
 
-export function assessReport(previous, reportId, belief, disposition) {
+export function assessReport(previous, reportId, belief, disposition, enteredAt) {
   const index = previous.files.findIndex(file => file.id === reportId);
   if (index < 0 || previous.files[index].decision || !['credit', 'doubt'].includes(belief) || !['send', 'hold'].includes(disposition)) return previous;
   const state = structuredClone(previous);
@@ -473,6 +477,21 @@ export function assessReport(previous, reportId, belief, disposition) {
   const { grade: sourceGrade, delay, weight, forecast } = gradeReview(state, file, settledRecords(state));
   const acted = timely && (file.eventDay == null || state.day + delay < file.eventDay);
   file.decision = { belief, disposition, day: state.day, sourceGrade, gradeWeight: weight, forecast, delay, priority, timely, acted };
+  if (Number.isFinite(enteredAt)) file.decision.enteredAt = enteredAt;
+  return state;
+}
+
+export function canUndoFiling(decision, day, now) {
+  return decision?.day === day && Number.isFinite(decision.enteredAt) &&
+    decision.disposition !== 'archive' && now >= decision.enteredAt && now < decision.enteredAt + FILING_UNDO_MS;
+}
+
+export function undoFiling(previous, reportId, enteredAt, now) {
+  const index = previous.files.findIndex(file => file.id === reportId);
+  const decision = previous.files[index]?.decision;
+  if (!canUndoFiling(decision, previous.day, now) || decision.enteredAt !== enteredAt) return previous;
+  const state = structuredClone(previous);
+  state.files[index].decision = null;
   return state;
 }
 

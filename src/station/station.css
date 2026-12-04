@@ -45,6 +45,7 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .shell {min-height:calc(100svh - 148px);padding-bottom:36px;overflow-wrap:anywhere}
 .station-strip {display:flex;align-items:center;gap:clamp(12px,2vw,26px);min-height:51px;border-bottom:1px solid #aaa997;font-size:.85rem;line-height:1.25;color:#464e42}
 .strip-date,.strip-trust {display:flex;align-items:center;gap:9px}
+.strip-trust {border-left:1px solid #9fa492;padding-left:clamp(9px,1.5vw,18px);white-space:nowrap}
 .strip-date b {text-transform:uppercase;color:var(--ink)}
 .strip-date span {border-left:1px solid var(--rule);padding-left:11px}
 .strip-control {margin-left:auto;display:flex;align-items:center;justify-content:center;gap:7px;font:700 .85rem var(--type);min-height:44px;padding:3px 0 3px 8px;background:none;color:var(--pine)}
@@ -129,19 +130,27 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .file-section-heading .text-link,.panel-heading .text-link {font-size:.8rem;flex:none}
 .account-section {position:relative}
 .portrait {width:69px;height:81px;object-fit:cover;object-position:center 40%;filter:sepia(.16);padding:3px;background:#fff9e8;border:1px solid #bebaa9;box-shadow:0 2px 3px #39372426}
-.account-section .portrait {float:left;margin:0 15px 9px 0}
+.account-identity {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:14px}
+.account-byline {min-width:0}
+.account-section .account-meta {font:.9rem/1.4 var(--type);color:var(--muted);margin:0}
 .account-section .eyebrow {margin-top:1px}
 .account-section h2 {line-height:1}
 .source-link {font:bold 1.12rem/1 var(--type);letter-spacing:.035em}
 .account-section .file-section-heading {min-height:40px}
-.account-section .file-section-heading+p {font:.9rem/1.4 var(--type);color:var(--muted)}
 blockquote {clear:both;font:400 clamp(1.08rem,1.7vw,1.24rem)/1.55 var(--serif);border-left:2px solid #879581;padding-left:17px;margin:17px 0 10px}
 blockquote::before {content:'“'}
 blockquote::after {content:'”'}
 .file-section>small {display:block;margin:6px 0 0;font-size:.84rem}
 .file-section .button {margin:5px 0}
 .evidence-list {padding:0;list-style:none}
-.evidence-item {padding:14px 0;border-bottom:1px solid var(--rule)}
+.evidence-item {padding:12px 14px;margin:10px 0;border:1px solid var(--rule);border-left:3px solid #909c83;background:#f4f1e5}
+.evidence-item.copied-record {border-left-style:double;border-left-width:4px;background:#e8ebe2}
+.meeting-addendum {border-top:1px dashed var(--rule);padding-top:14px;margin-top:16px}
+.meeting-addendum h3 {margin-top:4px;font:700 .9rem var(--type)}
+.meeting-addendum blockquote {margin-top:9px}
+.grade-field .grade-returns {font-size:.8rem;margin:4px 0 12px}
+.subject-grades caption {text-align:left;font:.77rem var(--type);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+
 .evidence-head {display:flex;flex-direction:column}
 .evidence-head small,.evidence-origin {font-size:.83rem}
 .evidence-item p {margin:.45em 0}
@@ -161,7 +170,11 @@ dd {font-size:1rem;margin-top:2px}
 .disposition button {min-height:44px;color:var(--paper);background:#344d40;border:1px solid #99a58b;font:bold .96rem var(--type);border-radius:2px}
 .disposition:first-child button {color:#26372d;background:#e6ddbe;border-color:#e6ddbe}
 .disposition button:active,.button:active,.strip-control:active {transform:translateY(1px)}
-.filing-receipt {padding:10px 15px}
+.filing-receipt {padding:10px 15px;gap:8px}
+.receipt-mark {margin-right:auto;min-width:0}
+.receipt-destination,.filing-receipt a {white-space:nowrap}
+.undo-filing {position:relative;flex:none;min-width:52px;min-height:44px;font:700 .89rem var(--type);border:1px solid #d6c89f;background:#f1e7c9;color:var(--pine);border-radius:2px}
+.filing-receipt a {text-align:center;line-height:1.25}
 .receipt-mark {font:700 .95rem var(--type);text-transform:uppercase}
 .filing-receipt a {color:#f2e4ba}
 #assessment h3 {font-size:1.45rem}
@@ -175,34 +188,88 @@ dd {font-size:1rem;margin-top:2px}
 .grades label:has(:checked) {background:var(--pine);color:var(--paper)}
 .grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
 .grades input {position:absolute;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-.filter-bar {display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule);background:#e4e4d6;padding:6px 8px;gap:4px}
-.filter-button {font:.86rem var(--type);padding:6px 12px;background:transparent}
+/* The register keeps its divisions and docket entries on one ruled sheet. */
+.register-panel,.personnel-index,.handler-profile {border-top:3px solid var(--pine)}
+.filter-bar {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--rule);background:#e5e4d4}
+.filter-button {display:flex;align-items:center;justify-content:center;gap:9px;font:.9rem/1.2 var(--type);padding:7px 3px;background:transparent;border-right:1px solid var(--rule)}
+.filter-button:last-child {border-right:0}
 .filter-button.active {background:var(--pine);color:var(--paper)}
 .filter-button span {font-weight:bold}
-.agent-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
-.agent-row {position:relative;display:flex;align-items:flex-start;gap:14px;padding:18px;min-width:0;border:1px solid var(--rule);margin:-1px 0 0 -1px}
-.agent-row-main {flex:1;min-width:0}
-.agent-file-link {display:inline-flex;align-items:center;min-height:44px;min-width:44px;font:700 1.19rem var(--type);text-decoration:underline;text-underline-offset:4px}
+.register-head {display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:17px 21px 12px;border-bottom:3px double #aaa995}
+.register-head h2 {font-size:1.28rem}
+.register-panel .report-row {border-bottom-style:dashed}
+.register-panel .report-row:last-child {border-bottom:0}
+.registry-disposition {font-size:.75rem;letter-spacing:0;text-transform:none;text-align:right;color:var(--pine)}
+
+/* Each index card carries the same identity, contact status and grades as its file. */
+.personnel-index {border-bottom:0}
+.agent-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.agent-row {position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:0 15px;padding:19px;min-width:0;border-bottom:1px solid var(--rule)}
+.agent-row-main {min-width:0}
+.agent-file-link {display:inline-flex;align-items:center;min-height:44px;min-width:44px;font:700 1.24rem var(--type);text-decoration:underline;text-underline-offset:4px}
 .agent-file-link::after {content:'';position:absolute;inset:0}
-.agent-row-main>small {display:block;font-size:.8rem;line-height:1.4}
+.agent-row-main>small {display:block;font-size:.85rem;line-height:1.45}
 .agent-row-main>strong small {color:var(--red)}
+.contact-status {font:.86rem/1.4 var(--type);color:var(--muted)}
+.contact-status::before {content:'';display:inline-block;width:7px;height:7px;border:1px solid #6e7765;border-radius:50%;margin-right:7px}
+.contact-open::before {background:#536b50}
+.personnel-index .portrait {width:75px;height:91px}
+.personnel-index .agent-row::before {content:'';position:absolute;left:0;top:15px;bottom:15px;border-left:2px solid #aaa78e}
+.personnel-work,.hq-ledgers,.hq-dispatch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.personnel-heading {display:flex;align-items:center;gap:19px}
+.personnel-heading .portrait {width:89px;height:105px}
+.personnel-heading .eyebrow {margin-bottom:5px}
+.personnel-heading p {font:.95rem/1.45 var(--type);color:var(--muted);margin-top:5px}
+.appointment {border-top:3px solid #8c967e}
+.appointment .panel-body .button {display:flex;width:100%;justify-content:space-between;margin:8px 0 0}
+.handler-profile .field-grid {padding-bottom:12px;border-bottom:1px dashed var(--rule)}
+.notebook-slip {border-left:4px solid #a49874}
+.detail-aside>.notebook-slip,.personnel-work>.notebook-slip {padding:0}
+.personnel-work .notebook-slip .panel-body {background:repeating-linear-gradient(transparent 0 25px,#919a852a 25px 26px)}
 table {border-collapse:collapse;max-width:100%;width:100%;font:.9rem/1.45 var(--type);margin:9px 0;text-align:left}
 td,th {border-bottom:1px solid var(--rule);padding:4px 5px;vertical-align:top;text-align:left}
 th {font-weight:400}
 .subject-grades {font-size:.8rem}
-.file-heading:has(>.portrait) {display:grid;grid-template-columns:auto 1fr;column-gap:15px;align-content:center}
-.file-heading>.portrait {grid-row:span 2}
-.file-heading>.portrait~p {margin:0}
 .record-row {display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--rule);gap:10px}
 .record-row div>* {display:block}
 .notebook-slip,.station-settings,.hq-cable {padding:17px 21px}
 .station-settings summary {display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-weight:700}
 .station-settings[open] .button {margin:8px 0}
-.hq-cable {border-left:4px solid var(--red)}
-.hq-cable .eyebrow {color:var(--red)}
-.hq-cable h2 {margin-top:5px}
-.manual-index {display:flex;gap:0 20px;flex-wrap:wrap}
+/* Received wires and the two dispatch registers share the station correspondence desk. */
+.hq-cable {padding:0;border-top:3px solid var(--red);overflow:hidden}
+.wire-heading {display:grid;grid-template-columns:1fr clamp(100px,27%,260px);align-items:stretch;border-bottom:1px solid #acae99;background:#e7e5d3}
+.wire-heading>div {padding:16px 20px}
+.wire-heading img {width:100%;height:100%;max-height:122px;object-fit:cover;object-position:50% 60%;border-left:1px solid #acac96}
+.wire-heading h2 {margin:4px 0}
+.wire-address {font:.85rem var(--type)}
+.wire-message {padding:15px 20px 8px;background:linear-gradient(#f8f4e3de,#f8f4e3de),url('../casefile/art/tape.webp') center/380px}
+.wire-message h3 {font-size:1.4rem;margin:9px 0 4px}
+.wire-message p {max-width:68ch}
+.hq-dispatch .queue-panel {border-top:3px solid #78856c}
+.hq-ledgers .field-grid dd {font-size:1.13rem}
+.calibration caption {text-align:left;font-weight:700;color:var(--pine);padding:5px 0}
+.station-settings summary::after {content:'+';margin-left:auto}
+.station-settings[open] summary::after {content:'−'}
+
+/* The survey plate is cropped around the same district point used on the desk. */
+.district-heading {display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,34%);padding:0;margin:0 0 16px;background:var(--paper);border:1px solid var(--rule);border-top:3px solid #687b62}
+.district-name {align-self:center;padding:16px 20px}
+.district-name h1 {margin-top:6px}
+.district-plate {position:relative;min-height:100px;background-image:var(--plate);background-size:230% auto;background-position:var(--x) var(--y);border-left:1px solid var(--rule)}
+.district-plate span {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--paper);background:var(--pine);color:var(--paper);font:700 .83rem var(--serif)}
+.district-heading>p {grid-column:1/-1;padding:14px 20px;margin:0;border-top:1px solid var(--rule);font:1.02rem/1.5 var(--serif);color:var(--ink)}
+
+/* The manual's printed section numbers are also its direct navigation. */
+.manual-book {display:grid;grid-template-columns:minmax(200px,.7fr) minmax(0,1.6fr);align-items:start;gap:22px}
+.manual-index {position:sticky;top:12px;display:grid;gap:0;padding:13px 17px;background-color:#efeada;border-left:4px solid #8d8567}
+.manual-index h2 {margin:0 0 5px}
+.manual-index .text-link {gap:12px;line-height:1.3;padding:5px 0;text-decoration:none;border-bottom:1px dotted #a5a590}
+.manual-index .text-link:last-child {border:0}
+.section-number {font:bold .85rem var(--type);color:#606b55;white-space:nowrap}
+.manual-chapter {border-top:3px double #a3a18a}
+.manual-chapter>header {display:flex;align-items:baseline;gap:10px}
 [data-page=reference] .panel-body p {margin-top:12px}
+.contents-return {background:none;padding:0;margin-top:8px}
 @media (hover:hover) {
   .report-row:hover,.agent-row:has(a:hover),.panel-link:hover {background:#eae9d9}
   .nav-button:hover,.manual-link:hover {background:#ffffff13}
@@ -219,6 +286,18 @@ th {font-weight:400}
   .nav-button svg {width:15px;height:15px}
   .nav-button[aria-current]::after {inset-inline:0}
   .desk-layout {grid-template-columns:1fr;grid-template-areas:'map' 'tray' 'news';gap:16px}
+  .personnel-work,.hq-ledgers,.hq-dispatch,.manual-book {display:block}
+  .manual-index {position:static}
+  .filter-button {flex-direction:column-reverse;gap:1px;padding:6px 1px;font-size:.82rem}
+  .filter-button span {font-size:1.08rem}
+  .register-head {padding:13px 15px}
+  .shell .district-heading {padding:0}
+  .district-name {padding:12px 14px}
+  .district-heading>p {padding:10px 14px}
+  .district-name h1 {font-size:clamp(1.65rem,7vw,2.1rem)}
+  .wire-heading>div,.wire-message {padding-inline:15px}
+  .wire-heading {grid-template-columns:minmax(0,1fr) 32%}
+  .personnel-heading .portrait {width:72px;height:87px}
   .file-spread,.detail-grid {display:block}
   #assessment {position:static}
   .filing-dock,.filing-receipt {position:fixed;z-index:4;bottom:0;left:0;width:100%;padding:8px max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -3px 10px #24372633}
@@ -248,7 +327,8 @@ th {font-weight:400}
   .strip-control svg {display:none}
   .station-strip {gap:7px}
   .strip-trust {gap:3px}
-  .account-section .portrait {width:53px;height:66px;margin-right:10px}
+  .account-section .portrait {width:53px;height:66px}
+  .account-identity {gap:10px}
   .panel-heading,.file-section-heading {gap:5px}
   .report-row {padding:13px 15px}
   .map-panel {padding:5px}
@@ -256,6 +336,8 @@ th {font-weight:400}
   .pin-code {width:22px;height:22px}
 }
 @media (prefers-reduced-motion:no-preference) {
+  .undo-filing::after {content:'';position:absolute;inset:auto 0 0;height:3px;background:#977941;transform-origin:left;animation:receipt-time var(--undo-duration) linear var(--undo-offset) both}
+  @keyframes receipt-time {to {transform:scaleX(0)}}
   .just-filed {animation:stamp-in .17s ease-out}
   @keyframes stamp-in {from {transform:scale(1.08);opacity:.4}to {transform:scale(1);opacity:1}}
 }
@@ -270,7 +352,9 @@ th {font-weight:400}
 @media (max-width:375px) {
   .nav-button {font-size:.8rem}
   .nav-button svg {display:none}
-  .strip-date {flex-wrap:wrap}
+  .strip-date {display:grid;gap:1px}
+  .strip-date span {padding:0;border:0}
+  .strip-trust {padding-left:8px}
   .strip-control {white-space:nowrap}
 }
 .grade-field {container-type:inline-size}

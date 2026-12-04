@@ -1,3 +1,4 @@
+import {canUndoFiling,FILING_UNDO_MS} from '../sim.js';
 import {dateOf} from '../filing-deadline.js';
 import {element} from '../casefile/paper.js';
 
@@ -26,13 +27,15 @@ export function playFileStamp() {
   if (audible) new Audio(new URL('../casefile/art/strike.wav',import.meta.url)).play().catch(() => {});
 }
 
+let receiptTimer;
 export function presentStation({app,route,view,absenceDay}) {
+  clearTimeout(receiptTimer);
   const main = app.querySelector('main');
   main.dataset.page = route.page;
-  const heading = main.querySelector('h1').parentElement;
+  const title = main.querySelector('h1');
+  const heading = title.closest('.file-heading') ?? title.parentElement;
   heading.classList.remove('sr-only');
   heading.classList.add('file-heading');
-  if (route.page === 'agent') heading.insertAdjacentHTML('afterbegin',portrait(route.value));
 
   if (route.page === 'report') {
     const file = view.reports.find(r => r.id === route.value);
@@ -44,27 +47,34 @@ export function presentStation({app,route,view,absenceDay}) {
     if (file.decision) {
       const receipt = element('div','filing-receipt');
       receipt.setAttribute('aria-label','Filed assessment');
-      const result = file.decision.disposition === 'archive' ? 'Archived' :
-        (file.decision.belief === 'credit' ? 'Credited' : 'Doubted')+' · '+(file.decision.disposition === 'send' ? 'Sent to HQ' : 'Held here');
-      receipt.append(element('strong','receipt-mark',result));
+      const mark = element('strong','receipt-mark');
+      if (file.decision.disposition === 'archive') mark.textContent = 'Archived';
+      else {
+        const belief = file.decision.belief === 'credit' ? 'Credited' : 'Doubted';
+        const destination = file.decision.disposition === 'send' ? 'Sent to HQ' : 'Held here';
+        mark.append(belief+' · ',element('span','receipt-destination',destination));
+      }
+      receipt.append(mark);
       const next = view.reports.find(r => !r.decision);
-      const link = element('a','text-link',next ? 'Next open file →' : 'Station desk →');
+      const link = element('a','text-link',next ? 'Next file →' : 'Station desk →');
       link.href = next ? '#report/'+encodeURIComponent(next.id) : '#station';
+      const now = Date.now();
+      if (canUndoFiling(file.decision, view.day, now)) {
+        const undo = element('button','undo-filing','Undo');
+        undo.type = 'button';
+        undo.style.setProperty('--undo-duration',FILING_UNDO_MS+'ms');
+        undo.style.setProperty('--undo-offset',(file.decision.enteredAt-now)+'ms');
+        Object.assign(undo.dataset,{action:'undo-filing',value:file.id,enteredAt:file.decision.enteredAt});
+        undo.setAttribute('aria-label','Undo filing '+file.id);
+        receipt.append(undo);
+        receiptTimer = setTimeout(() => {
+          if (undo === document.activeElement) link.focus({preventScroll:true});
+          undo.remove();
+        }, file.decision.enteredAt + FILING_UNDO_MS - now);
+      }
       receipt.append(link);
       assessment.prepend(receipt);
       if (file.outcome) reading.querySelector('.claim-section').after(reading.querySelector('.finding'));
-    }
-  }
-
-  if (route.page === 'hq' && view.hq.requirement) {
-    const file = view.reports.find(r => r.id === view.hq.requirement.id);
-    if (file) {
-      const cable = element('section','hq-cable');
-      cable.append(element('span','eyebrow','Incoming cable · Headquarters'),element('h2','','Assessment requested'));
-      const request = element('a','text-link',file.id+' · '+file.title+' →');
-      request.href = '#report/'+encodeURIComponent(file.id);
-      cable.append(request);
-      heading.after(cable);
     }
   }
 

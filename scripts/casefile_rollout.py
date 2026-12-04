@@ -24,6 +24,17 @@ LAYOUT = """() => {
     if (el.closest('.filing-dock') && !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
       issues.push(['Obscured filing control', el.textContent]);
   }
+  for (const header of document.querySelectorAll('.account-identity')) {
+    const portrait = header.querySelector('.portrait').getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(header.querySelector('.account-meta'));
+    if ([...range.getClientRects()].some(r => r.left < portrait.right + 4))
+      issues.push('Source detail wraps under portrait');
+  }
+  const date = document.querySelector('.strip-date').getBoundingClientRect();
+  const trust = document.querySelector('.strip-trust');
+  if (date.right >= trust.getBoundingClientRect().left || !parseFloat(getComputedStyle(trust).borderLeftWidth))
+    issues.push('Date and HQ trust run together');
   return issues;
 }"""
 

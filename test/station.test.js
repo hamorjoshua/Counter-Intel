@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  advanceDay, assessReport, catchUp, gradeAgent, meetAgent, newGame, noteSuspect, restoreGame, stationView,
+  advanceDay, assessReport, catchUp, gradeAgent, meetAgent, newGame, noteSuspect, restoreGame, stationView, undoFiling, FILING_UNDO_MS,
 } from '../src/sim.js';
 
 const dayMs = 90_000;
@@ -88,4 +88,40 @@ test('an absent save opens a station, while a broken or incompatible save signal
   for (const saved of ['{', 'null', '{"shift":194,"budget":48}', '{"version":"older-station"}']) {
     assert.throws(() => restoreGame(saved, 9191), TypeError);
   }
+});
+
+test('a receipt retracts only its own filing, even after reload and other station work', () => {
+  const start = newGame(0,27);
+  const [first,second] = stationView(start).reports;
+  const filed = assessReport(start,first.id,'credit','send',100);
+  const graded = gradeAgent(filed,first.agentId,first.subject,'C');
+  const otherFiled = assessReport(graded,second.id,'doubt','hold',200);
+  const loaded = restoreGame(JSON.stringify(otherFiled),500);
+  const reopened = undoFiling(loaded,first.id,100,500);
+  assert.equal(findReport(reopened,first.id).decision,null);
+  assert.equal(findReport(reopened,first.id).sourceGrade,'C');
+  assert.deepEqual(findReport(reopened,second.id).decision,findReport(otherFiled,second.id).decision);
+
+  const corrected = assessReport(reopened,first.id,'doubt','hold',550);
+  assert.equal(undoFiling(corrected,first.id,100,600),corrected);
+  assert.equal(undoFiling(corrected,first.id,550,550+FILING_UNDO_MS),corrected);
+  const advanced = advanceDay(corrected);
+  assert.equal(undoFiling(advanced,first.id,550,600),advanced);
+  const old = assessReport(start,first.id,'credit','send');
+  assert.equal(undoFiling(old,first.id,undefined,0),old);
+});
+
+test('a tap just before daybreak has the full undo window without losing elapsed time', () => {
+  const start = newGame(0,27);
+  const report = stationView(start).reports[0];
+  const enteredAt = dayMs - 1;
+  const filed = assessReport(start,report.id,'doubt','send',enteredAt);
+  const almostSealed = enteredAt + FILING_UNDO_MS - 1;
+  const loaded = restoreGame(JSON.stringify(filed),almostSealed);
+  assert.equal(loaded.day,start.day);
+  assert.equal(findReport(undoFiling(loaded,report.id,enteredAt,almostSealed),report.id).decision,null);
+  const tomorrow = catchUp(loaded,almostSealed+1);
+  assert.equal(tomorrow.day,start.day+1);
+  assert.equal(tomorrow.savedAt,dayMs);
+  assert.equal(findReport(tomorrow,report.id).decision.belief,'doubt');
 });
