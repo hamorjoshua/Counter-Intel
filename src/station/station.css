@@ -199,7 +199,9 @@ dd {font-size:1rem;margin-top:2px}
   grid-template-rows:auto 1fr auto;align-items:center;
   column-gap:16px;margin-bottom:12px;padding:13px 17px 9px;
   background:linear-gradient(#e7d4a872,#e7d4a872),url('../casefile/art/manila.webp') center/450px;
-  border:1px solid #b6a57f;border-bottom:3px double #9c8b68;
+  border:1px solid #b6a57f;border-bottom-color:#9c8b68;
+  /* A narrow leaf of stock showing under the jacket. */
+  box-shadow:0 2px 0 -1px #faf6e5,0 3px 0 -1px #b6ac90,0 5px 3px -3px #42342145;
 }
 .report-heading .file-index {grid-column:1/-1;flex-wrap:wrap;margin-bottom:5px}
 .report-heading h1 {grid-column:1;align-self:center;font-size:clamp(1.8rem,4.2vw,3.35rem)}
@@ -376,7 +378,7 @@ th {font-weight:400}
   .undo-filing::after {content:'';position:absolute;inset:auto 0 0;height:3px;background:#977941;transform-origin:left;animation:receipt-time var(--undo-duration) linear var(--undo-offset) both}
   @keyframes receipt-time {to {transform:scaleX(0)}}
   .just-filed {animation:stamp-in .17s ease-out}
-  @keyframes stamp-in {from {opacity:.45}to {opacity:1}}
+  @keyframes stamp-in {from {opacity:.65;transform:translateY(-3px) rotate(-.6deg)}to {opacity:1;transform:none}}
 }
 
 .file-index {display:flex;gap:12px;align-items:center;margin:0 0 6px;font:700 .82rem/1.3 var(--type)}
@@ -526,7 +528,11 @@ th {font-weight:400}
 .disposition>span {align-self:stretch;color:#f6e7c6;font-weight:700;border-inline-start:3px solid #98a98e;padding-left:8px}
 .disposition:first-child>span {border-color:#d5b478}
 .disposition>span svg {width:18px}
-.receipt-mark {border-inline-start:3px solid #c1a26e;padding-left:8px}
+.receipt-mark {
+  padding:4px 8px;border-inline-start:1px dashed #ab9e80;
+  background:#eee6d0 url('../casefile/art/bond.webp') center / 380px;
+  color:#354b3e;box-shadow:0 1px 2px #101c2540;
+}
 .grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
 .button:focus-visible,.disposition button:focus-visible,.undo-filing:focus-visible,.filter-button:focus-visible {outline:3px solid #b36020;outline-offset:1px}
 @media (hover:hover) {
