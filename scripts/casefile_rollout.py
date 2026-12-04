@@ -24,12 +24,12 @@ LAYOUT = """() => {
     if (el.closest('.filing-dock') && !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
       issues.push(['Obscured filing control', el.textContent]);
   }
-  for (const header of document.querySelectorAll('.account-identity')) {
-    const portrait = header.querySelector('.portrait').getBoundingClientRect();
+  for (const meta of document.querySelectorAll('.account-meta')) {
+    const box = meta.closest('.account-section').getBoundingClientRect();
     const range = document.createRange();
-    range.selectNodeContents(header.querySelector('.account-meta'));
-    if ([...range.getClientRects()].some(r => r.left < portrait.right + 4))
-      issues.push('Source detail wraps under portrait');
+    range.selectNodeContents(meta);
+    if ([...range.getClientRects()].some(r => r.left < box.left || r.right > box.right))
+      issues.push('Account byline exceeds its section');
   }
   const date = document.querySelector('.strip-date').getBoundingClientRect();
   const trust = document.querySelector('.strip-trust');

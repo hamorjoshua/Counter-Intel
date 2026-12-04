@@ -12,7 +12,7 @@
 }
 * { box-sizing:border-box }
 html {scroll-padding:12px}
-body {margin:0; background:linear-gradient(#ede7d396,#ede7d396),url('../casefile/art/bond.webp') repeat center/420px auto}
+body {margin:0;background-color:#e5e5d8;background-image:radial-gradient(#50634724 .65px,transparent .8px);background-size:4px 4px}
 h1,h2,h3,p,blockquote,ul,dl,dd,fieldset {margin:0}
 h1,h2,h3 {font-weight:400;text-wrap:pretty}
 h1 {font-size:clamp(2.15rem,4.3vw,3.55rem);letter-spacing:-.06em;line-height:1.09}
@@ -61,8 +61,8 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .site-footer svg {width:15px}
 
 .panel,.file-section,.station-settings,.manual-index,#assessment>.panel-body,.hq-cable {
-  background-color:var(--paper);background-image:linear-gradient(#faf6e5c4,#faf6e5c4),url('../casefile/art/bond.webp');background-size:auto,380px;
-  border:1px solid var(--rule);box-shadow:0 2px 3px #2634290c;
+  background:#eff0e3;
+  border:1px solid var(--rule);
 }
 .panel,.file-section,.station-settings,.manual-index,.hq-cable {margin:0 0 14px}
 .panel-heading,.file-section-heading,.dock-heading,.registry-line,.row-foot,.atlas-heading,.filing-receipt {display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -86,7 +86,7 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 
 .desk-layout {display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,1fr);grid-template-areas:'map tray' 'news tray';gap:16px 24px;align-items:start}
 .desk-layout>.panel {margin:0}
-.map-panel {grid-area:map;padding:8px;background:#eeebdb;border:1px solid #adaf9b;box-shadow:0 1px 0 1px #faf7e780,0 3px 8px #2f392816}
+.map-panel {grid-area:map;padding:8px;background:#eeebdb;border:1px solid #adaf9b;}
 .atlas-heading {border:1px solid #344a3b;border-bottom:0;padding:13px 17px 12px;background:var(--pine);color:#f7edca}
 .atlas-heading h2 {font:400 clamp(1.65rem,3vw,2.45rem)/1.1 var(--serif);letter-spacing:-.055em;margin-top:2px}
 .atlas-heading .eyebrow {font-size:.69rem;color:#e0c391;letter-spacing:.14em}
@@ -96,16 +96,16 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .map-art {display:block;width:100%;height:100%;object-fit:cover}
 .map-pin {--pin:#304939;position:absolute;transform:translate(-50%,-50%);min-height:48px;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--pin);line-height:1;text-align:center}
 .map-pin.has-reports {--pin:#903e2c}
-.pin-code {position:relative;display:grid;place-items:center;background:var(--pin);border:1px solid #faf2d7;box-shadow:0 1px 3px #24281f99;border-radius:50%;width:25px;height:25px;color:#fff3ce;font:bold .8rem/1 var(--serif);z-index:1}
-.pin-name {display:flex;align-items:center;gap:2px;white-space:nowrap;background:#faf4ddf5;box-shadow:0 1px 1px #33382b77;padding:3px 6px 2px;border:1px solid var(--pin);border-radius:2px;color:#262e27;font:700 clamp(.7rem,1vw,.83rem)/1.1 var(--type)}
+.pin-code {position:relative;display:grid;place-items:center;background:var(--pin);border:1px solid #faf2d7;border-radius:50%;width:25px;height:25px;color:#fff3ce;font:bold .8rem/1 var(--serif);z-index:1}
+.pin-name {display:flex;align-items:center;gap:2px;white-space:nowrap;background:#faf4ddf5;padding:3px 6px 2px;border:1px solid var(--pin);border-radius:2px;color:#262e27;font:700 clamp(.7rem,1vw,.83rem)/1.1 var(--type)}
 .pin-name svg {width:13px;height:13px;color:var(--red)}
 .map-caption {display:flex;flex-wrap:wrap;align-items:center;gap:9px 19px;padding:9px 12px;border:1px solid #a4aa96;border-top:0;background:#f4f1e2}
 .map-caption>span {display:flex;align-items:center;gap:6px}
 .legend-pin {height:9px;width:9px;border-radius:50%;background:#304939}
-.legend-pin.active {background:#903e2c}
-.routing-panel {grid-area:tray;position:relative;border-top:4px solid var(--pine);box-shadow:1px 2px 0 #e7e2cf,2px 3px 0 #aaa890,0 5px 8px #2e312716}
+.legend-pin.active {background:#903e2c;border-radius:1px}
+.map-pin.has-reports .pin-code {border-radius:2px}
+.routing-panel {grid-area:tray;position:relative;border-top:4px solid var(--pine);}
 .routing-panel .panel-heading {padding-block:7px;background:#e8dcc0}
-.routing-panel .panel-heading .print {width:55px;height:46px;object-fit:contain;flex:none}
 .report-row {display:flex;align-items:center;gap:9px;padding:15px 20px;min-height:44px;border-bottom:1px solid var(--rule)}
 .report-row:last-child {border-bottom:0}
 .report-row>svg {width:15px;color:#6f7666}
@@ -122,8 +122,8 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .city-news small {font-size:.8rem}
 
 .file-spread,.detail-grid {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);align-items:start;gap:20px}
-.file-spread>.file-sheet {min-width:0;background:none;box-shadow:none;border:0;margin:0}
-.file-spread .file-section,.grading-sheet {margin:0;border-bottom:0;box-shadow:none}
+.file-spread>.file-sheet {min-width:0;background:none;border:0;margin:0}
+.file-spread .file-section,.grading-sheet {margin:0;border-bottom:0;}
 .file-spread .file-section:last-child {border-bottom:1px solid var(--rule)}
 .claim-section {border-top:4px solid #7a816b}
 .claim-text {font:400 clamp(1.25rem,2.1vw,1.62rem)/1.4 var(--serif);letter-spacing:-.027em;margin-top:8px}
@@ -132,7 +132,6 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .file-section-heading .text-link,.panel-heading .text-link {font-size:.8rem;flex:none}
 .account-section {position:relative}
 .portrait {display:block;width:83px;height:93px;object-fit:contain;object-position:center bottom}
-.account-identity {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:14px}
 .account-byline {min-width:0}
 .account-section .account-meta {font:.9rem/1.4 var(--type);color:var(--muted);margin:0}
 .account-section .eyebrow {margin-top:1px}
@@ -149,9 +148,6 @@ blockquote::after {content:'”'}
 .evidence-item.copied-record {border-left-style:double;border-left-width:4px;background:#e2e8de}
 .evidence-wire {border-left:3px dotted #8e754d;background:#f3e6bf}
 .evidence-item>p {clear:both}
-.document-print {float:right;width:65px;height:58px;object-fit:contain;margin:0 0 6px 12px}
-.margin-print,.city-news>.print {float:right;width:clamp(65px,12vw,108px);height:clamp(58px,10vw,89px);object-fit:contain;margin:0 0 6px 14px}
-.file-section:has(.margin-print),.notebook-slip:has(.margin-print) {display:flow-root}
 .meeting-addendum {border-top:1px dashed var(--rule);padding-top:14px;margin-top:16px}
 .meeting-addendum h3 {margin-top:4px;font:700 .9rem var(--type)}
 .meeting-addendum blockquote {margin-top:9px}
@@ -167,7 +163,7 @@ blockquote::after {content:'”'}
 dt {font-size:.8rem;color:var(--muted);line-height:1.4}
 dd {font-size:1rem;margin-top:2px}
 #assessment {position:sticky;top:12px}
-.filing-dock,.filing-receipt {color:#f9f2dc;background:var(--pine);padding:15px 17px 17px;border-top:3px solid #ac986a;box-shadow:0 2px 6px #29392122}
+.filing-dock,.filing-receipt {color:#f9f2dc;background:var(--pine);padding:15px 17px 17px;border-top:3px solid #ac986a;}
 .dock-heading {flex-wrap:wrap;gap:2px 8px;margin-bottom:10px;color:#dbdcc8}
 .dock-heading .eyebrow {color:#f2e7c9;font-size:.83rem}
 .filing-choices {display:grid;gap:7px}
@@ -176,7 +172,7 @@ dd {font-size:1rem;margin-top:2px}
 .disposition>span svg {width:15px}
 .disposition button {min-height:44px;color:var(--paper);background:#344d40;border:1px solid #99a58b;font:bold .96rem var(--type);border-radius:2px}
 .disposition:first-child button {color:#26372d;background:#e6ddbe;border-color:#e6ddbe}
-.disposition button:active,.button:active,.strip-control:active {transform:translateY(1px)}
+.disposition button:active,.button:active,.strip-control:active {filter:brightness(.91)}
 .filing-receipt {padding:10px 15px;gap:8px}
 .receipt-mark {margin-right:auto;min-width:0}
 .receipt-destination,.filing-receipt a {white-space:nowrap}
@@ -193,27 +189,16 @@ dd {font-size:1rem;margin-top:2px}
 .grades label {cursor:pointer;position:relative;display:grid;place-items:center;border:1px solid #adb09d;border-right:0;min-height:44px;font:700 1.02rem var(--type)}
 .grades label:last-child {border-right:1px solid #adb09d}
 .grades label:has(:checked) {background:var(--pine);color:var(--paper)}
-.grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
+
 .grades input {position:absolute;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-/* Spot illustrations share the same ink and bare paper as the survey. */
+/* Scene plates belong to the district and personnel files. */
 .print,.portrait {pointer-events:none;user-select:none}
-.illustrated-heading {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,27%);
-  align-items:center;gap:12px;min-height:88px;
-  margin:10px 0 16px;padding:3px 14px 3px 0;border-bottom:3px double #878974;
-}
-.illustrated-heading h1,.district-name h1 {color:var(--pine)}
-.illustrated-heading>div>p {font:.88rem/1.4 var(--type);color:var(--muted);margin-top:5px}
-.illustrated-heading>.print {width:100%;height:clamp(80px,10vw,118px);object-fit:contain;object-position:right bottom}
-.heading-station {grid-template-columns:minmax(0,1fr) minmax(0,54%);overflow:hidden;padding-right:0}
-.heading-station h1 {font-weight:700}
-.heading-station>.print {height:clamp(75px,12vw,144px)}
 .district-name .eyebrow,.file-index>.eyebrow {
   font-family:var(--type);color:#f8eccc;background:var(--pine);padding:4px 8px 3px;
   display:inline-block;letter-spacing:.07em;line-height:1.3;
 }
 .report-heading {
-  display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,24%,215px);
+  display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto 1fr auto;align-items:center;
   column-gap:16px;margin-bottom:12px;padding:13px 17px 9px;
   background:linear-gradient(#e7d4a872,#e7d4a872),url('../casefile/art/manila.webp') center/450px;
@@ -222,16 +207,15 @@ dd {font-size:1rem;margin-top:2px}
 .report-heading .file-index {grid-column:1/-1;flex-wrap:wrap;margin-bottom:5px}
 .report-heading h1 {grid-column:1;align-self:center;font-size:clamp(1.8rem,4.2vw,3.35rem)}
 .report-heading>p {grid-column:1/-1;grid-row:3;margin:5px 0 0;color:#484c3e;font-size:.82rem}
-.case-landmark {grid-column:2;grid-row:2;object-fit:contain;width:100%;height:clamp(80px,11vw,130px)}
 .personnel-heading {
   padding:8px 16px 0;margin-bottom:15px;border-block:3px double #8a9782;
-  background:linear-gradient(90deg,#c7d1ba8f,#e9e9d966),url('../casefile/art/bond.webp') center/380px;
+  background:#d7ddc9;
 }
 .personnel-heading>div {padding-block:10px}
 .personnel-heading h1 {font-family:Stardos,Georgia,serif;letter-spacing:.005em;font-weight:700}
 .personnel-index .agent-row::before {border-color:#819177}
 .personnel-index .agent-row:nth-child(even) {background-color:#d4dbc323}
-.account-section,.claim-section {background-color:#f9f4e2}
+.file-spread .file-section,.hq-cable {background-image:linear-gradient(#faf6e5c4,#faf6e5c4),url('../casefile/art/bond.webp');background-size:auto,380px;background-color:var(--paper)}
 .claim-section {border-top-color:#706c4c}
 .claim-section .eyebrow,.registry-line>span:first-child {color:#753c2c}
 .filing-dock,.filing-receipt {border-top-style:double;border-top-width:4px}
@@ -241,24 +225,13 @@ dd {font-size:1rem;margin-top:2px}
 .wire-message {border-inline:5px dotted #c8bc93}
 .appointment .panel-heading {background:#e8e7d4;padding-block:5px}
 .appointment .panel-heading h2 {gap:13px}
-.appointment .panel-heading .print {flex:none;width:clamp(92px,25vw,145px);height:clamp(67px,18vw,98px);object-fit:contain}
-.file-spread>.file-sheet {box-shadow:2px 2px 0 #c7bea5,4px 4px 0 #e9e0c9}
 .evidence-origin {display:block;border-top:1px dotted #aaa58e;padding-top:5px}
 .notebook-slip {background:repeating-linear-gradient(transparent 0 25px,#7f937c22 25px 26px),var(--paper)}
 .district-heading .eyebrow {white-space:normal}
 
-@media (min-width:761px) {
-  .illustrated-heading {grid-template-columns:minmax(0,1fr) 30%;padding-left:5px}
-  .heading-station {grid-template-columns:minmax(0,1fr) 49%}
-}
 @media (max-width:760px) {
-  .shell .illustrated-heading {padding:2px 3px 3px;min-height:72px;margin:6px 0 12px}
-  .shell .heading-station {padding-right:0}
-  .heading-station h1 {font-size:clamp(1.8rem,7.8vw,2.6rem)}
-  .shell .heading-station {grid-template-columns:minmax(max-content,1fr) minmax(0,52%);gap:8px}
   .shell .report-heading {padding:9px 12px 8px}
   .shell .personnel-heading {padding:5px 11px 0}
-  .routing-panel .panel-heading .print {width:46px;height:40px}
 }
 
 /* The register keeps its divisions and docket entries on one ruled sheet. */
@@ -277,7 +250,7 @@ dd {font-size:1rem;margin-top:2px}
 /* Each index card carries the same identity, contact status and grades as its file. */
 .personnel-index {border-bottom:0}
 .agent-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.agent-row {position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:0 15px;padding:19px;min-width:0;border-bottom:1px solid var(--rule)}
+.agent-row {position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:0 15px;padding:19px;min-width:0;border-bottom:1px solid var(--rule)}
 .agent-row-main {min-width:0}
 .agent-file-link {display:inline-flex;align-items:center;min-height:44px;min-width:44px;font:700 1.24rem var(--type);text-decoration:underline;text-underline-offset:4px}
 .agent-file-link::after {content:'';position:absolute;inset:0}
@@ -286,11 +259,9 @@ dd {font-size:1rem;margin-top:2px}
 .contact-status {font:.86rem/1.4 var(--type);color:var(--muted)}
 .contact-status::before {content:'';display:inline-block;width:7px;height:7px;border:1px solid #6e7765;border-radius:50%;margin-right:7px}
 .contact-open::before {background:#536b50}
-.personnel-index .portrait {width:clamp(78px,9vw,104px);height:110px}
 .personnel-index .agent-row::before {content:'';position:absolute;left:0;top:15px;bottom:15px;border-left:2px solid #aaa78e}
 .personnel-work,.hq-ledgers,.hq-dispatch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
 .personnel-heading {display:flex;align-items:center;gap:19px}
-.personnel-heading .portrait {width:126px;height:142px}
 .personnel-heading .eyebrow {margin-bottom:5px}
 .personnel-heading p {font:.95rem/1.45 var(--type);color:var(--muted);margin-top:5px}
 .appointment {border-top:3px solid #8c967e}
@@ -310,9 +281,8 @@ th {font-weight:400}
 .station-settings[open] .button {margin:8px 0}
 /* Received wires and the two dispatch registers share the station correspondence desk. */
 .hq-cable {padding:0;border-top:3px solid var(--red);overflow:hidden}
-.wire-heading {display:grid;grid-template-columns:1fr clamp(100px,27%,260px);align-items:stretch;border-bottom:1px solid #acae99;background:#e7e5d3}
+.wire-heading {display:grid;align-items:stretch;border-bottom:1px solid #acae99;background:#e7e5d3}
 .wire-heading>div {padding:16px 20px}
-.wire-heading img {align-self:end;justify-self:center;width:100%;height:clamp(94px,14vw,148px);object-fit:contain;padding:6px 8px}
 .wire-heading h2 {margin:4px 0}
 .wire-address {font:.85rem var(--type)}
 .wire-message {padding:15px 20px 8px;background:linear-gradient(#f8f4e3de,#f8f4e3de),url('../casefile/art/tape.webp') center/380px}
@@ -324,8 +294,8 @@ th {font-weight:400}
 .station-settings summary::after {content:'+';margin-left:auto}
 .station-settings[open] summary::after {content:'−'}
 
-/* A district’s street study follows its reports into the register. */
-.district-heading {display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,45%);padding:0;margin:0 0 16px;background:#e6e5cf url('../casefile/art/buff.webp') center/400px;border:1px solid var(--rule);border-top:4px solid var(--pine)}
+/* District cover and street study. */
+.district-heading {display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,45%);padding:0;margin:0 0 16px;background:#e6e8d7;border:1px solid var(--rule);border-top:4px solid var(--pine)}
 .district-name {align-self:center;padding:16px 20px}
 .district-name h1 {margin-top:6px}
 .district-plate {align-self:end;justify-self:center;width:100%;height:clamp(125px,18vw,200px);object-fit:contain;padding:8px 12px 5px}
@@ -346,7 +316,6 @@ th {font-weight:400}
   .report-row:hover,.agent-row:has(a:hover),.panel-link:hover {background:#eae9d9}
   .nav-button:hover,.manual-link:hover {background:#ffffff13}
   .map-pin:hover .pin-name {background:white;text-decoration:underline}
-  .filing-choices button:hover {box-shadow:inset 0 0 0 2px #ac986a}
 }
 @media (max-width:760px) {
   .header-inner {min-height:0;display:grid;grid-template-columns:1fr auto;gap:0}
@@ -368,11 +337,9 @@ th {font-weight:400}
   .district-heading>p {padding:10px 14px}
   .district-name h1 {font-size:clamp(1.65rem,7vw,2.1rem)}
   .wire-heading>div,.wire-message {padding-inline:15px}
-  .wire-heading {grid-template-columns:minmax(0,1fr) 32%}
-  .personnel-heading .portrait {width:96px;height:108px}
   .file-spread,.detail-grid {display:block}
   #assessment {position:static}
-  .filing-dock,.filing-receipt {position:fixed;z-index:4;bottom:0;left:0;width:100%;padding:8px max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -3px 10px #24372633}
+  .filing-dock,.filing-receipt {position:fixed;z-index:4;bottom:0;left:0;width:100%;padding:8px max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));}
   .filing-choices {gap:5px;max-width:580px;margin:auto}
   .dock-heading {max-width:580px;margin:0 auto 5px}
   .shell:has(.filing-dock) {padding-bottom:calc(148px + env(safe-area-inset-bottom))}
@@ -399,8 +366,6 @@ th {font-weight:400}
   .strip-control svg {display:none}
   .station-strip {gap:7px}
   .strip-trust {gap:3px}
-  .account-section .portrait {width:74px;height:81px}
-  .account-identity {gap:10px}
   .panel-heading,.file-section-heading {gap:5px}
   .report-row {padding:13px 15px}
   .map-panel {padding:5px}
@@ -411,11 +376,11 @@ th {font-weight:400}
   .undo-filing::after {content:'';position:absolute;inset:auto 0 0;height:3px;background:#977941;transform-origin:left;animation:receipt-time var(--undo-duration) linear var(--undo-offset) both}
   @keyframes receipt-time {to {transform:scaleX(0)}}
   .just-filed {animation:stamp-in .17s ease-out}
-  @keyframes stamp-in {from {transform:scale(1.08);opacity:.4}to {transform:scale(1);opacity:1}}
+  @keyframes stamp-in {from {opacity:.45}to {opacity:1}}
 }
 
 .file-index {display:flex;gap:12px;align-items:center;margin:0 0 6px;font:700 .82rem/1.3 var(--type)}
-.request-mark {font-size:.73rem;letter-spacing:.065em;line-height:1.2;text-transform:uppercase;color:var(--red);border:1px solid currentColor;padding:3px 5px 1px;transform:rotate(-2deg)}
+.request-mark {font-size:.73rem;letter-spacing:.065em;line-height:1.2;text-transform:uppercase;color:var(--red);border:1px solid currentColor;padding:3px 5px 1px;font-weight:bold}
 .return-dot,.legend-return {display:inline-block;width:10px;height:10px;background:#ead291;border:2px solid #524a31;transform:rotate(45deg)}
 .return-dot {position:absolute;top:-3px;right:-5px}
 .sector-return {border-left:3px solid #9f8b53;padding:8px 16px;margin-bottom:15px;background:#eeeada}
@@ -433,4 +398,75 @@ th {font-weight:400}
 @container (max-width:263px) {
   .grades {grid-template-columns:repeat(3,minmax(44px,1fr))}
   .grades label:nth-child(3) {border-right:1px solid #adb09d}
+}
+
+/* The station uses a compass lozenge, a paired rule and three station inks. */
+:root {
+  --brass:#cbb077;
+  --frame:#617564;
+  --field:#e9ecde;
+  --band:#224039;
+  --engraving:repeating-linear-gradient(135deg,transparent 0 4px,#c9bb8d0b 4px 5px);
+  --lozenge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 16' fill='none' stroke='%238d7852'%3E%3Cpath d='M0 8h11l6-4 7 4-7 4-6-4m8 0 8-7 9 7-9 7-8-7m12 0 6-4 6 4-6 4-6-4m12 0h7'/%3E%3Cpath fill='%238d7852' d='m24 8 3-3 3 3-3 3z'/%3E%3C/svg%3E");
+}
+.site-header {background:var(--engraving),var(--deep);border-block:3px double var(--brass)}
+.wordmark {color:#faf0cf}
+.nav-button {border-inline-start:1px solid #69817477}
+.nav-button[aria-current],.manual-link[aria-current] {background:#385349;color:#ffedbf}
+.nav-button[aria-current]::after {inset: auto 7px 3px;height:2px;background:var(--brass)}
+.nav-button svg,.manual-link svg {color:var(--brass)}
+.station-title {display:grid;grid-template-columns:auto 1fr;column-gap:15px;align-items:center;padding-block:clamp(17px,2.5vw,30px)}
+.station-title h1 {font-weight:700;color:var(--pine)}
+.station-title p {grid-column:1/-1}
+.station-title::after {content:'';grid-column:2;grid-row:1;height:16px;background:var(--lozenge) right center/50px 16px no-repeat,linear-gradient(var(--frame),var(--frame)) left center/calc(100% - 48px) 1px no-repeat}
+.station-strip {border-bottom:3px double #8b9982}
+.strip-control {border-inline:1px solid #9da693;padding-inline:10px;background:#dae1cf}
+.panel,.station-settings,.manual-index,#assessment>.panel-body {border-color:var(--frame)}
+.panel-heading,.atlas-heading,.filing-dock,.filing-receipt {background:var(--engraving),var(--band);color:#fcf1d6}
+.panel-heading,.routing-panel .panel-heading,.appointment .panel-heading {background:var(--engraving),var(--band);min-height:48px;padding-block:8px;border-bottom:3px double var(--brass)}
+.panel-heading h2 {font-size:clamp(1.17rem,2vw,1.5rem)}
+.panel-heading h2>svg {color:var(--brass)}
+.panel-heading .text-link {color:#f3e4bd}
+.panel-heading .section-meta {color:#f5e7c4;border:1px solid #81907b;padding:3px 6px 2px;font-weight:700;letter-spacing:.045em}
+.map-panel {background:var(--pine);border:3px double var(--brass);padding:4px}
+.atlas-heading {border:1px solid #81917b;border-bottom:3px double var(--brass)}
+.map-caption {background:#dce2d0;border-color:#81917b}
+.panel-link,.register-head {background:#dbe2d0;border-block-start:3px double #95a38d}
+.routing-panel,.personnel-index,.register-panel,.appointment,.handler-profile,.hq-dispatch .queue-panel {border-top:1px solid var(--frame)}
+.registry-line {align-items:baseline}
+.request-mark,.cable-request {color:#783323;background:#f1dfbf;border:1px solid #a97452;border-inline:3px double #996343;padding:2px 5px;line-height:1.25;text-transform:uppercase}
+.agent-row {padding-left:22px}
+.personnel-index .agent-row::before {border-color:#959f84;left:7px}
+.file-heading.personnel-heading,.district-heading {border:3px double #657860}
+.personnel-heading .portrait {max-width:36%;height:clamp(120px,20vw,165px);width:auto}
+.appointment .panel-heading h2>.trade-print {width:76px;height:48px;color:#f2dfb3;border-right:1px solid #758773;padding-right:8px}
+.trade-print .cut {fill:var(--band)}
+.trade-print .accent {fill:#ca8058}
+.trade-print .line {stroke:currentColor;stroke-width:1.75;fill:none}
+.evidence-item>svg {float:left;margin:1px 9px 4px 0;color:var(--pine);width:22px;height:22px}
+.evidence-item {background-color:#f3efda}
+.file-spread .finding {border-left-color:var(--pine);background-color:#d9e3cf}
+.filter-bar {padding:4px;gap:3px;background:#cfd8c6;border-bottom:3px double var(--frame)}
+.filter-button,.grades label {background:var(--field);border:1px solid #8c9b80}
+.filter-button:last-child {border:1px solid #8c9b80}
+.filter-button.active,.grades label:has(:checked) {background:var(--engraving),var(--pine);color:#fff0ca;outline:1px solid var(--brass);outline-offset:-4px}
+.filter-button span {font-family:var(--serif)}
+.button,.disposition button,.undo-filing {--keyline:#84947b;background:var(--field);color:var(--pine);border:1px solid var(--frame);border-radius:0;outline:1px solid var(--keyline);outline-offset:-4px;font-weight:700;padding:8px 12px}
+.button.primary,.disposition button {--keyline:#98a88a;background:#334f42;color:#fff3d4;border-color:#a7b395}
+.disposition:first-child button,.undo-filing {--keyline:#9a8358;background:#eddfb7;color:#293b30;border-color:#e0cea2}
+.disposition button {display:flex;justify-content:center;align-items:center;gap:6px;padding:4px}
+.disposition button svg {width:14px;height:14px}
+.dock-heading {padding-bottom:5px;border-bottom:1px solid #778771}
+.filing-dock,.filing-receipt {border:3px double var(--brass)}
+.filing-dock {background:var(--engraving),var(--deep)}
+.disposition>span {color:#f6e7c6}
+.grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
+.button:focus-visible,.disposition button:focus-visible,.undo-filing:focus-visible,.filter-button:focus-visible {outline:3px solid #b36020;outline-offset:1px}
+@media (hover:hover) {
+  .button:not(:disabled):hover,.disposition button:hover,.undo-filing:hover,.filter-button:hover {text-decoration:underline;text-underline-offset:3px}
+}
+@media (max-width:760px) {
+  .nav-button:last-child {border-inline-end:1px solid #69817477}
+  .filing-dock,.filing-receipt {border-width:3px 0 0}
+  .map-panel {padding:3px}
 }
