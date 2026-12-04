@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'docs/ui'
 KEY = 'counterintel-veyr-station-v1'
-SIZES = [(320, 568), (360, 640), *((w, 844) for w in range(360, 431)), (430, 932), (1024, 768)]
+SIZES = [(320, 568), (360, 640), *((w, 844) for w in range(360, 431)), (430, 932), (761, 800), (1024, 768)]
 
 # The four filing buttons must stay hit-testable while the reader scrolls.
 LAYOUT = """() => {

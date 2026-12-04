@@ -1,4 +1,5 @@
 import {illustration, presentStation, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
+import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
 import {tradePrint} from './station/trade-prints.js';
 import {useMarkStore, clearMarks} from './casefile/action-sheet.js';
@@ -19,9 +20,9 @@ useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
   ['station', 'Desk', 'landmark'],
-  ['reports', 'Register', 'file-text'],
+  ['reports', 'Register', 'register'],
   ['agents', 'Agents', 'users-round'],
-  ['hq', 'Headquarters', 'radio'],
+  ['hq', 'Headquarters', 'headquarters'],
 ];
 const pinPositions = [[50, 48], [49, 13], [20, 33], [81, 32], [20, 75], [71, 79]];
 const sectorNumbers = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -47,7 +48,7 @@ const countLabel = (n, singular, plural = singular + 's') => `${n} ${n === 1 ? s
 const fields = pairs => `<dl class="field-grid">${pairs.map(([label, value]) =>
   `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
 const panelTitle = (title, glyph, end = '', print = '') =>
-  `<div class="panel-heading"><h2>${print && !fixture ? print : icon(glyph)}${escape(title)}</h2>${end}</div>`;
+  `<div class="panel-heading"><h2>${fixture ? icon(glyph) : print}${escape(title)}</h2>${end}</div>`;
 const back = (name, title) => link(name, undefined, `<span aria-hidden="true">←</span> ${escape(title)}`, 'back-link');
 const empty = message => `<p class="empty-state">${escape(message)}</p>`;
 
@@ -114,7 +115,7 @@ function header(page) {
   return `<a class="skip-link" data-action="skip" href="#desk-content">Skip to desk</a>
     <header class="site-header"><div class="header-inner">
       <a href="#station" class="wordmark" aria-label="Counterintel station desk">
-        <img class="wordmark-icon" src="${import.meta.env.BASE_URL}icon-192.png" alt="" width="44" height="44"><span>Counterintel</span>
+        <img class="wordmark-icon" src="${stationCompass}" alt="" width="44" height="44"><span>Counterintel</span>
       </a>
       <nav class="main-nav" aria-label="Station navigation">
         ${tabs.map(([pageId, title, glyph]) => `<a href="#${pageId}" class="nav-button ${pageId === active ? 'active' : ''}" ${pageId === active ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${title}</span></a>`).join('')}
@@ -202,7 +203,7 @@ function station() {
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : empty('All reports filed. The desk is clear.')}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
     <section class="panel map-panel"><div class="atlas-heading"><div><span class="eyebrow">Sector survey</span><h2>City of Veyr</h2></div>
-      <span class="north-mark" aria-label="North at top">N<span aria-hidden="true">↑</span></span></div>
+      <span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span></div>
       <div class="sector-map"><img class="map-art" src="${cityPlan}" alt="" fetchpriority="high">
         ${SECTORS.map((sector, i) => {
           const open = sectorsWithOpenFiles.has(sector.id);
@@ -458,7 +459,7 @@ function hqPage() {
   const cable = `<section class="hq-cable"><header class="wire-heading"><div><span class="eyebrow">Correspondence</span>
     <h2>Headquarters wire</h2><span class="wire-address">HQ → Veyr station</span></div>
     </header><div class="wire-message"><div class="registry-line">
-    <span>${dateOf(request?.opened ?? view.day)}</span><strong class="cable-request">${cableState}</strong></div>
+    <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
     <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`;
   return `${pageHeading('Headquarters')}${fixture ? '' : cable}<div class="hq-ledgers">
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
@@ -497,7 +498,7 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
-    <footer class="site-footer"><span>${icon('landmark')} Veyr station</span></footer>`;
+    <footer class="site-footer"><span>Veyr station</span></footer>`;
   (fixture?.present ?? presentStation)({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.page === 'reference' && route.value)) {

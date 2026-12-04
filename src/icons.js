@@ -1,6 +1,8 @@
 // Station markers use solid silhouettes with counters cut out at a 20-unit size.
 const marks = {
   landmark: 'M1 8 10 2l9 6v1H1z M3 16h14v2H3z M4 10h3v5H4z M9 10h2v5H9z M13 10h3v5h-3z',
+  register: 'M2 2h13v2h3v3h-3v2h3v3h-3v5H2z M4 4v11h1V4z M7 5v2h6V5z M7 10v1h5v-1z',
+  headquarters: 'M3 2h2v1h12l-3 4 3 4H5v5h4v2H1v-2h2z M6 5v1h6V5z',
   'file-text': 'M3 2h11l3 3v13H3z M6 6v2h6V6z M6 10v1h8v-1z M6 13v1h6v-1z',
   'users-round': 'M11 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z M4 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z M1 15v-3l3-2 2 1-1 4z M7 17v-5l4-3 5 3 2 5z',
   radio: 'M2 4h16v12H2z M4 6l6 5 6-5z M4 8v6h12V8l-6 5z',
