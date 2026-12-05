@@ -97,7 +97,7 @@ svg { display: none; }
 .main-nav a[aria-current]::before { content:''; position:absolute; inset:-6px 0 auto; height:11px;
   background:inherit; background-position: center -7px; }
 .back-link,.text-link,.source-link,.agent-file-link { font: 15px/1.35 var(--typed); }
-.back-link { padding-inline:9px; }
+.back-link { padding-inline:9px; border:1px solid #8c7960; background:#eee5d0; font-weight:700; }
 .order-ref { font:400 13px/1.25 var(--printed); white-space:nowrap; letter-spacing:0; text-transform:none; }
 .file-heading { padding:12px 10px; }
 .file-heading p,.timing { font:13px/1.4 var(--typed); }
@@ -590,7 +590,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,#assessment h3[tabindex="-1"]:fo
 .main-nav .drawer-count {position:absolute;top:-4px;right:1px;border-radius:0 1px 2px 2px;padding:0 4px;color:#4b3428;
   font:700 13px/1.12 var(--typed);background:#e3cba4 var(--buff) center/280px;box-shadow:0 1px 1px #655746;}
 .main-nav a.binding-tab {grid-area:auto;margin:0;padding:0 2px;font-size:13px;}
-.site-header .station-strip {grid-template-columns:auto auto auto auto;gap:2px;justify-content:space-evenly;min-height:46px;}
+.site-header .station-strip {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:auto;gap:2px;justify-content:space-evenly;min-height:46px;}
 .docket-cell.trust-link {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;}
 .docket-files b,.docket-files small {font:13px/1.25 var(--typed);}
 .due-ink {color:#832e23;font-weight:bold;}

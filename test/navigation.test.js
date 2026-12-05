@@ -31,7 +31,13 @@ test('detail screens use the same history as the browser', async t => {
     await page.locator('main[data-page="' + hash.slice(1).split('/')[0] + '"]').waitFor();
   }
   await page.goto(url + '#station');
+  const count = page.locator('.routing-panel .panel-heading a[href="#reports/open"]');
+  assert.equal(await count.textContent(), '1 due today · 3 open');
   await page.locator('a[href^="#sector/"]').first().tap();
+  await back.waitFor();
+  const hitArea = await back.boundingBox();
+  assert.ok(hitArea.width >= 44 && hitArea.height >= 44);
+  assert.equal(await page.locator('.strip-due, .queue-count').count(), 0);
   await backTo('#station');
 
   for (const source of ['#station', '#reports/all', '#agent/folio', '#hq']) {

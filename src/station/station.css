@@ -52,7 +52,7 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .strip-control svg {width:15px}
 .file-heading {padding:clamp(20px,3vw,39px) 0 clamp(17px,2.2vw,29px)}
 .file-heading>p {font-size:.92rem;margin-top:8px;line-height:1.45}
-.back-link {background:transparent;min-width:44px;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.88rem;color:var(--muted)}
+.button.back-link {min-height:44px;min-width:84px;justify-content:center;gap:7px;margin:6px 0;font-family:var(--type)}
 .back-link+.file-heading {padding-top:0}
 .site-footer {border-top:1px solid var(--rule);padding-block:14px 22px;color:var(--muted)}
 .site-footer span {display:flex;gap:9px;align-items:center}
@@ -349,7 +349,6 @@ th {font-weight:400}
   #app:has(.file-spread) .site-footer {display:none}
   .atlas-heading {padding:8px 12px}
   .sector-map {aspect-ratio:1.85}
-  .strip-due {display:none}
   .station-strip {font-size:.79rem;gap:13px}
   .strip-date {gap:6px}
   .strip-date span {padding-left:7px}
@@ -581,11 +580,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .desk-brief {padding:12px 18px;border-bottom:1px solid var(--rule)}
 .desk-brief p {margin:0 0 .55em}
 .desk-brief small {display:block}
-.strip-due {display:inline-flex;align-items:center;min-height:44px;color:var(--pine)}
-@media (max-width:760px) {
-  .station-strip {flex-wrap:wrap}
-  .station-strip .strip-due {display:flex;order:1;width:100%;padding-bottom:6px}
-}
+.queue-count {display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;color:#fff0d3;font:.8rem var(--type);text-decoration:underline;text-underline-offset:3px}
 
 /* Two reading positions in the open file. Each enclosure has its own stock. */
 .file-spread > .report-folder {
