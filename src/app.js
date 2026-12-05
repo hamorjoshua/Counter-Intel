@@ -12,7 +12,7 @@ import { likelihoodRatio } from './provenance.js';
 import { icon } from './icons.js';
 import { SECTORS } from './content.js';
 import {
-  newGame, restoreGame, stationView, catchUp, advanceDay, assessReport, undoFiling,
+  newGame, restoreGame, stationView, advanceDay, assessReport, undoFiling,
   meetAgent, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
@@ -54,13 +54,11 @@ const empty = message => `<p class="empty-state">${escape(message)}</p>`;
 let storageAvailable = true;
 let protectedSave = false;
 let state;
-let absenceDay;
 try {
   const saved = localStorage.getItem(SAVE_KEY);
   try {
     if (!saved) clearMarks();
     state = saved ? restoreGame(saved, Date.now()) : (fixture?.initialState() ?? newGame());
-    if (saved && state.day > JSON.parse(saved).day) absenceDay = state.day;
   } catch {
     protectedSave = true;
     state = newGame();
@@ -73,7 +71,6 @@ let view = stationView(state);
 const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
 let lastRoute;
 let reportFilter = 'open';
-const draftBelief = new Map();
 
 function save() {
   if (protectedSave) return;
@@ -187,9 +184,9 @@ function reportRows(reports, { leadWithDeadline = false, register = false } = {}
     const agent = view.agents.find(a => a.id === r.agentId);
     const timing = reportTiming(r, view.day);
     let status = requested(r) && !r.decision ? '<span class="cable-request">HQ request</span>' : '';
-    if (register && r.decision?.belief) {
+    if (register && r.decision && r.decision.disposition !== 'archive') {
       const {belief,disposition} = r.decision;
-      status = `<span class="registry-disposition">${belief === 'credit' ? 'Credited' : 'Doubted'} · ${disposition === 'send' ? 'Sent' : 'Held'}</span>`;
+      status = `<span class="registry-disposition">${disposition === 'hold' ? 'Held at station' : (belief === 'credit' ? 'Credited' : 'Doubted') + ' · Sent'}</span>`;
     }
     return link('report', r.id, `<span class="report-row-main">
       <small class="registry-line"><span>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)}</span>${status}</small>
@@ -324,30 +321,24 @@ function decisionPanel(r, a) {
       r.decision.acted ? 'Cable acted upon' : 'Cable released after the event';
     return `<div class="panel-body"><h3>${disposition === 'send' ? 'Sent to headquarters' : 'Held at station'}</h3>
       ${disposition === 'send' && r.eventDay ? '<p>' + reply + '</p>' : ''}
-      ${fields([['Filed', 'Day ' + day], ['HQ request at filing', r.decision.priority ? 'Requested' : 'Unrequested'], ['Station judgment', belief === 'credit' ? 'Claim credited' : 'Claim doubted'],
+      ${fields([['Filed', 'Day ' + day], ['HQ request at filing', r.decision.priority ? 'Requested' : 'Unrequested'], ...(belief ? [['Station judgment', belief === 'credit' ? 'Claim credited' : 'Claim doubted']] : []),
         ...(disposition === 'send' && r.outcome && r.decision.forecast != null ?
           [['Source grade at filing', r.sourceGrade], ['Grade contribution to trust', Number(r.decision.gradeAdjustment.toFixed(2))]] : []),
-        ...(disposition === 'send' && r.decision.gradeBasis ? [['HQ assessment of source grade', r.decision.gradeBasis]] : []), ...(r.outcome ? [['Station assessment', (belief === 'credit') === r.outcome.truth ? 'Upheld' : 'Overturned']] : [])])}
+        ...(disposition === 'send' && r.decision.gradeBasis ? [['HQ assessment of source grade', r.decision.gradeBasis]] : []), ...(r.outcome && belief ? [['Station assessment', (belief === 'credit') === r.outcome.truth ? 'Upheld' : 'Overturned']] : [])])}
       <p>${r.outcome ? 'Finding attached' : `Finding due · Day ${escape(r.matureDay)}`}</p>
       ${link('hq', undefined, `HQ correspondence ${icon('arrow-right')}`, 'text-link')}</div>`;
   }
-  if (!fixture) {
-    return `<form class="decision-form filing-dock" data-form="decision" data-report="${escape(r.id)}" aria-label="File assessment for ${escape(r.id)}">
-      <div class="dock-heading"><span class="eyebrow">File assessment</span><span>${escape(r.id)} · ${escape(filingDeadline(r,view.day))}</span></div>
-      <div class="filing-choices">${[['send','Cable HQ','radio'],['hold','Hold here','archive']].map(([value,label,glyph]) =>
-        `<div class="disposition"><span>${icon(glyph)}${label}</span>${['credit','doubt'].map(belief =>
-          `<button type="submit" name="disposition" value="${value}" data-belief="${belief}" aria-label="${belief === 'credit' ? 'Credit' : 'Doubt'} the claim and ${value === 'send' ? 'send to headquarters' : 'hold at station'}">${icon(belief)}${belief === 'credit' ? 'Credit' : 'Doubt'}</button>`).join('')}</div>`).join('')}</div>
-    </form>`;
-  }
-  return `<form class="decision-form panel-body" data-form="decision" data-report="${escape(r.id)}">
-    <fieldset><legend>How do you judge the claim?</legend>
-      ${[['credit','Credit the claim'],['doubt','Doubt the claim']].map(([value,label]) =>
-        `<label class="radio-option"><input type="radio" name="belief" value="${value}" required ${draftBelief.get(r.id) === value ? 'checked' : ''}> ${label}</label>`).join('')}</fieldset>
-    ${gradeSelect(a, r.subject)}
-    <p>${r.eventDay ? `Finding due ${dateOf(r.eventDay + 1)}` : "Finding due in two days"}</p>
-    <p class="requirement-note">${requested(r) ? 'HQ request · ' : ''}${r.reviewDays ? 'Review · ' + countLabel(r.reviewDays, 'day') : 'Review · On receipt'}</p>
-    <div class="action-stack"><button class="button primary" type="submit" name="disposition" value="send">${icon('radio')} Send to HQ</button>
-      <button class="button secondary" type="submit" name="disposition" value="hold">${icon('archive')} Hold at station</button></div>
+  return `<form class="decision-form ${fixture ? 'panel-body' : 'filing-dock'}" data-form="decision" data-report="${escape(r.id)}" aria-label="File assessment for ${escape(r.id)}">
+    ${fixture ? gradeSelect(a,r.subject) : ''}
+    <div class="dock-heading"><span class="eyebrow">${requested(r) ? 'Cable HQ · Requested' : 'Cable HQ'}</span><span>${escape(r.id)} · ${escape(filingDeadline(r,view.day))}</span></div>
+    <div class="filing-options">
+      <div class="filing-choices">
+        <button class="button primary" type="submit" value="send" data-belief="credit" aria-label="Cable HQ that the claim is true">Claim is true</button>
+        <button class="button primary" type="submit" value="send" data-belief="doubt" aria-label="Cable HQ that the claim is false">Claim is false</button>
+      </div>
+      <p class="filing-stakes">A correct, timely cable earns trust. A wrong one costs about three times as much. An unanswered HQ request costs trust.</p>
+      <button class="hold-report" type="submit" value="hold">Hold — don't advise HQ</button>
+    </div>
   </form>`;
 }
 
@@ -578,7 +569,7 @@ function render(initial = false) {
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>Veyr station</span></footer>`;
-  (fixture?.present ?? presentStation)({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
+  (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.value && ['hq','reference'].includes(route.page))) {
@@ -604,15 +595,6 @@ function update(next, message) {
   save();
   render();
   if (message) announcement.textContent = message;
-}
-
-let wasHidden = false;
-function tick() {
-  if (document.hidden) { wasHidden = true; return; }
-  const next = catchUp(state, Date.now());
-  if (wasHidden && next.day > state.day) absenceDay = next.day;
-  wasHidden = false;
-  if (next !== state) update(next, 'A new station day has begun.');
 }
 
 app.addEventListener('click', async event => {
@@ -667,7 +649,14 @@ app.addEventListener('click', async event => {
       const day = state.day;
       if (due.length && !await confirmAction('Due today: '+due.map(r => r.id+' · '+r.title).join('; ')+'. Advance with these papers unfiled?', {title:'Advance the station day?',accept:'Advance day'})) break;
       if (state.day!==day) break;
-      update(advanceDay(state), 'Advanced one station day.');
+      update(advanceDay(state));
+      const notice = document.createElement('p');
+      notice.className = 'return-notice';
+      const received = view.reports.filter(r => r.opened === view.day).length;
+      const findings = view.reports.filter(r => r.outcome?.day === view.day).length;
+      notice.textContent = `Day ${view.day} begins · ${dateOf(view.day)} · ${countLabel(received, 'new report')} · ${countLabel(findings, 'finding')}`;
+      app.querySelector('.station-strip').after(notice);
+      announcement.textContent = notice.textContent;
       break;
     }
     case 'resume':
@@ -706,9 +695,7 @@ app.addEventListener('click', async event => {
     }
     case 'reset':
       clearMarks();
-      absenceDay = undefined;
       protectedSave = false;
-      draftBelief.clear();
       reportFilter = 'open';
       update(newGame(), 'New station file opened.');
       location.hash = '#station';
@@ -719,10 +706,6 @@ app.addEventListener('click', async event => {
 app.addEventListener('change', event => {
   const control = event.target;
   if (control.dataset.gradeAgent) update(gradeAgent(state, control.dataset.gradeAgent, control.dataset.subject, control.value), 'Source grade recorded.');
-  if (control.name === 'belief') {
-    const report = view.reports.find(r => String(r.id) === control.form.dataset.report);
-    if (report) draftBelief.set(report.id, control.value);
-  }
 });
 
 app.addEventListener('submit', event => {
@@ -731,7 +714,7 @@ app.addEventListener('submit', event => {
   if (form.dataset.form !== 'decision') return;
   const report = view.reports.find(r => String(r.id) === form.dataset.report);
   if (!report || report.decision) return;
-  const belief = event.submitter?.dataset.belief ?? new FormData(form).get('belief');
+  const belief = event.submitter?.dataset.belief ?? null;
   const disposition = event.submitter?.value;
   const now = Date.now();
   const current = latestPosting(now);
@@ -743,7 +726,6 @@ app.addEventListener('submit', event => {
     return;
   }
   if (!fixture) playFileStamp(disposition);
-  draftBelief.delete(report.id);
   const filed = disposition === 'send' ? 'Assessment sent to headquarters.' : 'Assessment held at station.';
   update(next, fixture ? filed : filed+' Undo is available for eight seconds.');
   const receipt = app.querySelector('.receipt-mark, #assessment h3');
@@ -753,8 +735,6 @@ app.addEventListener('submit', event => {
 });
 
 window.addEventListener('hashchange', () => render());
-window.addEventListener('pageshow', tick);
-document.addEventListener('visibilitychange', tick);
 window.addEventListener('storage', event => {
   if (event.key !== SAVE_KEY || !event.newValue) return;
   try {
@@ -772,4 +752,3 @@ window.addEventListener('storage', event => {
 
 save();
 render(true);
-setInterval(tick, 1500);

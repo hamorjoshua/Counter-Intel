@@ -163,13 +163,11 @@ dd {font-size:1rem;margin-top:2px}
 .filing-dock,.filing-receipt {color:#f9f2dc;background:var(--pine);padding:15px 17px 17px;border-top:3px solid #ac986a;}
 .dock-heading {flex-wrap:wrap;gap:2px 8px;margin-bottom:10px;color:#dbdcc8}
 .dock-heading .eyebrow {color:#f2e7c9;font-size:.83rem}
-.filing-choices {display:grid;gap:7px}
-.disposition {display:grid;align-items:center;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
-.disposition>span {display:flex;align-items:center;gap:7px;font:.89rem var(--type)}
-.disposition>span svg {width:15px}
-.disposition button {min-height:44px;color:var(--paper);background:#344d40;border:1px solid #99a58b;font:bold .96rem var(--type);border-radius:2px}
-.disposition:first-child button {color:#26372d;background:#e6ddbe;border-color:#e6ddbe}
-.disposition button:active,.button:active,.strip-control:active {filter:brightness(.91)}
+.filing-choices {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filing-choices .button {justify-content:center;text-align:center;padding-inline:8px}
+.filing-stakes {font-size:.86rem;line-height:1.3;margin:7px 0 0}
+.hold-report {min-height:44px;padding:4px 0;color:inherit;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:.86rem}
+.button:active,.strip-control:active {filter:brightness(.91)}
 .filing-receipt {padding:10px 15px;gap:8px}
 .receipt-mark {margin-right:auto;min-width:0}
 .receipt-destination,.filing-receipt a {white-space:nowrap}
@@ -344,9 +342,9 @@ th {font-weight:400}
   .filing-dock,.filing-receipt {position:fixed;z-index:4;bottom:0;left:0;width:100%;padding:8px max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));}
   .filing-choices {gap:5px;max-width:580px;margin:auto}
   .dock-heading {max-width:580px;margin:0 auto 5px}
-  .shell:has(.filing-dock) {padding-bottom:calc(148px + env(safe-area-inset-bottom))}
+  .shell:has(.filing-dock) {padding-bottom:calc(212px + env(safe-area-inset-bottom))}
   .shell:has(.filing-receipt) {padding-bottom:calc(65px + env(safe-area-inset-bottom))}
-  html:has(.filing-dock) {scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  html:has(.filing-dock) {scroll-padding-bottom:calc(214px + env(safe-area-inset-bottom))}
   html:has(.filing-receipt) {scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom))}
   #app:has(.file-spread) .site-footer {display:none}
   .atlas-heading {padding:8px 12px}
@@ -521,7 +519,7 @@ th {font-weight:400}
 .grades label:has(:checked) {background:var(--engraving),var(--pine);color:#fff0ca;outline:1px solid var(--brass);outline-offset:-4px}
 
 /* The cartouche is a printed keyline. It leaves the rectangular hit area intact. */
-.button,.disposition button,.undo-filing {
+.button,.undo-filing {
   position:relative;background:#f1efdf;color:var(--pine);border:1px solid #8e987f;
   border-radius:0;font-weight:700;padding:9px 15px;
 }
@@ -529,27 +527,22 @@ th {font-weight:400}
   content:'';position:absolute;inset:2px;border:9px solid transparent;
   border-image:url('./art/interface/cartouche.svg') 12 stretch;pointer-events:none;
 }
-.button.primary,.disposition button {background:var(--engraving),#335042;color:#fff3d4;border-color:#a6ae94}
-.disposition:first-child button,.undo-filing,.strip-control {background:#ebd8a7;color:#29382c}
-.disposition:first-child button,.undo-filing {border-color:#dac397}
-.disposition button {display:flex;justify-content:center;align-items:center;gap:6px;padding:5px 8px}
-.disposition button svg {width:15px;height:15px}
+.button.primary {background:var(--engraving),#335042;color:#fff3d4;border-color:#a6ae94}
+.filing-choices .button.primary,.undo-filing,.strip-control {background:#ebd8a7;color:#29382c}
+.filing-choices .button.primary,.undo-filing {border-color:#dac397}
 .dock-heading {padding-block:2px 8px;border-bottom:0}
 .dock-heading .eyebrow {font:700 1.05rem/1.1 var(--serif);letter-spacing:-.02em;text-transform:none;color:#f6e4bd}
 .filing-dock,.filing-receipt {border:0;box-shadow:0 -2px 8px #17281e29}
 .filing-dock {background:var(--engraving),var(--deep)}
-.disposition>span {align-self:stretch;color:#f6e7c6;font-weight:700;border-inline-start:3px solid #98a98e;padding-left:8px}
-.disposition:first-child>span {border-color:#d5b478}
-.disposition>span svg {width:18px}
 .receipt-mark {
   padding:4px 8px;border-inline-start:1px dashed #ab9e80;
   background:#eee6d0 url('../casefile/art/bond.webp') center / 380px;
   color:#354b3e;box-shadow:0 1px 2px #101c2540;
 }
 .grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
-.button:focus-visible,.disposition button:focus-visible,.undo-filing:focus-visible,.filter-button:focus-visible {outline:3px solid #b36020;outline-offset:1px}
+.button:focus-visible,.undo-filing:focus-visible,.filter-button:focus-visible {outline:3px solid #b36020;outline-offset:1px}
 @media (hover:hover) {
-  .button:not(:disabled):hover,.disposition button:hover,.undo-filing:hover,.filter-button:hover {text-decoration:underline;text-underline-offset:3px}
+  .button:not(:disabled):hover,.undo-filing:hover,.filter-button:hover {text-decoration:underline;text-underline-offset:3px}
 }
 @media (max-width:760px) {
   .main-nav {margin-inline:0;border-bottom:0}
@@ -560,8 +553,6 @@ th {font-weight:400}
   .header-inner {column-gap:8px}
   .map-panel {padding:6px}
   .map-panel::before {inset:1px;border-width:12px}
-  .disposition {grid-template-columns:1.12fr 1fr 1fr}
-  .disposition>span {padding-left:5px;gap:5px}
 }
 
 /* Documentary prints sit on the record stock, with the caption inside the white margin. */
@@ -665,7 +656,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .paper-bay > .carbon-copy {background-image:linear-gradient(#e1e9debd,#dee6debd),url('../casefile/art/carbon.webp')}
 .paper-bay > .liaison-wire {border-image:url('../casefile/art/cable-strip.webp') 41 74 47 48 fill / 10px 15px 12px 13px / 0 round}
 .field-report::before {content:'';position:absolute;right:12px;top:6px;width:27px;height:8px;background:url('../casefile/art/staple.webp') center/contain no-repeat}
-.disposition button {white-space:nowrap}
 @media (min-width:761px) and (max-width:990px) {
   .paper-bays {grid-template-columns:minmax(0,1fr)}
 }

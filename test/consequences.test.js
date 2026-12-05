@@ -6,7 +6,7 @@ import { DOSSIERS } from '../src/content.js';
 import { assignment, dossierCopy } from '../src/assignments.js';
 import {
   newGame, advanceDay, assessReport, gradeAgent, handleSuspect, meetAgent,
-  noteSuspect, restoreGame, stationView, catchUp, DAY_MS,
+  noteSuspect, restoreGame, stationView,
 } from '../src/sim.js';
 
 function until(state, day) {
@@ -154,11 +154,11 @@ test('changing secrets behind received reports leaves the entire desk identical'
   assert.doesNotMatch(JSON.stringify(before), /"(handlerPlans|attention|exposure|lie|waitUntil|doubleAgent|seed|from|place)"/);
 });
 
-test('offline returns and archives are identical to advancing each day, including on reload', () => {
+test('returning after a long absence preserves the entire posting until manual advance', () => {
   const start = newGame(0, 44);
-  const resumed = catchUp(start, DAY_MS * 300);
-  assert.deepEqual(stationView(resumed), stationView(until(start, 301)));
-  assert.deepEqual(restoreGame(JSON.stringify(resumed), DAY_MS * 300), resumed);
+  const resumed = restoreGame(JSON.stringify(start), 30 * 24 * 60 * 60 * 1000);
+  assert.deepEqual(resumed, start);
+  assert.deepEqual(advanceDay(resumed), advanceDay(start));
 });
 
 test('previous-edition decisions retain their original finding clock and testimony', () => {
