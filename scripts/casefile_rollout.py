@@ -91,7 +91,7 @@ def posting(browser, url, name, capture=True):
         go('station')
         expect(page.locator('.map-pin')).to_have_count(6)
         check('Desk', 'desk')
-        for link in page.locator('.map-pin').evaluate_all("els=>els.map(el=>el.hash.slice(1))"):
+        for link in page.locator('.map-pin').evaluate_all("els=>els.map(el=>'sector/'+el.dataset.sector)"):
             go(link)
             check('Sector '+link.split('/')[1], link.replace('/', '-'))
         for group in ['open','pending','settled','outgoing','all']:

@@ -164,14 +164,12 @@ def capture(browser,url):
         page.evaluate('document.fonts.ready')
         page.evaluate('scrollTo(0,0)')
         nav=page.locator('.main-nav')
-        page.locator('.cabinet summary').click()
         active=nav.locator('[aria-current]').get_attribute('href')[1:]
         key={'reference':'manual','reports':'register','station':'desk','hq':'headquarters'}.get(active,active)
         if route not in ('reports','agent/folio'):
             box=nav.bounding_box()
-            save_image(page.screenshot(clip={'x':0,'y':0,'width':390,'height':box['y']+box['height']}),close/('tabs-'+key+'.webp'))
+            save_image(page.screenshot(clip={'x':0,'y':box['y'],'width':390,'height':box['height']}),close/('tabs-'+key+'.webp'))
         if key=='desk': plate(page.locator('.station-strip'),'docket')
-        page.locator('.cabinet summary').click()
         for el in page.locator('main [data-object]:visible').all():
             name=el.get_attribute('data-object')
             if name not in seen: plate(el,name)
@@ -199,7 +197,8 @@ def capture(browser,url):
             continue
         expose_paper(current_leaf(),'filed-action')
         for _ in range(2):
-            page.get_by_role('button',name='Advance day').click()
+            page.locator('.strip-control').click()
+            if page.locator('dialog[open]').count(): page.get_by_role('dialog').get_by_role('button',name='Advance day').click()
         leaf_by_name('Headquarters Return')
         expose_paper(current_leaf(),'file-finding')
         save_image(page.screenshot(),OUT/'settled.jpg')

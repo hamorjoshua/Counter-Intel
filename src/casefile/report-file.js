@@ -67,6 +67,14 @@ function makePapers(main,r,view) {
   const papers = [];
   const add = (key,object,model,title,office,suffix,day=r.opened) => {
     const sheet = documentLeaf(key,object,model,title,office,r.id+suffix,day);
+    if (key!=='action') {
+      const banner=element('details','proposition-banner');
+      const label=element('summary','','Proposition');
+      label.append(element('span','banner-claim',r.claim));
+      banner.append(label);
+      banner.open=true;
+      sheet.querySelector('.paper-head').append(banner);
+    }
     papers.push(sheet);
     return sheet;
   };
@@ -75,6 +83,9 @@ function makePapers(main,r,view) {
   const d = r.decision;
   const action = add('action','action-form','action-paper','Report Action Sheet','Veyr station  /  Registry','');
   action.id = 'assessment';
+  const fileBy=lastFilingDay(r);
+  action.querySelector('.paper-head').append(element('div','action-particulars','Source: '+source.codename+' · '+r.subject),
+    element('div','action-particulars','Last day to file '+(fileBy===null?'undated':dateOf(fileBy).slice(0,-5))));
   const claim = element('div','allegation');
   mark(claim,'claim');
   claim.append(element('h3','','Proposition reported'),paragraph(r.claim));
@@ -128,8 +139,14 @@ function makePapers(main,r,view) {
       const row = table.createTBody().insertRow();
       row.append(element('td','typescript','Western solicitor'),element('td','typescript',e.text));
       sheet.append(table);
-    } else sheet.append(paragraph(e.text));
-    if (e.echo) sheet.append(paragraph('Copied from '+(original?.source || 'the originating record')+'.'));
+    } else {
+      const entryText=e.echo && original ? original.text : e.text;
+      sheet.append(element('p','operative-entry typescript',entryText));
+    }
+    if (e.echo) {
+      if (e.text!==original?.text && !/^(Digest extract|Registry copy) · /.test(e.text)) sheet.append(paragraph(e.text));
+      sheet.append(paragraph('Copied from '+(original?.source || 'the originating record')+'.'));
+    }
     sheet.append(sign('Registry','Certified station copy · enclosure '+(i+1)));
   }
 
@@ -213,7 +230,7 @@ export function openDossier(main,r,view) {
   const pin = element('button','action-tab','Action sheet');
   pin.setAttribute('aria-controls','assessment');
   const list = element('details','enclosure-index');
-  const summary = element('summary','','Enclosures');
+  const summary = element('summary','','Enclosures · '+(papers.length-1));
   const choices = element('div','enclosure-choices');
   const sides = element('div','enclosure-sides');
   const menu = element('div','enclosure-menu');
@@ -226,6 +243,7 @@ export function openDossier(main,r,view) {
   frame.append(edges,...papers);
   const folio = element('span','folio-count');
   folio.setAttribute('aria-live','polite');
+  tabs.append(folio);
   folder.append(cover,tabs,frame);
   main.querySelectorAll(':scope > :not(.station-strip):not(.storage-notice)').forEach(el => el.remove());
   main.append(folder);
@@ -263,7 +281,7 @@ export function openDossier(main,r,view) {
       choices.children[j].setAttribute('aria-pressed',String(i===j));
     });
     const paper = papers[i];
-    paper.append(folio);
+
     faces = compose(paper);
     openFace = targetFace<0 ? faces.length-1 : Math.min(targetFace,faces.length-1);
     faces.forEach((blocks,j) => blocks.forEach(el => { el.hidden = j!==openFace; }));
@@ -271,9 +289,10 @@ export function openDossier(main,r,view) {
     paper.dataset.faces = faces.length;
     paper.scrollTop = 0;
     pin.setAttribute('aria-pressed',String(i===0));
-    summary.textContent = i ? paper.dataset.tab || paper.getAttribute('aria-label') : 'Enclosures';
+
     const side = faces.length > 1 ? ' · '+(openFace+1)+'/'+faces.length : '';
-    folio.textContent = (i+1)+' / '+papers.length+side;
+    folio.textContent = 'Sheet '+(i+1)+' of '+papers.length;
+    folio.title=paper.getAttribute('aria-label')+side;
     sides.replaceChildren();
     if (faces.length > 1) faces.forEach((_,n) => {
       const item = element('button','',paper.getAttribute('aria-label')+' · page '+(n+1));
@@ -313,26 +332,39 @@ export function openDossier(main,r,view) {
   };
   folder.addEventListener('click',e => { if (!list.contains(e.target)) list.open = false; });
   list.addEventListener('keydown',e => { if (e.key==='Escape') { list.open=false; summary.focus(); } });
-  let start;
+  let start, turnedByPointer = false;
+  frame.addEventListener('click',e => {
+    if (turnedByPointer && e.detail) { e.preventDefault(); e.stopPropagation(); }
+  },true);
   frame.onpointerdown = e => {
-    start = e.isPrimary && e.button===0 && !e.target.closest('button,input,a,label,select,summary') ? [e.clientX,e.clientY] : null;
+    turnedByPointer = false;
+    const control = e.target.closest('button,input,a,label,select,summary');
+    start = e.isPrimary && e.button===0 && (!control || control.closest('.proposition-banner'))
+      ? [e.clientX,e.clientY,Boolean(control)] : null;
   };
   frame.onpointercancel = () => { start = null; };
   frame.onpointerup = e => {
     if (!start) return;
-    const [x,y] = start; start = null;
+    const [x,y,onControl] = start; start = null;
     const dx = e.clientX-x, dy = e.clientY-y;
-    if (Math.abs(dx)>45 && Math.abs(dx)>1.35*Math.abs(dy)) step(dx<0?1:-1);
-    else if (Math.abs(dx)+Math.abs(dy)<12) {
+    if (Math.abs(dx)>45 && Math.abs(dx)>1.35*Math.abs(dy)) {
+      turnedByPointer = true;
+      step(dx<0?1:-1);
+    } else if (!onControl && Math.abs(dx)+Math.abs(dy)<12) {
       const b = frame.getBoundingClientRect();
-      if (x>b.right-32) step(1);
-      if (x<b.left+32) step(-1);
+      if (x>b.right-32 || x<b.left+32) {
+        turnedByPointer = true;
+        step(x>b.right-32 ? 1 : -1);
+      }
     }
   };
   turn(Math.max(0,papers.findIndex(p => p.dataset.key===activeKey)),false,openFace);
   const reflow = () => {
     if (frame.isConnected && !list.open) turn(active,false,openFace);
   };
+  for (const paper of papers) {
+    paper.querySelector('.proposition-banner')?.addEventListener('toggle',()=>{ if (!paper.hidden) reflow(); });
+  }
   fileObserver = new ResizeObserver(reflow);
   fileObserver.observe(frame);
   document.fonts.ready.then(reflow);
