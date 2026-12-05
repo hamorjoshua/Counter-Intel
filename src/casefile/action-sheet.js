@@ -1,3 +1,4 @@
+import {stationHours} from '../sim.js';
 import {element, stamp} from './paper.js';
 import {dateOf} from '../filing-deadline.js';
 
@@ -28,7 +29,7 @@ export function clearMarks() {
     Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k));
   } catch {}
 }
-export function fillAction(sheet, main, r, fields) {
+export function fillAction(sheet, main, r, fields, remainingHours) {
   const d = r.decision;
   const form = element('form','decision-form');
   Object.assign(form.dataset,{form:'decision',report:r.id});
@@ -66,7 +67,8 @@ export function fillAction(sheet, main, r, fields) {
   }
   const gradeLabel = main.querySelector('.grading-sheet dd').textContent;
   grades.after(element('small','grade-caption',r.sourceGrade==='F' ? 'F · No record yet' : gradeLabel));
-  const disposal = group('Disposal','disposal-boxes');
+  const disposal = group(d ? 'Disposal' : `Disposal · ${stationHours.filing} h (${remainingHours} left)`,'disposal-boxes');
+  if (!remainingHours) disposal.parentElement.disabled = true;
   for (const value of ['send','hold']) {
     const button = element('button','disposal-box');
     button.append(element('span','printed-disposal',value.toUpperCase()));

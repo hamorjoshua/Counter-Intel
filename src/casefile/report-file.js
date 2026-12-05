@@ -90,7 +90,7 @@ function makePapers(main,r,view) {
   mark(claim,'claim');
   claim.append(element('h3','','Proposition reported'),paragraph(r.claim));
   action.append(claim);
-  fillAction(action,main,r,fields);
+  fillAction(action,main,r,fields,view.remainingHours);
 
   const welfare = add('welfare','petition','welfare-paper','Welfare Office Minute','Welfare office  /  Veyr','/W');
   welfare.append(fields([['To','Head of station'],['Re',r.title]]));
@@ -112,7 +112,7 @@ function makePapers(main,r,view) {
     sheet.append(ref('#agent/'+person.id,person.codename+'’s card'));
     if (!second) {
       const question = main.querySelector('[data-action="question"]');
-      if (question) { question.textContent = 'Requisition for further statement'; sheet.append(question); }
+      if (question) { sheet.append(question); }
 
       if (r.answer) {
         const slip = add('addendum','meeting-answer','addendum-paper','Addendum to Contact Report','Field section','/C.1a',r.answer.day);
