@@ -591,6 +591,43 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   .filing-dock,.filing-receipt {bottom:env(safe-area-inset-bottom);padding-bottom:8px}
 }
 
+/* Continuous-feed stock for the desk queue. The holes reveal the desk underneath. */
+.routing-panel {
+  --feed:16px;
+  --holes:radial-gradient(circle,transparent 2.7px,#000 3.3px);
+  --perforation:repeating-linear-gradient(to bottom,#8f8877 0 3px,transparent 3px 6px);
+  align-self:start;min-width:0;padding:8px var(--feed);border:0;
+  color:#282925;font-family:var(--type);
+  background:
+    var(--perforation) left var(--feed) top / 1px 100% no-repeat,
+    var(--perforation) right var(--feed) top / 1px 100% no-repeat,
+    linear-gradient(#faf8ece8,#f4f1e3e8),
+    url('../casefile/art/bond.webp') center top / 420px;
+  mask:var(--holes) left top / var(--feed) 22px repeat-y,
+    var(--holes) right top / var(--feed) 22px repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--feed)) 100% no-repeat;
+}
+.routing-panel .panel-heading,.routing-panel .desk-brief,.routing-panel .report-row,.routing-panel .panel-link {
+  padding-inline:clamp(9px,2vw,18px);background:transparent;
+}
+.routing-panel .panel-heading {
+  min-height:44px;color:inherit;border-bottom:3px double #6d7064;
+}
+.routing-panel .panel-heading h2 {font:700 clamp(1.03rem,2vw,1.35rem)/1.15 var(--type);letter-spacing:-.045em}
+.routing-panel .section-meta,.routing-panel .cable-request {
+  padding:0;background:none;clip-path:none;color:inherit;font-weight:700;letter-spacing:.035em;
+}
+.routing-panel .registry-line {flex-wrap:wrap;gap:2px 8px}
+.routing-panel .cable-request {color:var(--red)}
+.routing-panel .report-row:has(.cable-request) {border-inline-start:0;background:transparent}
+.routing-panel .report-row {border-bottom:1px dashed #aca998}
+.routing-panel .report-row-main>strong {font:700 1.1rem/1.25 var(--type);letter-spacing:-.035em}
+.routing-panel .report-excerpt,.routing-panel .desk-brief {font-size:.91rem;line-height:1.45}
+.routing-panel .panel-link {border-top:1px solid #8d8f82}
+@media (hover:hover) {
+  .routing-panel .report-row:hover .report-row-main>strong,.routing-panel .panel-link:hover {text-decoration:underline}
+}
+
 /* Two reading positions in the open file. Each enclosure has its own stock. */
 .file-spread > .report-folder {
   border:1px solid #9c8b65;
