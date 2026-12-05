@@ -103,7 +103,8 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .map-pin.has-reports .pin-code {border-radius:2px}
 .routing-panel {grid-area:tray;position:relative;border-top:4px solid var(--pine);}
 .routing-panel .panel-heading {padding-block:7px;background:#e8dcc0}
-.report-row {display:flex;align-items:center;gap:9px;padding:15px 20px;min-height:44px;}
+.report-row {display:flex;align-items:center;gap:9px;padding:15px 20px;min-height:44px;border-bottom:1px solid var(--rule)}
+.report-row:last-child {border-bottom:0}
 .report-row>svg {width:15px;color:#6f7666}
 .report-row-main {flex:1;min-width:0;display:grid;gap:6px}
 .registry-line {color:var(--muted);text-transform:uppercase;letter-spacing:.055em}
@@ -211,6 +212,7 @@ dd {font-size:1rem;margin-top:2px}
 }
 .personnel-heading>div {padding-block:10px}
 .personnel-heading h1 {font-family:Stardos,Georgia,serif;letter-spacing:.005em;font-weight:700}
+.personnel-index .agent-row::before {border-color:#819177}
 .personnel-index .agent-row:nth-child(even) {background-color:#d4dbc323}
 .file-spread .file-section,.hq-cable {background-image:linear-gradient(var(--paper-wash,#faf6e5db) 0 0),url('../casefile/art/bond.webp');background-size:auto,380px;background-color:var(--paper)}
 .claim-section {border-top-color:#706c4c}
@@ -222,7 +224,7 @@ dd {font-size:1rem;margin-top:2px}
 .wire-message {border-inline:5px dotted #c8bc93}
 .appointment .panel-heading {background:#e8e7d4;padding-block:5px}
 .appointment .panel-heading h2 {gap:13px}
-.evidence-origin {display:block;padding-top:5px}
+.evidence-origin {display:block;border-top:1px dotted #aaa58e;padding-top:5px}
 .notebook-slip {background:repeating-linear-gradient(transparent 0 25px,#7f937c22 25px 26px),var(--paper)}
 .district-heading .eyebrow {white-space:normal}
 
@@ -231,9 +233,7 @@ dd {font-size:1rem;margin-top:2px}
   .shell .personnel-heading {padding:5px 11px 0}
 }
 
-/* A light tint separates consecutive entries on the register sheet. */
-.report-row:nth-of-type(even),.record-row:nth-of-type(even),.hq-ledgers tbody tr:nth-child(even) {background-color:#526c5110}
-.hq-ledgers tbody :is(th,td) {border-bottom:0}
+/* The register keeps its divisions and docket entries on one ruled sheet. */
 .register-panel,.personnel-index,.handler-profile {border-top:3px solid var(--pine)}
 .filter-bar {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--rule);background:#e5e4d4}
 .filter-button {display:flex;align-items:center;justify-content:center;gap:9px;font:.9rem/1.2 var(--type);padding:7px 3px;background:transparent;border-right:1px solid var(--rule)}
@@ -242,12 +242,14 @@ dd {font-size:1rem;margin-top:2px}
 .filter-button span {font-weight:bold}
 .register-head {display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:17px 21px 12px;border-bottom:3px double #aaa995}
 .register-head h2 {font-size:1.28rem}
+.register-panel .report-row {border-bottom-style:dashed}
+.register-panel .report-row:last-child {border-bottom:0}
 .registry-disposition {font-size:.75rem;letter-spacing:0;text-transform:none;text-align:right;color:var(--pine)}
 
 /* Each index card carries the same identity, contact status and grades as its file. */
 .personnel-index {border-bottom:0}
 .agent-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.agent-row {position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:0 15px;padding:19px;min-width:0;}
+.agent-row {position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:0 15px;padding:19px;min-width:0;border-bottom:1px solid var(--rule)}
 .agent-row-main {min-width:0}
 .agent-file-link {display:inline-flex;align-items:center;min-height:44px;min-width:44px;font:700 1.24rem var(--type);text-decoration:underline;text-underline-offset:4px}
 .agent-file-link::after {content:'';position:absolute;inset:0}
@@ -256,13 +258,14 @@ dd {font-size:1rem;margin-top:2px}
 .contact-status {font:.86rem/1.4 var(--type);color:var(--muted)}
 .contact-status::before {content:'';display:inline-block;width:7px;height:7px;border:1px solid #6e7765;border-radius:50%;margin-right:7px}
 .contact-open::before {background:#536b50}
+.personnel-index .agent-row::before {content:'';position:absolute;left:0;top:15px;bottom:15px;border-left:2px solid #aaa78e}
 .personnel-work,.hq-ledgers,.hq-dispatch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
 .personnel-heading {display:flex;align-items:center;gap:19px}
 .personnel-heading .eyebrow {margin-bottom:5px}
 .personnel-heading p {font:.95rem/1.45 var(--type);color:var(--muted);margin-top:5px}
 .appointment {border-top:3px solid #8c967e}
 .appointment .panel-body .button {display:flex;width:100%;justify-content:space-between;margin:8px 0 0}
-.handler-profile .field-grid {padding-bottom:12px;}
+.handler-profile .field-grid {padding-bottom:12px;border-bottom:1px dashed var(--rule)}
 .notebook-slip {border-left:4px solid #a49874}
 .detail-aside>.notebook-slip,.personnel-work>.notebook-slip {padding:0}
 .personnel-work .notebook-slip .panel-body {background:repeating-linear-gradient(transparent 0 25px,#919a852a 25px 26px)}
@@ -270,14 +273,14 @@ table {border-collapse:collapse;max-width:100%;width:100%;font:.9rem/1.45 var(--
 td,th {border-bottom:1px solid var(--rule);padding:4px 5px;vertical-align:top;text-align:left}
 th {font-weight:400}
 .subject-grades {font-size:.8rem}
-.record-row {display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:10px}
+.record-row {display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--rule);gap:10px}
 .record-row div>* {display:block}
 .notebook-slip,.station-settings,.hq-cable {padding:17px 21px}
 .station-settings summary {display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-weight:700}
 .station-settings[open] .button {margin:8px 0}
 /* Received wires and the two dispatch registers share the station correspondence desk. */
 .hq-cable {padding:0;border-top:3px solid var(--red);overflow:hidden}
-.wire-heading {display:grid;align-items:stretch;background:#e7e5d3}
+.wire-heading {display:grid;align-items:stretch;border-bottom:1px solid #acae99;background:#e7e5d3}
 .wire-heading>div {padding:16px 20px}
 .wire-heading h2 {margin:4px 0}
 .wire-address {font:.85rem var(--type)}
@@ -295,16 +298,17 @@ th {font-weight:400}
 .district-name {align-self:center;padding:16px 20px}
 .district-name h1 {margin-top:6px}
 .district-plate {align-self:end;justify-self:center;width:100%;height:clamp(125px,18vw,200px);object-fit:contain;padding:8px 12px 5px}
-.district-heading>p {background:var(--paper);grid-column:1/-1;padding:14px 20px;margin:0;font:1.02rem/1.5 var(--serif);color:var(--ink)}
+.district-heading>p {background:var(--paper);grid-column:1/-1;padding:14px 20px;margin:0;border-top:1px solid var(--rule);font:1.02rem/1.5 var(--serif);color:var(--ink)}
 
 /* The manual's printed section numbers are also its direct navigation. */
 .manual-book {display:grid;grid-template-columns:minmax(200px,.7fr) minmax(0,1.6fr);align-items:start;gap:22px}
 .manual-index {position:sticky;top:12px;display:grid;gap:0;padding:13px 17px;background-color:#efeada;border-left:4px solid #8d8567}
-.manual-index h2 {margin:0 0 5px;padding-bottom:6px;}
-.manual-index .text-link {gap:12px;line-height:1.3;padding:5px 0;text-decoration:none;}
+.manual-index h2 {margin:0 0 5px;padding-bottom:6px;border-bottom:3px double #8b947e}
+.manual-index .text-link {gap:12px;line-height:1.3;padding:5px 0;text-decoration:none;border-bottom:1px dotted #a5a590}
+.manual-index .text-link:last-child {border:0}
 .section-number {
   display:inline-grid;place-items:center;min-width:3em;padding:4px;color:#f2e7c7;background:#465c4c;
-  font:bold .85rem/1.2 var(--type);white-space:nowrap;
+  border-inline:3px double #b4ba9d;font:bold .85rem/1.2 var(--type);white-space:nowrap;
 }
 .manual-chapter {border-top:3px double #a3a18a}
 .manual-chapter>header {display:flex;align-items:baseline;gap:10px}
@@ -467,7 +471,7 @@ th {font-weight:400}
 .atlas-heading {border:0;padding-inline:18px}
 .map-caption {background:#dce2d0;border-color:#81917b}
 .panel-link,.register-head {background:#dbe2d0;border-block:0}
-.routing-panel,.personnel-index,.register-panel,.appointment,.handler-profile,.hq-dispatch .queue-panel,.manual-index,.manual-chapter {border:0;box-shadow:0 2px 5px #303b331a}
+.routing-panel,.personnel-index,.register-panel,.appointment,.handler-profile,.hq-dispatch .queue-panel {border-top:1px solid var(--frame)}
 .registry-line {align-items:baseline}
 .report-row:has(.cable-request) {border-inline-start:3px solid var(--red);background-color:#f3ecda}
 .report-row:has(.cable-request):hover {background-color:#ece3cf}
@@ -482,12 +486,13 @@ th {font-weight:400}
   box-shadow:0 2px 3px -1px #303b332e;
 }
 .file-spread .evidence-item {border-block:0;border-right:0;box-shadow:0 1px 3px #343a2926}
-.wire-state,.registry-disposition {font:700 .75rem/1.25 var(--type);color:#354b3e;padding:3px 5px}
+.wire-state,.registry-disposition {font:700 .75rem/1.25 var(--type);color:#354b3e;border-block:1px solid #a9b39b;padding:3px 5px}
 .request-mark,.cable-request {
   display:inline-block;color:#fff3dc;background:#833e2d;border:0;padding:4px 10px 3px;font:bold .75rem/1.2 var(--type);
   text-transform:uppercase;clip-path:polygon(4px 0,100% 0,calc(100% - 3px) 50%,100% 100%,4px 100%,0 50%);
 }
 .agent-row {padding-left:22px}
+.personnel-index .agent-row::before {border-color:#959f84;left:7px}
 .file-heading.personnel-heading,.district-heading {position:relative;border:3px double #657860}
 .personnel-heading::after,.district-heading::after {
   content:'';position:absolute;inset:0;pointer-events:none;border:9px solid transparent;
@@ -503,9 +508,9 @@ th {font-weight:400}
 .file-spread .finding {border-left-color:var(--pine);background-color:#d9e3cf}
 .filter-bar {gap:1px;padding:4px 4px 0;background:#293e34;border-bottom:0}
 .filter-button,.filter-button:last-child {
-  position:relative;background:#dbe0cf;color:var(--pine);border:0;padding-block:5px 7px;
+  position:relative;background:#dbe0cf;color:var(--pine);border:0;border-top:3px solid #9aab91;padding-block:5px 7px;
 }
-.filter-button.active {background:#f3e6c5;color:#452e1e;font-weight:700}
+.filter-button.active {background:#f3e6c5;color:#452e1e;border-top-color:#bd9256;font-weight:700}
 .filter-button.active::after {content:'';position:absolute;bottom:1px;left:calc(50% - 6px);width:12px;height:4px;background:#693e27;clip-path:polygon(0 0,100% 0,50% 100%)}
 .filter-button span {
   min-width:1.8em;padding:2px 7px;background:#465e4e;color:#fff1d2;font:700 1rem/1.1 var(--serif);
@@ -533,7 +538,8 @@ th {font-weight:400}
 .dock-heading .eyebrow {font:700 1.05rem/1.1 var(--serif);letter-spacing:-.02em;text-transform:none;color:#f6e4bd}
 .filing-dock,.filing-receipt {border:0;box-shadow:0 -2px 8px #17281e29}
 .filing-dock {background:var(--engraving),var(--deep)}
-.disposition>span {align-self:stretch;color:#f6e7c6;font-weight:700;padding-left:8px}
+.disposition>span {align-self:stretch;color:#f6e7c6;font-weight:700;border-inline-start:3px solid #98a98e;padding-left:8px}
+.disposition:first-child>span {border-color:#d5b478}
 .disposition>span svg {width:18px}
 .receipt-mark {
   padding:4px 8px;border-inline-start:1px dashed #ab9e80;
