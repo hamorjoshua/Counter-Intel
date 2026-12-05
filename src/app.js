@@ -150,12 +150,15 @@ function strip() {
     <a class="docket-cell trust-link" href="#hq/return" aria-label="Station Return, trust ${trustOnScale(view.hq.trust)}"><small>Trust</small><b>${trustOnScale(view.hq.trust)}</b></a>
     <span class="docket-cell docket-files"><b class="${due ? 'due-ink' : ''}">Due today ${due}</b><small>Open ${open}</small></span>
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day"><span>Advance</span></button></div>`;
-  const date = dateOf(view.day);
-  return `<div class="station-strip"><div class="strip-date"><b>Day ${view.day}</b><span>${date}</span></div>
-    <span class="strip-trust">HQ trust <b>${Math.round(view.hq.trust)}</b></span>
-    <a class="strip-due" href="#reports/open">${due} due today · ${open} open</a>
-    <button type="button" class="strip-control" data-action="advance" aria-label="Advance day">${icon('skip-forward')}<span>Advance day</span></button>
-    ${fixture ? '<a href="#reference">Manual</a>' : ''}</div>`;
+  const delta = view.hq.lastTrustEntry?.delta;
+  const change = delta == null ? '—' : (delta > 0 ? '+' : '−') + Math.abs(delta);
+  return `<div class="station-strip">
+    <div class="strip-stat strip-date"><span>Day</span><b>${view.day}</b><small>${dateOf(view.day)}</small></div>
+    <div class="strip-stat strip-trust"><span>HQ trust</span><b>${view.hq.trust}</b>
+      <small class="${delta < 0 ? 'trust-loss' : ''}" aria-label="Last trust change: ${delta == null ? 'unrecorded' : change}">${change}</small></div>
+    <a class="strip-stat strip-due" href="#reports/open" aria-label="${due} decisions due today, ${open} open">
+      <span>Due<span class="due-today-label"> today</span> / open</span><b>${due} / ${open}</b></a>
+    <button type="button" class="strip-control" data-action="advance">Advance day</button></div>`;
 }
 
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
@@ -312,6 +315,11 @@ function outcomeText(r) {
     <h2>${r.outcome.truth ? 'Claim confirmed' : 'Claim contradicted'}</h2><p>${escape(r.outcome.detail)}</p>${judgementReview(r)}</section>`;
 }
 
+function pastFilingDeadline(report, day) {
+  const deadline = lastFilingDay(report);
+  return deadline !== null && day > deadline;
+}
+
 function decisionPanel(r, a) {
   if (r.decision?.disposition === 'archive') return '<div class="panel-body"><h3>Archived on the event date</h3><p>No cable sent</p></div>';
   if (r.decision) {
@@ -328,16 +336,20 @@ function decisionPanel(r, a) {
       <p>${r.outcome ? 'Finding attached' : `Finding due · Day ${escape(r.matureDay)}`}</p>
       ${link('hq', undefined, `HQ correspondence ${icon('arrow-right')}`, 'text-link')}</div>`;
   }
+  const late = pastFilingDeadline(r, view.day);
+  const cableButton = (belief, verdict) => `<button class="button primary" type="submit" value="send" data-belief="${belief}"
+    aria-label="Cable HQ that the claim is ${verdict}">Cable · ${verdict}</button>`;
   return `<form class="decision-form ${fixture ? 'panel-body' : 'filing-dock'}" data-form="decision" data-report="${escape(r.id)}" aria-label="File assessment for ${escape(r.id)}">
     ${fixture ? gradeSelect(a,r.subject) : ''}
-    <div class="dock-heading"><span class="eyebrow">${requested(r) ? 'Cable HQ · Requested' : 'Cable HQ'}</span><span>${escape(r.id)} · ${escape(filingDeadline(r,view.day))}</span></div>
+    <div class="dock-heading"><span class="eyebrow">${late ? 'Deadline passed' : requested(r) ? 'Cable HQ · Requested' : 'Cable HQ'}</span><span>${escape(r.id)}${late ? '' : ' · '+escape(filingDeadline(r,view.day))}</span></div>
     <div class="filing-options">
-      <div class="filing-choices">
-        <button class="button primary" type="submit" value="send" data-belief="credit" aria-label="Cable HQ that the claim is true">Claim is true</button>
-        <button class="button primary" type="submit" value="send" data-belief="doubt" aria-label="Cable HQ that the claim is false">Claim is false</button>
-      </div>
-      <p class="filing-stakes">A correct, timely cable earns trust. A wrong one costs about three times as much. An unanswered HQ request costs trust.</p>
-      <button class="hold-report" type="submit" value="hold">Hold — don't advise HQ</button>
+      ${late ? `<div class="expired-filing"><p id="filing-closed">HQ can no longer act on this report.${requested(r) ? ' The unanswered HQ request costs 1 trust.' : ''}</p>
+        <button class="button" type="submit" value="hold" aria-describedby="filing-closed">Hold at station</button></div>` :
+        `<div class="filing-choices">
+          ${cableButton('credit', 'true')}
+          ${cableButton('doubt', 'false')}
+          <button class="button hold-report" type="submit" value="hold" aria-label="Hold at station">Hold</button>
+        </div>`}
     </div>
   </form>`;
 }
@@ -567,7 +579,7 @@ function render(initial = false) {
   const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
-  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
+  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', fixture ? 'back-link' : 'button back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>Veyr station</span></footer>`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
@@ -718,10 +730,13 @@ app.addEventListener('submit', event => {
   const disposition = event.submitter?.value;
   const now = Date.now();
   const current = latestPosting(now);
-  const next = assessReport(current, report.id, belief, disposition, fixture ? undefined : now);
+  const currentView = stationView(current);
+  const currentReport = currentView.reports.find(r => r.id === report.id);
+  const expiredCable = disposition === 'send' && currentReport && pastFilingDeadline(currentReport, currentView.day);
+  const next = expiredCable ? current : assessReport(current, report.id, belief, disposition, fixture ? undefined : now);
   if (next === current) {
     state = current;
-    view = stationView(state);
+    view = currentView;
     render();
     return;
   }

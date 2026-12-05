@@ -61,6 +61,27 @@ test('the reader can file each verdict with one tap while reading its evidence',
       });
     }
   }
+  await t.test('after the deadline only Hold is available', async () => {
+    const page = await browser.newPage({viewport:{width:320,height:568}});
+    try {
+      await page.clock.setFixedTime(new Date(save.savedAt));
+      await page.goto(url);
+      await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify({...save,trust:-6})),[key,save]);
+      await page.reload();
+      await page.locator('.report-row[href="#report/R-002"]').click();
+      const dock = page.locator('.filing-dock');
+      assert.equal(await dock.getByRole('button').count(),1);
+      assert.match(await dock.innerText(),/HQ can no longer act/);
+      await dock.getByRole('button',{name:'Hold at station'}).click();
+      await page.locator('.filing-receipt').waitFor();
+      const order = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).files.find(f => f.id === 'R-002').decision,key);
+      assert.equal(order.belief,null);
+      assert.equal(order.disposition,'hold');
+      assert.equal(order.acted,false);
+    } finally {
+      await page.close();
+    }
+  });
   await t.test('the return distinguishes evidence at filing from later arrivals', async () => {
     const page = await browser.newPage({viewport:{width:360,height:640}});
     try {
@@ -107,8 +128,8 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.locator('.report-row[href="#report/R-002"]').tap();
       await page.clock.fastForward(10 * 60 * 60 * 1000);
       await page.reload();
-      assert.match(await page.locator('.strip-date').innerText(), /day 1/i);
-      assert.match(await page.locator('.filing-stakes').innerText(), /three times/);
+      assert.match(await page.locator('.strip-date').innerText(), /day\s+1/i);
+      assert.equal(await page.locator('.filing-stakes').count(),0);
       await page.locator('button[value=hold]').tap();
       await page.reload();
       await page.getByRole('button',{name:'Undo filing R-002'}).tap();

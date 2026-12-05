@@ -31,10 +31,11 @@ LAYOUT = """() => {
     if ([...range.getClientRects()].some(r => r.left < box.left || r.right > box.right))
       issues.push('Account byline exceeds its section');
   }
-  const date = document.querySelector('.strip-date').getBoundingClientRect();
-  const trust = document.querySelector('.strip-trust');
-  if (date.right >= trust.getBoundingClientRect().left || !parseFloat(getComputedStyle(trust).borderLeftWidth))
-    issues.push('Date and HQ trust run together');
+  const stats = [...document.querySelectorAll('.strip-stat')];
+  if (stats.some(el => el.scrollWidth > el.clientWidth + 1)) issues.push('Status figure overflows its column');
+  const cells = [...document.querySelector('.station-strip').children].map(el => el.getBoundingClientRect());
+  if (cells.some((r,i) => i && (r.left < cells[i-1].right || r.top >= cells[0].bottom || r.bottom > cells[0].bottom + 1)))
+    issues.push('Status figures or Advance day do not fit the band');
   return issues;
 }"""
 
@@ -122,7 +123,8 @@ def posting(browser, url, name, capture=True):
                 e['photograph']['caption'] for e in r['evidence'] + r['laterEvidence'] if e.get('photograph')]
             if r.get('outcome'):
                 expect(page.locator('.finding')).to_contain_text(r['outcome']['detail'])
-            expect(page.locator('.filing-dock button')).to_have_count(0 if r['decision'] else 3)
+            late = r['eventDay'] is not None and view['day'] >= r['eventDay'] - r['reviewDays']
+            expect(page.locator('.filing-dock button')).to_have_count(0 if r['decision'] else 1 if late else 3)
             check(r['id']+' · '+r['title'], r['id'])
         if capture:
             links = ''.join(f'<li><a href="{slug}.jpg">{escape(label)}</a></li>' for label,slug in images)
