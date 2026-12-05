@@ -18,7 +18,7 @@ function header(app, route, view) {
   app.querySelector('.manual-link')?.remove();
   const nav = app.querySelector('.main-nav');
   [...nav.children].forEach((a,i) => { a.textContent = tabs[i]; });
-  const manual = app.querySelector('.station-strip a');
+  const manual = app.querySelector('.station-strip a[href="#reference"]');
   manual.textContent = 'Standing orders';
   manual.setAttribute('aria-label','Standing orders');
   manual.className = 'binding-tab';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { expectedReturn, filingDeadline, reportTiming } from '../src/filing-deadline.js';
-import { assessReport, gradeAgent, newGame, stationView } from '../src/sim.js';
+import { advanceDay, assessReport, gradeAgent, newGame, stationView } from '../src/sim.js';
 
 test('the displayed filing deadline is the last day headquarters can act with 0, 1 or 2 days of review', () => {
   for (const [delay, trust, date] of [[0, 0, '20 Dec'], [1, -4, '19 Dec'], [2, -8, '18 Dec']]) {
@@ -61,4 +61,19 @@ test('expected returns are flagged only when they fall after the last filing day
   assert.equal(expectedReturn(report, 'sector digest', 30), 'The sector digest is expected on 18 Dec.');
   report.eventDay = null;
   assert.equal(expectedReturn(report, 'liaison return', 32), 'The liaison return is expected on 20 Dec.');
+});
+
+test('each opening file can receive fresh independent evidence while a cable is still timely', () => {
+  for (let seed = 0; seed < 32; seed++) {
+    const start = newGame(0, seed);
+    for (const report of stationView(start).reports) {
+      let state = start;
+      const cutoff = report.eventDay - report.reviewDays - 1;
+      const originals = report.evidence.filter(e => !e.echo).length;
+      while (state.day < cutoff) state = advanceDay(state);
+      const updated = stationView(state).reports.find(r => r.id === report.id);
+      assert.ok(updated.evidence.filter(e => !e.echo).length > originals);
+      assert.ok(assessReport(state,report.id,'credit','send').files.find(f => f.id === report.id).decision.acted);
+    }
+  }
 });

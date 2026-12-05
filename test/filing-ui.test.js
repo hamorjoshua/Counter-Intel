@@ -29,8 +29,14 @@ test('the reader can file each verdict with one tap while reading its evidence',
           await page.locator('.report-row[href="#report/R-002"]').tap();
           const verdict = page.locator(`button[value="${disposition}"][data-belief="${belief}"]`);
           const grade = disposition === 'hold' ? 'F' : 'C';
-          if (grade === 'C') await page.locator('.grades input[value="C"]').check();
-          const evidence = page.locator('.evidence-item p').first();
+          if (grade === 'C') {
+            await page.getByLabel('Compare with').selectOption('agent-record');
+            await page.getByRole('link',{name:/Review grades/}).click();
+            await page.locator('.grade-field').filter({hasText:'Standing grade · Court papers'}).locator('input[value="C"]').check();
+            await page.goBack();
+          }
+          await page.getByLabel('Compare with').selectOption('R-002/document');
+          const evidence = page.locator('.evidence-item:visible p').first();
           await evidence.evaluate(el => el.scrollIntoView({block:'center'}));
           const before = await evidence.boundingBox();
           const control = await verdict.boundingBox();
@@ -55,6 +61,36 @@ test('the reader can file each verdict with one tap while reading its evidence',
       });
     }
   }
+  await t.test('the return distinguishes evidence at filing from later arrivals', async () => {
+    const page = await browser.newPage({viewport:{width:360,height:640}});
+    try {
+      await page.clock.setFixedTime(new Date(save.savedAt));
+      await page.goto(url);
+      await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
+      await page.reload();
+      assert.match(await page.locator('.desk-brief').innerText(), /HQ trust/);
+      await page.locator('.report-row[href="#report/R-002"]').click();
+      assert.match(await page.locator('.estimate-card:visible').innerText(), /Before the returns/);
+      await page.getByLabel('Compare with').selectOption('agent-record');
+      assert.match(await page.locator('.source-card:visible').innerText(), /No settled accounts/);
+      await page.getByLabel('Compare with').selectOption('R-002/document');
+      assert.match(await page.locator('.return-sheet:visible').innerText(), /Bar association expenses/);
+      assert.equal(await page.locator('.carbon-copy').count(),0);
+      await page.locator('button[value=send][data-belief=doubt]').click();
+      for (let day = 1; day < 3; day++) await page.getByRole('button',{name:'Advance day'}).click();
+      const finding = page.locator('.finding');
+      assert.match(await finding.innerText(), /You doubted the claim/);
+      assert.match(await finding.locator('ul').innerText(), /Bar association expenses/);
+      assert.doesNotMatch(await finding.locator('ul').innerText(), /Sector digest|Western liaison desk/);
+      assert.match(await finding.locator('small').innerText(), /Received after filing.*Sector digest/);
+      await page.getByLabel('Read paper').selectOption('R-002/document/copy');
+      await page.getByRole('button',{name:'Compare original · Bar association expenses'}).click();
+      assert.equal(await page.getByLabel('Compare with').inputValue(),'R-002/document');
+      assert.equal(await page.locator('.desk-paper:visible').count(),2);
+    } finally {
+      await page.close();
+    }
+  });
   await t.test('an accidental row can be corrected on the saved receipt', async () => {
     const page = await browser.newPage({viewport:{width:320,height:568},hasTouch:true});
     try {
