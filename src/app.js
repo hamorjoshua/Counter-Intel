@@ -49,7 +49,6 @@ const fields = pairs => `<dl class="field-grid">${pairs.map(([label, value]) =>
   `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
 const panelTitle = (title, glyph, end = '', print = '') =>
   `<div class="panel-heading"><h2>${fixture ? icon(glyph) : print}${escape(title)}</h2>${end}</div>`;
-const back = (name, title) => link(name, undefined, `<span aria-hidden="true">←</span> ${escape(title)}`, 'back-link');
 const empty = message => `<p class="empty-state">${escape(message)}</p>`;
 
 let storageAvailable = true;
@@ -265,7 +264,7 @@ function sectorPage(id) {
   const districtHeading = `<header class="file-heading district-heading"><div class="district-name"><span class="eyebrow">Veyr · Sector ${sectorNumbers[i]}</span>
     <h1 tabindex="-1">${escape(sector.name)}</h1></div>${illustration(sector.id,'district-plate')}
     <p>${escape(sector.description)}</p></header>`;
-  return `${back('station', 'Station desk')}${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
+  return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
     ${finding}<div class="detail-grid"><section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
     </section><section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
@@ -367,7 +366,7 @@ function reportPage(id) {
     ${requested(r) && !r.decision ? '<span class="request-mark">HQ request</span>' : ''}</div>
     <h1 tabindex="-1">${escape(r.title)}</h1><p>${topicName(r.topic)} · Received ${dateOf(r.opened)}</p></header>`;
   if (!fixture) {
-    return `${back('reports','Report register')}${heading}<article class="panel file-sheet report-folder">
+    return `${heading}<article class="panel file-sheet report-folder">
       <section class="file-section claim-section"><span class="eyebrow">Claim under review${r.eventDay ? ' · Event '+dateOf(r.eventDay) : ''}</span>
       <p class="claim-text">${escape(r.claim)}</p></section>
       ${outcomeText(r)}${reportPapers(r, view, signs(r), grades)}
@@ -385,7 +384,7 @@ function reportPage(id) {
     ['Prior used for document estimate', r.prior + '%' + (r.prior === r.localPrior ? ' · local prior' : ' with city findings · ' + r.localPrior + '% locally')],
     ...(r.evidence.length ? [['Claim probability from document odds', documentOdds(r)]] : []),
   ]);
-  return `${back('reports', 'Report register')}${heading}
+  return `${heading}
   <article class="panel file-sheet">
     <section class="file-section claim-section"><span class="eyebrow">Reported claim${r.eventDay ? ' · Event ' + dateOf(r.eventDay) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
     </section><section id="assessment" aria-label="Station assessment">${decisionPanel(r, a)}</section>
@@ -498,10 +497,10 @@ function agentPage(id) {
       ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact')}
       <div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
       ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}</div></section>`;
-  if (fixture) return `${back('agents','Agent files')}${pageHeading(a.codename,a.access)}
+  if (fixture) return `${pageHeading(a.codename,a.access)}
     <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
-  return `${back('agents','Agent files')}<header class="file-heading personnel-heading">${portrait(a.id)}
+  return `<header class="file-heading personnel-heading">${portrait(a.id)}
     <div><span class="eyebrow">Personnel · ${escape(getSector(a.sectorId).name)}</span>
     <h1 tabindex="-1">${escape(a.codename)}</h1><p>${escape(a.access)}</p></div></header>
     <div class="personnel-work">${appointment}${profile}</div><div class="personnel-work">${assessment}${notebook}</div>
@@ -562,12 +561,22 @@ function stationSettings() {
 
 function render(initial = false) {
   const route = readRoute();
+  const detail = ['report', 'sector', 'agent', 'reference'].includes(route.page) ||
+    (route.page === 'hq' && route.value === 'return') ||
+    (fixture && route.page === 'agents' && route.value);
+  if (initial && detail && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    // Give a fresh deep link a desk entry. Reloads and history traversals
+    // already have their own history, including the actual originating screen.
+    const detailUrl = location.href;
+    history.replaceState(null, '', href('station'));
+    history.pushState(null, '', detailUrl);
+  }
   const previousFocus = document.activeElement;
   const samePage = location.hash === lastRoute;
   const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
-  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
+  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>Veyr station</span></footer>`;
   (fixture?.present ?? presentStation)({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
@@ -615,6 +624,9 @@ app.addEventListener('click', async event => {
   if (!control) return;
   const {action, value} = control.dataset;
   switch (action) {
+    case 'back':
+      history.back();
+      break;
     case 'undo-filing': {
       const now = Date.now();
       const current = latestPosting(now);

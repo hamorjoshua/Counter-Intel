@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'vite';
+import { chromium } from 'playwright-core';
+
+test('detail screens use the same history as the browser', async t => {
+  const server = await createServer({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
+  await server.listen();
+  t.after(() => server.close());
+  const url = server.resolvedUrls.local[0];
+  const executablePath = process.env.CHROMIUM_PATH ||
+    (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
+  const browser = await chromium.launch({ executablePath });
+  t.after(() => browser.close());
+  const save = JSON.parse(await readFile(new URL('../docs/ui/saves/day-1.json', import.meta.url)));
+  const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true });
+  context.setDefaultTimeout(6000);
+  context.setDefaultNavigationTimeout(6000);
+  await context.addInitScript(posting => {
+    const key = 'counterintel-veyr-station-v1';
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ ...posting, savedAt: Date.now() }));
+  }, save);
+
+  const page = await context.newPage();
+  const back = page.getByRole('button', { name: 'Back', exact: true });
+  async function backTo(hash) {
+    await back.tap();
+    await page.waitForURL(url + hash);
+    await page.locator('main[data-page="' + hash.slice(1).split('/')[0] + '"]').waitFor();
+  }
+  await page.goto(url + '#station');
+  await page.locator('a[href^="#sector/"]').first().tap();
+  await backTo('#station');
+
+  for (const source of ['#station', '#reports/all', '#agent/folio', '#hq']) {
+    if (source === '#reports/all') {
+      await page.locator('.main-nav a[href="#reports"]').tap();
+      await page.locator('button[data-action="filter"][data-value="all"]').tap();
+    } else {
+      await page.goto(url + source);
+    }
+    await page.locator('main a[href^="#report/"]').first().tap();
+    await page.locator('main[data-page="report"]').waitFor();
+    const reportUrl = page.url();
+    await page.reload();
+    await backTo(source);
+    await page.goForward();
+    assert.equal(page.url(), reportUrl);
+    await page.goBack();
+    assert.equal(page.url(), url + source);
+  }
+
+  await page.locator('a[href="#reference/headquarters"]').tap();
+  await backTo('#hq');
+
+  await page.goto(url + '#report/R-002');
+  await page.locator('button[value="send"][data-belief="credit"]').tap();
+  const nextFile = page.locator('.filing-receipt a');
+  await nextFile.tap();
+  assert.notEqual(page.url(), url + '#report/R-002');
+  await backTo('#report/R-002');
+  await page.getByLabel('Compare with').selectOption('agent-record');
+  await page.getByRole('link', { name: /Review grades/ }).tap();
+  await backTo('#report/R-002');
+
+  for (const traverse of ['control', 'browser']) {
+    const direct = await context.newPage();
+    await direct.goto(url + '#report/R-001');
+    await direct.getByRole('button', { name: 'Back', exact: true }).waitFor();
+    await direct.reload();
+    if (traverse === 'control') await direct.getByRole('button', { name: 'Back', exact: true }).tap();
+    else await direct.goBack();
+    await direct.waitForURL(url + '#station');
+    await direct.locator('main[data-page="station"]').waitFor();
+    await direct.goForward();
+    await direct.locator('main[data-page="report"]').waitFor();
+    await direct.close();
+  }
+});
