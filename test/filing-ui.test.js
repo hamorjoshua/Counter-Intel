@@ -55,6 +55,31 @@ test('the reader can file each verdict with one tap while reading its evidence',
       });
     }
   }
+  await t.test('the return distinguishes evidence at filing from later arrivals', async () => {
+    const page = await browser.newPage({viewport:{width:360,height:640}});
+    try {
+      await page.clock.setFixedTime(new Date(save.savedAt));
+      await page.goto(url);
+      await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
+      await page.reload();
+      assert.match(await page.locator('.desk-brief').innerText(), /HQ trust/);
+      await page.locator('.report-row[href="#report/R-002"]').click();
+      const brief = await page.locator('.case-brief').innerText();
+      assert.match(brief, /FOLIO/);
+      assert.match(brief, /no settled accounts/);
+      assert.match(brief, /Bar association expenses independently/);
+      assert.doesNotMatch(brief, /Sector digest|Western liaison desk/);
+      await page.locator('button[value=send][data-belief=doubt]').click();
+      for (let day = 1; day < 3; day++) await page.getByRole('button',{name:'Advance day'}).click();
+      const finding = page.locator('.finding');
+      assert.match(await finding.innerText(), /You doubted the claim/);
+      assert.match(await finding.locator('ul').innerText(), /Bar association expenses/);
+      assert.doesNotMatch(await finding.locator('ul').innerText(), /Sector digest|Western liaison desk/);
+      assert.match(await finding.locator('small').innerText(), /Received after filing.*Sector digest/);
+    } finally {
+      await page.close();
+    }
+  });
   await t.test('an accidental row can be corrected on the saved receipt', async () => {
     const page = await browser.newPage({viewport:{width:320,height:568},hasTouch:true});
     try {

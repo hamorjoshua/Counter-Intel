@@ -139,7 +139,7 @@ function strip() {
   const date = dateOf(view.day);
   return `<div class="station-strip"><div class="strip-date"><b>Day ${view.day}</b><span>${date}</span></div>
     <span class="strip-trust">HQ trust <b>${Math.round(view.hq.trust)}</b></span>
-    <span class="strip-due">${open} open</span>
+    <a class="strip-due" href="#reports/open">${countLabel(open, 'decision')} pending</a>
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day">${icon('skip-forward')}<span>Advance day</span></button>
     ${fixture ? '<a href="#reference">Manual</a>' : ''}</div>`;
 }
@@ -191,6 +191,21 @@ function filingOrder(a,b) {
   return Number(requested(b)) - Number(requested(a)) || (lastFilingDay(a) ?? Infinity) - (lastFilingDay(b) ?? Infinity);
 }
 
+function deskBrief(open) {
+  const lessons = [
+    'Read the claim, then credit or doubt it. Cable your judgement to headquarters or hold it at the station.',
+    'Trace each account to its origin. A sector digest can repeat a document already on your desk.',
+    'Check the filing date before waiting for another account. Headquarters needs time to act.',
+    'Open a finding in the register to compare your judgement with what happened.'
+  ];
+  const order = open[0];
+  const label = order && requested(order) ? 'HQ requests' : 'Next decision';
+  const next = order ? '<strong>'+label+'</strong> · '+link('report', order.id, escape(order.title), 'text-link') + ' · ' + escape(filingDeadline(order, view.day)) : 'No decisions outstanding. Advance the day for further reports.';
+  return `<div class="desk-brief"><p>${next}</p>
+    ${lessons[view.day-1] ? '<p>'+lessons[view.day-1]+'</p>' : ''}
+    <small>Accurate cables that arrive in time earn HQ trust. Wrong advice costs trust. HQ gives requested cables extra weight and marks unanswered requests against the station.</small></div>`;
+}
+
 function station() {
   const open = view.reports.filter(r => !r.decision).sort(filingOrder);
   const sectorsWithOpenFiles = new Set(open.map(r => r.sectorId));
@@ -200,7 +215,8 @@ function station() {
   return `${pageHeading('Station desk')}
     <div class="desk-layout"><section class="panel routing-panel">
       ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+countLabel(open.length,'file')+'</span>')}
-      ${open.length ? reportRows(open, {leadWithDeadline:true}) : empty('All reports filed. The desk is clear.')}
+      ${deskBrief(open)}
+      ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
     <section class="panel map-panel"><div class="atlas-heading"><div><span class="eyebrow">Sector survey</span><h2>City of Veyr</h2></div>
       <span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span></div>
@@ -252,10 +268,66 @@ function reportsPage(filter) {
     ${reports.length ? reportRows(reports,{register:true}) : empty('No entries in this section.')}</section>`;
 }
 
+const stance = supports => supports ? 'supports the claim' : 'disputes the claim';
+
+function caseBrief(r) {
+  const account = (source, independent) => {
+    const agent = view.agents.find(a => a.id === source.agentId);
+    const counts = Object.values(agent.record.subjects[source.subject] ?? {});
+    const total = counts.reduce((sum, n) => sum + n.total, 0);
+    const correct = counts.reduce((sum, n) => sum + n.correct, 0);
+    const record = total ? correct+' of '+total+' settled accounts borne out' : 'no settled accounts';
+    return agent.codename+' '+stance(source.supports)+' ('+source.kind.toLowerCase()+(independent ? ', independent account' : '')+'). '+source.subject+' record: '+record+'.';
+  };
+  const lines = [account(r, false)];
+  if (r.answer) lines.push('At the follow-up meeting, the same source '+stance(r.answer.supports)+'.');
+  if (r.peer) lines.push(account(r.peer, true));
+  for (const doc of r.evidence) {
+    const original = r.evidence.find(e => !e.echo && e.family === doc.family);
+    lines.push(doc.echo ? doc.source+' repeats '+(original?.source ?? 'the original record')+'.' : doc.source+' independently '+stance(doc.supports)+'.');
+  }
+  if (!r.evidence.length) lines.push('No independent document has arrived.');
+  const background = r.prior > 50 ? 'favoured the claim' : r.prior < 50 ? 'weighed against the claim' : 'left the question open';
+  const references = r.references.map(id => {
+    const related = view.reports.find(f => f.id === id);
+    return link('report',id,escape(related?.title ?? id),'text-link');
+  });
+  return `<section class="file-section case-brief"><h2>Basis for decision</h2>
+    ${lines.map(line => '<p>'+escape(line)+'</p>').join('')}
+    <p><strong>Station file</strong> · Before these accounts, the station estimate ${background}.
+    ${references.length ? 'Related findings: '+references.join(' · ') : 'No related finding on file.'}</p>
+    <p><strong>At stake</strong> · ${r.petitionText ? escape(r.petitionText)+' Without timely advice, the petitioner will treat the claim as '+(r.unaided ? 'true.' : 'false.') : 'No petition on file. A cable puts the station’s judgement on record with headquarters.'}</p></section>`;
+}
+
+function judgementReview(r) {
+  const d = r.decision;
+  const truth = r.outcome.truth;
+  const verdict = d?.belief ? 'You '+(d.belief === 'credit' ? 'credited' : 'doubted')+' the claim. The finding '+((d.belief === 'credit') === truth ? 'upheld' : 'overturned')+' your judgement.' : 'The file closed without a station judgement.';
+  let delivery = 'The station sent no cable.';
+  if (r.eventDay == null && d?.disposition === 'send') delivery = 'Your assessment went to headquarters.';
+  else if (d?.acted) delivery = (d.belief === 'credit') === truth
+    ? 'HQ acted on sound advice in time. That counted in the station’s favour.'
+    : 'HQ acted on the wrong advice. That counted against the station.';
+  else if (d?.disposition === 'send') delivery = 'The cable missed the event. HQ could no longer act on it.';
+  else if (d?.priority) delivery = 'HQ requested this file. Leaving the request unanswered cost the station trust.';
+  const cues = [];
+  const compare = (name, supports) => cues.push(name+(supports === truth ? ' was borne out.' : ' pointed the other way.'));
+  const agent = id => view.agents.find(a => a.id === id).codename;
+  compare(agent(r.agentId)+'’s original account', r.supports);
+  if (r.answer && r.answer.day <= (d?.day ?? r.outcome.day)) compare(agent(r.agentId)+'’s follow-up', r.answer.supports);
+  if (r.peer) compare(agent(r.peer.agentId)+'’s independent account', r.peer.supports);
+  for (const e of r.evidence) {
+    if (e.echo) cues.push(e.source+' repeated an earlier record.');
+    else cues.push(e.source+' '+(e.supports === truth ? 'anticipated the finding' : 'gave a misleading indication')+' · '+e.text);
+  }
+  return `<p><strong>${escape(verdict)}</strong> ${escape(delivery)}</p><p>Evidence on file</p><ul>${cues.map(cue => '<li>'+escape(cue)+'</li>').join('')}</ul>
+    ${r.laterEvidence.length ? '<small>Received after filing · '+escape(r.laterEvidence.map(e => e.source).join(', '))+'</small>' : ''}`;
+}
+
 function outcomeText(r) {
   if (!r.outcome) return '';
   return `<section class="file-section finding"><span class="eyebrow">Finding received · Day ${r.outcome.day}</span>
-    <h2>${r.outcome.truth ? 'Claim confirmed' : 'Claim contradicted'}</h2><p>${escape(r.outcome.detail)}</p></section>`;
+    <h2>${r.outcome.truth ? 'Claim confirmed' : 'Claim contradicted'}</h2><p>${escape(r.outcome.detail)}</p>${judgementReview(r)}</section>`;
 }
 
 function decisionPanel(r, a) {
@@ -313,13 +385,17 @@ function reportPage(id) {
       <p>${escape(e.text)}</p>
       ${!fixture && e.photograph ? photographicPrint(e.photograph.plate, escape(e.photograph.caption)) : ''}<small class="evidence-origin">Day ${e.day} · ${e.echo ? 'Copied from ' + escape(original?.source || 'original record') : 'Document accuracy · ' + Math.round(e.accuracy * 100) + '%'}</small></li>`;
   }).join('');
+  const estimate = fields([
+    ['Prior used for document estimate', r.prior + '%' + (r.prior === r.localPrior ? ' · local prior' : ' with city findings · ' + r.localPrior + '% locally')],
+    ...(r.evidence.length ? [['Claim probability from document odds', documentOdds(r)]] : []),
+  ]);
   const heading = `<header class="file-heading report-heading"><div class="file-index"><span class="eyebrow">${escape(r.id)} · ${escape(getSector(r.sectorId).name)}</span>
     ${requested(r) && !r.decision ? '<span class="request-mark">HQ request</span>' : ''}</div>
     <h1 tabindex="-1">${escape(r.title)}</h1><p>${topicName(r.topic)} · Received ${dateOf(r.opened)}</p></header>`;
   return `${back('reports', 'Report register')}${heading}
   <article class="panel file-sheet">
     <section class="file-section claim-section"><span class="eyebrow">Reported claim${r.eventDay ? ' · Event ' + dateOf(r.eventDay) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
-    </section><section id="assessment" aria-label="Station assessment">${decisionPanel(r, a)}</section>
+    </section>${!fixture && !r.decision ? caseBrief(r) : ''}<section id="assessment" aria-label="Station assessment">${decisionPanel(r, a)}</section>
     <section class="file-section account-section">${accountHeader(a,r,'Source account',true)}<blockquote>${escape(r.testimony)}</blockquote>
       ${a.canQuestion && !r.decision && !r.answer ? btn('question', r.id, 'Question '+escape(a.codename)) : ''}
       ${r.answer ? `<div class="meeting-addendum"><span class="eyebrow">Meeting note · ${dateOf(r.answer.day)}</span>
@@ -329,15 +405,13 @@ function reportPage(id) {
       ${!original ? '<p>' + expectedReturn(r, 'document return', r.opened + 1, true) + '</p>' : ''}
       ${original && !received.some(e => e.echo) ? '<p>' + expectedReturn(r, 'sector digest', original.day + 1) + '</p>' : ''}
       ${view.day < r.opened + 2 ? '<p>' + expectedReturn(r, 'liaison return', r.opened + 2) + '</p>' : ''}</section>
-    <section class="file-section"><h2>What’s at stake</h2>
-      ${r.petitionText ? '<p>' + escape(r.petitionText) + ' Without a cable, the petitioner will act as if the claim is ' + (r.unaided ? 'true' : 'false') + '.</p>' : '<p>No petition on file</p>'}</section>
+    ${fixture || r.decision ? `<section class="file-section"><h2>What’s at stake</h2>
+      ${r.petitionText ? '<p>' + escape(r.petitionText) + ' Without a cable, the petitioner will act as if the claim is ' + (r.unaided ? 'true' : 'false') + '.</p>' : '<p>No petition on file</p>'}</section>` : ''}
     ${outcomeText(r)}
     <section class="panel side-sheet grading-sheet">${panelTitle('Grading sheet', 'layers', help('grades'))}<div class="panel-body">${fields([
       ['Source reliability', r.sourceGrade + ' · ' + grades[r.sourceGrade]],
       ['Information credibility', r.credibility + ' · ' + credibilityLabels[r.credibility]],
-      ['Prior used for document estimate', r.prior + '%' + (r.prior === r.localPrior ? ' · local prior' : ' with city findings · ' + r.localPrior + '% locally')],
-      ...(r.evidence.length ? [['Claim probability from document odds', documentOdds(r)]] : []),
-    ])}${!fixture ? fields([['HQ review',r.reviewDays ? countLabel(r.reviewDays,'day') : 'On receipt'], ['Finding expected',r.matureDay ? dateOf(r.matureDay) : 'After filing']]) : ''}${!fixture && !r.decision ? gradeSelect(a,r.subject) : ''}<p>Related findings · ${r.references.length ? r.references.map(id => { const ref = view.reports.find(f => f.id === id); return link('report', id, escape(ref ? id + ' · ' + getSector(ref.sectorId).name + ' · ' + ref.title : id), 'text-link'); }).join(' · ') : 'None on file'}</p>
+    ])}${fixture ? estimate : '<details><summary>Document estimate</summary>'+estimate+'</details>'}${!fixture ? fields([['HQ review',r.reviewDays ? countLabel(r.reviewDays,'day') : 'On receipt'], ['Finding expected',r.matureDay ? dateOf(r.matureDay) : 'After filing']]) : ''}${!fixture && !r.decision ? gradeSelect(a,r.subject) : ''}<p>Related findings · ${r.references.length ? r.references.map(id => { const ref = view.reports.find(f => f.id === id); return link('report', id, escape(ref ? id + ' · ' + getSector(ref.sectorId).name + ' · ' + ref.title : id), 'text-link'); }).join(' · ') : 'None on file'}</p>
     ${r.previous ? '<p>Previous assignment · ' + link('report', r.previous, escape(r.previous), 'text-link') + '</p>' : ''}
     ${link('agent', a.id, `Review ${escape(a.codename)}’s record ${icon('arrow-right')}`, 'text-link')}</div></section>
     <section class="file-section"><header class="file-section-heading"><h2>Signs and warnings</h2>${help('exposure')}</header>${signs(r).map(line => '<p>' + escape(line) + '</p>').join('') || '<p>None on file</p>'}</section></article>`;
