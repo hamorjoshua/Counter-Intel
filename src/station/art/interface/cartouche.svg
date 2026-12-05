@@ -2,6 +2,6 @@
   <!-- The middle strips extend along each edge. All corner cuts keep their size. -->
   <path d="M1 8h4V5h3V1h24v4h3v3h4v24h-4v3h-3v4H8v-4H5v-3H1z"
         fill="none" stroke="#bb9e67" stroke-width="2"/>
-  <path d="M5 11h4V9h2V5h18v4h2v2h4v18h-4v2h-2v4H11v-4H9v-2H5z"
+  <path d="M6 11h5V6m18 0v5h5m0 18h-5v5m-18 0v-5H6"
         fill="none" stroke="#bb9e67"/>
 </svg>

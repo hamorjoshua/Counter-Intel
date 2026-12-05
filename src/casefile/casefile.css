@@ -672,6 +672,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,#assessment h3[tabindex="-1"]:fo
   .action-paper .belief-fields {display:flex;justify-content:space-around;gap:6px;}
 }
 
-.action-paper .filing-choices { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.action-paper .filing-choices { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; }
 .action-paper .filing-choices button { background:var(--ink); color:#faf4df; }
-.action-paper .hold-report { font-weight:400; text-decoration:underline; }
+.action-paper .hold-report { background:#faf4df; color:var(--ink); border:1px solid currentColor; font-size:.85em; font-weight:400; }

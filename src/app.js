@@ -328,16 +328,21 @@ function decisionPanel(r, a) {
       <p>${r.outcome ? 'Finding attached' : `Finding due · Day ${escape(r.matureDay)}`}</p>
       ${link('hq', undefined, `HQ correspondence ${icon('arrow-right')}`, 'text-link')}</div>`;
   }
+  const deadline = lastFilingDay(r);
+  const late = deadline !== null && view.day > deadline;
+  const cableButton = (belief, verdict) => `<button class="button primary" type="submit" value="send" data-belief="${belief}"
+    aria-label="${late ? 'Send late cable' : 'Cable HQ'} that the claim is ${verdict}"${late ? ' aria-describedby="late-cable-effect"' : ''}>
+    ${late ? 'Late cable' : 'Cable'} · ${verdict}</button>`;
   return `<form class="decision-form ${fixture ? 'panel-body' : 'filing-dock'}" data-form="decision" data-report="${escape(r.id)}" aria-label="File assessment for ${escape(r.id)}">
     ${fixture ? gradeSelect(a,r.subject) : ''}
     <div class="dock-heading"><span class="eyebrow">${requested(r) ? 'Cable HQ · Requested' : 'Cable HQ'}</span><span>${escape(r.id)} · ${escape(filingDeadline(r,view.day))}</span></div>
     <div class="filing-options">
       <div class="filing-choices">
-        <button class="button primary" type="submit" value="send" data-belief="credit" aria-label="Cable HQ that the claim is true">Claim is true</button>
-        <button class="button primary" type="submit" value="send" data-belief="doubt" aria-label="Cable HQ that the claim is false">Claim is false</button>
+        ${cableButton('credit', 'true')}
+        ${cableButton('doubt', 'false')}
+        <button class="button hold-report" type="submit" value="hold" aria-label="Hold at station">Hold</button>
       </div>
-      <p class="filing-stakes">A correct, timely cable earns trust. A wrong one costs about three times as much. An unanswered HQ request costs trust.</p>
-      <button class="hold-report" type="submit" value="hold">Hold — don't advise HQ</button>
+      ${late ? '<p id="late-cable-effect">HQ records your verdict but cannot act. A late cable costs 1 trust before any source-grade adjustment.</p>' : ''}
     </div>
   </form>`;
 }
@@ -567,7 +572,7 @@ function render(initial = false) {
   const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
-  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
+  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', fixture ? 'back-link' : 'button back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>Veyr station</span></footer>`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
