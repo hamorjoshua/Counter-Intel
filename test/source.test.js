@@ -231,3 +231,25 @@ test('F gets ordinary review with fewer than three settled findings on its subje
   state.files.push({ ...past, id: 'third-return' });
   assert.equal(stationView(state).reports[0].reviewDays, 1);
 });
+
+test('rechecking a relayed account resolves more honest errors than it introduces', () => {
+  const replies = { right: [], wrong: [] };
+  for (let seed = 1; seed <= 160; seed++) {
+    const start = newGame(0, seed);
+    const file = start.files[0];
+    const source = stationView(start).reports[0].agentId;
+    start.doubleAgent = start.rotation.find(id => id !== source);
+    file.kind = 'Relayed';
+    file.lie = false;
+    for (const initial of ['right', 'wrong']) {
+      file.supports = initial === 'right' ? file.truth : !file.truth;
+      const reply = meetAgent(start, source, file.id).files[0].answer;
+      if (reply) replies[initial].push(reply.response);
+    }
+  }
+  const share = (group, response) => group.filter(reply => reply === response).length / group.length;
+  assert.ok(replies.wrong.length > 100);
+  assert.ok(share(replies.wrong, 'corrected') > .60);
+  assert.ok(share(replies.right, 'corrected') < .10);
+  assert.ok(share(replies.right, 'confirmed') > share(replies.wrong, 'confirmed') + .40);
+});
