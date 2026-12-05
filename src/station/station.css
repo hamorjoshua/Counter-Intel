@@ -602,11 +602,14 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --type:"Departure Mono",monospace;
   --serif:var(--type);
   --feed:12px;
-  --holes:radial-gradient(circle,transparent 2.5px,#000 3px);
-  --perforation:repeating-linear-gradient(to bottom,#979281 0 3px,transparent 3px 8px);
+  --holes:radial-gradient(circle,transparent 3.5px,#000 4px);
+  --hole-rim:radial-gradient(circle,#857f6c 3.8px,#b8b09a 4.3px,transparent 4.9px);
+  --perforation:repeating-linear-gradient(to bottom,#b8b4a5 0 2px,transparent 2px 8px);
   align-self:start;min-width:0;padding:0;border:0;
-  color:#282925;font:16px/1.35 var(--type);
+  color:#282925;font:15px/1.35 var(--type);
   background:
+    var(--hole-rim) left top / var(--feed) 24px repeat-y,
+    var(--hole-rim) right top / var(--feed) 24px repeat-y,
     var(--perforation) left var(--feed) top / 1px 100% no-repeat,
     var(--perforation) right var(--feed) top / 1px 100% no-repeat,
     linear-gradient(#faf8ece8,#f4f1e3e8),
@@ -619,29 +622,29 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   position:relative;padding:16px 24px;background:transparent;border:0;gap:8px;
 }
 .routing-panel > * + *::before {
-  --upper:#75694f1c;
-  --lower:#ffffff82;
+  --upper:#75694f12;
+  --lower:#ffffff50;
   content:"";position:absolute;inset:0 0 auto;height:8px;transform:translateY(-50%);
   pointer-events:none;
   background:
-    repeating-linear-gradient(90deg,#706d5d 0 4px,transparent 4px 8px) left 50% / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg,#fffdf1 0 4px,transparent 4px 8px) left calc(50% + 1px) / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg,#a6a292 0 3px,transparent 3px 8px) left 50% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg,#fffdf1ad 0 3px,transparent 3px 8px) left calc(50% + 1px) / 100% 1px no-repeat,
     linear-gradient(transparent,var(--upper) 49%,var(--lower) 51%,transparent);
 }
-.routing-panel > :nth-child(odd)::before {--upper:#ffffff82;--lower:#75694f1c}
+.routing-panel > :nth-child(odd)::before {--upper:#ffffff50;--lower:#75694f12}
 .routing-panel .panel-heading {color:inherit}
 .routing-panel .panel-heading h2,.routing-panel .report-row-main>strong {
-  font:400 19.25px/1.15 var(--type);letter-spacing:normal;
+  font:400 18px/1.15 var(--type);letter-spacing:normal;
 }
 .routing-panel .section-meta,.routing-panel .cable-request,.routing-panel .registry-line,.routing-panel .row-foot {
-  font:400 13px/1.15 var(--type);letter-spacing:normal;
+  font:400 12.5px/1.15 var(--type);letter-spacing:normal;
 }
 .routing-panel .section-meta,.routing-panel .cable-request {padding:0;background:none;clip-path:none}
 .routing-panel .cable-request {color:var(--red)}
 .routing-panel .registry-line {flex-wrap:wrap;gap:4px 8px}
 .routing-panel .report-row:has(.cable-request) {border:0;background:transparent}
 .routing-panel .report-row-main {gap:4px}
-.routing-panel .report-excerpt,.routing-panel .desk-brief {font:400 16px/1.35 var(--type)}
+.routing-panel .report-excerpt,.routing-panel .desk-brief {font:400 15px/1.35 var(--type)}
 .routing-panel .desk-brief p {margin:0;text-wrap:pretty}
 .routing-panel .desk-brief p+p {margin-top:8px}
 .routing-panel .next-decision {display:block;color:inherit;text-wrap:balance}
@@ -650,7 +653,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .routing-panel .report-row {display:block}
 .routing-panel .report-row>svg {display:none}
 .routing-panel .print-phrase {white-space:nowrap}
-.routing-panel .panel-link {font:400 16px/1.15 var(--type)}
+.routing-panel .panel-link {font:400 15px/1.15 var(--type)}
 @media (hover:hover) {
   .routing-panel .report-row:hover .report-row-main>strong,.routing-panel .panel-link:hover {text-decoration:underline}
 }
