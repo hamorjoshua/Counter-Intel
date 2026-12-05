@@ -57,6 +57,23 @@ window.checkStationLayout = () => {
   return issues;
 };
 
+// A sticky running head shares the same top boundary as the leaf beneath the tabs.
+window.checkSheetHeader = sheet => {
+  const heading = sheet.querySelector('.paper-head h2');
+  const rule = document.querySelector('.enclosure-tabs').getBoundingClientRect().bottom;
+  const original = sheet.scrollTop;
+  const issues = [];
+  const max = sheet.scrollHeight-sheet.clientHeight;
+  for (const top of new Set([0,Math.min(1,max),Math.floor(max/2),max])) {
+    sheet.scrollTop=top;
+    const rect=heading.getBoundingClientRect();
+    const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+    if (rect.top<rule-.5 || !heading.contains(hit)) issues.push(['Obscured sheet header',sheet.id,top,rect.top,rule]);
+  }
+  sheet.scrollTop=original;
+  return issues;
+};
+
 // Each enclosure and its verso must undergo the rendered-text check while
 // visible, including documents in the retired and settled jackets.
 window.checkReportLeaves = () => {
@@ -70,6 +87,7 @@ window.checkReportLeaves = () => {
   do {
     const sheet = document.querySelector('.registry-paper:not([hidden])');
     problems = checkStationLayout().map(issue => [sheet.dataset.key,sheet.dataset.face,issue]);
+    problems.push(...checkSheetHeader(sheet));
     for (const field of sheet.querySelectorAll('.typewritten')) {
       if (field.checkVisibility()) unread.delete(field);
     }

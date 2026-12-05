@@ -4,7 +4,8 @@ import {illustration, photographicPrint, presentStation, playFileStamp, portrait
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
 import {tradePrint} from './station/trade-prints.js';
-import {useMarkStore, clearMarks} from './casefile/action-sheet.js';
+import {useMarkStore, clearMarks, readCable} from './casefile/action-sheet.js';
+import {confirmAction} from './casefile/present.js';
 import manual from '../OPERATIONS.md?raw';
 import { dateOf, expectedReturn, filingDeadline, lastFilingDay, reportTiming } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
@@ -111,6 +112,17 @@ function readRoute() {
 
 function header(page) {
   const active = ({ sector: 'station', report: 'reports', agent: 'agents' })[page] || page;
+  if (fixture) return `<header class="site-header"><div class="header-inner">
+      ${strip()}
+      <nav class="main-nav" data-object="dividers" aria-label="Station navigation">
+        ${tabs.map(([id,title]) => {
+          const count = id === 'reports' ? dueToday().length : id === 'hq' ? Number(Boolean(view.hq.requirement && readCable()!==view.hq.requirement.id)) : null;
+          const desc = id === 'reports' ? 'files due today' : 'unread cables';
+          return `<a href="#${id}" ${id === active ? 'aria-current="page"' : ''}><span>${title}</span>${count===null ? '' : `<small class="drawer-count" aria-label="${count} ${desc}">${count}</small>`}</a>`;
+        }).join('')}
+        <a href="#reference" class="binding-tab" aria-label="Standing orders" ${active==='reference'?'aria-current="page"':''}>Standing orders</a>
+      </nav>
+    </div></header>`;
   return `<a class="skip-link" data-action="skip" href="#desk-content">Skip to desk</a>
     <header class="site-header"><div class="header-inner">
       <a href="#station" class="wordmark" aria-label="Counterintel station desk">
@@ -131,14 +143,21 @@ function pageHeading(title, detail = '') {
   return `<div class="${detail ? 'file-heading' : 'sr-only'}"><h1 tabindex="-1">${escape(title)}</h1>${detail ? '<p>' + escape(detail) + '</p>' : ''}</div>`;
 }
 
-const trustOnScale = trust => String(trust).replace('-', '−') + ' of ±10';
+const trustOnScale = value => Number(value.toFixed(1)).toString().replace('-','−') + ' of ±10';
+const dueToday = () => view.reports.filter(r => !r.decision && lastFilingDay(r) === view.day);
 
 function strip() {
+  const due = dueToday().length;
   const open = view.reports.filter(r => !r.decision).length;
+  if (fixture) return `<div class="station-strip" data-object="docket">
+    <span class="docket-cell"><small>${dateOf(view.day).replace(/ (\d{4})$/,'<span class="docket-year"> $1</span>')}</small><b>Day ${view.day}</b></span>
+    <a class="docket-cell trust-link" href="#hq/return" aria-label="Station Return, trust ${trustOnScale(view.hq.trust)}"><small>Trust</small><b>${trustOnScale(view.hq.trust)}</b></a>
+    <span class="docket-cell docket-files"><b class="${due ? 'due-ink' : ''}">Due today ${due}</b><small>Open ${open}</small></span>
+    <button type="button" class="strip-control" data-action="advance" aria-label="Advance day"><span>Advance</span></button></div>`;
   const date = dateOf(view.day);
   return `<div class="station-strip"><div class="strip-date"><b>Day ${view.day}</b><span>${date}</span></div>
     <span class="strip-trust">HQ trust <b>${Math.round(view.hq.trust)}</b></span>
-    <a class="strip-due" href="#reports/open">${countLabel(open, 'decision')} pending</a>
+    <a class="strip-due" href="#reports/open">${due} due today · ${open} open</a>
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day">${icon('skip-forward')}<span>Advance day</span></button>
     ${fixture ? '<a href="#reference">Manual</a>' : ''}</div>`;
 }
@@ -207,7 +226,6 @@ function deskBrief(open) {
 
 function station() {
   const open = view.reports.filter(r => !r.decision).sort(filingOrder);
-  const sectorsWithOpenFiles = new Set(open.map(r => r.sectorId));
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
   const returns = new Set(view.reports.filter(r => r.outcome && r.outcome.day >= view.day-1).map(r => r.sectorId));
   const latest = view.reports.filter(r => r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
@@ -221,10 +239,10 @@ function station() {
       <span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span></div>
       <div class="sector-map"><img class="map-art" src="${cityPlan}" alt="" fetchpriority="high">
         ${SECTORS.map((sector, i) => {
-          const open = sectorsWithOpenFiles.has(sector.id);
+          const first = open.find(r => r.sectorId === sector.id);
           const warning = warnings.has(sector.id);
           const returned = returns.has(sector.id);
-          return `<a href="${href('sector', sector.id)}" class="map-pin${open ? ' has-reports' : ''}${returned ? ' has-return' : ''}" aria-label="Open sector ${sectorNumbers[i]}, ${escape(sector.name)}${open ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
+          return `<a href="${first ? href('report', first.id) : href('sector', sector.id)}" data-sector="${sector.id}" class="map-pin${first ? ' has-reports' : ''}${returned ? ' has-return' : ''}" aria-label="Open ${first ? first.id + ' in sector' : 'sector'} ${sectorNumbers[i]}, ${escape(sector.name)}${first ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
             <span class="pin-code">${sectorNumbers[i]}${returned ? '<i class="return-dot" aria-hidden="true"></i>' : ''}</span><span class="pin-name">${escape(sector.name)}${warning ? ' '+icon('triangle-alert') : ''}</span></a>`;
         }).join('')}
       </div><div class="map-caption"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>
@@ -515,6 +533,7 @@ function hqPage() {
   return `${pageHeading('Headquarters')}${fixture ? '' : cable}<div class="hq-ledgers">
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
       ${fields([['Station trust',trustOnScale(hq.trust)],['Cable review',review]])}
+      <p class="trust-entry">${hq.lastTrustEntry ? 'Last change '+(hq.lastTrustEntry.delta>0?'+':'−')+Math.abs(hq.lastTrustEntry.delta)+' after '+escape(hq.lastTrustEntry.cause) : view.day===1?'Opening balance':'Previous change unrecorded'}</p>
       ${counts.length ? `<table class="cable-counts" aria-label="Cable record"><tbody>${counts.map(([label,n]) =>
         `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>
     <section class="panel">${panelTitle('Grade calibration', 'archive', help('grades'))}<div class="panel-body">
@@ -548,17 +567,19 @@ function render(initial = false) {
   const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
-  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
+  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>Veyr station</span></footer>`;
   (fixture?.present ?? presentStation)({app, route, view, pages, absenceDay, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
-  if (!samePage && (!initial || route.page === 'reference' && route.value)) {
+  if (!samePage && (!initial || route.value && ['hq','reference'].includes(route.page))) {
     window.scrollTo(0, 0);
     const section = route.page === 'reference' && document.getElementById('manual-' + route.value);
-    const heading = section ? section.querySelector('h2') : app.querySelector('h1');
+    const destination = section || (route.page==='hq' && route.value==='return' && app.querySelector('#station-return'));
+    const heading = destination ? destination.querySelector('h2') : app.querySelector('h1');
+    heading.tabIndex = -1;
     heading.focus({preventScroll: true});
-    if (section) section.scrollIntoView();
+    if (destination) destination.scrollIntoView();
   } else if (samePage && previousFocus !== document.body) {
     const controls = app.querySelectorAll('a,button,select,input,summary,h1,main');
     const identity = el => [el.tagName, el.id, el.getAttribute('href'), el.dataset.action, el.dataset.value, el.dataset.belief, el.dataset.gradeAgent, el.dataset.subject, el.name, el.tagName === 'SELECT' ? '' : el.value].join('|');
@@ -586,6 +607,10 @@ function tick() {
 }
 
 app.addEventListener('click', async event => {
+  if (event.target.closest('.trust-link') && location.hash==='#hq/return') {
+    app.querySelector('#station-return')?.scrollIntoView();
+    app.querySelector('#station-return h2')?.focus({preventScroll:true});
+  }
   const control = event.target.closest('[data-action]');
   if (!control) return;
   const {action, value} = control.dataset;
@@ -625,9 +650,14 @@ app.addEventListener('click', async event => {
       lastRoute = location.hash;
       render();
       break;
-    case 'advance':
+    case 'advance': {
+      const due = dueToday();
+      const day = state.day;
+      if (due.length && !await confirmAction('Due today: '+due.map(r => r.id+' · '+r.title).join('; ')+'. Advance with these papers unfiled?', {title:'Advance the station day?',accept:'Advance day'})) break;
+      if (state.day!==day) break;
       update(advanceDay(state), 'Advanced one station day.');
       break;
+    }
     case 'resume':
     case 'suspend':
       update(handleSuspect(state, value, action), 'Agent file updated.');

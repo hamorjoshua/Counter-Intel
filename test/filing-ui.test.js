@@ -77,7 +77,11 @@ test('the reader can file each verdict with one tap while reading its evidence',
       assert.match(await page.locator('.return-sheet:visible').innerText(), /Bar association expenses/);
       assert.equal(await page.locator('.carbon-copy').count(),0);
       await page.locator('button[value=send][data-belief=doubt]').click();
-      for (let day = 1; day < 3; day++) await page.getByRole('button',{name:'Advance day'}).click();
+      for (let day = 1; day < 3; day++) {
+        await page.getByRole('button',{name:'Advance day'}).click();
+        const dialog = page.getByRole('dialog');
+        if (await dialog.isVisible()) await dialog.getByRole('button',{name:'Advance day'}).click();
+      }
       const finding = page.locator('.finding');
       assert.match(await finding.innerText(), /You doubted the claim/);
       assert.match(await finding.locator('ul').innerText(), /Bar association expenses/);

@@ -1,4 +1,5 @@
-import {hasGrade, recordGrade} from './action-sheet.js';
+import {hasGrade, recordGrade, readCable} from './action-sheet.js';
+import {icon} from '../icons.js';
 import {SECTORS} from '../content.js';
 import {orders} from './standing-orders.js';
 import {dateOf,reportTiming,filingDeadline,lastFilingDay} from '../filing-deadline.js';
@@ -6,63 +7,12 @@ import {element, mark, stamp, typePapers} from './paper.js';
 import {openDossier, closeFile} from './report-file.js';
 
 // Enhance the station's own rendered forms. Its delegated handlers still own every action.
-const tabs = ['Desk', 'Register', 'Agents', 'Headquarters'];
 const orderIds = Object.keys(orders);
 let selectedAgent;
 let previous;
 let previousRoute;
 let lastTransmission;
 let observer;
-
-function header(app, route, view) {
-  app.querySelector('.manual-link')?.remove();
-  const nav = app.querySelector('.main-nav');
-  [...nav.children].forEach((a,i) => { a.textContent = tabs[i]; });
-  const manual = app.querySelector('.station-strip a[href="#reference"]');
-  manual.textContent = 'Standing orders';
-  manual.setAttribute('aria-label','Standing orders');
-  manual.className = 'binding-tab';
-  if (route.page === 'reference') manual.setAttribute('aria-current','page');
-  nav.append(manual);
-  mark(nav, 'dividers');
-  const strip = app.querySelector('.station-strip');
-  mark(strip, 'docket');
-  const cell = (label, value) => {
-    const item = element('span','docket-cell');
-    item.append(element('small','',label),element('b','',value));
-    return item;
-  };
-  const advance = strip.querySelector('button');
-  const due = view.reports.filter(r => !r.decision).length;
-  const date = dateOf(view.day);
-  const dateCell = cell(date.slice(0,-5),'Day '+view.day);
-  dateCell.querySelector('small').append(element('span','docket-year',date.slice(-5)));
-  dateCell.title = date;
-  strip.replaceChildren(dateCell,
-    cell('Trust',String(Math.round(view.hq.trust)).replace('-','−')),
-    cell('Files due',String(due)),advance);
-  const cabinet = element('details','cabinet');
-  const active = nav.querySelector('[aria-current]');
-  const summary = element('summary','cabinet-handle');
-  summary.setAttribute('aria-label','Registry cabinet, '+active.textContent);
-  summary.append(element('b','drawer-pull',active.textContent));
-  nav.before(cabinet);
-  cabinet.append(summary,nav);
-  const file = view.reports.find(r => route.page === 'report' && r.id === route.value);
-  if (active && !active.matches('.binding-tab')) {
-    const jacket = element('span','withdrawn-file',file?.id || ({
-      '#station':'Desk papers','#reports':'Report register','#agents':'Personnel index','#hq':'Correspondence'
-    })[active.hash]);
-    jacket.setAttribute('aria-hidden','true');
-    active.prepend(jacket);
-  }
-  cabinet.after(strip);
-  cabinet.onkeydown = e => {
-    if (e.key === 'Escape') { cabinet.open = false; summary.focus(); }
-  };
-  for (const a of nav.querySelectorAll('a')) a.onclick = () => { cabinet.open=false; };
-
-}
 
 function gradeFields(root) {
   for (const select of root.querySelectorAll('select[data-grade-agent]')) {
@@ -115,7 +65,7 @@ function stockRoute(root,page,view) {
     survey.replaceChildren(element('h2','','Sector Survey'));
     mark(root.querySelector('.panel'),'routing-slip');
     mark(root.querySelector('.map-panel'),'city-plan');
-    root.querySelector('.map-caption > span').textContent = 'Veyr · sector boundaries';
+
     const memo = element('aside','');
     mark(memo,'memorandum');
     memo.append(element('span','letterhead','Handover memorandum'),
@@ -153,7 +103,28 @@ function stockRoute(root,page,view) {
       address.append(line);
     }
     form.append(heading,address,tape);
+    if (request) {
+      const line = element('a','cable-action',request.id+' · '+(deadline==null?'undated':'due '+dateOf(deadline).slice(0,-5))+' · Open file');
+      line.href='#report/'+request.id;
+      form.append(line);
+      form.dataset.cable = request.id;
+    }
     stationReturn.before(form);
+    stationReturn.id = 'station-return';
+    for (const panel of root.querySelectorAll(':scope > .panel')) {
+      if (panel===stationReturn || panel.querySelector('table,.report-row')) continue;
+      if (panel.querySelector('.panel-body > p:nth-child(2)')) continue;
+      const empty = panel.querySelector('.empty-state,.panel-body > p');
+      if (empty) {
+        const fold=element('details','register-fold');
+        const title=panel.querySelector('h2').textContent;
+        const summary=element('summary','',title);
+        summary.append(element('span','typescript','Nil'));
+        fold.append(summary,...panel.children);
+        panel.replaceChildren(fold);
+        panel.classList.add('empty-register');
+      }
+    }
     mark(stationReturn,'station-return');
     mark(root.querySelector('.queue-panel'),'outgoing');
   } else if (page === 'reference') {
@@ -167,6 +138,12 @@ function stockRoute(root,page,view) {
     mark(root.querySelector('.detail-column .file-sheet'),'handler-sheet');
     mark(root.querySelector('.detail-aside section:last-child'),'notebook');
     mark(root.querySelector('.agent-referral'),'referral');
+    const book = root.querySelector('[data-object="notebook"]');
+    if (book && !book.querySelector('.agent-referral') && book.querySelector('.panel-body p')?.textContent.startsWith('No entry')) {
+      const fold = element('details','notebook-fold');
+      fold.append(element('summary','','Private notebook · No entry'),book.querySelector('.panel-body'));
+      book.replaceChildren(fold);
+    }
   }
 }
 
@@ -195,9 +172,9 @@ function cardIndex(list,view) {
     const caption = cardNumber(view,person.id);
     row.style.setProperty('--card-n',i);
     row.style.setProperty('--card-count',rows.length);
-    row.prepend(element('div','lifted-tab',caption));
+
     const flagged = Boolean(row.querySelector('strong small'));
-    if (flagged) row.querySelector('.lifted-tab').classList.add('flagged');
+
     row.id = 'card-'+ref.hash.slice(7);
     ref.textContent = code+' · '+caption;
     ref.setAttribute('aria-label','Open personnel file for '+code+', '+caption);
@@ -210,6 +187,21 @@ function cardIndex(list,view) {
     for (const [label,value] of [['Sector',SECTORS.find(s => s.id === person.sectorId)?.name],['Access',person.access],['Handler',person.handler],['Motive',person.motive],['Contact',contact]]) {
       const pair = element('div','entry');
       pair.append(element('dt','',label),element('dd','typescript',value));
+      if (label==='Contact' && contact==='Available for a meeting') {
+        const cell=pair.querySelector('dd');
+        if (person.canMeet) {
+          const meet=element('button','card-meeting',contact);
+          Object.assign(meet.dataset,{action:'meet',value:person.id});
+          cell.replaceChildren(meet);
+        } else {
+          const pending=view.reports.find(r => r.agentId===person.id && !r.decision && !r.answer);
+          if (pending && person.canQuestion) {
+            const ask=element('button','card-meeting','Ask about '+pending.id);
+            Object.assign(ask.dataset,{action:'question',value:pending.id});
+            cell.replaceChildren(ask);
+          } else cell.textContent='No fresh report available';
+        }
+      }
       particulars.append(pair);
     }
     body.replaceChildren(body.querySelector('strong'),particulars,element('h3','','Subject grades'),grades);
@@ -249,7 +241,10 @@ function registryEntries(main,view) {
     line.append(head,element('strong','typescript',r.title),
       element('span','typescript',r.agentId.toUpperCase()+' / '+r.subject));
     if (view.hq.requirement?.id === r.id && !r.decision) line.append(element('small','registry-annotation','HQ calls for cable'));
-    line.append(element('small','typescript',r.decision ? reportTiming(r,view.day) : filingDeadline(r,view.day)));
+    const deadline = element('small','typescript',r.decision ? reportTiming(r,view.day) : filingDeadline(r,view.day));
+    if (!r.decision && lastFilingDay(r)===view.day) deadline.classList.add('due-ink');
+    line.append(deadline);
+    if (row.closest('[data-object="routing-slip"]')) line.append(element('small','open-mark','Open file'));
     const state = r.outcome ? (r.outcome.truth?'Confirmed':'Contradicted') : r.decision ? 'Filed' : 'Awaiting decision';
     if (row.closest('[data-object="register"]')) line.append(stamp(state));
     row.replaceChildren(line);
@@ -267,6 +262,22 @@ function references(main,view) {
     ref.textContent = 'See S.O. §'+section;
     ref.setAttribute('aria-label','Standing orders, section '+section);
     ref.classList.add('order-ref');
+    ref.insertAdjacentHTML('afterbegin',icon('book-open'));
+    ref.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const key=ref.hash.slice('#reference/'.length);
+      const dialog=element('dialog','orders-dialog');
+      const title=element('h2','','Standing orders §'+section+' · '+key);
+      title.id='standing-order-title';
+      dialog.setAttribute('aria-labelledby',title.id);
+      const close=element('button','','Close sheet');
+      close.onclick=()=>dialog.close();
+      dialog.append(title,...orders[key].map(line=>element('p','',line)),close);
+      dialog.addEventListener('close',()=>{dialog.remove(); (ref.isConnected ? ref : document.querySelector('.order-ref[href="'+ref.hash+'"]'))?.focus({preventScroll:true});},{once:true});
+      document.body.append(dialog);
+      dialog.showModal();
+    };
   }
   for (const ref of main.querySelectorAll('a[href^="#agent/"]')) {
     if (ref.matches('.agent-file-link')) continue;
@@ -282,7 +293,7 @@ function references(main,view) {
   for (const ref of main.querySelectorAll('a.text-link[href^="#report/"]')) {
     ref.textContent = 'See '+ref.hash.slice(8);
   }
-  main.querySelectorAll('.back-link span[aria-hidden], a svg:not(.pin-name svg)').forEach(el=>el.remove());
+  main.querySelectorAll('.back-link span[aria-hidden], a:not(.order-ref) svg:not(.pin-name svg)').forEach(el=>el.remove());
   for (const page of main.querySelectorAll('section[id^="manual-"]')) {
     const number = orderIds.indexOf(page.id.slice(7))+1;
     page.querySelector('h2').prepend('§'+number+'  ');
@@ -376,7 +387,7 @@ function applyEvents(app, view, route, r) {
 export function present({app,route,view,pages,absenceDay,appendProof}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
-  header(app,route,view);
+
   const file = route.page === 'report' && view.reports.find(r => r.id === route.value);
   if (file) {
     openDossier(main,file,view);
@@ -394,7 +405,7 @@ export function present({app,route,view,pages,absenceDay,appendProof}) {
     notice.append(element('h2','','Registry · return from absence'),
       element('p','typescript','Station papers brought forward to '+dateOf(view.day)+'.'));
     if (route.page === 'station') main.prepend(notice);
-    else app.querySelector('.main-nav').append(notice);
+    else main.prepend(notice);
   }
   gradeFields(main);
   registryEntries(main,view);
@@ -408,26 +419,32 @@ export function present({app,route,view,pages,absenceDay,appendProof}) {
   observer?.disconnect();
   observer = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) {
+      if (entry.target.dataset.cable) {
+        readCable(entry.target.dataset.cable);
+        const count = app.querySelector('.main-nav [href="#hq"] .drawer-count');
+        count.textContent='0';
+        count.setAttribute('aria-label','0 unread cables');
+      }
       entry.target.classList.add('stock-loaded');
       observer.unobserve(entry.target);
     }
-  },{rootMargin:'80px'});
+  });
   main.querySelectorAll('[data-object]').forEach(el => observer.observe(el));
   applyEvents(app,view,route,file);
 }
 
-export function confirmReferral(question) {
+export function confirmAction(question,{title:heading='Referral to headquarters',accept='Sign referral'}={}) {
   const form = element('dialog','referral-dialog');
   form.setAttribute('aria-labelledby','signature-title');
   mark(form,'signed-referral');
-  const title = element('h2','','Referral to headquarters');
+  const title = element('h2','',heading);
   title.id = 'signature-title';
   const buttons = element('form','signature-field');
   buttons.method = 'dialog';
   const cancel = element('button','','Cancel');
   cancel.value = 'cancel';
   cancel.autofocus = true;
-  const sign = element('button','primary','Sign referral');
+  const sign = element('button','primary',accept);
   sign.value = 'signed';
   buttons.append(cancel,sign);
   form.append(title,element('p','',question),buttons);

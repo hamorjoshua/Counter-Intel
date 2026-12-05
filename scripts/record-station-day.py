@@ -49,6 +49,8 @@ def record(browser,url):
         expect(page.locator('.filing-receipt')).to_contain_text('Doubted · Sent to HQ')
         hold(1200)
         page.get_by_role('button',name='Advance day').click()
+        if page.locator('dialog[open]').count():
+            page.get_by_role('dialog').get_by_role('button',name='Advance day').click()
         visit('reports')
         page.locator('[data-value=settled]').click()
         page.locator('.report-row[href="#report/R-031"]').click()
