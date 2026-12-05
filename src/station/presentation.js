@@ -1,5 +1,5 @@
 import {canUndoFiling,FILING_UNDO_MS} from '../sim.js';
-import {element} from '../casefile/paper.js';
+import {element, seedOf, typePapers} from '../casefile/paper.js';
 
 const portraits = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
 const prints = import.meta.glob('./art/prints/*.webp', {eager:true, import:'default', query:'?url'});
@@ -55,6 +55,23 @@ export function presentStation({app,route,view}) {
   const heading = title.closest('.file-heading') ?? title.parentElement;
   heading.classList.remove('sr-only');
   heading.classList.add('file-heading');
+
+  typePapers(main, [
+    '.field-report blockquote', '.return-sheet > p', '.welfare-minute > p', '.wire-message > p',
+    '.claim-text', '.estimate-card > p', '.finding > p:first-of-type', '.handler-profile .panel-body > p',
+  ].join(', '));
+  // Keep the corrected transcript selectable. The cancelled typo is decorative.
+  for (const statement of main.querySelectorAll('.field-report blockquote')) {
+    const seed = seedOf(statement.textContent);
+    const strikes = [...statement.querySelectorAll('.type-strike')].filter(el => /^[a-z]$/.test(el.textContent));
+    if (strikes.length && seed % 4 === 0) {
+      const correct = strikes[seed % strikes.length];
+      const typo = element('span','cancelled-strike');
+      typo.dataset.letter = correct.textContent === 'e' ? 'r' : 'e';
+      typo.setAttribute('aria-hidden','true');
+      correct.before(typo);
+    }
+  }
 
   if (route.page === 'report') {
     const file = view.reports.find(r => r.id === route.value);

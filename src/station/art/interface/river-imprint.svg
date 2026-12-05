@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 74">
+  <!-- River crossing, cut as a small horizontal masthead. -->
+  <defs>
+    <pattern id="roof" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="m-1 4 5-5m-1 6 2-2" stroke="#faf5e3" stroke-width=".8"/>
+    </pattern>
+    <path id="bank" d="M19 46v-9l9-6 9 6v-8l10-6 10 6v5l8-5 7 5v-9l12-7 12 7v14h7V21h3V14l4-7 4 7v7h3v17h7V28l12-9 12 9v6l8-6 9 6v-9l10-6 10 6v13l9-5 10 5v8z"/>
+    <path id="arch" d="M0 0h44v13h-5C37-1 8-1 5 13H0z"/>
+  </defs>
+  <circle cx="148" cy="19" r="12" fill="#a45137"/>
+  <path d="M8 42q27-14 51-8t43-9q25-13 50 2t70 12v9H8z" fill="#95a38b"/>
+  <use href="#bank" fill="#284438"/>
+  <use href="#bank" fill="url(#roof)"/>
+  <path d="M78 29h3v5h-3zm9 0h3v5h-3zm21-11h4v3h-4zm21 13h4v6h-4zm10 0h4v6h-4zm33-1h3v6h-3z" fill="#faf5e3"/>
+  <g fill="#244035">
+    <path d="m3 47 25-4h176l23 4-22 3H26z"/>
+    <use href="#arch" x="28" y="48"/><use href="#arch" x="72" y="48"/>
+    <use href="#arch" x="116" y="48"/><use href="#arch" x="160" y="48"/>
+  </g>
+  <path d="M27 46h178M31 52q19-9 38 0m6 0q19-9 38 0m6 0q19-9 38 0m6 0q19-9 38 0" fill="none" stroke="#faf5e3" stroke-width=".9"/>
+  <g fill="none" stroke="#667f69" stroke-linecap="round">
+    <path d="M8 60h16m13 3h28m13-4h19m14 4h27m16-4h36m16 2h13M24 67h25m12 1h31m10-1h22m20-2h31m15 2h14m-128 4h21m30-2h9"/>
+  </g>
+</svg>

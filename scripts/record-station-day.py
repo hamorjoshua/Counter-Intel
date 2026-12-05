@@ -41,7 +41,7 @@ def record(browser,url):
         hold(1200)
         page.locator('.account-section blockquote').first.scroll_into_view_if_needed()
         hold(1200)
-        page.get_by_label('Compare with').select_option('agent-record')
+        page.locator('[data-open-paper="agent-record"]').click()
         page.locator('.source-card:visible').evaluate('el => el.scrollIntoView({block:"center"})')
         hold(950)
         form.locator('button[value=send][data-belief=doubt]').click()

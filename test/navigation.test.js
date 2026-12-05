@@ -61,7 +61,7 @@ test('detail screens use the same history as the browser', async t => {
   await nextFile.tap();
   assert.notEqual(page.url(), url + '#report/R-002');
   await backTo('#report/R-002');
-  await page.getByLabel('Compare with').selectOption('agent-record');
+  await page.locator('[data-open-paper="agent-record"]').click();
   await page.getByRole('link', { name: /Review grades/ }).tap();
   await backTo('#report/R-002');
 
