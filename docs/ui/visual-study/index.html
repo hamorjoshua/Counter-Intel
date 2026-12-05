@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Station map · Veyr station</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="study.js" defer></script>
+</head>
+<body>
+  <div class="screen" data-screen="index">
+    <header class="masthead">
+      <span class="station"><span class="gate" data-icon="gate" aria-hidden="true"></span>Veyr station</span>
+      <time datetime="1951-11-20">20 NOV 1951</time>
+    </header>
+    <main class="city-main">
+      <div class="atlas">
+        <div class="atlas-title"><h1>Veyr</h1><p>Station map</p></div>
+        <div class="map">
+          <img class="map-engraving" src="art/city.webp" alt="The Veyr river divides the courts and warehouses from the railway and the hills.">
+          <div class="markers" aria-label="City sectors">
+            <a class="pin selected" style="--x:44%;--y:66%" href="index.html" data-sector="aldtor" aria-label="I · Aldtor" aria-current="location">I</a>
+            <span class="pin" style="--x:87%;--y:58%" title="II · North Quay">II</span>
+            <span class="pin" style="--x:13%;--y:50%" title="III · Rosenfeld">III</span>
+            <span class="pin" style="--x:27%;--y:33%" title="IV · Glassworks">IV</span>
+            <span class="pin" style="--x:80%;--y:25%" title="V · Observatory Hill">V</span>
+            <a class="pin" style="--x:25%;--y:86%" href="index.html?sector=terminus" data-sector="terminus" aria-label="VI · South Station">VI</a>
+          </div>
+        </div>
+      </div>
+      <section class="district" aria-labelledby="district-name">
+        <p class="eyebrow" id="district-label">I &nbsp; ALDTOR</p>
+        <h2 id="district-name">The court quarter</h2>
+        <a class="file-row" id="district-file" href="jacket.html">
+          <span class="row-top"><strong id="district-report">Custody volumes</strong><span aria-hidden="true">›</span></span>
+          <span class="row-bottom"><span id="district-source">FOLIO · Movement</span><em id="district-deadline">File by 22 Nov</em></span>
+        </a>
+      </section>
+    </main>
+    <nav class="desk-nav" aria-label="Station">
+      <a href="index.html" aria-current="page"><span data-icon="city" aria-hidden="true"></span>City</a>
+      <a href="jacket.html" data-file-link><span data-icon="files" aria-hidden="true"></span>Files</a>
+      <span class="nav-label" title="Agents is outside this study"><span data-icon="agents" aria-hidden="true"></span>Agents</span>
+    </nav>
+  </div>
+</body>
+</html>

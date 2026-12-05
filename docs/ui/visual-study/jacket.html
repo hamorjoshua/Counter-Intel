@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custody volumes · Veyr station</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="study.js" defer></script>
+</head>
+<body>
+  <div class="screen" data-screen="jacket">
+    <header class="masthead">
+      <span class="station"><span class="gate" data-icon="gate" aria-hidden="true"></span>Veyr station</span>
+      <time datetime="1951-11-20">20 NOV 1951</time>
+    </header>
+    <main class="jacket">
+      <div class="folder-tab" id="sector-tab">ALDTOR</div>
+      <article class="sheet" aria-labelledby="file-title">
+        <header class="file-heading">
+          <div><h1 id="file-title">Custody volumes</h1><p id="file-ref" class="mono">R-002 &nbsp;/&nbsp; MOVEMENT</p></div>
+          <img id="jacket-art" src="art/ledgers.webp" alt="">
+        </header>
+        <section class="proposition">
+          <h2 class="eyebrow">Claim under review</h2>
+          <p id="claim">The eastern registry will take custody of the occupation court’s remand books.</p>
+        </section>
+        <a id="evidence-link" class="button compare" href="evidence.html"><span data-icon="sheets" aria-hidden="true"></span>Compare evidence<span class="forward" aria-hidden="true">›</span></a>
+        <form class="action-form">
+          <fieldset><legend>Assessment</legend>
+            <div class="assessment">
+              <label><input type="radio" name="judgment" value="Credit" checked><span>Credit</span></label>
+              <label><input type="radio" name="judgment" value="Doubt"><span>Doubt</span></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Source grade · <span id="source-name">FOLIO</span></legend>
+            <div class="grades">
+              <label><input type="radio" name="grade" value="A"><span>A</span></label>
+              <label><input type="radio" name="grade" value="B"><span>B</span></label>
+              <label><input type="radio" name="grade" value="C"><span>C</span></label>
+              <label><input type="radio" name="grade" value="D"><span>D</span></label>
+              <label><input type="radio" name="grade" value="E"><span>E</span></label>
+              <label><input type="radio" name="grade" value="F" checked><span>F</span></label>
+            </div>
+          </fieldset>
+          <div class="disposal"><button type="submit" name="route" value="Sent to HQ">Send to HQ</button><button type="submit" name="route" value="Held at station">Hold at station</button></div>
+          <output aria-live="polite"></output>
+        </form>
+      </article>
+    </main>
+    <nav class="desk-nav" aria-label="Station">
+      <a href="index.html"><span data-icon="city" aria-hidden="true"></span>City</a>
+      <a href="jacket.html" aria-current="page" data-file-link><span data-icon="files" aria-hidden="true"></span>Files</a>
+      <span class="nav-label" title="Agents is outside this study"><span data-icon="agents" aria-hidden="true"></span>Agents</span>
+    </nav>
+  </div>
+</body>
+</html>
