@@ -1,7 +1,7 @@
 // Strategy decisions, including the inquiry result, use the public desk.
 import { newGame, stationView, advanceDay, assessReport, meetAgent, gradeAgent, gradeCredit, noteSuspect, handleSuspect } from '../src/sim.js';
 
-const informationStrategies = ['Documents alone', 'Read the desk', 'Wait for liaison', 'Question selectively', 'Question constantly'];
+const informationStrategies = ['Documents alone', 'Read the desk', 'Wait for liaison', 'Question without papers', 'Question selectively', 'Question constantly'];
 const strategies = process.env.INFORMATION_RUN === '1' ? informationStrategies : ['Always wait', 'File at once', 'Meet constantly', 'Fair detective', 'Never act',
   'Hold everything', 'Send only when confident', 'Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure',
   'Everyone A', 'Everyone F', 'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)', 'Sector desk', 'Read across sectors', 'Cross-checking detective', ...informationStrategies];
@@ -30,13 +30,14 @@ function readingOdds(file, agent) {
   const direct = file.kind === 'Firsthand';
   const experience = agent.record.subjects[file.subject]?.[file.kind];
   const starting = direct ? (close ? .87 : .71) : .54;
-  let reliability = (starting * 8 + (experience?.correct ?? 0)) / (8 + (experience?.total ?? 0));
-  if (file.answer?.response === 'confirmed') reliability = Math.max(reliability, .90);
-  if (file.answer?.response === 'qualified') reliability = .52;
-  if (file.answer?.response === 'corrected') reliability = .92;
-  const supports = file.answer?.supports ?? file.supports;
-  const weight = reliability / (1 - reliability);
-  return supports ? weight : 1 / weight;
+  const reliability = (starting * 8 + (experience?.correct ?? 0)) / (8 + (experience?.total ?? 0));
+  let weight = reliability / (1 - reliability);
+  // Revise the weight of the original account. Even a correction can be
+  // outweighed by a strong record or by an independent enclosure.
+  if (file.answer?.response === 'confirmed') weight *= 3;
+  if (file.answer?.response === 'qualified') weight *= .75;
+  if (file.answer?.response === 'corrected') weight /= 4;
+  return file.supports ? weight : 1 / weight;
 }
 
 function sourceOdds(file, agent, desk, across, localOnly) {
@@ -102,8 +103,9 @@ const warningReturns = { contradicted: 0, borneOut: 0, extraTrustOnContradiction
 const results = [];
 for (const strategy of strategies) {
   const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0, started: 0, disrupted: 0, completed: 0, abandoned: 0 };
-  const information = { correct: 0, settled: 0, actionable: 0, questioned: 0, improved: 0, worsened: 0 };
+  const information = { correct: 0, settled: 0, actionable: 0, questioned: 0, answerCorrect: 0, overruled: 0, overrideCorrect: 0, improved: 0, worsened: 0 };
   const comparesInformation = informationStrategies.includes(strategy);
+  const withoutPapers = strategy === 'Question without papers';
   const standings = [];
   const shapesPerGame = [];
   for (let seed = firstSeed; seed < firstSeed + runs; seed++) {
@@ -118,19 +120,19 @@ for (const strategy of strategies) {
       'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)'].includes(strategy);
     for (let day = 0; day < days; day++) {
       let desk = stationView(state);
-      if (strategy === 'Question selectively' || strategy === 'Question constantly') {
+      if (withoutPapers || strategy === 'Question selectively' || strategy === 'Question constantly') {
         const reckless = strategy === 'Question constantly';
         for (const agent of desk.agents.filter(a => a.canQuestion)) {
           if (!reckless && desk.day - (lastVisit.get(agent.id) ?? -Infinity) <= 6) continue;
           const files = desk.reports.filter(f => f.agentId === agent.id && !f.decision && !f.answer);
           const candidates = files.map(file => ({
-            file, odds: sourceOdds(file, agent, desk, true, false)
+            file, odds: withoutPapers ? readingOdds(file, agent) : sourceOdds(file, agent, desk, true, false)
           })).sort((a, b) => Math.abs(Math.log(a.odds)) - Math.abs(Math.log(b.odds)));
           // Wait for free evidence until HQ needs the filing today. Visit
           // only if an answer could plausibly reverse the balance.
           const choice = candidates.find(({ file, odds }) => reckless || (
             !file.warning && desk.day + file.reviewDays === file.eventDay - 1 &&
-            odds > .22 && odds < 4.5));
+            odds > 1 / 3 && odds < 3));
           if (!choice) continue;
           state = meetAgent(state, agent.id, choice.file.id);
           lastVisit.set(agent.id, desk.day);
@@ -214,10 +216,12 @@ for (const strategy of strategies) {
           (!['File at once', 'Hold everything'].includes(strategy) && desk.day + 1 + reviewDays < file.eventDay))) continue;
         let supports = file.supports;
         if (strategy === 'Documents alone') supports = file.confidence >= 50;
+        else if (withoutPapers) supports = readingOdds(file, agent) >= 1;
         else if (reads) supports = sourceOdds(file, agent, desk, across, strategy === 'Sector desk') >= 1;
         else if (file.confidence > 75 || file.confidence < 25) supports = file.confidence > 75;
         if (file.answer && comparesInformation) {
-          const originalOdds = sourceOdds({ ...file, answer: null }, agent, desk, across, false);
+          const original = { ...file, answer: null };
+          const originalOdds = withoutPapers ? readingOdds(original, agent) : sourceOdds(original, agent, desk, across, false);
           if ((originalOdds >= 1) !== supports) revisions.set(file.id, supports);
         }
         const confident = file.confidence >= 75 || file.confidence <= 25;
@@ -235,7 +239,15 @@ for (const strategy of strategies) {
     information.settled += desk.hq.correct + desk.hq.incorrect;
     for (const file of desk.reports.filter(f => f.outcome)) {
       if (file.decision?.acted && (file.decision.belief === 'credit') === file.outcome.truth) information.actionable++;
-      if (file.answer) information.questioned++;
+      if (file.answer && file.decision?.disposition === 'send') {
+        information.questioned++;
+        if (file.answer.supports === file.outcome.truth) information.answerCorrect++;
+        const verdict = file.decision.belief === 'credit';
+        if (verdict !== file.answer.supports) {
+          information.overruled++;
+          if (verdict === file.outcome.truth) information.overrideCorrect++;
+        }
+      }
       if (revisions.has(file.id)) {
         if (revisions.get(file.id) === file.outcome.truth) information.improved++;
         else information.worsened++;

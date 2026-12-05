@@ -1,6 +1,7 @@
 import { relayed } from '../src/relayed.js';
 import test from 'node:test';
 import { DOSSIERS } from '../src/content.js';
+import { witnesses } from '../src/city.js';
 import { access } from '../src/accounts.js';
 import assert from 'node:assert/strict';
 import { newGame, advanceDay, assessReport, gradeAgent, meetAgent, stationView, restoreGame } from '../src/sim.js';
@@ -232,9 +233,26 @@ test('F gets ordinary review with fewer than three settled findings on its subje
   assert.equal(stationView(state).reports[0].reviewDays, 1);
 });
 
-test('rechecking a relayed account resolves more honest errors than it introduces', () => {
+test('routine reports retain firsthand coverage on the source’s own desk', () => {
+  const ordinary = [];
+  const handovers = [];
+  for (let seed = 1; seed <= 512; seed++) {
+    for (const file of newGame(0, seed).files) {
+      const dossier = DOSSIERS.find(d => d.id === file.dossierId);
+      if (!access(dossier).within) continue;
+      const group = witnesses[dossier.id] ? handovers : ordinary;
+      group.push(file.kind);
+    }
+  }
+  const firsthandShare = group => group.filter(kind => kind === 'Firsthand').length / group.length;
+  assert.ok(ordinary.length > 200 && handovers.length > 100);
+  assert.ok(firsthandShare(ordinary) > .86);
+  assert.ok(firsthandShare(handovers) > .42 && firsthandShare(handovers) < .62);
+});
+
+test('corrections and confirmations both carry evidence and both can mislead', () => {
   const replies = { right: [], wrong: [] };
-  for (let seed = 1; seed <= 160; seed++) {
+  for (let seed = 1; seed <= 640; seed++) {
     const start = newGame(0, seed);
     const file = start.files[0];
     const source = stationView(start).reports[0].agentId;
@@ -248,8 +266,10 @@ test('rechecking a relayed account resolves more honest errors than it introduce
     }
   }
   const share = (group, response) => group.filter(reply => reply === response).length / group.length;
-  assert.ok(replies.wrong.length > 100);
-  assert.ok(share(replies.wrong, 'corrected') > .60);
-  assert.ok(share(replies.right, 'corrected') < .10);
-  assert.ok(share(replies.right, 'confirmed') > share(replies.wrong, 'confirmed') + .40);
+  assert.ok(replies.wrong.length > 550);
+  const falseCorrection = share(replies.right, 'corrected');
+  const falseConfirmation = share(replies.wrong, 'confirmed');
+  assert.ok(falseCorrection > .08 && falseConfirmation > .10);
+  assert.ok(share(replies.wrong, 'corrected') > falseCorrection + .30);
+  assert.ok(share(replies.right, 'confirmed') > falseConfirmation + .30);
 });

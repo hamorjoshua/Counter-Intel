@@ -22,7 +22,7 @@ Set each subject grade once and leave it until your judgment changes. The grade 
 
 ## Questioning and meetings
 
-Compare what a source could see with the documents and the cost to the people involved. At a meeting, take a fresh report or ask the agent about one of their open files. They may add a detail, qualify their reading or correct it. The meeting note stays beside their first account. It adds no weight to the documentary estimate. Either choice uses the visit. A fresh report gives the source a better chance to check their own work firsthand. On an open file, listen for what they checked again, which part they only heard about, or which detail they now put the other way round. A source defending a planted account may still insist. If liaison is due before the filing deadline, its return costs the source no exposure.
+Compare what a source could see with the documents and the cost to the people involved. At a meeting, take a fresh report or ask the agent about one of their open files. They may add a detail, qualify their reading or correct it. The meeting note stays beside their first account. It adds no weight to the documentary estimate. Either choice uses the visit. A fresh report gives the source a better chance to check their own work firsthand. On an open file, listen for what they checked again, which part they only heard about, or which detail they now put the other way round. Even an honest source can retract an accurate detail or stand by a mistake. Check the revised statement against the enclosures and the source’s past returns on that subject. If liaison is due before the filing deadline, its return costs the source no exposure.
 
 ## Exposure
 

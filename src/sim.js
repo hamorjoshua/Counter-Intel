@@ -122,7 +122,7 @@ function openReport(state, id, channel) {
   // Someone at the originating desk often hears about the other end secondhand.
   // When tasked, the source has time to check their own desk. A visit
   // cannot put them in the room where someone else makes the decision.
-  const routineChance = witnesses[dossierId] ? .52 : .72;
+  const routineChance = witnesses[dossierId] ? .52 : .92;
   const directChance = within ? (channel === 'meeting' ? .95 : routineChance) : .20;
   const firsthand = draw(state) < directChance;
   const kind = firsthand ? 'Firsthand' : 'Relayed';
@@ -158,7 +158,7 @@ function openReport(state, id, channel) {
       handler.credit >= 2 && state.day >= handler.waitUntil && draw(state) < .4 * sharedRisk(true, step);
     if (directedPeer) handler.credit -= 2;
     file.peer = { agentId: peer, subject, kind: direct ? 'Firsthand' : 'Relayed',
-      supports: directedPeer ? !truth : reading(direct ? (near ? .94 : .68) : .56) };
+      supports: directedPeer ? !truth : reading(direct ? (near ? .86 : .68) : .56) };
   }
   if (file.peer) {
     file.peer.testimony = witness[(file.peer.kind === 'Relayed' ? 4 : 2) + Number(!file.peer.supports)];
@@ -371,8 +371,8 @@ export function meetAgent(previous, agentId, reportId = null) {
     const mistaken = file.supports !== file.truth;
     // A source can retrace a bad reading or admit the limit of their
     // access. A planted account is harder to shake than an honest mistake.
-    const correction = mistaken ? (file.lie ? .18 : direct ? .88 : .76) : .025;
-    const qualify = mistaken ? (file.lie ? .28 : .80) : (direct ? .08 : .24);
+    const correction = mistaken ? (file.lie ? .18 : direct ? .64 : .58) : .13;
+    const qualify = mistaken ? (file.lie ? .28 : .55) : (direct ? .15 : .23);
     const forthcoming = state.doubleAgent === agentId ? .78 : 1;
     if (draw(state) < correction * forthcoming) response = 'corrected';
     else if (draw(state) < qualify) response = 'qualified';
