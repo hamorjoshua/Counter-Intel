@@ -10,7 +10,7 @@ On some handovers, the same file contains two personal accounts. WICK can descri
 
 Cable headquarters that the claim is true or false. Holding the report leaves it in the station file without a verdict. The receipt offers **Undo** for eight seconds. Advancing the station day seals the filing immediately. Headquarters must finish reviewing the cable **before the event day**. The filing deadline allows for the review time of the source grade on that file. On the event day an unanswered file goes to the archive. The next day the return records who signed or where the sitting took place. Later documents stay in the file with their arrival dates.
 
-A correct cable that arrives in time earns trust. A wrong one costs about three times as much. An unanswered HQ request costs trust. If the review finishes too late, HQ records your verdict but cannot act. The late cable costs one trust point before any adjustment for the filed source grade.
+A correct cable that arrives in time earns trust. A wrong one costs about three times as much. An unanswered HQ request costs trust. After the filing deadline, HQ can no longer act. Hold the report at the station to close it. Holding costs no trust unless HQ requested the report, in which case the unanswered request costs one point.
 
 A petition tells you what the petitioner plans to do without a cable. On a familiar assignment they follow the last arrangement. When the desk stays silent, or its cable spends too long in review, they make that choice themselves. A wrong choice can cost a week’s pay or another night in custody.
 
