@@ -15,7 +15,7 @@ export const orders = {
     'The letter entered at disposal travels with the cable. Headquarters records the accuracy of the original account separately from the station judgment. Grade F carries no additional review time before three findings have accrued on the subject. Thereafter a further day may be required.'
   ],
   questioning: [
-    'At a meeting the handler may take a fresh report or obtain a further statement on an open file. Enter any qualification or correction under the date of the visit and attach it to the original contact report. The addendum carries no independent documentary weight.'
+    'At a meeting the handler may take a fresh report or obtain a further statement on an open file. On fresh tasking a source can usually inspect work at their own desk. When questioning an earlier statement, establish which detail the source checked and which rested on another person’s word. Enter any qualification or correction under the date of the visit and attach it to the original contact report. The addendum carries no independent documentary weight.'
   ],
   exposure: [
     'Repeated visits may expose a source. Compare observations across successive contacts with the record on the subject. Enter any suspension or resumption of contact in the notebook. Routine meetings and reports cease during suspension.',

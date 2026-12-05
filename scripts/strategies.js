@@ -1,9 +1,10 @@
 // Strategy decisions, including the inquiry result, use the public desk.
 import { newGame, stationView, advanceDay, assessReport, meetAgent, gradeAgent, gradeCredit, noteSuspect, handleSuspect } from '../src/sim.js';
 
-const strategies = ['Always wait', 'File at once', 'Meet constantly', 'Fair detective', 'Never act',
+const informationStrategies = ['Documents alone', 'Read the desk', 'Wait for liaison', 'Question without papers', 'Question selectively', 'Question constantly'];
+const strategies = process.env.INFORMATION_RUN === '1' ? informationStrategies : ['Always wait', 'File at once', 'Meet constantly', 'Fair detective', 'Never act',
   'Hold everything', 'Send only when confident', 'Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure',
-  'Everyone A', 'Everyone F', 'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)', 'Sector desk', 'Read across sectors', 'Cross-checking detective'];
+  'Everyone A', 'Everyone F', 'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)', 'Sector desk', 'Read across sectors', 'Cross-checking detective', ...informationStrategies];
 const runs = 24;
 const firstSeed = Number(process.env.FIRST_SEED ?? 1);
 const days = 120;
@@ -29,21 +30,23 @@ function readingOdds(file, agent) {
   const direct = file.kind === 'Firsthand';
   const experience = agent.record.subjects[file.subject]?.[file.kind];
   const starting = direct ? (close ? .87 : .71) : .54;
-  let reliability = (starting * 8 + (experience?.correct ?? 0)) / (8 + (experience?.total ?? 0));
-  if (file.answer?.response === 'qualified') reliability = .5 + (reliability - .5) / 2;
-  if (file.answer?.response === 'corrected') reliability = Math.max(reliability, .78);
-  const supports = file.answer?.supports ?? file.supports;
-  const weight = reliability / (1 - reliability);
-  return supports ? weight : 1 / weight;
+  const reliability = (starting * 8 + (experience?.correct ?? 0)) / (8 + (experience?.total ?? 0));
+  let weight = reliability / (1 - reliability);
+  // Revise the weight of the original account. Even a correction can be
+  // outweighed by a strong record or by an independent enclosure.
+  if (file.answer?.response === 'confirmed') weight *= 3;
+  if (file.answer?.response === 'qualified') weight *= .75;
+  if (file.answer?.response === 'corrected') weight /= 4;
+  return file.supports ? weight : 1 / weight;
 }
 
-function readSource(file, agent, desk, across, localOnly) {
+function sourceOdds(file, agent, desk, across, localOnly) {
   let odds = file.confidence / (100 - file.confidence) * readingOdds(file, agent);
   if (localOnly) {
     odds *= (file.localPrior / (100 - file.localPrior)) / (file.prior / (100 - file.prior));
   }
   if (across && file.peer) odds *= readingOdds(file.peer, desk.agents.find(a => a.id === file.peer.agentId));
-  return odds >= 1;
+  return odds;
 }
 
 function crossSuspect(desk) {
@@ -100,18 +103,42 @@ const warningReturns = { contradicted: 0, borneOut: 0, extraTrustOnContradiction
 const results = [];
 for (const strategy of strategies) {
   const totals = { petitions: 0, harms: 0, wrongCables: 0, expired: 0, lost: 0, confirmed: 0, cleared: 0, started: 0, disrupted: 0, completed: 0, abandoned: 0 };
+  const information = { correct: 0, settled: 0, actionable: 0, questioned: 0, answerCorrect: 0, overruled: 0, overrideCorrect: 0, improved: 0, worsened: 0 };
+  const comparesInformation = informationStrategies.includes(strategy);
+  const withoutPapers = strategy === 'Question without papers';
   const standings = [];
   const shapesPerGame = [];
   for (let seed = firstSeed; seed < firstSeed + runs; seed++) {
     let state = newGame(0, seed);
     const shapes = new Set();
+    const lastVisit = new Map();
+    const revisions = new Map();
     let lastReferral = 0;
     let warning = null;
-    const across = ['Read across sectors', 'Cross-checking detective'].includes(strategy);
+    const across = (comparesInformation && strategy !== 'Documents alone') || ['Read across sectors', 'Cross-checking detective'].includes(strategy);
     const reads = across || strategy === 'Sector desk' || ['Read the source', 'Question at meetings', 'Take fresh reports', 'Watch for pressure', 'Everyone A', 'Everyone F',
       'Grade once', 'Regrade each file', 'Grade once with suspicion', 'Two firsthand errors', 'Two firsthand errors (all A)'].includes(strategy);
     for (let day = 0; day < days; day++) {
       let desk = stationView(state);
+      if (withoutPapers || strategy === 'Question selectively' || strategy === 'Question constantly') {
+        const reckless = strategy === 'Question constantly';
+        for (const agent of desk.agents.filter(a => a.canQuestion)) {
+          if (!reckless && desk.day - (lastVisit.get(agent.id) ?? -Infinity) <= 6) continue;
+          const files = desk.reports.filter(f => f.agentId === agent.id && !f.decision && !f.answer);
+          const candidates = files.map(file => ({
+            file, odds: withoutPapers ? readingOdds(file, agent) : sourceOdds(file, agent, desk, true, false)
+          })).sort((a, b) => Math.abs(Math.log(a.odds)) - Math.abs(Math.log(b.odds)));
+          // Wait for free evidence until HQ needs the filing today. Visit
+          // only if an answer could plausibly reverse the balance.
+          const choice = candidates.find(({ file, odds }) => reckless || (
+            !file.warning && desk.day + file.reviewDays === file.eventDay - 1 &&
+            odds > 1 / 3 && odds < 3));
+          if (!choice) continue;
+          state = meetAgent(state, agent.id, choice.file.id);
+          lastVisit.set(agent.id, desk.day);
+        }
+        desk = stationView(state);
+      }
       if (strategy === 'Meet constantly') {
         for (const agent of desk.agents.filter(a => a.canMeet)) state = meetAgent(state, agent.id);
         desk = stationView(state);
@@ -185,9 +212,18 @@ for (const strategy of strategies) {
           gradeAgent(state, agent.id, file.subject, recordGrade(agent, file.subject)) : state;
         const reviewDays = candidate === state ? file.reviewDays :
           stationView(candidate).reports.find(r => r.id === file.id).reviewDays;
-        if (desk.day < file.opened + 2 && (strategy === 'Always wait' ||
+        if (desk.day < file.opened + 2 && (strategy === 'Always wait' || strategy === 'Wait for liaison' ||
           (!['File at once', 'Hold everything'].includes(strategy) && desk.day + 1 + reviewDays < file.eventDay))) continue;
-        const supports = reads ? readSource(file, agent, desk, across, strategy === 'Sector desk') : file.confidence > 75 ? true : file.confidence < 25 ? false : file.supports;
+        let supports = file.supports;
+        if (strategy === 'Documents alone') supports = file.confidence >= 50;
+        else if (withoutPapers) supports = readingOdds(file, agent) >= 1;
+        else if (reads) supports = sourceOdds(file, agent, desk, across, strategy === 'Sector desk') >= 1;
+        else if (file.confidence > 75 || file.confidence < 25) supports = file.confidence > 75;
+        if (file.answer && comparesInformation) {
+          const original = { ...file, answer: null };
+          const originalOdds = withoutPapers ? readingOdds(original, agent) : sourceOdds(original, agent, desk, across, false);
+          if ((originalOdds >= 1) !== supports) revisions.set(file.id, supports);
+        }
         const confident = file.confidence >= 75 || file.confidence <= 25;
         const hold = strategy === 'Hold everything' || (strategy === 'Send only when confident' && !confident);
         state = assessReport(candidate, file.id, supports ? 'credit' : 'doubt', hold ? 'hold' : 'send');
@@ -199,6 +235,24 @@ for (const strategy of strategies) {
     const desk = stationView(state);
     shapesPerGame.push(shapes.size);
     if (process.env.SHOW_SHAPES === '1') console.log(strategy, 'seed', seed, 'launch routes', [...shapes]);
+    information.correct += desk.hq.correct;
+    information.settled += desk.hq.correct + desk.hq.incorrect;
+    for (const file of desk.reports.filter(f => f.outcome)) {
+      if (file.decision?.acted && (file.decision.belief === 'credit') === file.outcome.truth) information.actionable++;
+      if (file.answer && file.decision?.disposition === 'send') {
+        information.questioned++;
+        if (file.answer.supports === file.outcome.truth) information.answerCorrect++;
+        const verdict = file.decision.belief === 'credit';
+        if (verdict !== file.answer.supports) {
+          information.overruled++;
+          if (verdict === file.outcome.truth) information.overrideCorrect++;
+        }
+      }
+      if (revisions.has(file.id)) {
+        if (revisions.get(file.id) === file.outcome.truth) information.improved++;
+        else information.worsened++;
+      }
+    }
     totals.started += state.service.started;
     totals.abandoned += state.service.abandoned;
     totals.disrupted += state.service.disrupted;
@@ -232,6 +286,8 @@ for (const strategy of strategies) {
   }
   const resolved = totals.disrupted + totals.completed + totals.abandoned;
   results.push({ strategy, ...totals,
+    ...(comparesInformation && { ...information,
+      cableAccuracy: (100 * information.correct / information.settled).toFixed(1) }),
     shapesMean: (shapesPerGame.reduce((sum, count) => sum + count, 0) / runs).toFixed(2),
     shapesRange: Math.min(...shapesPerGame) + '–' + Math.max(...shapesPerGame),
     disruptionPct: (100 * totals.disrupted / resolved).toFixed(1), harmPct: (100 * totals.harms / totals.petitions).toFixed(1),
@@ -241,7 +297,9 @@ for (const strategy of strategies) {
 console.log(`Totals over shared seeds ${firstSeed}–${firstSeed + runs - 1}, ${days} days each. Trust is measured on the last day.`);
 console.table(results);
 
-console.log('Correctly suspected sources, paired with grade-once on the same seeds:');
-console.table(verified);
+if (strategies !== informationStrategies) {
+  console.log('Correctly suspected sources, paired with grade-once on the same seeds:');
+  console.table(verified);
 
-console.log('Downgraded accounts and additional grade credit on subsequent contradictions:', warningReturns);
+  console.log('Downgraded accounts and additional grade credit on subsequent contradictions:', warningReturns);
+}

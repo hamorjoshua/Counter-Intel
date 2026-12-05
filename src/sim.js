@@ -120,7 +120,11 @@ function openReport(state, id, channel) {
   const remark = contactRemark(state, id);
   const { within } = access(dossier);
   // Someone at the originating desk often hears about the other end secondhand.
-  const firsthand = draw(state) < (within ? (witnesses[dossierId] ? .52 : .92) : .20);
+  // When tasked, the source has time to check their own desk. A visit
+  // cannot put them in the room where someone else makes the decision.
+  const routineChance = witnesses[dossierId] ? .52 : .92;
+  const directChance = within ? (channel === 'meeting' ? .95 : routineChance) : .20;
+  const firsthand = draw(state) < directChance;
   const kind = firsthand ? 'Firsthand' : 'Relayed';
   const directed = id === state.doubleAgent;
   const handler = state.handler;
@@ -363,14 +367,15 @@ export function meetAgent(previous, agentId, reportId = null) {
     const file = state.files.find(f => f.id === target.id);
     const remark = contactRemark(state, agentId);
     const direct = file.kind === 'Firsthand';
-    const directed = state.doubleAgent === agentId;
-    // Revisiting the original observation sometimes exposes a mistaken
-    // inference. Both an honest and a directed source can correct or insist.
     let response = 'confirmed';
     const mistaken = file.supports !== file.truth;
-    const correction = mistaken ? (direct ? .65 : .35) : .035;
-    if (draw(state) < correction * (directed ? .55 : 1)) response = 'corrected';
-    else if (draw(state) < (direct ? .12 : .47) * (directed ? .76 : 1)) response = 'qualified';
+    // A source can retrace a bad reading or admit the limit of their
+    // access. A planted account is harder to shake than an honest mistake.
+    const correction = mistaken ? (file.lie ? .18 : direct ? .64 : .58) : .13;
+    const qualify = mistaken ? (file.lie ? .28 : .55) : (direct ? .15 : .23);
+    const forthcoming = state.doubleAgent === agentId ? .78 : 1;
+    if (draw(state) < correction * forthcoming) response = 'corrected';
+    else if (draw(state) < qualify) response = 'qualified';
     file.answer = { day: state.day, response, remark };
   } else {
     openReport(state, agentId, 'meeting');
