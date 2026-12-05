@@ -1,3 +1,4 @@
+import {stationHours} from '../sim.js';
 import {hasGrade, recordGrade, readCable} from './action-sheet.js';
 import {icon} from '../icons.js';
 import {SECTORS} from '../content.js';
@@ -190,13 +191,13 @@ function cardIndex(list,view) {
       if (label==='Contact' && contact==='Available for a meeting') {
         const cell=pair.querySelector('dd');
         if (person.canMeet) {
-          const meet=element('button','card-meeting',contact);
+          const meet=element('button','card-meeting',`Meet · ${stationHours.visit} h`);
           Object.assign(meet.dataset,{action:'meet',value:person.id});
           cell.replaceChildren(meet);
         } else {
           const pending=view.reports.find(r => r.agentId===person.id && !r.decision && !r.answer);
           if (pending && person.canQuestion) {
-            const ask=element('button','card-meeting','Ask about '+pending.id);
+            const ask=element('button','card-meeting',`Ask about ${pending.id} · ${stationHours.visit} h`);
             Object.assign(ask.dataset,{action:'question',value:pending.id});
             cell.replaceChildren(ask);
           } else cell.textContent='No fresh report available';

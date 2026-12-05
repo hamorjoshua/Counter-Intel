@@ -22,6 +22,8 @@ Set each subject grade once and leave it until your judgment changes. The grade 
 
 ## Questioning and meetings
 
+The station has four working hours each day. A visit costs two hours, whether you seek a fresh report or question an existing one. The time is spent even if you lose contact. Filing a cable or a hold costs one hour. Reading, grading and notebook work are free. Unused hours expire when the day advances. Returns arrive on their recorded days.
+
 Compare what a source could see with the documents and the cost to the people involved. At a meeting, take a fresh report or ask the agent about one of their open files. They may add a detail, qualify their reading or correct it. The meeting note stays beside their first account. It adds no weight to the documentary estimate. Either choice uses the visit.
 
 ## Exposure

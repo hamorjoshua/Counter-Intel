@@ -13,7 +13,7 @@ import { icon } from './icons.js';
 import { SECTORS } from './content.js';
 import {
   newGame, restoreGame, stationView, catchUp, advanceDay, assessReport, undoFiling,
-  meetAgent, gradeAgent, noteSuspect, handleSuspect,
+  stationHours, meetAgent, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
 const app = document.querySelector('#app');
@@ -152,11 +152,12 @@ function strip() {
   if (fixture) return `<div class="station-strip" data-object="docket">
     <span class="docket-cell"><small>${dateOf(view.day).replace(/ (\d{4})$/,'<span class="docket-year"> $1</span>')}</small><b>Day ${view.day}</b></span>
     <a class="docket-cell trust-link" href="#hq/return" aria-label="Station Return, trust ${trustOnScale(view.hq.trust)}"><small>Trust</small><b>${trustOnScale(view.hq.trust)}</b></a>
-    <span class="docket-cell docket-files"><b class="${due ? 'due-ink' : ''}">Due today ${due}</b><small>Open ${open}</small></span>
+    <span class="docket-cell docket-files"><b class="${due ? 'due-ink' : ''}">Due today ${due}</b><small>Open ${open} · ${view.remainingHours}h left</small></span>
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day"><span>Advance</span></button></div>`;
   const date = dateOf(view.day);
   return `<div class="station-strip"><div class="strip-date"><b>Day ${view.day}</b><span>${date}</span></div>
     <span class="strip-trust">HQ trust <b>${Math.round(view.hq.trust)}</b></span>
+    <strong class="strip-hours">${view.remainingHours}/${stationHours.daily} h left</strong>
     <a class="strip-due" href="#reports/open">${due} due today · ${open} open</a>
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day">${icon('skip-forward')}<span>Advance day</span></button>
     ${fixture ? '<a href="#reference">Manual</a>' : ''}</div>`;
@@ -211,7 +212,7 @@ function filingOrder(a,b) {
 
 function deskBrief(open) {
   const lessons = [
-    'Read the claim, then credit or doubt it. Cable your judgement to headquarters or hold it at the station.',
+    'A visit costs two hours. Filing takes one. Read the papers freely and leave time to file before the deadline.',
     'Trace each account to its origin. A sector digest can repeat a document already on your desk.',
     'Check the filing date before waiting for another account. Headquarters needs time to act.',
     'Open a finding in the register to compare your judgement with what happened.'
@@ -334,10 +335,10 @@ function decisionPanel(r, a) {
   }
   if (!fixture) {
     return `<form class="decision-form filing-dock" data-form="decision" data-report="${escape(r.id)}" aria-label="File assessment for ${escape(r.id)}">
-      <div class="dock-heading"><span class="eyebrow">File assessment</span><span>${escape(r.id)} · ${escape(filingDeadline(r,view.day))}</span></div>
+      <div class="dock-heading"><span class="eyebrow">File · ${stationHours.filing} h (${view.remainingHours} left)</span><span>${escape(r.id)} · ${escape(filingDeadline(r,view.day))}</span></div>
       <div class="filing-choices">${[['send','Cable HQ','radio'],['hold','Hold here','archive']].map(([value,label,glyph]) =>
         `<div class="disposition"><span>${icon(glyph)}${label}</span>${['credit','doubt'].map(belief =>
-          `<button type="submit" name="disposition" value="${value}" data-belief="${belief}" aria-label="${belief === 'credit' ? 'Credit' : 'Doubt'} the claim and ${value === 'send' ? 'send to headquarters' : 'hold at station'}">${icon(belief)}${belief === 'credit' ? 'Credit' : 'Doubt'}</button>`).join('')}</div>`).join('')}</div>
+          `<button type="submit" name="disposition" ${view.remainingHours < stationHours.filing ? 'disabled' : ''} value="${value}" data-belief="${belief}" aria-label="${belief === 'credit' ? 'Credit' : 'Doubt'} the claim and ${value === 'send' ? 'send to headquarters' : 'hold at station'}">${icon(belief)}${belief === 'credit' ? 'Credit' : 'Doubt'}</button>`).join('')}</div>`).join('')}</div>
     </form>`;
   }
   return `<form class="decision-form panel-body" data-form="decision" data-report="${escape(r.id)}">
@@ -390,7 +391,7 @@ function reportPage(id) {
     <section class="file-section claim-section"><span class="eyebrow">Reported claim${r.eventDay ? ' · Event ' + dateOf(r.eventDay) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
     </section><section id="assessment" aria-label="Station assessment">${decisionPanel(r, a)}</section>
     <section class="file-section account-section">${accountHeader(a,r,'Source account',true)}<blockquote>${escape(r.testimony)}</blockquote>
-      ${a.canQuestion && !r.decision && !r.answer ? btn('question', r.id, 'Question '+escape(a.codename)) : ''}
+      ${a.canVisit && !r.decision && !r.answer ? btn('question', r.id, 'Question '+escape(a.codename)+' · '+stationHours.visit+' h', 'button secondary', !a.canQuestion) : ''}
       ${r.answer ? `<div class="meeting-addendum"><span class="eyebrow">Meeting note · ${dateOf(r.answer.day)}</span>
         <h3>${escape(a.codename)} · ${r.answer.supports ? 'Supports' : 'Disputes'}</h3><blockquote>${escape(r.answer.text)}</blockquote></div>` : ''}</section>
     ${r.peer ? `<section class="file-section account-section">${accountHeader(view.agents.find(a => a.id === r.peer.agentId),r.peer,'Independent account')}<blockquote>${escape(r.peer.testimony)}</blockquote></section>` : ''}
@@ -435,6 +436,7 @@ function availability(a) {
   if (a.suspended) return 'Contact suspended';
   if (a.metToday) return 'Met today';
   if (a.status === 'resting') return 'Resting today';
+  if (a.canVisit && !a.canQuestion) return 'Visit needs '+stationHours.visit+' h · '+view.remainingHours+' h left';
   return a.canQuestion ? 'Available for a meeting' : 'Unavailable today';
 }
 
@@ -486,8 +488,8 @@ function agentPage(id) {
   const reportsPanel = `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${reports.some(r => !r.outcome) ? reportRows(reports.filter(r => !r.outcome)) : empty('No open reports')}</section>`;
   const appointment = `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
-      ${btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)}
-      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)).join('')}</div></section>`;
+      ${btn('meet', a.id, `Meet ${escape(a.codename)} · ${stationHours.visit} h ${icon('arrow-right')}`, 'button primary', !a.canMeet)}
+      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title)+' · '+stationHours.visit+' h', 'button secondary', !a.canQuestion)).join('')}</div></section>`;
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ uses the grade on sent cables to set review time and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;

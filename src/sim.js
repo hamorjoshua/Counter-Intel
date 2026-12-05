@@ -11,6 +11,7 @@ import { access, answerText, primarySubject, subjectGrades, signs, sourceAccount
 
 export const DAY_MS = 90_000;
 export const FILING_UNDO_MS = 8_000;
+export const stationHours = Object.freeze({ daily: 4, visit: 2, filing: 1 });
 const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
 
 const FINDING_DELAY = 2;
@@ -72,6 +73,13 @@ function contactRemark(state, id) {
     h.lastSign = state.day;
   }
   return signs[id][Math.floor(draw(state) * signs[id].length)];
+}
+
+function hoursLeft(state) {
+  const visits = Object.values(state.network).filter(agent => agent.lastMeeting === state.day).length;
+  const filings = state.files.filter(({decision}) => decision?.day === state.day &&
+    ['send', 'hold'].includes(decision.disposition)).length;
+  return Math.max(0, stationHours.daily - visits * stationHours.visit - filings * stationHours.filing);
 }
 
 function canVisit(state, id) {
@@ -337,7 +345,7 @@ export function catchUp(previous, now = Date.now()) {
 
 export function meetAgent(previous, agentId, reportId = null) {
   const person = previous.network[agentId];
-  if (!agentIds.includes(agentId) || !canVisit(previous, agentId)) return previous;
+  if (!agentIds.includes(agentId) || !canVisit(previous, agentId) || hoursLeft(previous) < stationHours.visit) return previous;
   const target = reportId === null ? null : previous.files.find(f => f.id === reportId);
   if (reportId !== null && (!target || target.decision || target.answer ||
       dossiersById.get(target.dossierId).agentId !== agentId)) return previous;
@@ -509,7 +517,7 @@ function headquartersRequirement(state) {
 
 export function assessReport(previous, reportId, belief, disposition, enteredAt) {
   const index = previous.files.findIndex(file => file.id === reportId);
-  if (index < 0 || previous.files[index].decision || !['credit', 'doubt'].includes(belief) || !['send', 'hold'].includes(disposition)) return previous;
+  if (hoursLeft(previous) < stationHours.filing || index < 0 || previous.files[index].decision || !['credit', 'doubt'].includes(belief) || !['send', 'hold'].includes(disposition)) return previous;
   const state = structuredClone(previous);
   const file = state.files[index];
   const priority = headquartersRequirement(state)?.id === file.id;
@@ -649,15 +657,19 @@ export function stationView(state) {
       else hq.incorrect++;
     }
   }
+  const remainingHours = hoursLeft(state);
   const agents = AGENTS.map(agent => {
     const person = state.network[agent.id];
+    const available = canVisit(state, agent.id);
+    const canQuestion = available && remainingHours >= stationHours.visit;
     return { ...agent, primarySubject: primarySubject(agent.id), grades: { ...person.grades }, record: records.agents[agent.id],
-      loss: person.loss, referral: person.referral ?? null, suspended: person.suspended, canMeet: canVisit(state, agent.id) && freshChoices(state, agent.id).length > 0,
-      canQuestion: canVisit(state, agent.id),
+      loss: person.loss, referral: person.referral ?? null, suspended: person.suspended,
+      canMeet: canQuestion && freshChoices(state, agent.id).length > 0,
+      canVisit: available, canQuestion,
       status: person.loss ? 'lost' : person.suspended ? 'suspended' : person.restDay === state.day ? 'resting' : 'active', metToday: person.lastMeeting === state.day,
       metYesterday: person.lastMeeting === state.day - 1, suspicion: state.suspect === agent.id };
   });
-  return { day: state.day, reports, agents, hq, suspect: state.suspect };
+  return { day: state.day, remainingHours, reports, agents, hq, suspect: state.suspect };
 }
 
 function validFile(file) {
