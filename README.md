@@ -24,6 +24,12 @@ npm run preview
 
 The production build in `dist/` can be served from a static host. On HTTPS or localhost the service worker caches the station for offline play after the first successful load.
 
+## Install on iPhone
+
+Open the deployed game in Safari over HTTPS. Tap **Share**, choose **Add to Home Screen**, leave **Open as Web App** enabled if offered, then tap **Add**. Launch Counterintel from its compass icon while online the first time so the station can download its files. After that, you can open the game, advance days and file reports offline.
+
+When an update finishes downloading, **Load update** reopens your current view with your saved posting. You can also keep playing and use the update the next time you open the app.
+
 ## Reviewing the prose
 
 With the Vite development server running, run `python scripts/repetition.py` from the repository root. It uses Python Playwright and Chromium. Supply `--url` for another local server, `--chromium` for another browser executable, or `--seeds 1 2 3` to choose postings. The audit plays 120 days per seed, opens the station and its registers, visits sector and personnel files, and reads reports before and after filing. It counts a sentence once per distinct file or page. Use `--json` for the full counts and settled samples.
