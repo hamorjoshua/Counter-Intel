@@ -214,7 +214,7 @@ dd {font-size:1rem;margin-top:2px}
 .personnel-heading h1 {font-family:Stardos,Georgia,serif;letter-spacing:.005em;font-weight:700}
 .personnel-index .agent-row::before {border-color:#819177}
 .personnel-index .agent-row:nth-child(even) {background-color:#d4dbc323}
-.file-spread .file-section,.hq-cable {background-image:linear-gradient(#faf6e5c4,#faf6e5c4),url('../casefile/art/bond.webp');background-size:auto,380px;background-color:var(--paper)}
+.file-spread .file-section,.hq-cable {background-image:linear-gradient(var(--paper-wash,#faf6e5db) 0 0),url('../casefile/art/bond.webp');background-size:auto,380px;background-color:var(--paper)}
 .claim-section {border-top-color:#706c4c}
 .claim-section .eyebrow,.registry-line>span:first-child {color:#753c2c}
 .filing-dock,.filing-receipt {border-top-style:double;border-top-width:4px}
@@ -478,7 +478,13 @@ th {font-weight:400}
 /* The file reads as one sheet; only the attached records cast a shadow. */
 .file-spread>.file-sheet {background:var(--paper);box-shadow:0 2px 7px #343a2921}
 .file-spread .file-section,.file-spread .file-section:last-child {border:0}
-.file-spread .claim-section {background-color:#e8e4cf}
+.file-spread .account-section {
+  --paper-wash:#e9ede4df;
+  margin:6px clamp(8px,1.4vw,16px) 14px;
+  padding:clamp(14px,2vw,23px);
+  background-color:#e9ede4;
+  box-shadow:0 2px 3px -1px #303b332e;
+}
 .file-spread .evidence-item {border-block:0;border-right:0;box-shadow:0 1px 3px #343a2926}
 .wire-state,.registry-disposition {font:700 .75rem/1.25 var(--type);color:#354b3e;border-block:1px solid #a9b39b;padding:3px 5px}
 .request-mark,.cable-request {
