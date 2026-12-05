@@ -109,7 +109,10 @@ function openReport(state, id, channel) {
   const truth = draw(state) < prior / 100;
   const reading = accuracy => draw(state) < accuracy ? truth : !truth;
   // A handover visible at both counters is already in motion.
-  const eventDay = state.day + 1 + Math.floor(draw(state) * (witnesses[dossierId] ? 2 : 4));
+  const lead = 1 + Math.floor(draw(state) * (witnesses[dossierId] ? 2 : 4));
+  // The opening routine files allow a return visit to the desk before filing.
+  const opening = state.day === 1 && state.nextNumber <= 3;
+  const eventDay = state.day + (opening ? Math.max(2, lead) : lead);
   const earlier = agent.facts[dossierId];
   const petition = Boolean(cases[dossierId] && (earlier?.harm || draw(state) < .8));
   const renewed = Boolean(petition && earlier?.harm);
@@ -142,6 +145,7 @@ function openReport(state, id, channel) {
     documentSupports: reading(DOCUMENT_ACCURACY), liaisonSupports: reading(LIAISON_ACCURACY),
     documentDelay: draw(state) < .35 ? 1 : 0, decision: null, harm: false,
   };
+  if (opening && eventDay === state.day + 2) file.documentDelay = 1;
   if (paired) {
     const [peer, subject] = witness;
     const near = subject === primarySubject(peer);

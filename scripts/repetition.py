@@ -57,9 +57,9 @@ play = """async seed => {
         report.innerHTML = markup;
         if (r.outcome) samples[r.id] = {title:r.title,claim:r.claim,account:r.testimony,
           peer:r.peer?.testimony,answer:r.answer?.text,remark:r.remark,meetingRemark:r.answer?.remark,
-          petition:r.petition && report.querySelector('.claim-text').parentElement.lastElementChild.textContent,
+          petition:r.petitionText,
           documents:[...report.querySelectorAll('.evidence-item')].map(item=>
-            item.querySelector('strong').textContent+' · '+item.querySelector('p').textContent),
+            item.dataset.title+' · '+item.querySelector('p').textContent),
           agent:r.agentId,kind:r.kind,harm:r.outcome.harm,renewed:r.renewed,finding:r.outcome.detail};
       }
     }

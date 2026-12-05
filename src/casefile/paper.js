@@ -1,3 +1,7 @@
+export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+
 export function element(tag, cls, text) {
   const el = document.createElement(tag);
   el.className = cls;

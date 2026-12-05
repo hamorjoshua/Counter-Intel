@@ -588,10 +588,84 @@ body {padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);paddin
 body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 
 .desk-brief {padding:12px 18px;border-bottom:1px solid var(--rule)}
-.desk-brief p,.case-brief p {margin:0 0 .55em}
+.desk-brief p {margin:0 0 .55em}
 .desk-brief small {display:block}
-.strip-due {color:var(--pine)}
-@media (max-width:700px) {
+.strip-due {display:inline-flex;align-items:center;min-height:44px;color:var(--pine)}
+@media (max-width:760px) {
   .station-strip {flex-wrap:wrap}
-  .station-strip .strip-due {display:block;order:1;width:100%;padding-bottom:6px}
+  .station-strip .strip-due {display:flex;order:1;width:100%;padding-bottom:6px}
+}
+
+/* Two reading positions in the open file. Each enclosure has its own stock. */
+.file-spread > .report-folder {
+  border:1px solid #9c8b65;
+  background:#c9b58b url('../casefile/art/manila.webp') center/480px;
+  box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
+}
+.report-folder .claim-section {
+  margin:0 12px;padding:16px 18px 18px;
+  border-bottom:3px double #93846b;
+}
+.paper-table {padding:14px}
+.paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.paper-bay {min-width:0}
+.paper-bay > label {
+  display:table;padding:3px 10px 1px;background:#524e3c;color:#fbf1d8;
+  font:700 .74rem/1.4 var(--type);text-transform:uppercase;letter-spacing:.08em;
+}
+.paper-bay > select {
+  width:100%;min-height:44px;padding:6px;border:1px solid #8c8061;border-radius:0;
+  background:#eee4c9;color:var(--ink);font:700 .92rem var(--type);
+}
+.paper-bay > .desk-paper {
+  position:relative;min-width:0;min-height:240px;margin:8px 0 0;padding:18px 16px 21px;
+  border:1px solid #b6a98c;background:linear-gradient(var(--stock),var(--stock)),url('../casefile/art/bond.webp') center/380px;
+  box-shadow:1px 2px 4px #44341e40;--stock:#fcf4e3db;
+}
+.desk-paper > header {border-bottom:3px double currentColor;padding-bottom:9px;margin-bottom:13px}
+.desk-paper header small,.desk-paper footer small {
+  display:block;font:700 .72rem/1.45 var(--type);text-transform:uppercase;letter-spacing:.085em;color:inherit;
+}
+.desk-paper h2 {margin-top:5px;font:700 1.38rem/1.17 var(--type);letter-spacing:-.04em}
+.desk-paper p,.desk-paper blockquote {font:1rem/1.48 var(--type);margin:12px 0}
+.desk-paper blockquote {padding:0;border:0}
+.desk-paper .paper-byline {font:.84rem/1.35 var(--type);color:var(--muted)}
+.paper-stamp {
+  display:table;border:2px solid currentColor;padding:2px 6px;color:#31544b;
+  font:700 .84rem/1.25 Stardos,serif;text-transform:uppercase;letter-spacing:.04em;
+}
+.paper-stamp.adverse,.carbon-copy header {color:#8c3d2c}
+.desk-paper .button {margin-top:12px}
+.paper-bay > .source-card,.paper-bay > .estimate-card {
+  --stock:#dde5cce3;border-top:5px solid #65755b;
+  background-image:repeating-linear-gradient(transparent 0 26px,#5163481b 26px 27px),linear-gradient(var(--stock),var(--stock)),url('../casefile/art/bond.webp');
+}
+.paper-bay > .source-card {--stock:#ebddc4ed;border-top-color:#84674e}
+.card-id {display:flex;align-items:center;gap:12px}
+.card-id .id-photo {width:78px;flex:none;margin:0}
+.source-card table {border-collapse:collapse;width:100%;margin-top:12px;text-align:left;font:.87rem var(--type)}
+.source-card caption {text-align:left;margin-bottom:6px}
+.source-card th,.source-card td {border-top:1px solid #a99c87;padding-block:5px}
+.estimate-reading {display:block;font:700 1.55rem/1.1 Stardos,serif;color:#284334}
+.desk-paper footer {border-top:1px dashed #7f8a73;margin-top:12px;padding-top:10px}
+.desk-paper footer p {font-size:.88rem;margin:5px 0}
+.paper-bay > .carbon-copy {--stock:#d3dfdbe3;border-left:5px double #718a87}
+.paper-bay > .liaison-wire {--stock:#e9cba0e6;border-block:2px dashed #897653}
+.paper-bay > .welfare-minute {--stock:#efdad1d9;border-top:4px solid #9c6454}
+.compare-paper {min-height:44px;background:transparent;text-decoration:underline;color:#644130;font:.88rem var(--type);text-align:left}
+@media (min-width:761px) {
+  .file-spread:has(.report-folder) {grid-template-columns:minmax(0,1fr) minmax(300px,28%)}
+}
+@media (max-width:560px) {
+  .paper-bays {grid-template-columns:minmax(0,1fr)}
+  .paper-bay > .desk-paper {min-height:0}
+}
+
+.compare-paper {display:block;padding:3px 0;font-weight:bold;text-underline-offset:3px}
+.paper-bay > .carbon-copy {background-image:linear-gradient(#e1e9debd,#dee6debd),url('../casefile/art/carbon.webp')}
+.paper-bay > .liaison-wire {border-image:url('../casefile/art/cable-strip.webp') 41 74 47 48 fill / 10px 15px 12px 13px / 0 round}
+.field-report::before {content:'';position:absolute;right:12px;top:6px;width:27px;height:8px;background:url('../casefile/art/staple.webp') center/contain no-repeat}
+.disposition button {white-space:nowrap}
+@media (min-width:761px) and (max-width:990px) {
+  .paper-bays {grid-template-columns:minmax(0,1fr)}
 }

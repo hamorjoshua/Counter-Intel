@@ -77,7 +77,7 @@ def posting(browser, url, name, capture=True):
             page.evaluate('scrollTo(0,0)')
             assert not (issues := page.evaluate(LAYOUT)), (name, label, width, issues[:3])
             if page.locator('.filing-dock').count():
-                page.locator('.evidence-list').evaluate('el => el.scrollIntoView({block:"center"})')
+                page.locator('.paper-table').evaluate('el => el.scrollIntoView({block:"center"})')
                 assert not (issues := page.evaluate(LAYOUT)), (name, label, 'reading evidence', width, issues[:3])
         if capture:
             out.mkdir(parents=True, exist_ok=True)
@@ -112,7 +112,7 @@ def posting(browser, url, name, capture=True):
             go('report/'+r['id'])
             expect(page.locator('h1')).to_have_text(r['title'])
             expect(page.locator('.claim-text')).to_have_text(r['claim'])
-            expect(page.locator('blockquote').first).to_have_text(r['testimony'])
+            expect(page.locator('[data-paper=agent] blockquote')).to_have_text(r['testimony'])
             for account in [r.get('peer'),r.get('answer')]:
                 if account:
                     expect(page.locator('article')).to_contain_text(account.get('testimony') or account['text'])
