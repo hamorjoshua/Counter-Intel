@@ -3,6 +3,7 @@ import {reportPapers, comparePapers} from './station/report-papers.js';
 import {illustration, photographicPrint, presentStation, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
+import {officePrint} from './station/office-prints.js';
 import {tradePrint} from './station/trade-prints.js';
 import {useMarkStore, clearMarks, readCable} from './casefile/action-sheet.js';
 import {confirmAction} from './casefile/present.js';
@@ -48,7 +49,7 @@ const countLabel = (n, singular, plural = singular + 's') => `${n} ${n === 1 ? s
 const fields = pairs => `<dl class="field-grid">${pairs.map(([label, value]) =>
   `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
 const panelTitle = (title, glyph, end = '', print = '') =>
-  `<div class="panel-heading"><h2>${fixture ? icon(glyph) : print}${escape(title)}</h2>${end}</div>`;
+  `<div class="panel-heading"><h2>${fixture ? icon(glyph) : (print || officePrint(glyph))}${escape(title)}</h2>${end}</div>`;
 const empty = message => `<p class="empty-state">${escape(message)}</p>`;
 
 let storageAvailable = true;
@@ -177,7 +178,7 @@ function referencePage() {
       ${fixture ? '' : btn('contents','','↑ Contents','text-link contents-return')}</section>`).join('');
   return pageHeading('Operations manual', 'Veyr station') +
     (fixture ? '' : btn('reset', '', 'Start a new station', 'button manual-reset')) +
-    `<div class="manual-book"><nav class="manual-index" aria-label="Manual sections"><h2 tabindex="-1">Contents</h2>${contents}</nav>
+    `<div class="manual-book"><nav class="manual-index" aria-label="Manual sections"><h2 tabindex="-1">${fixture ? '' : officePrint('archive')}Contents</h2>${contents}</nav>
     <div class="manual-pages">${chapters}</div></div>`;
 }
 
@@ -210,18 +211,8 @@ function filingOrder(a,b) {
 }
 
 function deskBrief(open) {
-  const lessons = [
-    'Read the claim, then credit or doubt it. Cable your judgement to headquarters or hold it at the station.',
-    'Trace each account to its origin. A sector digest can repeat a document already on your desk.',
-    'Check the filing date before waiting for another account. Headquarters needs time to act.',
-    'Open a finding in the register to compare your judgement with what happened.'
-  ];
-  const order = open[0];
-  const label = order && requested(order) ? 'HQ requests' : 'Next decision';
-  const next = order ? '<span class="eyebrow">'+label+'</span>'+link('report', order.id, escape(order.title), 'text-link') + '<small>' + escape(filingDeadline(order, view.day)) + '</small>' : 'No decisions outstanding. Advance the day for further reports.';
-  return `<div class="desk-brief"><p>${next}</p>
-    ${lessons[view.day-1] ? '<p>'+lessons[view.day-1]+'</p>' : ''}
-    <small>Accurate cables that arrive in time earn HQ trust. Wrong advice costs trust. HQ gives requested cables extra weight and marks unanswered requests against the station.</small></div>`;
+  if (!open.length) return empty('No decisions outstanding. Advance the day for further reports.');
+  return '<p class="desk-brief">Read the claim and its sources. Cable HQ that the claim is true or false, or hold the report at the station.</p>';
 }
 
 function station() {
@@ -281,7 +272,7 @@ function reportsPage(filter) {
   return `${pageHeading('Report register')}
     <section class="panel register-panel"><div class="filter-bar" role="group" aria-label="Filter reports">
     ${groups.map(g => `<button type="button" class="filter-button ${g.key === reportFilter ? 'active' : ''}" data-action="filter" data-value="${g.key}" aria-label="${g.name}, ${countLabel(g.reports.length,'file')}" aria-pressed="${g.key === reportFilter}">${fixture ? g.name : labels[g.key]} <span>${g.reports.length}</span></button>`).join('')}</div>
-    ${fixture ? '' : `<header class="register-head"><h2>${group.name}</h2><span class="section-meta">${countLabel(reports.length,'entry','entries')}</span></header>`}
+    ${fixture ? '' : `<header class="register-head"><h2>${officePrint('archive')}${group.name}</h2><span class="section-meta">${countLabel(reports.length,'entry','entries')}</span></header>`}
     ${reports.length ? reportRows(reports,{register:true}) : empty('No entries in this section.')}</section>`;
 }
 

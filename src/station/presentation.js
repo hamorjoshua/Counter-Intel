@@ -56,13 +56,20 @@ export function presentStation({app,route,view}) {
   heading.classList.remove('sr-only');
   heading.classList.add('file-heading');
 
-  typePapers(main, '.field-report blockquote, .return-sheet > p, .welfare-minute > p, .wire-message > p');
-  // A faint cancelled strike beneath one letter, fixed across visits to the file.
+  typePapers(main, [
+    '.field-report blockquote', '.return-sheet > p', '.welfare-minute > p', '.wire-message > p',
+    '.claim-text', '.estimate-card > p', '.finding > p:first-of-type', '.handler-profile .panel-body > p',
+  ].join(', '));
+  // Keep the corrected transcript selectable. The cancelled typo is decorative.
   for (const statement of main.querySelectorAll('.field-report blockquote')) {
     const seed = seedOf(statement.textContent);
-    const strikes = statement.querySelectorAll('.type-strike');
+    const strikes = [...statement.querySelectorAll('.type-strike')].filter(el => /^[a-z]$/.test(el.textContent));
     if (strikes.length && seed % 4 === 0) {
-      strikes[seed % strikes.length].classList.add('overtyped');
+      const correct = strikes[seed % strikes.length];
+      const typo = element('span','cancelled-strike');
+      typo.dataset.letter = correct.textContent === 'e' ? 'r' : 'e';
+      typo.setAttribute('aria-hidden','true');
+      correct.before(typo);
     }
   }
 

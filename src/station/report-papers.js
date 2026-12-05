@@ -14,8 +14,14 @@ function compareLink(key, label) {
 
 export function reportPapers(r, view, warnings, grades) {
   const papers = [];
-  function add(key, stock, office, title, body) {
-    papers.push(`<section class="desk-paper ${stock}" tabindex="-1" data-paper="${escape(key)}" data-title="${escape(title)}">
+  const tabs = [];
+  function add(key, stock, office, title, body, day = r.opened) {
+    const index = papers.length;
+    const copy = stock.includes('carbon-copy');
+    const tabTitle = title.replace('’s record card',' · Record').replace('’s account',' · Account');
+    tabs.push(`<button type="button" role="tab" id="enclosure-tab-${index}" aria-controls="enclosure-${index}" data-open-paper="${escape(key)}">
+      <span>${escape(tabTitle)}</span>${copy ? '<small>Copy</small>' : ''}${day === view.day ? '<small title="Received today">New</small>' : ''}</button>`);
+    papers.push(`<section id="enclosure-${index}" aria-labelledby="enclosure-tab-${index}" class="desk-paper ${stock}" tabindex="-1" data-paper="${escape(key)}" data-title="${escape(title)}">
       <header><small>${escape(office)}</small><h2>${escape(title)}</h2></header>${body}</section>`);
   }
 
@@ -37,11 +43,11 @@ export function reportPapers(r, view, warnings, grades) {
       <p>${peer || !r.decision ? 'Standing grade' : 'Grade at filing'}<br><strong>${escape(letter)} · ${escape(grades[letter])}</strong></p></div>
       ${rows.length ? '<table><caption>Settled accounts on this subject</caption><tbody>'+rows.map(([kind,n]) =>
         '<tr><th scope="row">'+escape(kind)+'</th><td>'+n.correct+' of '+n.total+' borne out</td></tr>').join('')+'</tbody></table>' : '<p>No settled accounts on this subject.</p>'}
-      <a class="text-link" href="#agent/${encodeURIComponent(agent.id)}">Review grades in personnel file →</a>`);
+      <a class="text-link" href="#agent/${encodeURIComponent(agent.id)}">Review grades in personnel file →</a>`,null);
   }
   account(r,false);
   if (r.answer) add('meeting','field-report','Field section · '+dateOf(r.answer.day),'Further statement',
-    `<blockquote>${escape(r.answer.text)}</blockquote>${ink(r.answer.supports)}<small>Same source as the contact report</small>`);
+    `<blockquote>${escape(r.answer.text)}</blockquote>${ink(r.answer.supports)}<small>Same source as the contact report</small>`,r.answer.day);
   if (r.peer) account(r.peer,true);
 
   const received = [...r.evidence,...r.laterEvidence];
@@ -55,7 +61,7 @@ export function reportPapers(r, view, warnings, grades) {
       e.echo ? 'Registry carbon' : liaison ? 'Incoming cable · Independent return' : 'Certified extract · Independent record',e.source,
       `<div class="paper-byline">${dateOf(e.day)}${r.decision && e.day > r.decision.day ? ' · Received after filing' : ''}</div>
       <p>${escape(e.text)}</p>${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}
-      ${e.echo ? '<span class="paper-stamp adverse">Copy</span>'+copy : ink(e.supports)}`);
+      ${e.echo ? '<span class="paper-stamp adverse">Copy</span>'+copy : ink(e.supports)}`,e.day);
   }
 
   function relatedFile(id) {
@@ -82,51 +88,64 @@ export function reportPapers(r, view, warnings, grades) {
     <p>Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight} Weigh the personal testimony separately.</p>
     ${returns}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
-    ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`);
+    ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`,null);
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',
     `<p>${escape(r.petitionText)}</p><p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p>`);
   if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',warnings.map(w => '<p>'+escape(w)+'</p>').join(''));
 
-  return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
-    '<div class="paper-bay"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div>').join('')}</div>
+  return `<div class="paper-table"><div class="enclosure-index" role="tablist" aria-label="Papers on file">${tabs.join('')}</div>
+    <div class="paper-bays"><div class="paper-bay"></div><div class="paper-bay"></div></div>
     <div class="file-copies" hidden>${papers.join('')}</div></div>`;
 }
 
-// Keep the pair under examination when a day advances or a filing is undone.
+// Opening a tab keeps the last paper alongside it. Cross-references open beside their source.
 let reading;
 export function comparePapers(app, reportId) {
   const tray = app.querySelector('.file-copies');
   const papers = new Map([...tray.children].map(el => [el.dataset.paper,el]));
-  const picks = [...app.querySelectorAll('.paper-bay select')];
-  if (reading?.id !== reportId) reading = {id:reportId, keys:['agent','estimate']};
+  const tabs = [...app.querySelectorAll('[data-open-paper]')];
+  const bays = [...app.querySelectorAll('.paper-bay')];
+  if (reading?.id !== reportId || reading.keys.some(key => !papers.has(key))) {
+    reading = {id:reportId,keys:['agent','estimate']};
+  }
   function display() {
-    picks.forEach((select,i) => {
+    for (const bay of bays) if (bay.firstElementChild) tray.append(bay.firstElementChild);
+    bays.forEach((bay,i) => {
       const paper = papers.get(reading.keys[i]);
-      select.value = paper.dataset.paper;
-      const bay = select.parentElement;
-      const old = bay.querySelector('.desk-paper');
-      if (old && old !== paper) tray.append(old);
+      paper.setAttribute('role',i ? 'region' : 'tabpanel');
       bay.append(paper);
     });
+    for (const tab of tabs) {
+      const selected = tab.dataset.openPaper === reading.keys[0];
+      tab.setAttribute('aria-selected',String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
   }
-  function choose(i,key) {
-    if (key === reading.keys[1-i]) reading.keys[1-i] = reading.keys[i];
-    reading.keys[i] = key;
-    display();
-  }
-  picks.forEach((select,i) => {
-    for (const [key,el] of papers) select.add(new Option(el.dataset.title,key));
-    select.onchange = () => choose(i,select.value);
-    select.parentElement.onclick = event => {
-      const link = event.target.closest('[data-compare]');
-      if (link) {
-        choose(1-i,link.dataset.compare);
-        const paper = papers.get(link.dataset.compare);
-        paper.focus({preventScroll:true});
-        paper.scrollIntoView({block:'nearest'});
-      }
+  tabs.forEach((tab,i) => {
+    tab.onclick = () => {
+      if (tab.dataset.openPaper === reading.keys[0]) return;
+      reading.keys = [tab.dataset.openPaper,reading.keys[0]];
+      display();
+    };
+    tab.onkeydown = event => {
+      const target = {ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:tabs.length-1}[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      const next = tabs[(target+tabs.length)%tabs.length];
+      next.focus();
+      next.click();
     };
   });
-  if (reading.keys.some(key => !papers.has(key))) reading.keys = ['agent','estimate'];
+  bays.forEach((bay,i) => {
+    bay.onclick = event => {
+      const link = event.target.closest('[data-compare]');
+      if (!link) return;
+      reading.keys[1-i] = link.dataset.compare;
+      display();
+      const paper = papers.get(link.dataset.compare);
+      paper.focus({preventScroll:true});
+      paper.scrollIntoView({block:'nearest'});
+    };
+  });
   display();
 }

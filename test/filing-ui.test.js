@@ -30,12 +30,12 @@ test('the reader can file each verdict with one tap while reading its evidence',
           const verdict = page.locator(belief ? `button[value="send"][data-belief="${belief}"]` : 'button[value="hold"]');
           const grade = disposition === 'hold' ? 'F' : 'C';
           if (grade === 'C') {
-            await page.getByLabel('Compare with').selectOption('agent-record');
+            await page.locator('[data-open-paper="agent-record"]').click();
             await page.getByRole('link',{name:/Review grades/}).click();
             await page.locator('.grade-field').filter({hasText:'Standing grade · Court papers'}).locator('input[value="C"]').check();
             await page.goBack();
           }
-          await page.getByLabel('Compare with').selectOption('R-002/document');
+          await page.locator('[data-open-paper="R-002/document"]').click();
           const evidence = page.locator('.evidence-item:visible p').first();
           await evidence.evaluate(el => el.scrollIntoView({block:'center'}));
           const before = await evidence.boundingBox();
@@ -89,12 +89,13 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.goto(url);
       await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
       await page.reload();
-      assert.match(await page.locator('.desk-brief').innerText(), /HQ trust/);
+      assert.match(await page.locator('.desk-brief').innerText(), /true or false, or hold/);
+      assert.equal(await page.locator('.routing-panel a[href="#report/R-002"]').count(),1);
       await page.locator('.report-row[href="#report/R-002"]').click();
       assert.match(await page.locator('.estimate-card:visible').innerText(), /Before the returns/);
-      await page.getByLabel('Compare with').selectOption('agent-record');
+      await page.locator('[data-open-paper="agent-record"]').click();
       assert.match(await page.locator('.source-card:visible').innerText(), /No settled accounts/);
-      await page.getByLabel('Compare with').selectOption('R-002/document');
+      await page.locator('[data-open-paper="R-002/document"]').click();
       assert.match(await page.locator('.return-sheet:visible').innerText(), /Bar association expenses/);
       assert.equal(await page.locator('.carbon-copy').count(),0);
       await page.locator('button[value=send][data-belief=doubt]').click();
@@ -109,9 +110,11 @@ test('the reader can file each verdict with one tap while reading its evidence',
       assert.match(await finding.locator('ul').innerText(), /Bar association expenses/);
       assert.doesNotMatch(await finding.locator('ul').innerText(), /Sector digest|Western liaison desk/);
       assert.match(await finding.locator('small').innerText(), /Received after filing.*Sector digest/);
-      await page.getByLabel('Read paper').selectOption('R-002/document/copy');
+      const copyTab = page.locator('[data-open-paper="R-002/document/copy"]');
+      assert.match(await copyTab.innerText(),/copy/i);
+      await copyTab.click();
       await page.getByRole('button',{name:'Compare original · Bar association expenses'}).click();
-      assert.equal(await page.getByLabel('Compare with').inputValue(),'R-002/document');
+      assert.equal(await page.locator('.paper-bay').nth(1).locator('.desk-paper').getAttribute('data-paper'),'R-002/document');
       assert.equal(await page.locator('.desk-paper:visible').count(),2);
     } finally {
       await page.close();
