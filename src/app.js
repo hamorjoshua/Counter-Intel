@@ -176,6 +176,7 @@ function referencePage() {
       <h2 tabindex="-1">${escape(title)}</h2></header>${paragraphs.map(p => '<p>'+escape(p).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
       ${fixture ? '' : btn('contents','','↑ Contents','text-link contents-return')}</section>`).join('');
   return pageHeading('Operations manual', 'Veyr station') +
+    (fixture ? '' : btn('reset', '', 'Start a new station', 'button manual-reset')) +
     `<div class="manual-book"><nav class="manual-index" aria-label="Manual sections"><h2 tabindex="-1">Contents</h2>${contents}</nav>
     <div class="manual-pages">${chapters}</div></div>`;
 }
@@ -579,10 +580,12 @@ function render(initial = false) {
   const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
-  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', fixture ? 'back-link' : 'button back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
-    <footer class="site-footer"><span>Veyr station</span></footer>`;
+  const scrollTop = samePage ? app.querySelector('.station-pages')?.scrollTop : 0;
+  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', fixture ? 'back-link' : 'button back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
+    <footer class="site-footer"><span>Veyr station</span></footer>${fixture ? '' : '</div>'}`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
+  if (scrollTop) app.querySelector('.station-pages').scrollTop = scrollTop;
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.value && ['hq','reference'].includes(route.page))) {
     window.scrollTo(0, 0);
@@ -706,6 +709,8 @@ app.addEventListener('click', async event => {
       break;
     }
     case 'reset':
+      if (!await confirmAction('This replaces the current station on this device, including every report, agent grade and notebook entry. This cannot be undone.',
+        {title:'Start a new station?',accept:'Replace station file'})) break;
       clearMarks();
       protectedSave = false;
       reportFilter = 'open';

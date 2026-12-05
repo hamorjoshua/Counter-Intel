@@ -78,4 +78,17 @@ test('detail screens use the same history as the browser', async t => {
     await direct.locator('main[data-page="report"]').waitFor();
     await direct.close();
   }
+
+  await page.goto(url + '#reference');
+  const savedPosting = () => page.evaluate(() => localStorage.getItem('counterintel-veyr-station-v1'));
+  const beforeReset = await savedPosting();
+  const start = page.getByRole('button', {name:'Start a new station'});
+  await start.tap();
+  const confirmation = page.getByRole('dialog', {name:'Start a new station?'});
+  await confirmation.getByRole('button', {name:'Cancel'}).tap();
+  assert.equal(await savedPosting(), beforeReset);
+  await start.tap();
+  await confirmation.getByRole('button', {name:'Replace station file'}).tap();
+  await page.waitForURL(url + '#station');
+  assert.notEqual((JSON.parse(await savedPosting())).seed, JSON.parse(beforeReset).seed);
 });
