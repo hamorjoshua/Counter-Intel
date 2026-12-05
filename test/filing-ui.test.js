@@ -70,6 +70,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.reload();
       await page.locator('.report-row[href="#report/R-002"]').click();
       const dock = page.locator('.filing-dock');
+      await dock.getByRole('button',{name:'Hold at station'}).waitFor();
       assert.equal(await dock.getByRole('button').count(),1);
       assert.match(await dock.innerText(),/HQ can no longer act/);
       await dock.getByRole('button',{name:'Hold at station'}).click();
