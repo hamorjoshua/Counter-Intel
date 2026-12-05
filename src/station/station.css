@@ -424,7 +424,16 @@ th {font-weight:400}
   .nav-button {padding-inline:8px;gap:5px}
 }
 .nav-button svg,.manual-link svg {color:var(--brass)}
-.nav-button[aria-current],.manual-link[aria-current] {background:#e6d4a6;color:var(--deep)}
+.manual-link[aria-current] {background:#e6d4a6;color:var(--deep)}
+.nav-button[aria-current] {background:transparent;color:var(--deep);isolation:isolate}
+.nav-button[aria-current]::before {
+  content:'';position:absolute;inset:3px;z-index:-1;background:#e6d4a6;pointer-events:none;
+  /* Match the two corner steps of the seven-pixel cartouche border. */
+  clip-path:polygon(0 5px,3px 5px,3px 3px,5px 3px,5px 0,
+    calc(100% - 5px) 0,calc(100% - 5px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 5px,100% 5px,
+    100% calc(100% - 5px),calc(100% - 3px) calc(100% - 5px),calc(100% - 3px) calc(100% - 3px),calc(100% - 5px) calc(100% - 3px),calc(100% - 5px) 100%,
+    5px 100%,5px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 5px),0 calc(100% - 5px));
+}
 .nav-button[aria-current] svg,.manual-link[aria-current] svg {color:var(--pine)}
 .nav-button[aria-current]::after {
   content:'';position:absolute;inset:3px;border:7px solid transparent;
