@@ -12,7 +12,7 @@ UI = ROOT / 'docs/ui'
 KEY = 'counterintel-veyr-station-v1'
 SIZES = [(320, 568), (360, 640), *((w, 844) for w in range(360, 431)), (430, 932), (761, 800), (1024, 768)]
 
-# The four filing buttons must stay hit-testable while the reader scrolls.
+# The three filing buttons must stay hit-testable while the reader scrolls.
 LAYOUT = """() => {
   const issues = [];
   if (document.documentElement.scrollWidth > innerWidth) issues.push('Horizontal overflow');
@@ -122,7 +122,7 @@ def posting(browser, url, name, capture=True):
                 e['photograph']['caption'] for e in r['evidence'] + r['laterEvidence'] if e.get('photograph')]
             if r.get('outcome'):
                 expect(page.locator('.finding')).to_contain_text(r['outcome']['detail'])
-            expect(page.locator('.filing-dock button')).to_have_count(0 if r['decision'] else 4)
+            expect(page.locator('.filing-dock button')).to_have_count(0 if r['decision'] else 3)
             check(r['id']+' · '+r['title'], r['id'])
         if capture:
             links = ''.join(f'<li><a href="{slug}.jpg">{escape(label)}</a></li>' for label,slug in images)

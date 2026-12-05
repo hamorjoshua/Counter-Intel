@@ -384,7 +384,7 @@ function applyEvents(app, view, route, r) {
   previousRoute = routeKey;
 }
 
-export function present({app,route,view,pages,absenceDay,appendProof}) {
+export function present({app,route,view,pages,appendProof}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
 
@@ -398,14 +398,6 @@ export function present({app,route,view,pages,absenceDay,appendProof}) {
     if (route.page === 'station' && new URLSearchParams(location.search).has('proofs')) {
       appendProof?.({main,pages});
     }
-  }
-  if (absenceDay === view.day) {
-    const notice = element('aside','return-notice');
-    notice.setAttribute('role','status');
-    notice.append(element('h2','','Registry · return from absence'),
-      element('p','typescript','Station papers brought forward to '+dateOf(view.day)+'.'));
-    if (route.page === 'station') main.prepend(notice);
-    else main.prepend(notice);
   }
   gradeFields(main);
   registryEntries(main,view);

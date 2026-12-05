@@ -51,11 +51,6 @@ export function fillAction(sheet, main, r, fields) {
     group.append(wrap);
     return input;
   };
-  const belief = group('Assessment','belief-fields');
-  for (const value of ['credit','doubt']) {
-    const checked = d ? d.belief === value : blank?.querySelector('input[name=belief]:checked')?.value === value;
-    choice(belief,'radio-option','belief',value,value === 'credit' ? 'Credit' : 'Doubt',checked).required = true;
-  }
   const grades = group('Source grade · '+r.subject,'grade-choices');
   for (const value of 'ABCDEF') {
     const radio = choice(grades,'grade-choice','grade',value,value,value === letter);
@@ -66,36 +61,14 @@ export function fillAction(sheet, main, r, fields) {
   }
   const gradeLabel = main.querySelector('.grading-sheet dd').textContent;
   grades.after(element('small','grade-caption',r.sourceGrade==='F' ? 'F · No record yet' : gradeLabel));
-  const disposal = group('Disposal','disposal-boxes');
-  for (const value of ['send','hold']) {
-    const button = element('button','disposal-box');
-    button.append(element('span','printed-disposal',value.toUpperCase()));
-    Object.assign(button,{type:'submit',name:'disposition',value});
-    if (d?.disposition === value) {
-      const imprint = stamp(value);
-      imprint.setAttribute('aria-hidden','true');
-      imprint.classList.add('impressions');
-      button.append(imprint);
-    }
-    const option = element('div','disposal-option');
-    const description = element('small','disposal-purpose',value==='send'?'Cable to headquarters':'Keep in station file');
-    description.id='disposal-'+value+'-purpose';
-    button.setAttribute('aria-describedby',description.id);
-    option.append(button,description);
-    disposal.append(option);
-  }
-  if (!d) {
-    const send = disposal.querySelector('[value="send"]');
-    const reason = element('small','send-reason','Tick an assessment to send.');
-    reason.id = 'assessment-required';
-    send.setAttribute('aria-describedby','disposal-send-purpose '+reason.id);
-    disposal.after(reason);
-    const sync = () => {
-      send.disabled = !belief.querySelector('input:checked');
-      reason.hidden = !send.disabled;
-    };
-    belief.addEventListener('change',sync);
-    sync();
+  if (d) {
+    const disposal = group('Disposal','disposal-boxes');
+    const imprint = stamp(d.disposition);
+    imprint.classList.add('impressions');
+    disposal.append(imprint);
+    if (d.disposition === 'send') disposal.append(element('span','',d.belief === 'credit' ? 'Claim true' : 'Claim false'));
+  } else {
+    form.append(blank.querySelector('.filing-options'));
   }
   const initial = element('div','initial-line');
   initial.append(element('span','',d?.belief ? 'Head of station · initials and date' : 'Station initials'),

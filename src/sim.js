@@ -9,9 +9,7 @@ import { assignment, canRecur, cases, dossierCopy } from './assignments.js';
 
 import { access, answerText, primarySubject, subjectGrades, signs, sourceAccount } from './accounts.js';
 
-export const DAY_MS = 90_000;
 export const FILING_UNDO_MS = 8_000;
-const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
 
 const FINDING_DELAY = 2;
 const OLD_VERSION = 'counterintel-station-1';
@@ -324,21 +322,6 @@ export function advanceDay(previous) {
   return state;
 }
 
-export function catchUp(previous, now = Date.now()) {
-  if (!Number.isFinite(now)) return previous;
-  const gap = now - previous.savedAt;
-  if (gap < 0) return { ...previous, savedAt: now };
-  if (gap < DAY_MS) return previous;
-  // A filing made at the bell still gets its full grace period. The station
-  // clock catches up from the same timestamp once the receipt is sealed.
-  if (previous.files.some(file => canUndoFiling(file.decision, previous.day, now))) return previous;
-  const days = Math.floor(Math.min(gap, OFFLINE_LIMIT) / DAY_MS);
-  const state = structuredClone(previous);
-  state.savedAt = now - gap % DAY_MS;
-  for (let i = 0; i < days; i++) passDay(state);
-  return state;
-}
-
 export function meetAgent(previous, agentId, reportId = null) {
   const person = previous.network[agentId];
   if (!agentIds.includes(agentId) || !canVisit(previous, agentId)) return previous;
@@ -514,14 +497,15 @@ function headquartersRequirement(state) {
 
 export function assessReport(previous, reportId, belief, disposition, enteredAt) {
   const index = previous.files.findIndex(file => file.id === reportId);
-  if (index < 0 || previous.files[index].decision || !['credit', 'doubt'].includes(belief) || !['send', 'hold'].includes(disposition)) return previous;
+  const cable = disposition === 'send' && ['credit', 'doubt'].includes(belief);
+  if (index < 0 || previous.files[index].decision || (!cable && disposition !== 'hold')) return previous;
   const state = structuredClone(previous);
   const file = state.files[index];
   const priority = headquartersRequirement(state)?.id === file.id;
   const timely = disposition === 'send' && (file.eventDay == null || state.day < file.eventDay);
   const { grade: sourceGrade, delay, weight, forecast } = gradeReview(state, file, settledRecords(state));
   const acted = timely && (file.eventDay == null || state.day + delay < file.eventDay);
-  file.decision = { belief, disposition, day: state.day, sourceGrade, gradeWeight: weight, forecast, delay, priority, timely, acted };
+  file.decision = { belief: disposition === 'hold' ? null : belief, disposition, day: state.day, sourceGrade, gradeWeight: weight, forecast, delay, priority, timely, acted };
   if (Number.isFinite(enteredAt)) file.decision.enteredAt = enteredAt;
   return state;
 }
@@ -675,8 +659,12 @@ function validFile(file) {
       !['Firsthand', 'Relayed'].includes(file.peer.kind) || typeof file.peer.supports !== 'boolean' ||
       typeof file.peer.testimony !== 'string')) return false;
   const order = file.decision;
-  return order === null || (order && ((['credit', 'doubt'].includes(order.belief) &&
-    ['send', 'hold'].includes(order.disposition)) || (order.belief === null && order.disposition === 'archive')) && /^[A-F]$/.test(order.sourceGrade) && Number.isInteger(order.day));
+  if (order === null) return true;
+  if (!order || !/^[A-F]$/.test(order.sourceGrade) || !Number.isInteger(order.day)) return false;
+  const verdict = ['credit', 'doubt'].includes(order.belief);
+  if (order.disposition === 'send') return verdict;
+  if (order.disposition === 'hold') return order.belief === null || verdict; // Older holds carried a verdict.
+  return order.disposition === 'archive' && order.belief === null;
 }
 
 export function restoreGame(json, now = Date.now()) {
@@ -764,5 +752,8 @@ export function restoreGame(json, now = Date.now()) {
   }
   state.service ??= cityService(state.day);
   if (!state.lastTrustEntry) recoverTrustEntry(state);
-  return catchUp(state, now);
+  for (const file of state.files) {
+    if (file.decision?.disposition === 'hold') file.decision.belief = null;
+  }
+  return state;
 }

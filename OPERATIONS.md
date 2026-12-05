@@ -8,11 +8,11 @@ On some handovers, the same file contains two personal accounts. WICK can descri
 
 ## Cables and deadlines
 
-Choose **Credit** or **Doubt** in the **Cable HQ** or **Hold here** row. The receipt offers **Undo** for eight seconds. Advancing the station day seals the filing immediately. Headquarters must finish reviewing the cable **before the event day**. The filing deadline allows for the review time of the source grade on that file. On the event day an unanswered file goes to the archive. The next day the return records who signed or where the sitting took place. Later documents stay in the file with their arrival dates.
+Cable headquarters that the claim is true or false. Holding the report leaves it in the station file without a verdict. The receipt offers **Undo** for eight seconds. Advancing the station day seals the filing immediately. Headquarters must finish reviewing the cable **before the event day**. The filing deadline allows for the review time of the source grade on that file. On the event day an unanswered file goes to the archive. The next day the return records who signed or where the sitting took place. Later documents stay in the file with their arrival dates.
 
 A petition tells you what the petitioner plans to do without a cable. On a familiar assignment they follow the last arrangement. When the desk stays silent, or its cable spends too long in review, they make that choice themselves. A wrong choice can cost a week’s pay or another night in custody.
 
-A station day lasts 90 seconds. You can advance it at the desk. Time away can bring findings and missed deadlines. The station saves in this browser. Files from the first milestone retain their testimony, orders and original finding dates.
+Press **Advance day** to turn the calendar one day and receive the next papers. You can leave a file open or close the game and return on the same station day. The station saves in this browser. Files from the first milestone retain their testimony, orders and original finding dates.
 
 ## Grades and calibration
 

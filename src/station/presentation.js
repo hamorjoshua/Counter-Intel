@@ -1,5 +1,4 @@
 import {canUndoFiling,FILING_UNDO_MS} from '../sim.js';
-import {dateOf} from '../filing-deadline.js';
 import {element} from '../casefile/paper.js';
 
 const portraits = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
@@ -48,7 +47,7 @@ export function playFileStamp(disposition) {
 }
 
 let receiptTimer;
-export function presentStation({app,route,view,absenceDay}) {
+export function presentStation({app,route,view}) {
   clearTimeout(receiptTimer);
   const main = app.querySelector('main');
   main.dataset.page = route.page;
@@ -69,10 +68,10 @@ export function presentStation({app,route,view,absenceDay}) {
       receipt.setAttribute('aria-label','Filed assessment');
       const mark = element('strong','receipt-mark');
       if (file.decision.disposition === 'archive') mark.textContent = 'Archived';
+      else if (file.decision.disposition === 'hold') mark.textContent = 'Held at station';
       else {
         const belief = file.decision.belief === 'credit' ? 'Credited' : 'Doubted';
-        const destination = file.decision.disposition === 'send' ? 'Sent to HQ' : 'Held here';
-        mark.append(belief+' · ',element('span','receipt-destination',destination));
+        mark.append(belief+' · ',element('span','receipt-destination','Sent to HQ'));
       }
       receipt.append(mark);
       const next = view.reports.find(r => !r.decision);
@@ -96,11 +95,5 @@ export function presentStation({app,route,view,absenceDay}) {
       assessment.prepend(receipt);
       if (file.outcome) reading.querySelector('.claim-section').after(reading.querySelector('.finding'));
     }
-  }
-
-  if (absenceDay === view.day) {
-    const notice = element('p','return-notice','Papers brought forward to '+dateOf(view.day)+'.');
-    notice.setAttribute('role','status');
-    heading.before(notice);
   }
 }

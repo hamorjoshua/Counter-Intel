@@ -18,8 +18,8 @@ test('the reader can file each verdict with one tap while reading its evidence',
   t.after(() => browser.close());
   const save = JSON.parse(await readFile(new URL('../docs/ui/saves/day-1.json',import.meta.url)));
   for (const disposition of ['send','hold']) {
-    for (const belief of ['credit','doubt']) {
-      await t.test(belief+' and '+disposition, async () => {
+    for (const belief of disposition === 'hold' ? [null] : ['credit','doubt']) {
+      await t.test(belief ? 'cable '+belief : 'hold without a verdict', async () => {
         const page = await browser.newPage({viewport:{width:360,height:640},hasTouch:true});
         try {
           await page.clock.setFixedTime(new Date(save.savedAt));
@@ -27,7 +27,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
           await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
           await page.reload();
           await page.locator('.report-row[href="#report/R-002"]').tap();
-          const verdict = page.locator(`button[value="${disposition}"][data-belief="${belief}"]`);
+          const verdict = page.locator(belief ? `button[value="send"][data-belief="${belief}"]` : 'button[value="hold"]');
           const grade = disposition === 'hold' ? 'F' : 'C';
           if (grade === 'C') {
             await page.getByLabel('Compare with').selectOption('agent-record');
@@ -51,7 +51,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
           assert.equal(decision.sourceGrade,grade);
           await page.reload();
           assert.equal(await page.locator('.filing-dock button').count(),0);
-          assert.ok((await page.locator('.receipt-mark').textContent()).includes(belief === 'credit' ? 'Credited' : 'Doubted'));
+          assert.ok((await page.locator('.receipt-mark').textContent()).includes(disposition === 'hold' ? 'Held at station' : belief === 'credit' ? 'Credited' : 'Doubted'));
           await page.locator('.filing-receipt a').tap();
           assert.notEqual(new URL(page.url()).hash,'#report/R-002');
           await page.locator('.filing-dock').waitFor();
@@ -82,6 +82,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
         const dialog = page.getByRole('dialog');
         if (await dialog.isVisible()) await dialog.getByRole('button',{name:'Advance day'}).click();
       }
+      assert.match(await page.locator('.return-notice').innerText(), /Day 3 begins/);
       const finding = page.locator('.finding');
       assert.match(await finding.innerText(), /You doubted the claim/);
       assert.match(await finding.locator('ul').innerText(), /Bar association expenses/);
@@ -104,10 +105,14 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
       await page.reload();
       await page.locator('.report-row[href="#report/R-002"]').tap();
-      await page.locator('button[value=hold][data-belief=doubt]').tap();
+      await page.clock.fastForward(10 * 60 * 60 * 1000);
+      await page.reload();
+      assert.match(await page.locator('.strip-date').innerText(), /day 1/i);
+      assert.match(await page.locator('.filing-stakes').innerText(), /three times/);
+      await page.locator('button[value=hold]').tap();
       await page.reload();
       await page.getByRole('button',{name:'Undo filing R-002'}).tap();
-      assert.equal(await page.locator('.filing-dock button').count(),4);
+      assert.equal(await page.locator('.filing-dock button').count(),3);
       await page.locator('button[value=send][data-belief=doubt]').tap();
       await page.clock.fastForward(8001);
       assert.equal(await page.getByRole('button',{name:'Undo filing R-002'}).count(),0);
