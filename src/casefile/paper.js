@@ -19,9 +19,8 @@ export function seedOf(key) {
 }
 
 // Keep the underlying text and its line breaks. Only occasional strikes vary.
-export function typePapers(root) {
-  const nodes = root.querySelectorAll('.typescript, dd, td, .report-row-main > strong, .agent-file-link, .docket-cell b, .panel-body > p, .register-leaf .report-row small, .agent-row-main > small, .station-settings p, .file-heading h1');
-  for (const el of nodes) {
+export function typePapers(root, selector = '.typescript, dd, td, .report-row-main > strong, .agent-file-link, .docket-cell b, .panel-body > p, .register-leaf .report-row small, .agent-row-main > small, .station-settings p, .file-heading h1') {
+  for (const el of root.querySelectorAll(selector)) {
     if (el.querySelector('*') || el.closest('button, .message-tape, [data-object="notebook"], [data-object="manual-page"]')) continue;
     const text = el.textContent;
     if (!text.trim()) continue;

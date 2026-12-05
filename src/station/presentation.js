@@ -1,5 +1,5 @@
 import {canUndoFiling,FILING_UNDO_MS} from '../sim.js';
-import {element} from '../casefile/paper.js';
+import {element, seedOf, typePapers} from '../casefile/paper.js';
 
 const portraits = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
 const prints = import.meta.glob('./art/prints/*.webp', {eager:true, import:'default', query:'?url'});
@@ -55,6 +55,16 @@ export function presentStation({app,route,view}) {
   const heading = title.closest('.file-heading') ?? title.parentElement;
   heading.classList.remove('sr-only');
   heading.classList.add('file-heading');
+
+  typePapers(main, '.field-report blockquote, .return-sheet > p, .welfare-minute > p, .wire-message > p');
+  // A faint cancelled strike beneath one letter, fixed across visits to the file.
+  for (const statement of main.querySelectorAll('.field-report blockquote')) {
+    const seed = seedOf(statement.textContent);
+    const strikes = statement.querySelectorAll('.type-strike');
+    if (strikes.length && seed % 4 === 0) {
+      strikes[seed % strikes.length].classList.add('overtyped');
+    }
+  }
 
   if (route.page === 'report') {
     const file = view.reports.find(r => r.id === route.value);

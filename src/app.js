@@ -218,7 +218,7 @@ function deskBrief(open) {
   ];
   const order = open[0];
   const label = order && requested(order) ? 'HQ requests' : 'Next decision';
-  const next = order ? '<strong>'+label+'</strong> · '+link('report', order.id, escape(order.title), 'text-link') + ' · ' + escape(filingDeadline(order, view.day)) : 'No decisions outstanding. Advance the day for further reports.';
+  const next = order ? '<span class="eyebrow">'+label+'</span>'+link('report', order.id, escape(order.title), 'text-link') + '<small>' + escape(filingDeadline(order, view.day)) + '</small>' : 'No decisions outstanding. Advance the day for further reports.';
   return `<div class="desk-brief"><p>${next}</p>
     ${lessons[view.day-1] ? '<p>'+lessons[view.day-1]+'</p>' : ''}
     <small>Accurate cables that arrive in time earn HQ trust. Wrong advice costs trust. HQ gives requested cables extra weight and marks unanswered requests against the station.</small></div>`;
@@ -449,6 +449,7 @@ function agentList(agents) {
     });
     const recent = view.reports.filter(r => r.agentId === a.id && !r.outcome).flatMap(signs);
     return `<article class="agent-row"><div class="agent-row-main">
+      ${fixture ? '' : portrait(a.id)}
       <strong>${link('agent', a.id, escape(a.codename), 'agent-file-link')}${a.suspicion ? '<small> · Under review</small>' : ''}</strong>
       <small class="person-access">${escape(a.access)} · ${escape(getSector(a.sectorId).name)}</small>
       <table class="subject-grades"><caption>Subject grades<span class="sr-only"> for ${escape(a.codename)}</span></caption>
