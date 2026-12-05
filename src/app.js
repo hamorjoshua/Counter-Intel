@@ -106,10 +106,10 @@ function readRoute() {
   return { page, value };
 }
 
-function header(page) {
+function header(page, status) {
   const active = ({ sector: 'station', report: 'reports', agent: 'agents' })[page] || page;
   if (fixture) return `<header class="site-header"><div class="header-inner">
-      ${strip()}
+      ${status}
       <nav class="main-nav" data-object="dividers" aria-label="Station navigation">
         ${tabs.map(([id,title]) => {
           const count = id === 'reports' ? dueToday().length : id === 'hq' ? Number(Boolean(view.hq.requirement && readCable()!==view.hq.requirement.id)) : null;
@@ -142,18 +142,19 @@ function pageHeading(title, detail = '') {
 const trustOnScale = value => Number(value.toFixed(1)).toString().replace('-','−') + ' of ±10';
 const dueToday = () => view.reports.filter(r => !r.decision && lastFilingDay(r) === view.day);
 
-function strip() {
-  const due = dueToday().length;
-  const open = view.reports.filter(r => !r.decision).length;
-  if (fixture) return `<div class="station-strip" data-object="docket">
+function strip(page, backControl) {
+  if (fixture) {
+    const due = dueToday().length;
+    return `<div class="station-strip" data-object="docket">
+    ${backControl}
     <span class="docket-cell"><small>${dateOf(view.day).replace(/ (\d{4})$/,'<span class="docket-year"> $1</span>')}</small><b>Day ${view.day}</b></span>
     <a class="docket-cell trust-link" href="#hq/return" aria-label="Station Return, trust ${trustOnScale(view.hq.trust)}"><small>Trust</small><b>${trustOnScale(view.hq.trust)}</b></a>
-    <span class="docket-cell docket-files"><b class="${due ? 'due-ink' : ''}">Due today ${due}</b><small>Open ${open}</small></span>
+    ${page === 'station' ? `<span class="docket-cell docket-files"><b class="${due ? 'due-ink' : ''}">Due today ${due}</b><small>Open ${view.reports.filter(r => !r.decision).length}</small></span>` : ''}
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day"><span>Advance</span></button></div>`;
+  }
   const date = dateOf(view.day);
   return `<div class="station-strip"><div class="strip-date"><b>Day ${view.day}</b><span>${date}</span></div>
     <span class="strip-trust">HQ trust <b>${Math.round(view.hq.trust)}</b></span>
-    <a class="strip-due" href="#reports/open">${due} due today · ${open} open</a>
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day">${icon('skip-forward')}<span>Advance day</span></button>
     ${fixture ? '<a href="#reference">Manual</a>' : ''}</div>`;
 }
@@ -225,9 +226,11 @@ function station() {
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
   const returns = new Set(view.reports.filter(r => r.outcome && r.outcome.day >= view.day-1).map(r => r.sectorId));
   const latest = view.reports.filter(r => r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
+  const queueCount = fixture ? `<span class="section-meta">${countLabel(open.length,'file')}</span>` :
+    link('reports', 'open', `${dueToday().length} due today · ${open.length} open`, 'queue-count');
   return `${pageHeading('Station desk')}
     <div class="desk-layout"><section class="panel routing-panel">
-      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+countLabel(open.length,'file')+'</span>')}
+      ${panelTitle('Incoming reports', 'layers', queueCount)}
       ${deskBrief(open)}
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
@@ -567,7 +570,9 @@ function render(initial = false) {
   const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
-  app.innerHTML = `${header(route.page)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip()}${storageMessage}${detail ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
+  const backControl = detail ? btn('back', '', '<span aria-hidden="true">←</span> Back', 'button secondary back-link') : '';
+  const status = strip(route.page, backControl);
+  app.innerHTML = `${header(route.page, status)}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : status + backControl}${storageMessage}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>
     <footer class="site-footer"><span>Veyr station</span></footer>`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
