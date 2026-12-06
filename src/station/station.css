@@ -739,8 +739,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .source-card::before {
   content:"";position:absolute;inset:0;z-index:-1;border-radius:9px;
-  background:repeating-linear-gradient(transparent 0 23px,#69776621 23px 24px),
-    linear-gradient(#f3ebd7eb,#eee5cde8),url('../casefile/art/bond.webp') center/380px;
+  background:linear-gradient(#f3ebd7eb,#eee5cde8),url('../casefile/art/bond.webp') center/380px;
   /* Round rail punches open through narrow channels at the foot of the card. */
   mask:linear-gradient(#000 0 0),
     radial-gradient(circle at 32% calc(100% - 12px),#000 6px,transparent 7px),
@@ -749,13 +748,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     linear-gradient(#000 0 0) calc(68% + 1px) bottom / 5px 12px no-repeat;
   mask-composite:subtract,add,add,add,add;
 }
-.source-card > header {border-bottom:1px solid #95836a}
+.source-card > header {border-bottom:0}
 
 .card-id {display:flex;align-items:center;gap:12px}
 .card-id .id-photo {width:78px;flex:none;margin:0}
 .source-card table {border-collapse:collapse;width:100%;margin-top:12px;text-align:left;font:.87rem var(--type)}
 .source-card caption {text-align:left;margin-bottom:6px}
-.source-card th,.source-card td {border-top:1px solid #a99c87;padding-block:5px}
+.source-card th,.source-card td {border:0;padding-block:5px}
 .estimate-reading {display:block;font:700 1.55rem/1.1 Stardos,serif;color:#284334}
 .desk-paper footer {border-top:1px dashed #7f8a73;margin-top:12px;padding-top:10px}
 .desk-paper footer p {font-size:.88rem;margin:5px 0}
