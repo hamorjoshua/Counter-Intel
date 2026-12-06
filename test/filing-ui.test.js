@@ -83,6 +83,33 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.close();
     }
   });
+  await t.test('installed phone fits the expired filing bar and receipt below the scrollable report', async () => {
+    const page = await browser.newPage({viewport:{width:390,height:844}});
+    try {
+      const client = await page.context().newCDPSession(page);
+      await page.addInitScript(() => Object.defineProperty(navigator,'standalone',{value:true}));
+      await client.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:47,bottom:34}});
+      await page.clock.setFixedTime(new Date(save.savedAt));
+      await page.goto(url);
+      await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify({...save,trust:-6})),[key,save]);
+      await page.reload();
+      await page.locator('.report-row[href="#report/R-002"]').click();
+      const pages = page.locator('.station-pages');
+      for (const selector of ['.filing-dock','.filing-receipt']) {
+        const bar = page.locator(selector);
+        await bar.waitFor();
+        await pages.evaluate(el => { el.scrollTop = el.scrollHeight; });
+        const frame = await pages.boundingBox();
+        const rect = await bar.boundingBox();
+        assert.equal(frame.y + frame.height,rect.y);
+        assert.equal(rect.y + rect.height,844);
+        assert.equal(await bar.evaluate(el => getComputedStyle(el).paddingBottom),'34px');
+        if (selector === '.filing-dock') await bar.getByRole('button',{name:'Hold at station'}).click();
+      }
+    } finally {
+      await page.close();
+    }
+  });
   await t.test('the return distinguishes evidence at filing from later arrivals', async () => {
     const page = await browser.newPage({viewport:{width:360,height:640}});
     try {

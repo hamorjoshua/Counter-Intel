@@ -50,6 +50,22 @@ let receiptTimer;
 const filingBarSize = new ResizeObserver(([entry]) => {
   document.documentElement.style.setProperty('--filing-bar-height',entry.target.getBoundingClientRect().height+'px');
 });
+const standalone = matchMedia('(display-mode: standalone)');
+const phoneLayout = matchMedia('(max-width: 760px)');
+function placeFilingBar() {
+  const installed = standalone.matches || navigator.standalone === true;
+  document.documentElement.classList.toggle('installed-station', installed);
+  const app = document.getElementById('app');
+  const assessment = app.querySelector('#assessment');
+  const bar = app.querySelector('.filing-dock,.filing-receipt');
+  if (!assessment || !bar) return;
+  if (installed && phoneLayout.matches) app.append(bar);
+  else if (bar.parentElement !== assessment) assessment.prepend(bar);
+}
+standalone.addEventListener('change', placeFilingBar);
+phoneLayout.addEventListener('change', placeFilingBar);
+placeFilingBar();
+
 export function presentStation({app,route,view}) {
   clearTimeout(receiptTimer);
   filingBarSize.disconnect();
@@ -101,6 +117,9 @@ export function presentStation({app,route,view}) {
       if (file.outcome) reading.querySelector('.claim-section').after(reading.querySelector('.finding'));
     }
     const bar = assessment.querySelector('.filing-dock,.filing-receipt');
-    if (bar) filingBarSize.observe(bar, {box:'border-box'});
+    if (bar) {
+      placeFilingBar();
+      filingBarSize.observe(bar, {box:'border-box'});
+    }
   }
 }
