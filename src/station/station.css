@@ -1,3 +1,8 @@
+@font-face {
+  font-family:"League Gothic";
+  src:url("/fonts/league-gothic/LeagueGothic-Regular.woff2") format("woff2");
+  font-weight:400;font-display:swap;
+}
 @font-face {font-family:Caslon;src:url('../casefile/fonts/libre-caslon-text-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face {font-family:Caslon;src:url('../casefile/fonts/libre-caslon-text-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face {font-family:Courier Prime;src:url('../casefile/fonts/courier-prime-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -693,7 +698,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .report-folder .claim-caption {
   width:fit-content;margin:16px 24px 12px;padding:6px 12px;
   background:#faf4df;color:#383427;box-shadow:0 1px 2px #483a2542;
-  font:700 .8rem/1.35 var(--type);text-transform:uppercase;text-wrap:balance;
+  text-transform:uppercase;text-wrap:balance;
+}
+.district-name .eyebrow,.file-index>.eyebrow,.file-index>.request-mark,.report-folder .claim-caption {
+  font:400 1rem/1.15 "League Gothic",sans-serif;letter-spacing:.06em;
 }
 .paper-table {padding:14px}
 .paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
