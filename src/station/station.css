@@ -700,7 +700,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background:#faf4df;color:#383427;box-shadow:0 1px 2px #483a2542;
   text-transform:uppercase;text-wrap:balance;
 }
-.district-name .eyebrow,.file-index>.eyebrow,.file-index>.request-mark,.report-folder .claim-caption {
+.district-name .eyebrow,.file-index>.eyebrow,.file-index>.request-mark,.report-folder .claim-caption,.paper-bay > label {
   font:400 1rem/1.15 "League Gothic",sans-serif;letter-spacing:.06em;
 }
 .paper-table {padding:14px}
@@ -708,11 +708,11 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .paper-bay {min-width:0}
 .paper-bay > label {
   display:table;padding:3px 10px 1px;background:#524e3c;color:#fbf1d8;
-  font:700 .74rem/1.4 var(--type);text-transform:uppercase;letter-spacing:.08em;
+  text-transform:uppercase;
 }
 .paper-bay > select {
   width:100%;min-height:44px;padding:6px;border:1px solid #8c8061;border-radius:0;
-  background:#eee4c9;color:var(--ink);font:700 .92rem var(--type);
+  background:#eee4c9;color:var(--ink);font:400 1.125rem/1.2 "League Gothic",sans-serif;
 }
 .paper-bay > .desk-paper {
   position:relative;min-width:0;min-height:240px;margin:8px 0 0;padding:18px 16px 21px;
