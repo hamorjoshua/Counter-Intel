@@ -648,28 +648,28 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .routing-panel > :nth-child(odd)::before {--upper:#ffffff50;--lower:#75694f12}
 .routing-panel .panel-heading {color:inherit}
-.routing-panel .panel-heading h2,.routing-panel .report-row-main>strong {
+.routing-panel .panel-heading h2,.printed-report .report-row-main>strong {
   font:400 17px/1.15 var(--type);letter-spacing:normal;
 }
-.routing-panel .section-meta,.routing-panel .cable-request,.routing-panel .registry-line,.routing-panel .row-foot {
+.routing-panel .section-meta,.printed-report .cable-request,.printed-report .registry-line,.printed-report .row-foot {
   font:400 12px/1.15 var(--type);letter-spacing:normal;
 }
-.routing-panel .section-meta,.routing-panel .cable-request {padding:0;background:none;clip-path:none}
-.routing-panel .cable-request {color:var(--red)}
-.routing-panel .registry-line {flex-wrap:wrap;gap:4px 8px}
+.routing-panel .section-meta,.printed-report .cable-request {padding:0;background:none;clip-path:none}
+.printed-report .cable-request {color:var(--red)}
+.printed-report .registry-line {flex-wrap:wrap;gap:4px 8px}
 .routing-panel .report-row:has(.cable-request) {border:0;background:transparent}
 .routing-panel > .report-row {display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:4px 8px}
-.routing-panel .report-row-main {display:contents}
-.routing-panel .report-row-main > * {grid-column:1 / -1}
-.routing-panel .report-row-main > .report-excerpt {grid-column:1;grid-row:3}
+.printed-report .report-row-main {display:contents}
+.printed-report .report-row-main > * {grid-column:1 / -1}
+.printed-report .report-row-main > .report-excerpt {grid-column:1;grid-row:3}
 .routing-panel .report-row > svg {grid-column:2;grid-row:3;align-self:center}
-.routing-panel .report-excerpt,.routing-panel .desk-brief {font:400 14px/1.35 var(--type)}
+.printed-report .report-excerpt,.routing-panel .desk-brief {font:400 14px/1.35 var(--type)}
 .routing-panel .desk-brief p {margin:0;text-wrap:pretty}
 .routing-panel .desk-brief p+p {margin-top:8px}
 .routing-panel .next-decision {display:block;color:inherit;text-wrap:balance}
-.routing-panel .row-foot {margin-top:4px;justify-content:flex-start;gap:4px}
-.routing-panel .row-foot>span+span {border:0;padding:0}
-.routing-panel .print-phrase {white-space:nowrap}
+.printed-report .row-foot {margin-top:4px;justify-content:flex-start;gap:4px}
+.printed-report .row-foot>span+span {border:0;padding:0}
+.printed-report .print-phrase {white-space:nowrap}
 .routing-panel .panel-link {font:400 14px/1.15 var(--type)}
 @media (hover:hover) {
   .routing-panel .report-row:hover .report-row-main>strong,.routing-panel .panel-link:hover {text-decoration:underline}
@@ -682,18 +682,15 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
 }
 .report-folder .claim-section {
-  position:relative;isolation:isolate;margin:12px 12px 0;padding:16px 32px;border:0;
+  position:relative;isolation:isolate;margin:0 12px;padding:16px 32px;border:0;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;
   /* The uncut bridges between slits leave short tabs when the sheet is detached. */
   mask:linear-gradient(#000 0 0) center / 100% calc(100% - 4px) no-repeat,
     repeating-linear-gradient(90deg,transparent 0 3px,#000 3px 8px) top / 100% 3px no-repeat,
     repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 8px) bottom / 100% 3px no-repeat;
 }
-.report-folder .claim-section .eyebrow {
-  color:inherit;font:400 12px/1.15 var(--type);letter-spacing:normal;
-}
-.report-folder .event-date {white-space:nowrap}
-.report-folder .claim-text {
-  font:inherit;letter-spacing:normal;margin:4px 0 0;
+.report-folder .claim-caption {
+  margin:12px 16px 8px;font:700 .8rem/1.35 var(--type);text-transform:uppercase;
 }
 .paper-table {padding:14px}
 .paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
