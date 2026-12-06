@@ -62,7 +62,7 @@ test('detail screens use the same history as the browser', async t => {
   assert.notEqual(page.url(), url + '#report/R-002');
   await backTo('#report/R-002');
   await page.getByLabel('Compare with').selectOption('agent-record');
-  await page.getByRole('link', { name: /Review grades/ }).tap();
+  await page.getByRole('link', { name: /Open .+ personnel file/ }).tap();
   await backTo('#report/R-002');
 
   for (const traverse of ['control', 'browser']) {

@@ -11,7 +11,7 @@ export function photographicPrint(plate, caption, personnel = false) {
   const url = photographs['./art/photographs/'+plate+'.webp'];
   return `<figure class="photo-print ${personnel ? 'id-photo' : 'case-photo'}">
     <img src="${url}" alt="" width="${personnel ? 300 : 480}" height="${personnel ? 360 : 320}">
-    <figcaption>${caption}</figcaption></figure>`;
+    ${caption ? '<figcaption>'+caption+'</figcaption>' : ''}</figure>`;
 }
 
 export function illustration(name, className = '') {
