@@ -14,8 +14,9 @@ function compareLink(key, label) {
 
 export function reportPapers(r, view, warnings, grades) {
   const papers = [];
-  function add(key, stock, office, title, body) {
+  function add(key, stock, office, title, body, tab = '') {
     papers.push(`<section class="desk-paper ${stock}" tabindex="-1" data-paper="${escape(key)}" data-title="${escape(title)}">
+      ${tab ? '<span class="card-tab" aria-hidden="true">'+escape(tab)+'</span>' : ''}
       <header><small>${escape(office)}</small><h2>${escape(title)}</h2></header>${body}</section>`);
   }
 
@@ -37,7 +38,7 @@ export function reportPapers(r, view, warnings, grades) {
       <p>${peer || !r.decision ? 'Standing grade' : 'Grade at filing'}<br><strong>${escape(letter)} · ${escape(grades[letter])}</strong></p></div>
       ${rows.length ? '<table><caption>Settled accounts on this subject</caption><tbody>'+rows.map(([kind,n]) =>
         '<tr><th scope="row">'+escape(kind)+'</th><td>'+n.correct+' of '+n.total+' borne out</td></tr>').join('')+'</tbody></table>' : '<p>No settled accounts on this subject.</p>'}
-      <a class="text-link" href="#agent/${encodeURIComponent(agent.id)}">Review grades in personnel file →</a>`);
+      <a class="text-link" href="#agent/${encodeURIComponent(agent.id)}">Review grades in personnel file →</a>`, name);
   }
   account(r,false);
   if (r.answer) add('meeting','field-report','Field section · '+dateOf(r.answer.day),'Further statement',
