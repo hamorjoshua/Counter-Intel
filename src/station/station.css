@@ -690,19 +690,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 8px) bottom / 100% 3px no-repeat;
 }
 .report-folder .claim-caption {
-  position:relative;width:fit-content;margin:16px 24px 12px;padding:6px 16px;
+  width:fit-content;margin:16px 24px 12px;padding:6px 12px;
   background:#faf4df;color:#383427;box-shadow:0 1px 2px #483a2542;
   font:700 .8rem/1.35 var(--type);text-transform:uppercase;text-wrap:balance;
-}
-.report-folder .claim-caption::before,.report-folder .claim-caption::after {
-  content:"";position:absolute;top:50%;width:28px;height:16px;pointer-events:none;
-  background:linear-gradient(174deg,#fff9d983,#d8b86866 42%,#f7e7ad99 75%,#d1af6180);
-  border-block:1px solid #ac915566;
-  clip-path:polygon(2% 0,98% 0,95% 18%,100% 32%,96% 49%,100% 68%,96% 83%,99% 100%,0 100%,4% 79%,0 61%,4% 43%,0 23%);
-}
-.report-folder .claim-caption::before {left:-14px;transform:translateY(-50%) rotate(-15deg)}
-.report-folder .claim-caption::after {
-  right:-14px;transform:translateY(-50%) rotate(11deg);
 }
 .paper-table {padding:14px}
 .paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
