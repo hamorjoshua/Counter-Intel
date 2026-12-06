@@ -127,8 +127,16 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .row-foot {justify-content:flex-start;flex-wrap:wrap;gap:1px 10px;font-size:.78rem}
 .row-foot>span+span {border-left:1px solid #b9b8a7;padding-left:10px}
 .urgent {color:var(--red);font-weight:bold}
-.city-news {display:flow-root;grid-area:news;border-left:3px solid #8d9274;padding:7px 16px}
-.city-news p {font-size:1rem;margin:5px 0}
+.city-news {
+  grid-area:news;align-self:start;padding:24px;
+  background:linear-gradient(#fbf5e6db,#f6eedbd9),url('../casefile/art/bond.webp') center/420px;
+  box-shadow:0 1px 3px #352e202e;color:#312e27;font-family:var(--type)
+}
+.city-news h2 {
+  margin:0;padding-bottom:8px;border-bottom:1px solid #a59b84;
+  font:400 1.4rem/1.15 var(--serif);color:#403d32
+}
+.city-news p {font:1rem/1.4 var(--type);margin:16px 0 8px}
 .city-news small {font-size:.8rem}
 
 .file-spread,.detail-grid {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);align-items:start;gap:20px}
