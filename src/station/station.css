@@ -16,6 +16,7 @@
 }
 @font-face {font-family:Caslon;src:url('../casefile/fonts/libre-caslon-text-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face {font-family:Caslon;src:url('../casefile/fonts/libre-caslon-text-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face {font-family:"Libre Caslon Text Variable";src:url("../casefile/fonts/libre-caslon-text-variable.ttf") format("truetype");font-weight:400 700;font-display:swap}
 
 @font-face {font-family:Stardos;src:url('../casefile/fonts/stardos-stencil-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 
@@ -200,6 +201,7 @@ dd {font-size:1rem;margin-top:2px}
 .dock-heading {flex-wrap:wrap;gap:2px 8px;margin-bottom:10px;color:#dbdcc8}
 .dock-heading .eyebrow {color:#f2e7c9;font-size:.83rem}
 .filing-options .button {font-family:var(--serif)}
+.filing-options .button.primary {font-family:"Libre Caslon Text Variable",var(--serif); font-weight:600}
 .filing-choices {display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
 .filing-choices .button {justify-content:center;text-align:center;padding-inline:8px}
 .expired-filing {display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:580px;margin:auto}
