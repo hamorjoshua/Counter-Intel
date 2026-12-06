@@ -14,8 +14,9 @@ function compareLink(key, label) {
 
 export function reportPapers(r, view, warnings, grades) {
   const papers = [];
-  function add(key, stock, office, title, body) {
-    papers.push(`<section class="desk-paper ${stock}" tabindex="-1" data-paper="${escape(key)}" data-title="${escape(title)}">
+  function add(key, stock, office, title, body, tab = '') {
+    papers.push(`<section class="desk-paper ${stock}" tabindex="-1" data-paper="${escape(key)}" data-title="${escape(tab ? tab+'’s record card' : title)}">
+      ${tab ? '<span class="card-tab">'+escape(tab)+'</span>' : ''}
       <header><small>${escape(office)}</small><h2>${escape(title)}</h2></header>${body}</section>`);
   }
 
@@ -32,12 +33,15 @@ export function reportPapers(r, view, warnings, grades) {
       ${!peer && agent.canQuestion && !r.decision && !r.answer ? '<button class="button" data-action="question" data-value="'+escape(r.id)+'">Question '+escape(name)+'</button>' : ''}`);
     const rows = Object.entries(agent.record.subjects[a.subject] ?? {});
     const letter = peer ? agent.grades[a.subject] : r.sourceGrade;
-    add(key+'-record','source-card','Personnel registry · '+a.subject,name+'’s record card',
-      `<div class="card-id">${photographicPrint(agent.id,escape(name),true)}
-      <p>${peer || !r.decision ? 'Standing grade' : 'Grade at filing'}<br><strong>${escape(letter)} · ${escape(grades[letter])}</strong></p></div>
-      ${rows.length ? '<table><caption>Settled accounts on this subject</caption><tbody>'+rows.map(([kind,n]) =>
-        '<tr><th scope="row">'+escape(kind)+'</th><td>'+n.correct+' of '+n.total+' borne out</td></tr>').join('')+'</tbody></table>' : '<p>No settled accounts on this subject.</p>'}
-      <a class="text-link" href="#agent/${encodeURIComponent(agent.id)}">Review grades in personnel file →</a>`);
+    add(key+'-record','source-card','Personnel registry · '+a.subject,'Record card',
+      `<div class="card-id">${photographicPrint(agent.id,'',true)}
+        <dl class="card-fields">
+          <div><dt>${peer || !r.decision ? 'Standing grade' : 'Grade at filing'}</dt>
+            <dd class="card-grade"><strong>${escape(letter)}</strong> ${escape(grades[letter])}</dd></div>
+          <div><dt>Accounts on this subject</dt>
+            ${rows.length ? rows.map(([kind,n]) => '<dd>'+escape(kind)+' · '+n.correct+' of '+n.total+' borne out</dd>').join('') : '<dd>No settled accounts.</dd>'}</div>
+        </dl></div>
+      <a class="button" href="#agent/${encodeURIComponent(agent.id)}" aria-label="Review grades in personnel file">Personnel file</a>`, name);
   }
   account(r,false);
   if (r.answer) add('meeting','field-report','Field section · '+dateOf(r.answer.day),'Further statement',
