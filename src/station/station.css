@@ -600,14 +600,14 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 
 @font-face {
-  font-family:"Departure Mono";
-  src:url("/fonts/departure-mono/DepartureMono-Regular.woff2") format("woff2");
+  font-family:"Cutive Mono";
+  src:url("/fonts/cutive-mono/CutiveMono-Regular.woff2") format("woff2");
   font-display:swap;
 }
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */
 .routing-panel,.report-folder .claim-section {
-  --type:"Departure Mono",monospace;
+  --type:"Cutive Mono",monospace;
   --serif:var(--type);
   --feed:20px;
   --pitch:24px;
