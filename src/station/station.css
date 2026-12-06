@@ -783,7 +783,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .paper-stamp {
   display:table; color:var(--ink-support); border:1.5px solid currentColor; border-radius:1px;
-  padding:var(--sp-1) var(--sp-2); font:400 11px/11px "Allerta Stencil",sans-serif;
+  padding:var(--sp-1) var(--sp-2); font:500 14px/17px "Allerta Stencil",sans-serif;
+  /* Allerta Stencil ships in regular only. Add a little ink for medium stamps. */
+  -webkit-text-stroke:.25px currentColor;
   letter-spacing:.1em; text-transform:uppercase;
 }
 .paper-stamp.adverse {color:var(--ink-dispute)}
