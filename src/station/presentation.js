@@ -47,8 +47,13 @@ export function playFileStamp(disposition) {
 }
 
 let receiptTimer;
+const filingBarSize = new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty('--filing-bar-height',entry.target.getBoundingClientRect().height+'px');
+});
 export function presentStation({app,route,view}) {
   clearTimeout(receiptTimer);
+  filingBarSize.disconnect();
+  document.documentElement.style.removeProperty('--filing-bar-height');
   const main = app.querySelector('main');
   main.dataset.page = route.page;
   const title = main.querySelector('h1');
@@ -95,5 +100,7 @@ export function presentStation({app,route,view}) {
       assessment.prepend(receipt);
       if (file.outcome) reading.querySelector('.claim-section').after(reading.querySelector('.finding'));
     }
+    const bar = assessment.querySelector('.filing-dock,.filing-receipt');
+    if (bar) filingBarSize.observe(bar, {box:'border-box'});
   }
 }
