@@ -13,12 +13,14 @@ export function lastFilingDay(report) {
   return report.eventDay - report.reviewDays - 1;
 }
 
-export function filingDeadline(report, today) {
+export function filingDeadline(report, today, { compact = false } = {}) {
   const day = lastFilingDay(report);
   if (day === null) return 'No dated deadline';
   if (day === today) return 'File today';
   if (day === today + 1) return 'File tomorrow';
-  return 'File by ' + shortDate(day) + (day < today ? ' · Too late for HQ to act' : '');
+  const date = 'File by ' + shortDate(day);
+  if (day >= today) return date;
+  return date + (compact ? ' · Too late' : ' · Too late for HQ to act');
 }
 
 export function reportTiming(report, today) {

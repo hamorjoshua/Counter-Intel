@@ -184,9 +184,11 @@ function referencePage() {
 const requested = r => r.id === view.hq.requirement?.id;
 
 function reportRows(reports, { leadWithDeadline = false, register = false } = {}) {
-  return `<div class="report-list">${reports.map(r => {
+  const printout = leadWithDeadline && !fixture;
+  const rows = reports.map(r => {
     const agent = view.agents.find(a => a.id === r.agentId);
-    const timing = reportTiming(r, view.day);
+    const timing = printout ? filingDeadline(r, view.day, { compact:true }) : reportTiming(r, view.day);
+    const timingText = printout ? timing.split(' · ').map(part => '<span class="print-phrase">·&nbsp;'+escape(part)+'</span>').join(' ') : escape(timing);
     let status = requested(r) && !r.decision ? '<span class="cable-request">HQ request</span>' : '';
     if (register && r.decision && r.decision.disposition !== 'archive') {
       const {belief,disposition} = r.decision;
@@ -196,9 +198,10 @@ function reportRows(reports, { leadWithDeadline = false, register = false } = {}
       <small class="registry-line"><span>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)}</span>${status}</small>
       <strong>${escape(r.title)}</strong>
       ${leadWithDeadline ? '<span class="report-excerpt">'+escape(r.claim)+'</span>' : ''}
-      <small class="row-foot"><span>${escape(agent.codename)}</span><span class="${!r.decision && lastFilingDay(r) <= view.day && lastFilingDay(r) != null ? 'urgent' : ''}">${escape(timing)}</span></small></span>
+      <small class="row-foot"><span>${escape(agent.codename)}</span><span class="${!r.decision && lastFilingDay(r) <= view.day && lastFilingDay(r) != null ? 'urgent' : ''}">${timingText}</span></small></span>
       ${icon('chevron-right')}`, 'report-row');
-  }).join('')}</div>`;
+  }).join('');
+  return printout ? rows : `<div class="report-list">${rows}</div>`;
 }
 
 function signs(r) {
@@ -217,11 +220,15 @@ function deskBrief(open) {
     'Open a finding in the register to compare your judgement with what happened.'
   ];
   const order = open[0];
-  const label = order && requested(order) ? 'HQ requests' : 'Next decision';
-  const next = order ? '<strong>'+label+'</strong> · '+link('report', order.id, escape(order.title), 'text-link') + ' · ' + escape(filingDeadline(order, view.day)) : 'No decisions outstanding. Advance the day for further reports.';
+  let next = 'No decisions outstanding. Advance the day for further reports.';
+  if (order) {
+    const label = requested(order) ? 'HQ request' : 'Next decision';
+    const [deadline, late] = filingDeadline(order, view.day, { compact:true }).split(' · ');
+    const when = deadline[0].toLowerCase() + deadline.slice(1);
+    next = link('report', order.id, `<strong>${label}:</strong> <u>${escape(order.title)}</u> <span class="print-phrase">—&nbsp;${escape(when)}</span>${late ? ' <span class="print-phrase">·&nbsp;'+escape(late)+'</span>' : ''}`, 'next-decision');
+  }
   return `<div class="desk-brief"><p>${next}</p>
-    ${lessons[view.day-1] ? '<p>'+lessons[view.day-1]+'</p>' : ''}
-    <small>Accurate cables that arrive in time earn HQ trust. Wrong advice costs trust. HQ gives requested cables extra weight and marks unanswered requests against the station.</small></div>`;
+    ${lessons[view.day-1] ? '<p>'+lessons[view.day-1]+'</p>' : ''}</div>`;
 }
 
 function station() {
@@ -249,7 +256,7 @@ function station() {
         ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
         ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
     </section>
-    <aside class="city-news"><span class="eyebrow">${latest ? 'Latest finding · '+escape(getSector(latest.sectorId).name) : 'Handover memorandum'}</span>
+    <aside class="city-news"><h2>${latest ? 'Latest finding · '+escape(getSector(latest.sectorId).name) : 'Handover memorandum'}</h2>
       <p>${latest ? escape(latest.outcome.detail) : '“Before I left, the eastern service quoted a passage from one of our cables.”'}</p>
       ${latest ? link('report',latest.id,escape(latest.id)+' · '+dateOf(latest.outcome.day)+' '+icon('arrow-right'),'text-link') : '<small>Outgoing head of station · '+dateOf(1)+'</small>'}</aside></div>`;
 }

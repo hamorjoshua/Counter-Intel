@@ -90,7 +90,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.goto(url);
       await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify(save)),[key,save]);
       await page.reload();
-      assert.match(await page.locator('.desk-brief').innerText(), /HQ trust/);
+      assert.match(await page.locator('.next-decision').innerText(), /^(HQ request|Next decision): .+ —\s+file/i);
       await page.locator('.report-row[href="#report/R-002"]').click();
       assert.match(await page.locator('.estimate-card:visible').innerText(), /Before the returns/);
       await page.getByLabel('Compare with').selectOption('agent-record');
