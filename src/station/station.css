@@ -597,29 +597,35 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   font-display:swap;
 }
 
-/* The tractor holes run continuously through the alternating mountain and valley folds. */
+/* Both detachable strips use the same punch pattern, mirrored across the sheet. */
 .routing-panel {
   --type:"Departure Mono",monospace;
   --serif:var(--type);
-  --feed:12px;
+  --feed:20px;
+  --pitch:24px;
   --holes:radial-gradient(circle,transparent 3.5px,#000 4px);
   --hole-rim:radial-gradient(circle,#857f6c 3.8px,#b8b09a 4.3px,transparent 4.9px);
   --perforation:repeating-linear-gradient(to bottom,#b8b4a5 0 2px,transparent 2px 8px);
   align-self:start;min-width:0;padding:0;border:0;
   color:#282925;font:15px/1.35 var(--type);
-  background:
-    var(--hole-rim) left top / var(--feed) 24px repeat-y,
-    var(--hole-rim) right top / var(--feed) 24px repeat-y,
-    var(--perforation) left var(--feed) top / 1px 100% no-repeat,
-    var(--perforation) right var(--feed) top / 1px 100% no-repeat,
-    linear-gradient(#faf8ece8,#f4f1e3e8),
-    url('../casefile/art/bond.webp') center top / 420px;
-  mask:var(--holes) left top / var(--feed) 24px repeat-y,
-    var(--holes) right top / var(--feed) 24px repeat-y,
-    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--feed)) 100% no-repeat;
+  background:transparent;
 }
 .routing-panel > :is(.panel-heading,.desk-brief,.report-row,.panel-link) {
-  position:relative;padding:16px 24px;background:transparent;border:0;gap:8px;
+  position:relative;isolation:isolate;padding:16px 32px;background:transparent;border:0;gap:8px;
+}
+/* Fit whole punch intervals between folds, including when a report wraps. */
+.routing-panel > *::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    var(--hole-rim) left top / var(--feed) var(--pitch) no-repeat round,
+    var(--hole-rim) right top / var(--feed) var(--pitch) no-repeat round,
+    var(--perforation) left var(--feed) top / 1px 100% no-repeat,
+    var(--perforation) right var(--feed) top / 1px 100% no-repeat,
+    linear-gradient(#f8f5e9e8 0 0),
+    url('../casefile/art/bond.webp') center top / 420px;
+  mask:var(--holes) left top / var(--feed) var(--pitch) no-repeat round,
+    var(--holes) right top / var(--feed) var(--pitch) no-repeat round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--feed)) 100% no-repeat;
 }
 .routing-panel > * + *::before {
   --upper:#75694f12;
