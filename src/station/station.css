@@ -1,3 +1,13 @@
+@font-face {
+  font-family:Newsreader;
+  src:url("/fonts/newsreader/Newsreader-Regular.woff2") format("woff2");
+  font-weight:400;font-display:swap;
+}
+@font-face {
+  font-family:"League Gothic";
+  src:url("/fonts/league-gothic/LeagueGothic-Regular.woff2") format("woff2");
+  font-weight:400;font-display:swap;
+}
 @font-face {font-family:Caslon;src:url('../casefile/fonts/libre-caslon-text-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face {font-family:Caslon;src:url('../casefile/fonts/libre-caslon-text-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face {font-family:Courier Prime;src:url('../casefile/fonts/courier-prime-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -600,14 +610,14 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 
 @font-face {
-  font-family:"Departure Mono";
-  src:url("/fonts/departure-mono/DepartureMono-Regular.woff2") format("woff2");
+  font-family:"Cutive Mono";
+  src:url("/fonts/cutive-mono/CutiveMono-Regular.woff2") format("woff2");
   font-display:swap;
 }
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */
 .routing-panel,.report-folder .claim-section {
-  --type:"Departure Mono",monospace;
+  --type:"Cutive Mono",monospace;
   --serif:var(--type);
   --feed:20px;
   --pitch:24px;
@@ -615,7 +625,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --hole-rim:radial-gradient(circle,#857f6c 3.8px,#b8b09a 4.3px,transparent 4.9px);
   --perforation:repeating-linear-gradient(to bottom,#b8b4a5 0 2px,transparent 2px 8px);
   filter:grayscale(1);
-  color:#282925;font:14px/1.35 var(--type);
+  color:#20211e;font:14px/1.35 var(--type);
+  -webkit-text-stroke:.16px currentColor;
   background:transparent;
 }
 .routing-panel {align-self:start;min-width:0;padding:0;border:0}
@@ -692,18 +703,21 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .report-folder .claim-caption {
   width:fit-content;margin:16px 24px 12px;padding:6px 12px;
   background:#faf4df;color:#383427;box-shadow:0 1px 2px #483a2542;
-  font:700 .8rem/1.35 var(--type);text-transform:uppercase;text-wrap:balance;
+  text-transform:uppercase;text-wrap:balance;
+}
+.district-name .eyebrow,.file-index>.eyebrow,.file-index>.request-mark,.report-folder .claim-caption,.paper-bay > label {
+  font:400 1rem/1.15 "League Gothic",sans-serif;letter-spacing:.06em;
 }
 .paper-table {padding:14px}
 .paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .paper-bay {min-width:0}
 .paper-bay > label {
   display:table;padding:3px 10px 1px;background:#524e3c;color:#fbf1d8;
-  font:700 .74rem/1.4 var(--type);text-transform:uppercase;letter-spacing:.08em;
+  text-transform:uppercase;
 }
 .paper-bay > select {
   width:100%;min-height:44px;padding:6px;border:1px solid #8c8061;border-radius:0;
-  background:#eee4c9;color:var(--ink);font:700 .92rem var(--type);
+  background:#eee4c9;color:var(--ink);font:400 1.125rem/1.2 Newsreader,serif;
 }
 .paper-bay > .desk-paper {
   position:relative;min-width:0;min-height:240px;margin:8px 0 0;padding:18px 16px 21px;
