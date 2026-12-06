@@ -649,15 +649,17 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .routing-panel .cable-request {color:var(--red)}
 .routing-panel .registry-line {flex-wrap:wrap;gap:4px 8px}
 .routing-panel .report-row:has(.cable-request) {border:0;background:transparent}
-.routing-panel .report-row-main {gap:4px}
+.routing-panel > .report-row {display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:4px 8px}
+.routing-panel .report-row-main {display:contents}
+.routing-panel .report-row-main > * {grid-column:1 / -1}
+.routing-panel .report-row-main > .report-excerpt {grid-column:1;grid-row:3}
+.routing-panel .report-row > svg {grid-column:2;grid-row:3;align-self:center}
 .routing-panel .report-excerpt,.routing-panel .desk-brief {font:400 15px/1.35 var(--type)}
 .routing-panel .desk-brief p {margin:0;text-wrap:pretty}
 .routing-panel .desk-brief p+p {margin-top:8px}
 .routing-panel .next-decision {display:block;color:inherit;text-wrap:balance}
 .routing-panel .row-foot {margin-top:4px;justify-content:flex-start;gap:4px}
 .routing-panel .row-foot>span+span {border:0;padding:0}
-.routing-panel .report-row {display:block}
-.routing-panel .report-row>svg {display:none}
 .routing-panel .print-phrase {white-space:nowrap}
 .routing-panel .panel-link {font:400 15px/1.15 var(--type)}
 @media (hover:hover) {
