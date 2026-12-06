@@ -1,7 +1,7 @@
 @import url('../typewriter/typewriter.css');
 @font-face {
-  font-family:"Cutive Mono";
-  src:url("/fonts/cutive-mono/CutiveMono-Regular.woff2") format("woff2");
+  font-family:"Libre Franklin";
+  src:url("/fonts/libre-franklin/LibreFranklin-Regular.woff2") format("woff2");
   font-display:swap;
 }
 @font-face {
@@ -701,7 +701,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   text-transform:uppercase;
 }
 .paper-bay > select {
-  font-family:"Cutive Mono",monospace;
+  font-family:"Libre Franklin",sans-serif;
   width:100%;min-height:44px;padding:6px;border:1px solid #8c8061;border-radius:0;
   background:#eee4c9;color:var(--ink);font-size:1.125rem;font-weight:400;line-height:1.2;
 }
