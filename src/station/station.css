@@ -1,5 +1,10 @@
 @import url('../typewriter/typewriter.css');
 @font-face {
+  font-family:"Allerta Stencil";
+  src:url("/fonts/allerta-stencil/AllertaStencil-Regular.woff2") format("woff2");
+  font-weight:400; font-display:swap;
+}
+@font-face {
   font-family:"Libre Franklin";
   src:url("/fonts/libre-franklin/LibreFranklin-Regular.woff2") format("woff2");
   font-display:swap;
@@ -778,7 +783,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .paper-stamp {
   display:table; color:var(--ink-support); border:1.5px solid currentColor; border-radius:1px;
-  padding:var(--sp-1) var(--sp-2); font:600 11px/11px var(--font-form);
+  padding:var(--sp-1) var(--sp-2); font:400 11px/11px "Allerta Stencil",sans-serif;
   letter-spacing:.1em; text-transform:uppercase;
 }
 .paper-stamp.adverse {color:var(--ink-dispute)}
