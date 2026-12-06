@@ -750,7 +750,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   mask-composite:subtract,add,add,add,add;
 }
 .source-card > header {margin:0 0 12px;padding:0;border:0}
-.source-card header small,.source-card dt {
+.source-card header small,.source-card dt,.source-card .card-reference {
   font:700 var(--card-label)/1.25 var(--serif);font-variant-caps:small-caps;
   letter-spacing:.03em;text-transform:none;color:#514b3e;
 }
@@ -766,7 +766,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .card-grade {display:flex;align-items:baseline;gap:8px}
 .card-grade strong {font:700 var(--card-title)/1 var(--type);color:#2a342c}
-.source-card .text-link {margin:12px 0 4px;font:700 var(--card-label)/1.2 var(--serif)}
+.card-reference {display:block;width:fit-content;margin:12px 0 0;padding-bottom:18px;text-decoration:none}
 .estimate-reading {display:block;font:700 1.55rem/1.1 Stardos,serif;color:#284334}
 .desk-paper footer {border-top:1px dashed #7f8a73;margin-top:12px;padding-top:10px}
 .desk-paper footer p {font-size:.88rem;margin:5px 0}

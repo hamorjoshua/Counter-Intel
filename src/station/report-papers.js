@@ -35,13 +35,13 @@ export function reportPapers(r, view, warnings, grades) {
     const letter = peer ? agent.grades[a.subject] : r.sourceGrade;
     add(key+'-record','source-card','Personnel registry · '+a.subject,'Record card',
       `<div class="card-id">${photographicPrint(agent.id,'',true)}
-        <dl class="card-fields">
+        <div><dl class="card-fields">
           <div><dt>${peer || !r.decision ? 'Standing grade' : 'Grade at filing'}</dt>
             <dd class="card-grade"><strong>${escape(letter)}</strong> ${escape(grades[letter])}</dd></div>
           <div><dt>Accounts on this subject</dt>
             ${rows.length ? rows.map(([kind,n]) => '<dd>'+escape(kind)+' · '+n.correct+' of '+n.total+' borne out</dd>').join('') : '<dd>No settled accounts.</dd>'}</div>
-        </dl></div>
-      <a class="text-link" href="#agent/${encodeURIComponent(agent.id)}" aria-label="Review grades in personnel file">Personnel file</a>`, name);
+        </dl>
+        <a class="card-reference" href="#agent/${encodeURIComponent(agent.id)}">See personnel file ›</a></div></div>`, name);
   }
   account(r,false);
   if (r.answer) add('meeting','field-report','Field section · '+dateOf(r.answer.day),'Further statement',
