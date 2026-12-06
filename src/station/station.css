@@ -608,7 +608,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --perforation:repeating-linear-gradient(to bottom,#b8b4a5 0 2px,transparent 2px 8px);
   align-self:start;min-width:0;padding:0;border:0;
   filter:grayscale(1);
-  color:#282925;font:15px/1.35 var(--type);
+  color:#282925;font:14px/1.35 var(--type);
   background:transparent;
 }
 .routing-panel > :is(.panel-heading,.desk-brief,.report-row,.panel-link) {
@@ -641,10 +641,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .routing-panel > :nth-child(odd)::before {--upper:#ffffff50;--lower:#75694f12}
 .routing-panel .panel-heading {color:inherit}
 .routing-panel .panel-heading h2,.routing-panel .report-row-main>strong {
-  font:400 18px/1.15 var(--type);letter-spacing:normal;
+  font:400 17px/1.15 var(--type);letter-spacing:normal;
 }
 .routing-panel .section-meta,.routing-panel .cable-request,.routing-panel .registry-line,.routing-panel .row-foot {
-  font:400 12.5px/1.15 var(--type);letter-spacing:normal;
+  font:400 12px/1.15 var(--type);letter-spacing:normal;
 }
 .routing-panel .section-meta,.routing-panel .cable-request {padding:0;background:none;clip-path:none}
 .routing-panel .cable-request {color:var(--red)}
@@ -655,14 +655,14 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .routing-panel .report-row-main > * {grid-column:1 / -1}
 .routing-panel .report-row-main > .report-excerpt {grid-column:1;grid-row:3}
 .routing-panel .report-row > svg {grid-column:2;grid-row:3;align-self:center}
-.routing-panel .report-excerpt,.routing-panel .desk-brief {font:400 15px/1.35 var(--type)}
+.routing-panel .report-excerpt,.routing-panel .desk-brief {font:400 14px/1.35 var(--type)}
 .routing-panel .desk-brief p {margin:0;text-wrap:pretty}
 .routing-panel .desk-brief p+p {margin-top:8px}
 .routing-panel .next-decision {display:block;color:inherit;text-wrap:balance}
 .routing-panel .row-foot {margin-top:4px;justify-content:flex-start;gap:4px}
 .routing-panel .row-foot>span+span {border:0;padding:0}
 .routing-panel .print-phrase {white-space:nowrap}
-.routing-panel .panel-link {font:400 15px/1.15 var(--type)}
+.routing-panel .panel-link {font:400 14px/1.15 var(--type)}
 @media (hover:hover) {
   .routing-panel .report-row:hover .report-row-main>strong,.routing-panel .panel-link:hover {text-decoration:underline}
 }
