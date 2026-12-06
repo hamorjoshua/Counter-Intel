@@ -1,0 +1,8 @@
+@font-face {
+  font-family: "Special Elite";
+  src: url("./SpecialElite-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root { --typewriter: "Special Elite", monospace; }

@@ -1,11 +1,10 @@
+@import url('../typewriter/typewriter.css');
 @font-face { font-family: 'caveat'; font-weight: 400; font-display: swap; src: url('./fonts/caveat-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'courier-prime'; font-weight: 400; font-display: swap; src: url('./fonts/courier-prime-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'courier-prime'; font-weight: 700; font-display: swap; src: url('./fonts/courier-prime-latin-700-normal.woff2') format('woff2'); }
 @font-face { font-family: 'libre-caslon-text'; font-weight: 400; font-display: swap; src: url('./fonts/libre-caslon-text-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'libre-caslon-text'; font-weight: 700; font-display: swap; src: url('./fonts/libre-caslon-text-latin-700-normal.woff2') format('woff2'); }
 @font-face { font-family: 'stardos-stencil'; font-weight: 700; font-display: swap; src: url('./fonts/stardos-stencil-latin-700-normal.woff2') format('woff2'); }
 :root {
-  --typed: 'courier-prime', monospace;
+  --typed: var(--typewriter);
   --printed: 'libre-caslon-text', serif;
   --rubber: 'stardos-stencil', serif;
   --pencil: 'caveat', cursive;
@@ -272,7 +271,6 @@ th { font:13px var(--printed); }
 @keyframes lift { from {transform:translateY(5px);filter:brightness(.94)} }
 @keyframes feed { from {clip-path:inset(0 0 95%)} to {clip-path:inset(0)} }
 
-@font-face { font-family: 'Murray'; src:url('./fonts/TTY28RA-Book.ttf') format('truetype'); font-display:swap; }
 :root { --drawer-front:url('./art/registry-front.webp'); }
 .main-nav {
   inset:auto auto 0 50%; grid-template-columns:1fr 1fr .66fr; grid-template-rows:44px 44px;
@@ -406,7 +404,7 @@ th { font:13px var(--printed); }
 .message-form h2 { padding-bottom:4px; border-bottom:3px double #8e8067; }
 .message-address { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; font-size:13px; margin:7px 0 13px; }
 .message-address small { display:block; }
-.message-tape { position:relative; isolation:isolate; margin:0 -6px; padding:20px 22px 22px; min-height:86px; font:400 17px/1.45 Murray,monospace; letter-spacing:.035em; }
+.message-tape { position:relative; isolation:isolate; margin:0 -6px; padding:20px 22px 22px; min-height:86px; font:400 17px/1.45 var(--typewriter); letter-spacing:.035em; }
 .message-tape::before { content:''; position:absolute; z-index:-1; inset:0; border:solid transparent;
   border-image:url('./art/cable-strip.webp') 41 74 47 48 fill / 10px 20px 12px 13px / 0 round; filter:drop-shadow(1px 2px 1px #56453155); }
 @media (min-width:560px) {
