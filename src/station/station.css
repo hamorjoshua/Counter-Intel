@@ -788,7 +788,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   -webkit-text-stroke:.25px currentColor;
   letter-spacing:.1em; text-transform:uppercase;
 }
-.paper-stamp.adverse {color:var(--ink-dispute)}
+.paper-stamp.adverse {color:var(--ink-dispute); border-width:3px}
 .desk-paper .button {margin-top:var(--sp-4)}
 .field-report::before {
   content:''; position:absolute; right:18px; top:12px; width:23px; height:6px;
