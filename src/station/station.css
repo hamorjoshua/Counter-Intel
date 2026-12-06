@@ -699,76 +699,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   width:100%;min-height:44px;padding:6px;border:1px solid #8c8061;border-radius:0;
   background:#eee4c9;color:var(--ink);font-size:1.125rem;font-weight:400;line-height:1.2;
 }
-.paper-bay > .desk-paper {
-  position:relative;min-width:0;min-height:240px;margin:8px 0 0;padding:18px 16px 21px;
-  border:1px solid #b6a98c;background:linear-gradient(var(--stock),var(--stock)),url('../casefile/art/bond.webp') center/380px;
-  box-shadow:1px 2px 4px #44341e40;--stock:#fcf4e3db;
-}
-.desk-paper > header {border-bottom:3px double currentColor;padding-bottom:9px;margin-bottom:13px}
-.desk-paper header small,.desk-paper footer small {
-  display:block;font:700 .72rem/1.45 var(--type);text-transform:uppercase;letter-spacing:.085em;color:inherit;
-}
-.desk-paper h2 {margin-top:5px;font:700 1.38rem/1.17 var(--type);letter-spacing:-.04em}
-.desk-paper p,.desk-paper blockquote {font:1rem/1.48 var(--type);margin:12px 0}
-.desk-paper blockquote {padding:0;border:0}
-.desk-paper .paper-byline {font:.84rem/1.35 var(--type);color:var(--muted)}
-.paper-stamp {
-  display:table;border:2px solid currentColor;padding:2px 6px;color:#31544b;
-  font:700 .84rem/1.25 Stardos,serif;text-transform:uppercase;letter-spacing:.04em;
-}
-.paper-stamp.adverse,.carbon-copy header {color:#8c3d2c}
-.desk-paper .button {margin-top:12px}
-.paper-bay > .estimate-card {
-  --stock:#dde5cce3;border-top:5px solid #65755b;
-  background-image:repeating-linear-gradient(transparent 0 26px,#5163481b 26px 27px),linear-gradient(var(--stock),var(--stock)),url('../casefile/art/bond.webp');
-}
-.paper-bay > .source-card {
-  --card-title:24px;--card-label:13px;--card-entry:15px;
-  display:block;color:inherit;text-decoration:none;
-  isolation:isolate;margin-top:32px;padding:16px 16px 32px;
-  border:0;background:none;box-shadow:none;filter:drop-shadow(1px 2px 1px #493a265c);
-}
-.source-card .card-tab {
-  position:absolute;left:12px;bottom:100%;padding:4px 16px;
-  border-radius:8px 8px 0 0;background:#546651;color:#fff9e8;
-  font:700 var(--card-entry)/1.2 var(--type);
-}
-.source-card::before {
-  content:"";position:absolute;inset:0;z-index:-1;border-radius:9px;
-  background:linear-gradient(#f3ebd7eb,#eee5cde8),url('../casefile/art/bond.webp') center/380px;
-  /* Round rail punches open through narrow channels at the foot of the card. */
-  mask:linear-gradient(#000 0 0),
-    radial-gradient(circle at 32% calc(100% - 12px),#000 6px,transparent 7px),
-    radial-gradient(circle at 68% calc(100% - 12px),#000 6px,transparent 7px),
-    linear-gradient(#000 0 0) calc(32% - 1px) bottom / 5px 12px no-repeat,
-    linear-gradient(#000 0 0) calc(68% + 1px) bottom / 5px 12px no-repeat;
-  mask-composite:subtract,add,add,add,add;
-}
-.source-card > header {margin:0 0 12px;padding:0;border:0}
-.source-card header small,.source-card dt {
-  font:700 var(--card-label)/1.25 var(--serif);font-variant-caps:small-caps;
-  letter-spacing:.03em;text-transform:none;color:#514b3e;
-}
-.source-card h2 {margin:4px 0 0;font:700 var(--card-title)/1.15 var(--serif)}
-.card-id {display:grid;grid-template-columns:minmax(48px,22%) minmax(0,1fr);gap:12px;align-items:start}
-.card-id .id-photo {width:100%;margin:0;padding:4px}
-.source-card .card-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
-.card-fields dt,.card-fields dd {margin:0;padding:0}
-.source-card .card-fields dd {
-  margin-top:4px;padding-bottom:4px;border-bottom:1px solid #bcb29d;
-  color:#353630;font:400 var(--card-entry)/1.3 var(--type);
-  mask-image:radial-gradient(ellipse at center,#000b 0 .4px,#000 1px);mask-size:5px 7px;
-}
-.card-grade {display:flex;align-items:baseline;gap:8px}
-.card-grade strong {font:700 var(--card-title)/1 var(--type);color:#2a342c}
-.source-card:focus-visible {outline:2px solid var(--pine);outline-offset:2px}
-.estimate-reading {display:block;font:700 1.55rem/1.1 Stardos,serif;color:#284334}
-.desk-paper footer {border-top:1px dashed #7f8a73;margin-top:12px;padding-top:10px}
-.desk-paper footer p {font-size:.88rem;margin:5px 0}
-.paper-bay > .carbon-copy {--stock:#d3dfdbe3;border-left:5px double #718a87}
-.paper-bay > .liaison-wire {--stock:#e9cba0e6;border-block:2px dashed #897653}
-.paper-bay > .welfare-minute {--stock:#efdad1d9;border-top:4px solid #9c6454}
-.compare-paper {min-height:44px;background:transparent;text-decoration:underline;color:#644130;font:.88rem var(--type);text-align:left}
 @media (min-width:761px) {
   .file-spread:has(.report-folder) {grid-template-columns:minmax(0,1fr) minmax(300px,28%)}
 }
@@ -777,10 +707,154 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   .paper-bay > .desk-paper {min-height:0}
 }
 
-.compare-paper {display:block;padding:3px 0;font-weight:bold;text-underline-offset:3px}
-.paper-bay > .carbon-copy {background-image:linear-gradient(#e1e9debd,#dee6debd),url('../casefile/art/carbon.webp')}
-.paper-bay > .liaison-wire {border-image:url('../casefile/art/cable-strip.webp') 41 74 47 48 fill / 10px 15px 12px 13px / 0 round}
-.field-report::before {content:'';position:absolute;right:12px;top:6px;width:27px;height:8px;background:url('../casefile/art/staple.webp') center/contain no-repeat}
 @media (min-width:761px) and (max-width:990px) {
   .paper-bays {grid-template-columns:minmax(0,1fr)}
 }
+
+/* The report reader uses the stock and cut of each sheet to identify its source. */
+:root {
+  --font-typed: var(--typewriter);
+  --font-form: "Franklin Gothic Medium", "Arial Narrow", sans-serif;
+  --font-serif: Caslon, Georgia, serif;
+  --t-display: 22px/26px;
+  --t-title: 18px/23px;
+  --t-subhead: 15px/20px;
+  --t-body: 14px/21px;
+  --t-meta: 11px/15px;
+  --t-micro: 9.5px/12px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --paper-cream: #f6f0e1;
+  --paper-flimsy: #dce5e4;
+  --paper-sage: #e1e7d2;
+  --paper-cable: #ecd68c;
+  --paper-blush: #f2dfd8;
+  --paper-rolodex: #f1e8d2;
+  --ink-carbon: #1e1b18;
+  --ink-copy: rgb(40 53 59 / 82%);
+  --ink-form: #5c5447;
+  --ink-dispute: #8b2e24;
+  --ink-support: #2a5244;
+}
+.paper-bay > .desk-paper {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: var(--sp-2) 0 0;
+  padding: var(--inset, 20px 22px 22px);
+  border: 1px solid var(--edge, #d8ceb8);
+  background: var(--stock, var(--paper-cream));
+  color: var(--ink-carbon);
+  font: var(--t-body) var(--font-typed);
+  box-shadow: 1px 2px 4px #44341e30;
+}
+.paper-index {display:flex; justify-content:space-between; gap:var(--sp-2); align-items:baseline}
+.desk-paper .paper-index small, .desk-paper footer small, .source-card dt {
+  color:var(--ink-form); font:600 var(--t-meta) var(--font-form);
+  text-transform:uppercase; letter-spacing:.08em;
+}
+.desk-paper h2 {
+  margin:6px 0 var(--sp-4);
+  font:700 var(--t-title) var(--font-typed); letter-spacing:-.01em;
+}
+.desk-paper p, .desk-paper blockquote {max-width:52ch; margin:0; font:var(--t-body) var(--font-typed)}
+.desk-paper blockquote {border:0; padding-left:.45em; text-indent:-.45em; margin-bottom:18px}
+.desk-paper .paper-byline {font:12px/16px var(--font-typed); color:var(--ink-form); margin-bottom:14px}
+.desk-paper footer {margin-top:var(--sp-6); display:grid; justify-items:start; gap:10px}
+.desk-paper .compare-paper, .desk-paper .text-link {
+  display:block; min-height:0; width:fit-content; padding:0; background:none;
+  font:12.5px/16px var(--font-typed); color:var(--ink-dispute); text-align:left;
+  text-decoration:underline; text-underline-offset:3px;
+}
+.paper-stamp {
+  display:table; color:var(--ink-support); border:1.5px solid currentColor; border-radius:1px;
+  padding:var(--sp-1) var(--sp-2); font:600 11px/11px var(--font-form);
+  letter-spacing:.1em; text-transform:uppercase;
+}
+.paper-stamp.adverse {color:var(--ink-dispute)}
+.desk-paper .button {margin-top:var(--sp-4)}
+.field-report::before {
+  content:''; position:absolute; right:18px; top:12px; width:23px; height:6px;
+  background:url('../casefile/art/staple.webp') center/contain no-repeat;
+}
+.field-report .paper-index {padding-right:26px}
+.account-section.desk-paper h2 {font-size:22px; line-height:26px}
+.account-section.desk-paper .paper-byline {margin-bottom:var(--sp-4)}
+[data-paper="meeting"] {--inset:20px 22px}
+[data-paper="meeting"] h2 {margin-bottom:18px}
+[data-paper="meeting"] blockquote {margin-bottom:var(--sp-4)}
+[data-paper="meeting"] > small {
+  display:block; margin-top:var(--sp-3); color:var(--ink-form); font:11.5px/15px var(--font-typed);
+}
+[data-paper="witness"] {--inset:22px 24px}
+.desk-paper[data-paper="witness"] .paper-byline {font:italic 12px/16px var(--font-serif); margin-bottom:18px}
+[data-paper="witness"] blockquote {padding-left:12px; text-indent:0; line-height:22px; margin-bottom:20px}
+
+.paper-bay > .source-card {
+  --inset:14px 18px 28px; --stock:var(--paper-rolodex); --edge:#d2c5a7;
+  isolation:isolate; border:0; background:none; box-shadow:none;
+  filter:drop-shadow(0 1px 1px #493a2633);
+}
+.source-card::before {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:6px 6px 0 0;
+  border:1px solid var(--edge); background:var(--stock);
+  mask:linear-gradient(#000 0 0),
+    radial-gradient(circle at 30% calc(100% - 9px),#000 5px,transparent 5.5px),
+    radial-gradient(circle at 70% calc(100% - 9px),#000 5px,transparent 5.5px),
+    linear-gradient(#000 0 0) 30% bottom / 4px 10px no-repeat,
+    linear-gradient(#000 0 0) 70% bottom / 4px 10px no-repeat;
+  mask-composite:subtract,add,add,add,add;
+}
+.source-card .paper-index small, .source-card dt {font:600 var(--t-micro) var(--font-form); letter-spacing:.10em}
+.source-card .paper-index small:last-child {font-family:var(--font-typed)}
+.source-card h2 {font:600 18px/22px var(--font-serif); margin-bottom:14px}
+.card-id {display:grid; grid-template-columns:64px minmax(0,1fr); gap:14px; align-items:start}
+.card-id .id-photo {width:64px; height:78px; padding:0; border:2px solid #faf6ec; box-shadow:0 1px 2px #0003}
+.card-id img {height:100%; object-fit:cover; filter:grayscale(1) contrast(1.12)}
+.card-fields {display:grid; gap:var(--sp-3)}
+.card-fields dd {font:12.5px/17px var(--font-typed); margin-top:2px}
+.card-fields .card-grade {font-size:13px; line-height:18px}
+.card-grade strong {font:700 20px/20px var(--font-serif); margin-right:var(--sp-1)}
+
+.return-sheet p {margin-bottom:18px}
+.return-sheet .case-photo {margin-bottom:var(--sp-4)}
+.paper-bay > .carbon-copy {
+  --stock:var(--paper-flimsy); --edge:#bac8c6; --inset:18px 20px 20px;
+  color:var(--ink-copy); box-shadow:0 1px 2px #44341e25;
+}
+.carbon-copy .paper-index small, .carbon-copy h2 {color:var(--ink-dispute)}
+.carbon-copy h2 {margin:4px 0 14px}
+.carbon-copy .paper-byline {color:var(--ink-copy)}
+.carbon-copy p {text-shadow:.2px 0 currentColor; margin-bottom:var(--sp-4)}
+.carbon-copy .compare-paper {margin-top:var(--sp-4)}
+.register-extract {--inset:22px 22px 22px 30px}
+.register-extract h2 {font:600 19px/24px var(--font-serif)}
+.estimate-card {--stock:var(--paper-sage); --edge:#c1caae; --inset:24px}
+.estimate-card h2 {line-height:22px; margin-bottom:var(--sp-5)}
+.estimate-reading {display:block; margin-bottom:var(--sp-3); font:600 17px/22px var(--font-serif)}
+.estimate-card p {line-height:22px; font-variant-numeric:tabular-nums}
+.estimate-card p + .compare-paper {margin-top:var(--sp-6)}
+.estimate-card .compare-paper + .compare-paper {margin-top:10px}
+.estimate-card .compare-paper, .estimate-card .text-link {color:var(--ink-carbon)}
+.paper-bay > .liaison-wire {
+  --stock:var(--paper-cable); --edge:#ceb462; --inset:20px 24px;
+  background-image:linear-gradient(#ecd68cf2,#ecd68cf2),url('../casefile/art/bond.webp');
+  mask:radial-gradient(circle at left,transparent 2px,#000 2.5px) left / 51% 9px repeat-y,
+       radial-gradient(circle at right,transparent 2px,#000 2.5px) right / 51% 9px repeat-y;
+}
+.liaison-wire .paper-index small {color:rgb(30 27 24 / 75%)}
+.liaison-wire p {letter-spacing:.02em}
+.welfare-minute {--stock:var(--paper-blush); --edge:#d4b8ae; --inset:24px 26px}
+[data-paper="petition"] h2 {font:600 21px/26px var(--font-serif); margin-bottom:var(--sp-5)}
+[data-paper="petition"] p {line-height:22px}
+[data-paper="petition"] p + p {margin-top:14px}
+[data-paper="watch"] {--inset:16px 18px}
+[data-paper="watch"] .paper-index small {color:var(--ink-dispute)}
+[data-paper="watch"] h2 {margin:4px 0 14px; line-height:22px}
+[data-paper="watch"] p {font-size:13.5px; line-height:20px}
+[data-paper="watch"] p + p {margin-top:var(--sp-2)}
+.note-source {color:var(--ink-form)}

@@ -14,12 +14,12 @@ function compareLink(key, label) {
 
 export function reportPapers(r, view, warnings, grades) {
   const papers = [];
-  function add(key, stock, office, title, body, cardAgent) {
+  function add(key, stock, office, title, body, {cardAgent, date} = {}) {
     const tag = cardAgent ? 'a' : 'section';
     const navigation = cardAgent ? `href="#agent/${encodeURIComponent(cardAgent.id)}" aria-label="Open ${escape(cardAgent.codename)}’s personnel file"` : 'tabindex="-1"';
     papers.push(`<${tag} class="desk-paper ${stock}" ${navigation} data-paper="${escape(key)}" data-title="${escape(cardAgent ? cardAgent.codename+'’s record card' : title)}">
-      ${cardAgent ? '<span class="card-tab">'+escape(cardAgent.codename)+'</span>' : ''}
-      <header><small>${escape(office)}</small><h2>${escape(title)}</h2></header>${body}</${tag}>`);
+      <header><div class="paper-index"><small>${escape(office)}</small>
+        ${date || cardAgent ? '<small>'+escape(date ?? cardAgent.codename)+'</small>' : ''}</div><h2>${escape(title)}</h2></header>${body}</${tag}>`);
   }
 
   function account(a, peer) {
@@ -42,11 +42,11 @@ export function reportPapers(r, view, warnings, grades) {
             <dd class="card-grade"><strong>${escape(letter)}</strong> ${escape(grades[letter])}</dd></div>
           <div><dt>Accounts on this subject</dt>
             ${rows.length ? rows.map(([kind,n]) => '<dd>'+escape(kind)+' · '+n.correct+' of '+n.total+' borne out</dd>').join('') : '<dd>No settled accounts.</dd>'}</div>
-        </dl></div>`, agent);
+        </dl></div>`, {cardAgent: agent});
   }
   account(r,false);
-  if (r.answer) add('meeting','field-report','Field section · '+dateOf(r.answer.day),'Further statement',
-    `<blockquote>${escape(r.answer.text)}</blockquote>${ink(r.answer.supports)}<small>Same source as the contact report</small>`);
+  if (r.answer) add('meeting','field-report','Field section','Further statement',
+    `<blockquote>${escape(r.answer.text)}</blockquote>${ink(r.answer.supports)}<small>Same source as the contact report</small>`, {date: dateOf(r.answer.day)});
   if (r.peer) account(r.peer,true);
 
   const received = [...r.evidence,...r.laterEvidence];
@@ -90,7 +90,10 @@ export function reportPapers(r, view, warnings, grades) {
     ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`);
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',
     `<p>${escape(r.petitionText)}</p><p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p>`);
-  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',warnings.map(w => '<p>'+escape(w)+'</p>').join(''));
+  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',warnings.map(note => {
+    const [source, ...details] = note.split(' · ');
+    return details.length ? '<p><span class="note-source">'+escape(source)+' · </span>'+escape(details.join(' · '))+'</p>' : '<p>'+escape(note)+'</p>';
+  }).join(''));
 
   return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
     '<div class="paper-bay"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div>').join('')}</div>
