@@ -41,7 +41,7 @@ export function reportPapers(r, view, warnings, grades) {
           <div><dt>Accounts on this subject</dt>
             ${rows.length ? rows.map(([kind,n]) => '<dd>'+escape(kind)+' · '+n.correct+' of '+n.total+' borne out</dd>').join('') : '<dd>No settled accounts.</dd>'}</div>
         </dl></div>
-      <a class="button" href="#agent/${encodeURIComponent(agent.id)}" aria-label="Review grades in personnel file">Personnel file</a>`, name);
+      <a class="text-link" href="#agent/${encodeURIComponent(agent.id)}" aria-label="Review grades in personnel file">Personnel file</a>`, name);
   }
   account(r,false);
   if (r.answer) add('meeting','field-report','Field section · '+dateOf(r.answer.day),'Further statement',
