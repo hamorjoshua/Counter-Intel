@@ -183,24 +183,27 @@ function referencePage() {
 
 const requested = r => r.id === view.hq.requirement?.id;
 
+function reportRowContent(r, { leadWithDeadline, printout, register }) {
+  const agent = view.agents.find(a => a.id === r.agentId);
+  const timing = printout && !r.decision ? filingDeadline(r, view.day, { compact:true }) : reportTiming(r, view.day);
+  const timingText = printout ? timing.split(' · ').map(part => '<span class="print-phrase">·&nbsp;'+escape(part)+'</span>').join(' ') : escape(timing);
+  let status = requested(r) && !r.decision ? '<span class="cable-request">HQ request</span>' : '';
+  if (register && r.decision && r.decision.disposition !== 'archive') {
+    const {belief,disposition} = r.decision;
+    status = `<span class="registry-disposition">${disposition === 'hold' ? 'Held at station' : (belief === 'credit' ? 'Credited' : 'Doubted') + ' · Sent'}</span>`;
+  }
+  return `<span class="report-row-main">
+    <small class="registry-line"><span>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)}</span>${status}</small>
+    <strong>${escape(r.title)}</strong>
+    ${leadWithDeadline ? '<span class="report-excerpt">'+escape(r.claim)+'</span>' : ''}
+    <small class="row-foot"><span>${escape(agent.codename)}</span><span class="${!r.decision && lastFilingDay(r) <= view.day && lastFilingDay(r) != null ? 'urgent' : ''}">${timingText}</span></small></span>`;
+}
+
 function reportRows(reports, { leadWithDeadline = false, register = false } = {}) {
   const printout = leadWithDeadline && !fixture;
-  const rows = reports.map(r => {
-    const agent = view.agents.find(a => a.id === r.agentId);
-    const timing = printout ? filingDeadline(r, view.day, { compact:true }) : reportTiming(r, view.day);
-    const timingText = printout ? timing.split(' · ').map(part => '<span class="print-phrase">·&nbsp;'+escape(part)+'</span>').join(' ') : escape(timing);
-    let status = requested(r) && !r.decision ? '<span class="cable-request">HQ request</span>' : '';
-    if (register && r.decision && r.decision.disposition !== 'archive') {
-      const {belief,disposition} = r.decision;
-      status = `<span class="registry-disposition">${disposition === 'hold' ? 'Held at station' : (belief === 'credit' ? 'Credited' : 'Doubted') + ' · Sent'}</span>`;
-    }
-    return link('report', r.id, `<span class="report-row-main">
-      <small class="registry-line"><span>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)}</span>${status}</small>
-      <strong>${escape(r.title)}</strong>
-      ${leadWithDeadline ? '<span class="report-excerpt">'+escape(r.claim)+'</span>' : ''}
-      <small class="row-foot"><span>${escape(agent.codename)}</span><span class="${!r.decision && lastFilingDay(r) <= view.day && lastFilingDay(r) != null ? 'urgent' : ''}">${timingText}</span></small></span>
-      ${icon('chevron-right')}`, 'report-row');
-  }).join('');
+  const rows = reports.map(r => link('report', r.id,
+    reportRowContent(r, { leadWithDeadline, printout, register }) + icon('chevron-right'),
+    printout ? 'report-row printed-report' : 'report-row')).join('');
   return printout ? rows : `<div class="report-list">${rows}</div>`;
 }
 
@@ -378,8 +381,9 @@ function reportPage(id) {
     <h1 tabindex="-1">${escape(r.title)}</h1><p>${topicName(r.topic)} · Received ${dateOf(r.opened)}</p></header>`;
   if (!fixture) {
     return `${heading}<article class="panel file-sheet report-folder">
-      <section class="file-section claim-section"><span class="eyebrow">Claim under review${r.eventDay ? ' · Event '+dateOf(r.eventDay) : ''}</span>
-      <p class="claim-text">${escape(r.claim)}</p></section>
+      <div class="claim-caption">Claim under review${r.eventDay ? ' · Event '+dateOf(r.eventDay) : ''}</div>
+      <section class="file-section claim-section printed-report" aria-label="Reported claim">
+        ${reportRowContent(r, { leadWithDeadline:true, printout:true })}</section>
       ${outcomeText(r)}${reportPapers(r, view, signs(r), grades)}
       <section id="assessment" aria-label="Station assessment">${decisionPanel(r,a)}</section></article>`;
   }
