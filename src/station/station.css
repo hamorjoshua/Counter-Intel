@@ -730,7 +730,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .paper-bay > .source-card {
   --card-title:24px;--card-label:13px;--card-entry:15px;
-  isolation:isolate;margin-top:32px;padding:16px;
+  display:block;color:inherit;text-decoration:none;
+  isolation:isolate;margin-top:32px;padding:16px 16px 32px;
   border:0;background:none;box-shadow:none;filter:drop-shadow(1px 2px 1px #493a265c);
 }
 .source-card .card-tab {
@@ -750,7 +751,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   mask-composite:subtract,add,add,add,add;
 }
 .source-card > header {margin:0 0 12px;padding:0;border:0}
-.source-card header small,.source-card dt,.source-card .card-reference {
+.source-card header small,.source-card dt {
   font:700 var(--card-label)/1.25 var(--serif);font-variant-caps:small-caps;
   letter-spacing:.03em;text-transform:none;color:#514b3e;
 }
@@ -766,7 +767,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .card-grade {display:flex;align-items:baseline;gap:8px}
 .card-grade strong {font:700 var(--card-title)/1 var(--type);color:#2a342c}
-.card-reference {display:block;width:fit-content;margin:12px 0 0;padding-bottom:18px;text-decoration:none}
+.source-card:focus-visible {outline:2px solid var(--pine);outline-offset:2px}
 .estimate-reading {display:block;font:700 1.55rem/1.1 Stardos,serif;color:#284334}
 .desk-paper footer {border-top:1px dashed #7f8a73;margin-top:12px;padding-top:10px}
 .desk-paper footer p {font-size:.88rem;margin:5px 0}

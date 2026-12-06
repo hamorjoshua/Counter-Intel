@@ -31,7 +31,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
           const grade = disposition === 'hold' ? 'F' : 'C';
           if (grade === 'C') {
             await page.getByLabel('Compare with').selectOption('agent-record');
-            await page.getByRole('link',{name:/See personnel file/}).click();
+            await page.getByRole('link',{name:/Open .+ personnel file/}).click();
             await page.locator('.grade-field').filter({hasText:'Standing grade · Court papers'}).locator('input[value="C"]').check();
             await page.goBack();
           }
