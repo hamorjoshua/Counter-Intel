@@ -606,7 +606,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */
-.routing-panel {
+.routing-panel,.report-folder .claim-section {
   --type:"Departure Mono",monospace;
   --serif:var(--type);
   --feed:20px;
@@ -614,16 +614,16 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --holes:radial-gradient(circle,transparent 3.5px,#000 4px);
   --hole-rim:radial-gradient(circle,#857f6c 3.8px,#b8b09a 4.3px,transparent 4.9px);
   --perforation:repeating-linear-gradient(to bottom,#b8b4a5 0 2px,transparent 2px 8px);
-  align-self:start;min-width:0;padding:0;border:0;
   filter:grayscale(1);
   color:#282925;font:14px/1.35 var(--type);
   background:transparent;
 }
+.routing-panel {align-self:start;min-width:0;padding:0;border:0}
 .routing-panel > :is(.panel-heading,.desk-brief,.report-row,.panel-link) {
   position:relative;isolation:isolate;padding:16px 32px;background:transparent;border:0;gap:8px;
 }
 /* Fit whole punch intervals between folds, including when a report wraps. */
-.routing-panel > *::after {
+.routing-panel > *::after,.report-folder .claim-section::after {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:
     var(--hole-rim) left top / var(--feed) var(--pitch) no-repeat round,
@@ -682,8 +682,18 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
 }
 .report-folder .claim-section {
-  margin:0 12px;padding:16px 18px 18px;
-  border-bottom:3px double #93846b;
+  position:relative;isolation:isolate;margin:12px 12px 0;padding:16px 32px;border:0;
+  /* The uncut bridges between slits leave short tabs when the sheet is detached. */
+  mask:linear-gradient(#000 0 0) center / 100% calc(100% - 4px) no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 3px,#000 3px 8px) top / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 8px) bottom / 100% 3px no-repeat;
+}
+.report-folder .claim-section .eyebrow {
+  color:inherit;font:400 12px/1.15 var(--type);letter-spacing:normal;
+}
+.report-folder .event-date {white-space:nowrap}
+.report-folder .claim-text {
+  font:inherit;letter-spacing:normal;margin:4px 0 0;
 }
 .paper-table {padding:14px}
 .paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
