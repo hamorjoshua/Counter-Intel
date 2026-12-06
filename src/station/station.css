@@ -615,7 +615,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --hole-rim:radial-gradient(circle,#857f6c 3.8px,#b8b09a 4.3px,transparent 4.9px);
   --perforation:repeating-linear-gradient(to bottom,#b8b4a5 0 2px,transparent 2px 8px);
   filter:grayscale(1);
-  color:#282925;font:14px/1.35 var(--type);
+  color:#20211e;font:14px/1.35 var(--type);
+  -webkit-text-stroke:.16px currentColor;
   background:transparent;
 }
 .routing-panel {align-self:start;min-width:0;padding:0;border:0}
