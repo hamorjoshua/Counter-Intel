@@ -103,7 +103,8 @@ test('the reader can file each verdict with one tap while reading its evidence',
         const rect = await bar.boundingBox();
         assert.equal(frame.y + frame.height,rect.y);
         assert.equal(rect.y + rect.height,844);
-        assert.equal(await bar.evaluate(el => getComputedStyle(el).paddingBottom),'34px');
+        const controls = await bar.locator(selector === '.filing-dock' ? '.expired-filing' : '.text-link').boundingBox();
+        assert.ok(rect.y + rect.height - (controls.y + controls.height) <= 8);
         if (selector === '.filing-dock') await bar.getByRole('button',{name:'Hold at station'}).click();
       }
     } finally {

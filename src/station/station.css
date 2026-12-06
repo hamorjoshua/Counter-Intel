@@ -606,7 +606,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 }
 .installed-station .skip-link:focus {top:calc(env(safe-area-inset-top) + 5px)}
 @media (max-width:760px) {
-  .installed-station #app > :is(.filing-dock,.filing-receipt) {position:static;flex:none}
+  .installed-station #app > :is(.filing-dock,.filing-receipt) {position:static;flex:none;padding-bottom:8px}
   .installed-station #app:has(> :is(.filing-dock,.filing-receipt)) .shell {padding-bottom:8px}
 }
 
