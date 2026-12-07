@@ -329,7 +329,7 @@ function judgementReview(r) {
 function outcomeText(r) {
   if (!r.outcome) return '';
   return `<section class="file-section finding"><span class="eyebrow">Finding received · Day ${r.outcome.day}</span>
-    <h2>${r.outcome.truth ? 'Claim confirmed' : 'Claim contradicted'}</h2><p>${escape(r.outcome.detail)}</p>${judgementReview(r)}</section>`;
+    <h2 class="finding-verdict"><span class="paper-stamp ${r.outcome.truth ? '' : 'adverse'}">${r.outcome.truth ? 'Claim confirmed' : 'Claim contradicted'}</span></h2><p>${escape(r.outcome.detail)}</p>${judgementReview(r)}</section>`;
 }
 
 function pastFilingDeadline(report, day) {

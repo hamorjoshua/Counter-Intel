@@ -1166,7 +1166,9 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   display:block; margin-bottom:6px; color:var(--ink-form);
   font:600 var(--t-meta) var(--font-form); letter-spacing:.08em; text-transform:uppercase;
 }
-.report-folder .finding h2 {margin:0 0 var(--sp-4); font:700 var(--t-display) var(--font-typed); letter-spacing:-.01em}
+/* The verdict is inked onto the finding with the same stamp the papers use. */
+.report-folder .finding h2.finding-verdict {margin:var(--sp-1) 0 var(--sp-5)}
+.report-folder .finding .finding-verdict .paper-stamp {font-size:17px; line-height:20px; padding:9px 15px}
 .report-folder .finding p,.report-folder .finding li {max-width:52ch; font:var(--t-body) var(--font-typed)}
 .report-folder .finding p {margin:0 0 var(--sp-4)}
 .report-folder .finding strong {font-weight:700}
