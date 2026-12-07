@@ -785,16 +785,16 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   text-decoration:underline; text-underline-offset:3px;
 }
 .paper-stamp {
-  display:table; color:var(--ink-support); border:1.5px solid currentColor; border-radius:1px;
-  padding:var(--sp-1) var(--sp-2); font:500 14px/17px "Allerta Stencil",sans-serif;
-  /* Allerta Stencil ships in regular only. Add a little ink for medium stamps. */
+  position:relative; display:table; width:fit-content; color:var(--ink-support);
+  padding:7px 12px; font:500 14px/17px "Allerta Stencil",sans-serif;
   -webkit-text-stroke:.25px currentColor;
-  letter-spacing:.1em; text-transform:uppercase;
+  letter-spacing:.1em; text-transform:uppercase; transform:rotate(-4deg);
 }
-.paper-stamp.adverse {
-  color:var(--ink-dispute); border-width:3px;
-  border-color:color-mix(in srgb, currentColor 88%, transparent);
+.paper-stamp::before {
+  content:""; position:absolute; inset:0; pointer-events:none; background:currentColor;
+  mask:url('./art/report-stamp.webp') center / 100% 100% no-repeat;
 }
+.paper-stamp.adverse {color:var(--ink-dispute)}
 .desk-paper .button {margin-top:var(--sp-4)}
 .field-report::before {
   content:''; position:absolute; right:18px; top:12px; width:23px; height:6px;
