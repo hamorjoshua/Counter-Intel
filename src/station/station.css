@@ -929,6 +929,10 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 }
 .register-folder .register-head {background:none;border:0;padding:16px 24px 12px;align-items:center}
 .register-folder .register-head h2 {color:#2f2617;font:400 1.3rem/1.2 var(--typewriter);letter-spacing:0}
+.register-folder .register-head .section-meta {
+  padding:0;background:none;clip-path:none;color:#3d4a5c;letter-spacing:0;text-transform:none;
+  font:400 1.45rem/1 Caveat,cursive;transform:rotate(-2deg);
+}
 .register-folder .tractor-feed {margin:0 12px}
 @media (max-width:760px) {
   .register-folder .filter-bar {padding:0 4px;gap:2px}
