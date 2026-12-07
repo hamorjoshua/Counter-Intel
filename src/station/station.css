@@ -1485,3 +1485,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .paper-pick {display:flex; align-items:stretch}
 .paper-pick > label {display:flex; align-items:center; flex:none; padding:2px 10px 0; white-space:nowrap}
 .paper-pick > select {flex:1; min-width:0; width:auto}
+/* The claim caption matches the paper tabs: dark League Gothic tab, then the event date on the cream slip. */
+.report-folder .claim-caption {display:flex; align-items:stretch; padding:0; background:none; box-shadow:none; text-transform:none;
+  filter:drop-shadow(0 1px 2px #483a2542) drop-shadow(0 2px 4px #483a252e)}
+.claim-caption .claim-tab {display:flex; align-items:center; padding:3px 10px 1px; background:#524e3c; color:#fbf1d8; text-transform:uppercase; white-space:nowrap}
+.claim-caption .claim-date {display:flex; align-items:center; min-height:44px; padding:6px 12px; background:#eee4c9; color:var(--ink);
+  font:500 1rem/1.2 "Libre Franklin",sans-serif; letter-spacing:0}

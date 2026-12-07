@@ -389,7 +389,7 @@ function reportPage(id) {
     <h1 tabindex="-1">${escape(r.title)}</h1><p>${topicName(r.topic)} · Received ${dateOf(r.opened)}</p></header>`;
   if (!fixture) {
     return `${heading}<article class="panel file-sheet report-folder">
-      <div class="claim-caption">Claim under review${r.eventDay ? ' · Event '+dateOf(r.eventDay) : ''}</div>
+      <div class="claim-caption"><span class="claim-tab">Claim under review</span>${r.eventDay ? '<span class="claim-date">Event '+dateOf(r.eventDay)+'</span>' : ''}</div>
       <section class="file-section claim-section printed-report" aria-label="Reported claim">
         ${reportRowContent(r, { leadWithDeadline:true, printout:true })}</section>
       ${outcomeText(r)}${reportPapers(r, view, signs(r), grades)}
