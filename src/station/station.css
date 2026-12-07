@@ -540,6 +540,8 @@ th {font-weight:400}
   font-family:"Libre Caslon Text Variable",Caslon,Georgia,serif;
   font-weight:600;
 }
+/* Every station tab is set in the same Caslon; the open tab is heavier. */
+.nav-button {font-family:"Libre Caslon Text Variable",Caslon,Georgia,serif}
 .button,.undo-filing {background:#f1efdf;color:var(--pine);padding:9px 15px}
 .button.primary {background:var(--engraving),#335042;color:#fff3d4}
 .filing-choices .button.primary,.undo-filing,.strip-control {background:#ebd8a7;color:#29382c}
