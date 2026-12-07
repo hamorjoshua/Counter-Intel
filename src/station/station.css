@@ -1180,3 +1180,27 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .report-folder .finding li {padding-left:1.1em; text-indent:-1.1em}
 .report-folder .finding li::before {content:"–"; display:inline-block; width:1.1em; text-indent:0}
 .report-folder .finding small {display:block; color:var(--ink-form); font:11.5px/15px var(--font-typed)}
+
+/* Headquarters dispatch: each queue is a manila folder with a typed heading, a pencilled count and tractor-fed entries. */
+.manila-folder {
+  position:relative; min-width:0; margin:0 0 14px; padding:0 0 14px; border:1px solid #9c8b65;
+  background:#c9b58b url('../casefile/art/manila.webp') center top / 480px;
+  box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
+}
+.folder-head {display:flex; justify-content:space-between; align-items:center; gap:10px; padding:16px 24px 12px}
+.folder-head h2 {color:#2f2617; font:400 1.3rem/1.2 var(--typewriter); letter-spacing:0}
+.folder-count {color:#3d4a5c; font:400 1.6rem/1 Caveat,cursive; transform:rotate(-2deg)}
+.folder-subhead {margin:6px 24px 8px; color:#3f3423; font:400 .95rem/1.2 var(--typewriter); letter-spacing:0}
+.manila-folder .tractor-feed {margin:0 12px}
+.manila-folder .tractor-feed + .folder-subhead {margin-top:18px}
+.folder-link {
+  display:block; width:fit-content; margin:6px 24px 0; padding:12px 0; color:#3f3423;
+  font:400 .9rem/1.35 var(--typewriter); text-decoration:underline; text-underline-offset:3px;
+}
+.folder-link svg {width:14px; height:14px; margin-left:4px; vertical-align:-2px}
+@media (max-width:760px) {
+  .folder-head {padding:13px 16px 10px}
+  .folder-subhead,.folder-link {margin-inline:16px}
+  .manila-folder .tractor-feed {margin:0 8px}
+}
+.folder-link .nowrap {white-space:nowrap}

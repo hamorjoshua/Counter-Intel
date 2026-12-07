@@ -608,14 +608,25 @@ function hqPage() {
           </tbody></table>`;
       }).join('') : '<p>No graded cables on record.</p>'}
       ${ungraded ? `<p>Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''}</div></section>
-    </div><div class="hq-dispatch"><section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio', `<span class="section-meta">${sent.length}</span>`)}
+    </div>${fixture ? `<div class="hq-dispatch"><section class="panel queue-panel">${panelTitle('Outgoing cables', 'radio', `<span class="section-meta">${sent.length}</span>`)}
       ${pending.length ? '<h3 class="panel-body">Awaiting findings</h3>' + reportRows(pending) : ''}
       ${settled.length ? '<h3 class="panel-body">Latest findings</h3>' + reportRows(settled.slice(0, 10)) : ''}
       ${settled.length > 10 ? '<div class="panel-body">' + link('reports', 'outgoing', 'All outgoing cables in the Report register', 'text-link') + '</div>' : ''}
       ${sent.length ? '' : empty('No outgoing cables')}</section>
     <section class="panel queue-panel">${panelTitle('Station copies', 'archive', `<span class="section-meta">${held.length}</span>`)}
-      ${held.length ? reportRows(held) : empty('No reports held')}</section></div>`;
+      ${held.length ? reportRows(held) : empty('No reports held')}</section></div>` : `<div class="hq-dispatch">
+      ${dispatchFolder('Outgoing cables', sent.length, 'cable', `
+        ${pending.length ? '<h3 class="folder-subhead">Awaiting findings</h3>' + printout(pending) : ''}
+        ${settled.length ? '<h3 class="folder-subhead">Latest findings</h3>' + printout(settled.slice(0, 10)) : ''}
+        ${settled.length > 10 ? link('reports', 'outgoing', 'All outgoing cables in the Report <span class="nowrap">register'+icon('arrow-right')+'</span>', 'folder-link') : ''}
+        ${sent.length ? '' : printout([], 'No outgoing cables')}`)}
+      ${dispatchFolder('Station copies', held.length, 'copy', printout(held, 'No reports held'))}</div>`}`;
 }
+
+// Headquarters dispatch: each queue is a manila folder holding tractor-fed entries.
+const printout = (reports, none = '') => `<div class="tractor-feed">${reports.length ? reportRows(reports, { printed:true }) : empty(none)}</div>`;
+const dispatchFolder = (title, count, unit, body) => `<section class="manila-folder dispatch-folder" aria-label="${escape(title)}">
+  <header class="folder-head"><h2>${escape(title)}</h2><span class="folder-count" aria-label="${countLabel(count, unit)}">${count}</span></header>${body}</section>`;
 
 function stationSettings() {
   return `<details class="station-settings"><summary>Station file settings</summary>${fixture ? '' : soundControl()}<p>A new station replaces every report, agent grade and notebook entry on this device. The new network has its own source records.</p>
