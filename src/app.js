@@ -71,6 +71,7 @@ let view = stationView(state);
 const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
 let lastRoute;
 let reportFilter = 'open';
+let rolodexAgent = null;
 
 function save() {
   if (protectedSave) return;
@@ -475,10 +476,37 @@ function agentList(agents) {
   }).join('')}</div>`;
 }
 
+// The station network is a Rolodex: one card stands at the front and every agent's tab shows above it.
+function rolodex(selected) {
+  const a = view.agents.find(agent => agent.id === selected) ?? view.agents[0];
+  rolodexAgent = a.id;
+  const tabs = view.agents.map((agent, slot) => `<button type="button" class="rolodex-tab" style="--slot:${slot % 6}" data-action="rolodex" data-value="${escape(agent.id)}" aria-pressed="${agent.id === a.id}" aria-controls="rolodex-card">${escape(agent.codename)}</button>`).join('');
+  const assessments = Object.entries(a.grades).map(([subject, letter]) => {
+    const total = Object.values(a.record.subjects[subject] || {}).reduce((sum,k) => sum + k.total, 0);
+    return `<tr><th scope="row">${escape(subject)}</th><td>${letter}</td><td>${letter === 'F' && total >= 3 ? 'Ready to grade' : ''}</td></tr>`;
+  });
+  const recent = [...new Set(view.reports.filter(r => r.agentId === a.id && !r.outcome).flatMap(signs))];
+  return `<section class="rolodex" aria-label="Station network · ${countLabel(view.agents.length, 'agent')}">
+    <div class="rolodex-tabs" role="group" aria-label="Agent cards">${tabs}</div>
+    <article class="rolodex-card" id="rolodex-card" aria-label="${escape(a.codename)}">
+      <div class="paper-index"><small>Station network · Personnel card</small><small>${view.agents.indexOf(a) + 1} of ${view.agents.length}</small></div>
+      <div class="rolodex-id">${photographicPrint(a.id, '', true)}
+        <div><h2>${link('agent', a.id, escape(a.codename), 'rolodex-name')}</h2>
+        ${a.suspicion ? '<span class="rolodex-review">Under review</span>' : ''}
+        <p class="person-access">${escape(a.access)} · ${escape(getSector(a.sectorId).name)}</p></div></div>
+      <table class="subject-grades"><caption>Subject grades<span class="sr-only"> for ${escape(a.codename)}</span></caption>
+        <thead class="sr-only"><tr><th>Subject</th><th>Grade</th><th>Record</th></tr></thead>
+        <tbody>${assessments.join('')}</tbody></table>
+      <small class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${escape(availability(a))}</small>
+      ${recent.map(line => '<small class="rolodex-sign">' + escape(line) + '</small>').join('')}
+      ${link('agent', a.id, 'Open personnel file ' + icon('arrow-right'), 'rolodex-open')}
+    </article></section>`;
+}
+
 function agentsPage() {
   const underReview = view.agents.find(a => a.id === view.suspect);
   return `${pageHeading('Agent files')}
-    <section class="panel personnel-index">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>
+    ${fixture ? `<section class="panel personnel-index">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>` : rolodex(rolodexAgent)}
     <aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2>
       ${underReview ? link('agent',underReview.id,escape(underReview.codename)+' · Under review '+icon('arrow-right'),'text-link') : '<p class="typescript">No agent under review</p>'}</aside>`;
 }
@@ -667,6 +695,10 @@ app.addEventListener('click', async event => {
     case 'skip':
       event.preventDefault();
       app.querySelector('main').focus();
+      break;
+    case 'rolodex':
+      rolodexAgent = value;
+      render();
       break;
     case 'filter':
       reportFilter = value;

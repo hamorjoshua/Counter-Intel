@@ -951,3 +951,51 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   .register-folder .register-head {padding:13px 16px 10px}
   .register-folder .tractor-feed {margin:0 8px}
 }
+
+/* Agent files: a Rolodex. The front card's tab joins it; the others stand on the card behind. */
+.rolodex {
+  --stock:var(--paper-rolodex); --edge:#d2c5a7; --tab-h:25px; --rise:7px;
+  position:relative; isolation:isolate; max-width:600px; margin:0 0 14px; padding-top:calc(var(--tab-h) + var(--rise));
+  filter:drop-shadow(0 1px 1px #493a2633) drop-shadow(0 3px 6px #493a2622);
+}
+.rolodex::before {
+  content:""; position:absolute; z-index:0; inset:var(--tab-h) 0 auto; height:60px;
+  border-radius:6px 0 0 0; background:#e3d8bd; box-shadow:inset 0 1px 0 #d2c5a7;
+}
+.rolodex-tabs {position:absolute; z-index:2; inset:0 0 auto; height:calc(var(--tab-h) + var(--rise) + 1px)}
+.rolodex-tab {
+  position:absolute; top:0; height:var(--tab-h);
+  left:calc(10px + var(--slot) * (100% - 10px) / 6 + var(--slot) * 2px / 5); width:calc((100% - 10px) / 6 - 2px);
+  padding:5px 2px 0; border:0; border-radius:6px 6px 0 0; overflow:hidden; white-space:nowrap; text-align:center;
+  background:#b7c6ce; color:#3f4a50; cursor:pointer;
+  font:11px/18px var(--typewriter); letter-spacing:.02em; text-transform:uppercase;
+}
+.rolodex-tab[aria-pressed="true"] {top:var(--rise); height:calc(var(--tab-h) + 1px); background:#cfdce2; color:#20211e}
+.rolodex-tab:focus-visible {outline:3px solid #aa6620; outline-offset:1px}
+@media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background:#c4d2d9; text-decoration:underline}}
+.rolodex-card {
+  position:relative; z-index:1; padding:16px 20px 34px; color:#20211e; font:14px/1.4 var(--typewriter);
+}
+.rolodex-card::before {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:6px 0 0 0; background:var(--stock);
+  mask:linear-gradient(#000 0 0),
+    radial-gradient(circle at 30% calc(100% - 9px),#000 5px,transparent 5.5px),
+    radial-gradient(circle at 70% calc(100% - 9px),#000 5px,transparent 5.5px),
+    linear-gradient(#000 0 0) 30% bottom / 4px 10px no-repeat,
+    linear-gradient(#000 0 0) 70% bottom / 4px 10px no-repeat;
+  mask-composite:subtract,add,add,add,add;
+}
+.rolodex-card .paper-index small {font:600 var(--t-micro) var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-form)}
+.rolodex-card .paper-index small:last-child {font-family:var(--typewriter)}
+.rolodex-id {display:grid; grid-template-columns:72px minmax(0,1fr); gap:14px; align-items:start; margin:12px 0 14px}
+.rolodex-id .id-photo {width:72px; height:88px; padding:0; border:2px solid #faf6ec; box-shadow:0 1px 2px #0003}
+.rolodex-id img {height:100%; object-fit:cover; filter:grayscale(1) contrast(1.12)}
+.rolodex-card h2 {margin:0 0 4px; font:400 1.5rem/1.1 var(--typewriter)}
+.rolodex-name {text-decoration:underline; text-underline-offset:4px}
+.rolodex-review {display:inline-block; margin-bottom:4px; color:var(--red); font:700 .78rem/1.2 var(--typewriter); text-transform:uppercase; letter-spacing:.06em}
+.rolodex-card .person-access {margin:0; font:.86rem/1.4 var(--typewriter); color:var(--muted)}
+.rolodex-card .subject-grades {margin:0 0 12px}
+.rolodex-card .contact-status,.rolodex-sign {display:block; margin-top:6px}
+.rolodex-sign {font:.85rem/1.45 var(--typewriter); color:var(--muted)}
+.rolodex-open {display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:8px; font:.95rem var(--typewriter); color:var(--red); text-decoration:underline; text-underline-offset:3px}
+.rolodex-open svg {width:15px; height:15px}
