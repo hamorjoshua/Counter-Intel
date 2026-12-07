@@ -1495,5 +1495,5 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .report-folder .claim-caption {margin-inline:12px}
 .paper-table {padding:14px 12px}
 .paper-pick > label,.claim-caption .claim-tab {font-size:1.2rem}
-/* iOS sizes native selects its own way; pin both slips to the same fixed height. */
-.paper-pick > select,.claim-caption .claim-date {box-sizing:border-box; height:44px; min-height:0; padding-block:0}
+/* Both slips at the compact height iOS draws its native select at, so the claim caption matches the paper tabs. */
+.paper-pick > select,.claim-caption .claim-date {box-sizing:border-box; height:30px; min-height:0; padding-block:0}
