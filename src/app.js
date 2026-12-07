@@ -277,9 +277,11 @@ function sectorPage(id) {
     <h1 tabindex="-1">${escape(sector.name)}</h1></div>${illustration(sector.id,'district-plate')}
     <p>${escape(sector.description)}</p></header>`;
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
-    ${finding}<div class="detail-grid"><section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
+    ${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
-    </section><section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
+    </section>` : dispatchFolder('Sector reporting', reports.length, 'report', reports.length
+      ? '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true}) + '</div>').join('') + '</div>'
+      : printout([], 'No reports received'))}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
 }
 
 function reportsPage(filter) {

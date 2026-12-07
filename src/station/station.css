@@ -1377,3 +1377,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .back-block:active {transform:translateY(1px); box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #5a1f14,0 .5px 0 1px #5a1f14,0 1px 3px #2a241a33}
 .back-block:focus-visible {outline:3px solid #b36020; outline-offset:2px}
 @media (hover:hover) {.back-block:hover {filter:brightness(1.06)}}
+/* Sector reporting: each entry is a separate leaf torn off the feed at its perforations. */
+.torn-leaves {display:grid; gap:14px; margin:0 12px}
+.torn-leaf {position:relative}
+.manila-folder .torn-leaf {margin:0}
+.torn-leaf > .report-row {
+  mask:linear-gradient(#000 0 0) center / 100% calc(100% - 4px) no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 3px,#000 3px 8px) top / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 8px) bottom / 100% 3px no-repeat;
+}
+@media (max-width:760px) {.torn-leaves {margin-inline:8px}}
