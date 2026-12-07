@@ -1387,3 +1387,30 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 8px) bottom / 100% 3px no-repeat;
 }
 @media (max-width:760px) {.torn-leaves {margin-inline:8px}}
+/* The filing bar is an adding-machine body: smooth dark enamel, unlike the page, so the keys read clearly: red keys to cable HQ and a
+   green key to hold. Each key is a raised face over a darker skirt that sinks when pressed. */
+.filing-dock {
+  background:linear-gradient(#3a3832,#2b2a25); color:#efe6cf;
+  border-top:0; box-shadow:inset 0 1px 0 #ffffff1f,0 -1px 0 #1b1a16,0 -3px 10px #17281e40;
+}
+.filing-dock .dock-heading {color:#cfc6ae}
+.filing-dock .dock-heading .eyebrow {color:#f3e9cf}
+.filing-dock .expired-filing p {color:#e6dcc3}
+.filing-dock .filing-choices {gap:10px; padding-bottom:6px}
+.filing-dock :is(.filing-choices .button,.expired-filing .button) {
+  --face:#a8432e; --skirt:#6c2617; --ink:#f7ead0;
+  clip-path:none; border:0; border-radius:8px; min-height:44px; padding:0 12px; margin-bottom:5px;
+  background:linear-gradient(#ffffff14,transparent 45%),var(--face); color:var(--ink);
+  font:600 1rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.06em; text-transform:uppercase;
+  box-shadow:inset 0 1px 0 #ffffff2e,0 0 0 1.5px var(--skirt),0 5px 0 1.5px var(--skirt),0 7px 6px 1px #0006;
+  transition:transform .06s,box-shadow .06s;
+}
+.filing-dock :is(.filing-choices .button,.expired-filing .button)::before {content:none}
+.filing-dock .filing-choices .hold-report,.filing-dock .expired-filing .button {--face:#83997a; --skirt:#3d5134; --ink:#1b2a17; font-size:1rem; font-weight:600}
+.filing-dock :is(.filing-choices .button,.expired-filing .button):active {
+  transform:translateY(4px); box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1.5px var(--skirt),0 1px 0 1.5px var(--skirt),0 2px 3px 1px #2a241a33;
+}
+.filing-dock :is(.filing-choices .button,.expired-filing .button):focus-visible {outline:3px solid #b36020; outline-offset:4px; text-decoration:none}
+@media (hover:hover) {.filing-dock :is(.filing-choices .button,.expired-filing .button):hover {filter:brightness(1.06); text-decoration:none}}
+.filing-dock .filing-choices .button {white-space:nowrap}
+@media (min-width:761px) {.filing-dock .filing-choices .button {padding-inline:8px; font-size:.86rem; letter-spacing:.03em}}
