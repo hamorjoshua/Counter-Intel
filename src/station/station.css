@@ -607,6 +607,10 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .installed-station .skip-link:focus {top:calc(env(safe-area-inset-top) + 5px)}
+/* Keep portrait header artwork below the iPhone's fading status-bar edge. */
+@media (max-width:760px) and (orientation:portrait) {
+  .installed-station .site-header {padding-top:calc(env(safe-area-inset-top) + 20px)}
+}
 @media (max-width:760px) {
   .installed-station #app > :is(.filing-dock,.filing-receipt) {position:static;flex:none;padding-bottom:8px}
   .installed-station .shell {padding-bottom:0}
