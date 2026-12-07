@@ -726,7 +726,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 }
 .paper-bay > select {
   font-family:"Libre Franklin",sans-serif;
-  width:100%;min-height:44px;padding:6px;border:1px solid #8c8061;border-radius:0;
+  width:100%;min-height:44px;padding:6px;border:0;border-radius:0;
   background:#eee4c9;color:var(--ink);font-size:1rem;font-weight:500;line-height:1.2;
 }
 .paper-bay > select option {font:inherit}
