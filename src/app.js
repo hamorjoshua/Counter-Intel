@@ -551,7 +551,8 @@ function agentPage(id) {
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}</div></section>`;
   const appointment = `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
       ${btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)}
-      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)).join('')}</div></section>`;
+      ${openQuestions.map(r => fixture ? btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)
+        : btn('question', r.id, '<span>Ask about ' + escape(r.id) + ' · ' + escape(r.title) + '</span>' + icon('arrow-right'), 'question-key', !a.canQuestion)).join('')}</div></section>`;
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ uses the grade on sent cables to set review time and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;

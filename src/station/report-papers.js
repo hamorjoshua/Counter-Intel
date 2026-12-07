@@ -1,3 +1,4 @@
+import { icon } from '../icons.js';
 import {dateOf, expectedReturn} from '../filing-deadline.js';
 import {photographicPrint} from './presentation.js';
 
@@ -35,7 +36,7 @@ export function reportPapers(r, view, warnings, grades) {
       <footer>${compareLink(key+'-record','Consult source card')}${!peer && r.peer ? compareLink('witness','Compare witness statement') : ''}
       ${!peer && r.answer ? compareLink('meeting','Read further statement') : ''}
       ${!peer && r.petitionText ? compareLink('petition','Read attached petition') : ''}</footer>
-      ${!peer && agent.canQuestion && !r.decision && !r.answer ? '<button class="button" data-action="question" data-value="'+escape(r.id)+'">Question '+escape(name)+'</button>' : ''}`);
+      ${!peer && agent.canQuestion && !r.decision && !r.answer ? '<button class="question-key" data-action="question" data-value="'+escape(r.id)+'"><span>Question '+escape(name)+'</span>'+icon('arrow-right')+'</button>' : ''}`);
     const rows = Object.entries(agent.record.subjects[a.subject] ?? {});
     const letter = peer ? agent.grades[a.subject] : r.sourceGrade;
     add(key+'-record','source-card','Personnel registry · '+a.subject,'Record card',
