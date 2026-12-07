@@ -851,6 +851,14 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
     linear-gradient(#000 0 0) 70% bottom / 4px 10px no-repeat;
   mask-composite:subtract,add,add,add,add;
 }
+/* Each card's tab stands above its top edge at one of six stations across the card. */
+.paper-bay > .source-card {--tab-w:30%; margin-top:calc(var(--sp-2) + 26px)}
+.card-tab {
+  position:absolute; bottom:calc(100% - 1px); left:calc(var(--slot) * (100% - var(--tab-w)) / 5); width:var(--tab-w);
+  height:27px; padding:5px 8px 0; overflow:hidden; text-align:center; white-space:nowrap; text-overflow:ellipsis;
+  border:1px solid var(--edge); border-bottom:0; border-radius:6px 6px 0 0; background:var(--stock);
+  font:13px/20px var(--font-typed); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-carbon);
+}
 .source-card .paper-index small, .source-card dt {font:600 var(--t-micro) var(--font-form); letter-spacing:.10em}
 .source-card .paper-index small:last-child {font-family:var(--font-typed)}
 .source-card h2 {font:600 18px/22px var(--font-serif); margin-bottom:14px}

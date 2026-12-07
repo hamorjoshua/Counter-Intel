@@ -17,9 +17,12 @@ export function reportPapers(r, view, warnings, grades) {
   function add(key, stock, office, title, body, {cardAgent, date} = {}) {
     const tag = cardAgent ? 'a' : 'section';
     const navigation = cardAgent ? `href="#agent/${encodeURIComponent(cardAgent.id)}" aria-label="Open ${escape(cardAgent.codename)}’s personnel file"` : 'tabindex="-1"';
+    // A record card is a Rolodex card: its tab carries the agent's name, cut at a place of its own.
+    const slot = cardAgent ? Math.max(0, view.agents.findIndex(person => person.id === cardAgent.id)) % 6 : 0;
+    const tab = cardAgent ? `<span class="card-tab" style="--slot:${slot}">${escape(cardAgent.codename)}</span>` : '';
     papers.push(`<${tag} class="desk-paper ${stock}" ${navigation} data-paper="${escape(key)}" data-title="${escape(cardAgent ? cardAgent.codename+'’s record card' : title)}">
-      <header><div class="paper-index"><small>${escape(office)}</small>
-        ${date || cardAgent ? '<small>'+escape(date ?? cardAgent.codename)+'</small>' : ''}</div><h2>${escape(title)}</h2></header>${body}</${tag}>`);
+      ${tab}<header><div class="paper-index"><small>${escape(office)}</small>
+        ${date ? '<small>'+escape(date)+'</small>' : ''}</div><h2>${escape(title)}</h2></header>${body}</${tag}>`);
   }
 
   function account(a, peer) {
