@@ -592,7 +592,37 @@ function hqPage() {
     </header><div class="wire-message"><div class="registry-line">
     <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
     <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`;
-  return `${pageHeading('Headquarters')}${fixture ? '' : cable}<div class="hq-ledgers">
+  if (!fixture) {
+    // The two HQ ledgers come in over the wire and show on a 1951 phosphor display.
+    const trust = Math.max(-10, Math.min(10, hq.trust));
+    const lastChange = hq.lastTrustEntry ? 'Last change '+(hq.lastTrustEntry.delta>0?'+':'−')+Math.abs(hq.lastTrustEntry.delta)+' after '+escape(hq.lastTrustEntry.cause) : view.day===1?'Opening balance':'Previous change unrecorded';
+    const readout = rows => `<dl class="crt-readout">${rows.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(String(value))}</dd></div>`).join('')}</dl>`;
+    const assessment = `<p class="crt-label" id="crt-trust-label">Station trust</p>
+      <div class="crt-scale" role="meter" aria-labelledby="crt-trust-label" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="${trust}" aria-valuetext="${trustOnScale(hq.trust)}" style="--at:${(trust + 10) / 20}">
+        <span class="crt-trace"></span><span class="crt-blip"></span></div>
+      <div class="crt-scale-marks" aria-hidden="true"><span>−10</span><span>0</span><span>+10</span></div>
+      <p class="crt-value">${trustOnScale(hq.trust)}</p>
+      ${readout([['Cable review', review], ['Last entry', lastChange.replace(/^Last change /, '')], ...counts])}`;
+    const calibration = graded.length ? Object.entries(hq.grades).filter(([g]) => graded.some(r => r.sourceGrade === g)).map(([g,n]) => {
+      const forecast = graded.find(r => r.sourceGrade === g && r.decision.forecast != null)?.decision.forecast;
+      return `<p class="crt-label">Filed grade ${g}</p>${readout([['Source forecast', grades[g] + (forecast == null ? '' : ' · ' + Math.round(100 * forecast) + '%')],
+        ...(n.total ? [['Accounts borne out', n.correct + ' of ' + n.total], ['Cables upheld', n.cablesCorrect + ' of ' + n.total]] : [['Scored findings', 'None yet']])])}`;
+    }).join('') : '<p class="crt-line">No graded cables on record.</p>';
+    const monitor = (id, title, unit, body) => `<section class="crt-monitor" aria-labelledby="${id}"><div class="crt-screen"><div class="crt-glass">
+        <header class="crt-head"><h2 id="${id}">${escape(title)}</h2>${help(unit)}</header>${body}</div></div>
+      <div class="crt-panel" aria-hidden="true"><span class="crt-plate">HQ Link · Type 51</span><span class="crt-lamp"></span><span class="crt-knob"></span><span class="crt-knob"></span></div></section>`;
+    return `${pageHeading('Headquarters')}${cable}<div class="hq-ledgers">
+      ${monitor('crt-assessment', 'Reporting assessment', 'headquarters', assessment)}
+      ${monitor('crt-calibration', 'Grade calibration', 'grades', calibration + (ungraded ? `<p class="crt-line">Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''))}
+    </div><div class="hq-dispatch">
+      ${dispatchFolder('Outgoing cables', sent.length, 'cable', `
+        ${pending.length ? '<h3 class="folder-subhead">Awaiting findings</h3>' + printout(pending) : ''}
+        ${settled.length ? '<h3 class="folder-subhead">Latest findings</h3>' + printout(settled.slice(0, 10)) : ''}
+        ${settled.length > 10 ? link('reports', 'outgoing', 'All outgoing cables in the Report <span class="nowrap">register'+icon('arrow-right')+'</span>', 'folder-link') : ''}
+        ${sent.length ? '' : printout([], 'No outgoing cables')}`)}
+      ${dispatchFolder('Station copies', held.length, 'copy', printout(held, 'No reports held'))}</div>`;
+  }
+  return `${pageHeading('Headquarters')}<div class="hq-ledgers">
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
       ${fields([['Station trust',trustOnScale(hq.trust)],['Cable review',review]])}
       <p class="trust-entry">${hq.lastTrustEntry ? 'Last change '+(hq.lastTrustEntry.delta>0?'+':'−')+Math.abs(hq.lastTrustEntry.delta)+' after '+escape(hq.lastTrustEntry.cause) : view.day===1?'Opening balance':'Previous change unrecorded'}</p>
