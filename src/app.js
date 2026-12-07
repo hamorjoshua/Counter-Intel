@@ -153,13 +153,13 @@ function strip() {
     <button type="button" class="strip-control" data-action="advance" aria-label="Advance day"><span>Advance</span></button></div>`;
   const delta = view.hq.lastTrustEntry?.delta;
   const change = delta == null ? '—' : (delta > 0 ? '+' : '−') + Math.abs(delta);
-  return `<div class="station-strip">
+  return `<div class="station-strip crt-strip"><div class="crt-monitor"><div class="crt-screen"><div class="crt-glass strip-glass">
     <div class="strip-stat strip-date"><span>Day</span><b>${view.day}</b><small>${dateOf(view.day)}</small></div>
     <div class="strip-stat strip-trust"><span>HQ trust</span><b>${view.hq.trust}</b>
       <small class="${delta < 0 ? 'trust-loss' : ''}" aria-label="Last trust change: ${delta == null ? 'unrecorded' : change}">${change}</small></div>
     <a class="strip-stat strip-due" href="#reports/open" aria-label="${due} decisions due today, ${open} open">
       <span>Due<span class="due-today-label"> today</span> / open</span><b>${due} / ${open}</b></a>
-    <button type="button" class="strip-control" data-action="advance">Advance day</button></div>`;
+    <button type="button" class="crt-key" data-action="advance">Advance day</button></div></div></div></div>`;
 }
 
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
