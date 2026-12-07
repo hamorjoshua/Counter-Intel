@@ -1212,10 +1212,10 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   --phosphor:#d3e4b4; --phosphor-dim:#9db089; --tube:#14261f;
   min-width:0; margin:0 0 14px; padding:6px; border-radius:23px / 20.5px;
   background:
-    radial-gradient(circle at 20% 15%,#ffffff1f,transparent 60%),
+    radial-gradient(circle at 20% 15%,#ffffff0f,transparent 60%),
     repeating-radial-gradient(circle at 37% 61%,#00000008 0 1px,transparent 1px 3px),
-    linear-gradient(#b4a983,#8e8363);
-  box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 0 #00000040,0 3px 0 #6c6247,0 8px 14px #2a241a4d;
+    linear-gradient(#aea37e,#998e6b);
+  box-shadow:inset 0 1px 0 #ffffff33,inset 0 -1px 0 #00000026,0 1.5px 0 #7a7052,0 4px 8px #2a241a33;
 }
 .crt-screen {
   padding:4px; border-radius:21px / 18px;
