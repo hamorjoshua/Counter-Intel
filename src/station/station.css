@@ -625,7 +625,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */
 /* Tractor-fed stock is printed in Cutive Mono, not the station typewriter. */
-.routing-panel,.report-folder .claim-section {
+.routing-panel,.report-folder .claim-section,.tractor-feed {
   --type:"Cutive Mono",monospace;
   --serif:var(--type);
   --feed:20px;
@@ -638,12 +638,12 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   -webkit-text-stroke:.16px currentColor;
   background:transparent;
 }
-.routing-panel {align-self:start;min-width:0;padding:0;border:0}
-.routing-panel > :is(.panel-heading,.desk-brief,.report-row,.panel-link) {
+.routing-panel,.tractor-feed {align-self:start;min-width:0;padding:0;border:0}
+.routing-panel > :is(.panel-heading,.desk-brief,.report-row,.panel-link),.tractor-feed > * {
   position:relative;isolation:isolate;padding:16px 32px;background:transparent;border:0;gap:8px;
 }
 /* Fit whole punch intervals between folds, including when a report wraps. */
-.routing-panel > *::after,.report-folder .claim-section::after {
+.routing-panel > *::after,.report-folder .claim-section::after,.tractor-feed > *::after {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:
     var(--hole-rim) left top / var(--feed) var(--pitch) no-repeat round,
@@ -656,7 +656,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
     var(--holes) right top / var(--feed) var(--pitch) no-repeat round,
     linear-gradient(#000 0 0) center / calc(100% - 2 * var(--feed)) 100% no-repeat;
 }
-.routing-panel > * + *::before {
+.routing-panel > * + *::before,.tractor-feed > * + *::before {
   --upper:#75694f12;
   --lower:#ffffff50;
   content:"";position:absolute;inset:0 0 auto;height:8px;transform:translateY(-50%);
@@ -666,7 +666,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
     repeating-linear-gradient(90deg,#fffdf1ad 0 3px,transparent 3px 8px) left calc(50% + 1px) / 100% 1px no-repeat,
     linear-gradient(transparent,var(--upper) 49%,var(--lower) 51%,transparent);
 }
-.routing-panel > :nth-child(odd)::before {--upper:#ffffff50;--lower:#75694f12}
+.routing-panel > :nth-child(odd)::before,.tractor-feed > :nth-child(odd)::before {--upper:#ffffff50;--lower:#75694f12}
 .routing-panel .panel-heading {color:inherit}
 .routing-panel .panel-heading h2,.printed-report .report-row-main>strong {
   font:400 17px/1.15 var(--type);letter-spacing:normal;
@@ -677,12 +677,15 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .routing-panel .section-meta,.printed-report .cable-request {padding:0;background:none;clip-path:none}
 .printed-report .cable-request {color:var(--red)}
 .printed-report .registry-line {flex-wrap:wrap;gap:4px 8px}
-.routing-panel .report-row:has(.cable-request) {border:0;background:transparent}
-.routing-panel > .report-row {display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:4px 8px}
+.routing-panel .report-row:has(.cable-request),.tractor-feed .report-row:has(.cable-request) {border:0;background:transparent}
+.routing-panel > .report-row,.tractor-feed > .report-row {display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:4px 8px}
 .printed-report .report-row-main {display:contents}
 .printed-report .report-row-main > * {grid-column:1 / -1}
 .printed-report .report-row-main > .report-excerpt {grid-column:1;grid-row:3}
 .routing-panel .report-row > svg {grid-column:2;grid-row:3;align-self:center}
+/* Register entries carry no excerpt, so the arrow sits beside the title. */
+.tractor-feed .report-row-main > strong {grid-column:1}
+.tractor-feed .report-row > svg {grid-column:2;grid-row:2;align-self:center}
 .printed-report .report-excerpt,.routing-panel .desk-brief {font:400 14px/1.35 var(--type)}
 .routing-panel .desk-brief p {margin:0;text-wrap:pretty}
 .routing-panel .desk-brief p+p {margin-top:8px}
@@ -692,7 +695,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .printed-report .print-phrase {white-space:nowrap}
 .routing-panel .panel-link {font:400 14px/1.15 var(--type)}
 @media (hover:hover) {
-  .routing-panel .report-row:hover .report-row-main>strong,.routing-panel .panel-link:hover {text-decoration:underline}
+  .routing-panel .report-row:hover .report-row-main>strong,.routing-panel .panel-link:hover,.tractor-feed .report-row:hover .report-row-main>strong {text-decoration:underline}
 }
 
 /* Two reading positions in the open file. Each enclosure has its own stock. */
@@ -896,3 +899,34 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 [data-paper="watch"] p {font-size:13.5px; line-height:20px}
 [data-paper="watch"] p + p {margin-top:var(--sp-2)}
 .note-source {color:var(--ink-form)}
+
+/* The register is a manila folder. Its filters are the folder's tabs; the open one joins the front leaf. */
+.register-folder {border:0;--manila:#c9b58b url('../casefile/art/manila.webp') center top / 480px;--folder-edge:#9c8b65;margin:0 0 14px}
+.register-folder .filter-bar {
+  position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+  padding:0 8px;background:none;border:0;align-items:end;
+}
+.register-folder .filter-button,.register-folder .filter-button:last-child {
+  position:relative;margin-bottom:-1px;border:1px solid var(--folder-edge);border-bottom:0;border-radius:8px 8px 0 0;
+  background:linear-gradient(#5a46241f,#5a462438),var(--manila);color:#463a26;
+  box-shadow:inset 0 -5px 6px -5px #3e301c59;padding-block:6px 7px;
+}
+.register-folder .filter-button.active {
+  z-index:2;background:var(--manila);color:#2f2617;box-shadow:none;border-top:1px solid var(--folder-edge);
+  padding-block:9px 8px;margin-bottom:-1px;
+}
+.register-folder .filter-button.active::after {display:none}
+.register-folder .filter-button span {background:#6c5c3e}
+.register-folder .filter-button.active span {background:#71532f}
+.register-folder .folder-body {
+  position:relative;padding:0 0 14px;border:1px solid var(--folder-edge);background:var(--manila);
+  box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
+}
+.register-folder .register-head {background:none;border:0;padding:16px 24px 12px}
+.register-folder .register-head h2 {color:#2f2617}
+.register-folder .tractor-feed {margin:0 12px}
+@media (max-width:760px) {
+  .register-folder .filter-bar {padding:0 4px;gap:2px}
+  .register-folder .register-head {padding:13px 16px 10px}
+  .register-folder .tractor-feed {margin:0 8px}
+}

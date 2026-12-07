@@ -199,8 +199,8 @@ function reportRowContent(r, { leadWithDeadline, printout, register }) {
     <small class="row-foot"><span>${escape(agent.codename)}</span><span class="${!r.decision && lastFilingDay(r) <= view.day && lastFilingDay(r) != null ? 'urgent' : ''}">${timingText}</span></small></span>`;
 }
 
-function reportRows(reports, { leadWithDeadline = false, register = false } = {}) {
-  const printout = leadWithDeadline && !fixture;
+function reportRows(reports, { leadWithDeadline = false, register = false, printed = false } = {}) {
+  const printout = (leadWithDeadline || printed) && !fixture;
   const rows = reports.map(r => link('report', r.id,
     reportRowContent(r, { leadWithDeadline, printout, register }) + icon('chevron-right'),
     printout ? 'report-row printed-report' : 'report-row')).join('');
@@ -288,11 +288,16 @@ function reportsPage(filter) {
   reportFilter = group.key;
   const labels = {open:'Open',pending:'Filed',settled:'Findings',outgoing:'Cables',all:'All'};
   const reports = group.key === 'open' ? group.reports.sort(filingOrder) : group.reports;
-  return `${pageHeading('Report register')}
-    <section class="panel register-panel"><div class="filter-bar" role="group" aria-label="Filter reports">
-    ${groups.map(g => `<button type="button" class="filter-button ${g.key === reportFilter ? 'active' : ''}" data-action="filter" data-value="${g.key}" aria-label="${g.name}, ${countLabel(g.reports.length,'file')}" aria-pressed="${g.key === reportFilter}">${fixture ? g.name : labels[g.key]} <span>${g.reports.length}</span></button>`).join('')}</div>
-    ${fixture ? '' : `<header class="register-head"><h2>${group.name}</h2><span class="section-meta">${countLabel(reports.length,'entry','entries')}</span></header>`}
+  const tabs = `<div class="filter-bar${fixture ? '' : ' folder-tabs'}" role="group" aria-label="Filter reports">
+    ${groups.map(g => `<button type="button" class="filter-button ${g.key === reportFilter ? 'active' : ''}" data-action="filter" data-value="${g.key}" aria-label="${g.name}, ${countLabel(g.reports.length,'file')}" aria-pressed="${g.key === reportFilter}">${fixture ? g.name : labels[g.key]} <span>${g.reports.length}</span></button>`).join('')}</div>`;
+  if (fixture) return `${pageHeading('Report register')}
+    <section class="panel register-panel">${tabs}
     ${reports.length ? reportRows(reports,{register:true}) : empty('No entries in this section.')}</section>`;
+  // The register is a manila folder: the filters are its tabs and the entries are a tractor-fed printout inside.
+  return `${pageHeading('Report register')}
+    <section class="register-panel register-folder">${tabs}
+    <div class="folder-body"><header class="register-head"><h2>${group.name}</h2><span class="section-meta">${countLabel(reports.length,'entry','entries')}</span></header>
+    <div class="tractor-feed">${reports.length ? reportRows(reports,{register:true,printed:true}) : empty('No entries in this section.')}</div></div></section>`;
 }
 
 function judgementReview(r) {
