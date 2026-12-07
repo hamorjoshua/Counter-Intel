@@ -3,8 +3,8 @@ import test from 'node:test';
 import { expectedReturn, filingDeadline, reportTiming } from '../src/filing-deadline.js';
 import { advanceDay, assessReport, gradeAgent, newGame, stationView } from '../src/sim.js';
 
-test('the displayed filing deadline is the last day headquarters can act with 0, 1 or 2 days of review', () => {
-  for (const [delay, trust, date] of [[0, 0, '20 Dec'], [1, -4, '19 Dec'], [2, -8, '18 Dec']]) {
+test('the filing deadline is the day before the event at any standing', () => {
+  for (const [delay, trust, date] of [[0, 0, '20 Dec'], [0, -4, '20 Dec'], [0, -8, '20 Dec']]) {
     const state = newGame(0, 1);
     state.trust = trust;
     const file = state.files[0];
@@ -27,7 +27,7 @@ test('the displayed filing deadline is the last day headquarters can act with 0,
   }
 });
 
-test('changing the standing subject grade updates the deadline until the cable is filed', () => {
+test('the standing subject grade never moves the deadline', () => {
   let state = newGame(0, 16);
   const file = state.files[0];
   file.eventDay = state.day + 2;
@@ -36,7 +36,7 @@ test('changing the standing subject grade updates the deadline until the cable i
   }
   const report = () => stationView(state).reports.find(r => r.id === file.id);
   const { agentId, subject } = report();
-  assert.equal(filingDeadline(report(), state.day), 'File today');
+  assert.equal(filingDeadline(report(), state.day), 'File tomorrow');
   state = gradeAgent(state, agentId, subject, 'B');
   assert.equal(filingDeadline(report(), state.day), 'File tomorrow');
   state = assessReport(state, file.id, 'credit', 'send');

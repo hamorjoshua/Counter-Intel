@@ -458,26 +458,18 @@ function settledRecords(state) {
   return { agents: records, grades };
 }
 
-function standingReviewDays(trust) {
-  return trust <= -6 ? 2 : Number(trust < -2);
-}
 
 function gradeReview(state, file, records) {
   const dossier = dossiersById.get(file.dossierId);
   const { subject } = access(dossier);
   const grade = state.network[dossier.agentId].grades[subject];
   const forecast = forecasts[grade];
-  const standingDelay = standingReviewDays(state.trust);
-  if (forecast === null) {
-    const kinds = records.agents[dossier.agentId].subjects[subject] ?? {};
-    const established = Object.values(kinds).reduce((n, k) => n + k.total, 0) >= 3;
-    return { grade, forecast, weight: 0, delay: Math.min(2, standingDelay + Number(established)) };
-  }
+  if (forecast === null) return { grade, forecast, weight: 0, delay: 0 };
   const { total, correct } = records.grades[grade];
   const skill = (correct * gradeCredit(grade, true) + (total - correct) * gradeCredit(grade, false)) / (total + 6);
   const weight = (1 + state.trust / 15) * Math.max(.25, Math.min(2, 1 + skill));
-  const delay = Math.max(0, Math.min(2, standingDelay + Number(skill < -.30) - Number(skill > .25)));
-  return { grade, forecast, weight, delay };
+  // A cable counts the moment it is filed: HQ acts on anything filed before the event day.
+  return { grade, forecast, weight, delay: 0 };
 }
 
 function markRequest(state) {
@@ -620,7 +612,7 @@ export function stationView(state) {
   const records = settledRecords(state);
   const reports = state.files.map(file => reportView(state, file, records));
   const hq = { sent: 0, correct: 0, incorrect: 0, pending: 0, held: 0,
-    responsive: 0, withheldPriority: 0, trust: state.trust, lastTrustEntry:state.lastTrustEntry ?? null, reviewDays: standingReviewDays(state.trust), grades: records.grades, requirement: headquartersRequirement(state) };
+    responsive: 0, withheldPriority: 0, trust: state.trust, lastTrustEntry:state.lastTrustEntry ?? null, grades: records.grades, requirement: headquartersRequirement(state) };
   for (const report of reports) {
     const { decision, outcome } = report;
     if (!decision || decision.disposition === 'archive') continue;

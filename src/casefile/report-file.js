@@ -173,7 +173,7 @@ function makePapers(main,r,view) {
 
   const bring = add('registry','bring-forward','registry-slip','Bring-forward Slip','Station registry','/B',view.day);
   const deadline = lastFilingDay(r);
-  bring.append(fields([['Time allowed for review',r.reviewDays ? r.reviewDays+' day'+(r.reviewDays>1?'s':'') : 'On receipt'],['Last day to file',deadline==null?'Undated':dateOf(deadline)],['Event',r.eventDay==null?'Undated':dateOf(r.eventDay)],['Headquarters finding',r.matureDay==null?'Date pending':dateOf(r.matureDay)]]));
+  bring.append(fields([['Last day to file',deadline==null?'Undated':dateOf(deadline)],['Event',r.eventDay==null?'Undated':dateOf(r.eventDay)],['Headquarters finding',r.matureDay==null?'Date pending':dateOf(r.matureDay)]]));
   function due(name,day,provisional=false) {
     const date = dateOf(day).replace(/ \d{4}$/,'');
     bring.append(paragraph(name+(provisional ? ' expected ' : ' due ')+date+

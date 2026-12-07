@@ -218,11 +218,11 @@ test('future cable weight follows confirmed predictions under that letter and ig
     return sent.files[0].decision;
   };
   assert.ok(predictions(true).gradeWeight > predictions(false).gradeWeight);
-  assert.ok(predictions(true).delay < predictions(false).delay);
+  assert.equal(predictions(false).delay, 0);
   assert.deepEqual(predictions(true, 'hold'), predictions(false, 'hold'));
 });
 
-test('F gets ordinary review with fewer than three settled findings on its subject', () => {
+test('F carries no review delay however many findings have settled on its subject', () => {
   const state = newGame(0, 16);
   const r = stationView(state).reports[0];
   const past = { ...state.files[0], eventDay: -2, opened: -5 };
@@ -230,7 +230,7 @@ test('F gets ordinary review with fewer than three settled findings on its subje
   assert.equal(stationView(state).reports[0].reviewDays, 0);
   assert.equal(assessReport(state, r.id, 'credit', 'send').files[0].decision.forecast, null);
   state.files.push({ ...past, id: 'third-return' });
-  assert.equal(stationView(state).reports[0].reviewDays, 1);
+  assert.equal(stationView(state).reports[0].reviewDays, 0);
 });
 
 test('routine reports retain firsthand coverage on the source’s own desk', () => {

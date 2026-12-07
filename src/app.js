@@ -546,7 +546,7 @@ function agentPage(id) {
       <dl class="particulars">${[['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]].map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div>
     <p class="dossier-bio">${escape(a.bio)}</p></section>`;
   const worksheet = `<section class="assessment-desk" aria-labelledby="assessment-title">
-    <p class="desk-guidance">Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ uses the grade on sent cables to set review time and judges it against the eventual finding. ${help('grades')}</p>
+    <p class="desk-guidance">Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding. ${help('grades')}</p>
     <div class="dossier-sheet assessment-sheet"><small class="form-label">Assessment desk</small><h2 id="assessment-title">Your source assessment</h2>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}</div></section>`;
   const appointment = `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
@@ -554,7 +554,7 @@ function agentPage(id) {
         : btn('meet', a.id, '<span>Meet ' + escape(a.codename) + '</span>' + icon('arrow-right'), 'question-key', !a.canMeet)}
       ${openQuestions.map(r => fixture ? btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)
         : btn('question', r.id, '<span>Ask about ' + escape(r.id) + ' · ' + escape(r.title) + '</span>' + icon('arrow-right'), 'question-key', !a.canQuestion)).join('')}</div></section>`;
-  const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ uses the grade on sent cables to set review time and judges it against the eventual finding.</p>
+  const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;
   const notebook = `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
@@ -586,7 +586,6 @@ function hqPage() {
   // Early cables can have a filed letter without a numeric forecast.
   const graded = sent.filter(r => r.decision.sourceGrade && r.decision.sourceGrade !== 'F');
   const ungraded = sent.filter(r => r.decision.sourceGrade === 'F').length;
-  const review = ['Cables acted on at receipt', 'One day of review', 'Two days of review'][hq.reviewDays];
   const request = view.reports.find(r => r.id === hq.requirement?.id);
   const cableTitle = request ? request.title : 'No active request';
   const cableState = !request ? 'Line clear' : !request.decision ? 'Assessment requested' :
@@ -606,7 +605,7 @@ function hqPage() {
         <span class="crt-trace"></span><span class="crt-blip"></span></div>
       <div class="crt-scale-marks" aria-hidden="true"><span>−10</span><span>0</span><span>+10</span></div>
       <p class="crt-value">${trustOnScale(hq.trust)}</p>
-      ${readout([['Cable review', review], ['Last entry', lastChange.replace(/^Last change /, '')], ...counts])}`;
+      ${readout([['Last entry', lastChange.replace(/^Last change /, '')], ...counts])}`;
     const calibration = graded.length ? Object.entries(hq.grades).filter(([g]) => graded.some(r => r.sourceGrade === g)).map(([g,n]) => {
       const forecast = graded.find(r => r.sourceGrade === g && r.decision.forecast != null)?.decision.forecast;
       return `<p class="crt-label">Filed grade ${g}</p>${readout([['Source forecast', grades[g] + (forecast == null ? '' : ' · ' + Math.round(100 * forecast) + '%')],
@@ -628,7 +627,7 @@ function hqPage() {
   }
   return `${pageHeading('Headquarters')}<div class="hq-ledgers">
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
-      ${fields([['Station trust',trustOnScale(hq.trust)],['Cable review',review]])}
+      ${fields([['Station trust',trustOnScale(hq.trust)]])}
       <p class="trust-entry">${hq.lastTrustEntry ? 'Last change '+(hq.lastTrustEntry.delta>0?'+':'−')+Math.abs(hq.lastTrustEntry.delta)+' after '+escape(hq.lastTrustEntry.cause) : view.day===1?'Opening balance':'Previous change unrecorded'}</p>
       ${counts.length ? `<table class="cable-counts" aria-label="Cable record"><tbody>${counts.map(([label,n]) =>
         `<tr><th scope="row">${label}</th><td>${n}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>

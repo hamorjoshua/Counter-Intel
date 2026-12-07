@@ -132,7 +132,7 @@ test('a dated HQ request survives filing and grade, timeliness and accuracy affe
   assert.ok(until(start, file.eventDay + 1).trust < 0);
   const late = until(start, file.eventDay - 1);
   late.trust = -5;
-  assert.equal(report(assessReport(late, file.id, 'credit', 'send'), file.id).decision.acted, false);
+  assert.equal(report(assessReport(late, file.id, 'credit', 'send'), file.id).decision.acted, true);
 });
 
 test('changing secrets behind received reports leaves the entire desk identical', () => {
@@ -177,37 +177,36 @@ test('previous-edition decisions retain their original finding clock and testimo
   assert.equal(record.decision.sourceGrade, 'B');
 });
 
-test('holding, expiry and a cable delayed in review leave the same choice to the petitioner', () => {
+test('holding and expiry leave the same choice to the petitioner; a filed cable spares them', () => {
   let start = newGame(0, 7);
   while (!start.files.some(f => f.petition && !f.decision)) start = advanceDay(start);
   const f = start.files.find(f => f.petition && !f.decision);
   f.eventDay = start.day + 1;
-  start.trust = -8;
   for (const truth of [true, false]) {
     f.truth = truth;
     const correct = truth ? 'credit' : 'doubt';
     for (const unaided of [true, false]) {
       f.unaided = unaided;
-      for (const order of [start, assessReport(start, f.id, correct, 'hold'), assessReport(start, f.id, correct, 'send')]) {
+      for (const order of [start, assessReport(start, f.id, correct, 'hold')]) {
         const returned = report(until(order, f.eventDay + 1), f.id);
         assert.equal(returned.decision.acted, false);
         assert.equal(returned.outcome.harm, unaided !== truth);
       }
-      const fast = { ...start, trust: 8 };
-      const sent = assessReport(fast, f.id, correct, 'send');
+      const sent = assessReport({ ...start, trust: -8 }, f.id, correct, 'send');
       assert.equal(report(until(sent, f.eventDay + 1), f.id).outcome.harm, false);
     }
   }
 });
 
-test('standing changes both the time and weight HQ gives a signed endorsement', () => {
+test('standing changes the weight HQ gives a signed endorsement but never delays the cable', () => {
   const start = newGame(0, 82);
   const f = stationView(start).reports[0];
   const endorsed = gradeAgent(start, f.agentId, f.subject, 'A');
   const send = (trust, state) => report(assessReport({ ...state, trust }, f.id, 'credit', 'send'), f.id).decision;
   assert.equal(send(-1, endorsed).delay, 0);
   assert.equal(send(-1, start).delay, 0);
-  assert.equal(send(-8, endorsed).delay, 2);
+  assert.equal(send(-8, endorsed).delay, 0);
+  assert.equal(send(-8, endorsed).acted, true);
   assert.ok(send(7, endorsed).gradeWeight > send(-1, endorsed).gradeWeight);
 });
 

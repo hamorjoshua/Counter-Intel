@@ -6,13 +6,13 @@ export const orders = {
   ],
   cables: [
     'The head of station shall mark the assessment, source grade and disposal on the action sheet. Registry shall retain the original and transmit a copy of reports marked SEND.',
-    'Allow sufficient time for headquarters to complete review before the event day. Registry shall close an unanswered file on that day and attach the finding on receipt. Enter subsequent documents under their actual receipt dates.',
+    'A cable takes effect on the day it is filed. File before the event day for headquarters to act. Registry shall close an unanswered file on that day and attach the finding on receipt. Enter subsequent documents under their actual receipt dates.',
     'The welfare minute records the course the petitioners intend to take pending advice. If no cable reaches headquarters in time, the petitioners proceed on that understanding.'
   ],
   grades: [
     'Record a separate standing grade, A–F, for each subject. Grade the information 1–6. Weigh independent documentary returns against the prior estimate. A copy of an earlier entry has no separate weight.',
     'In assessing a statement, distinguish firsthand knowledge from a relayed account. Consult the personnel record for findings on the same subject. Amend a standing grade when the record warrants it.',
-    'The letter entered at disposal travels with the cable. Headquarters records the accuracy of the original account separately from the station judgment. Grade F carries no additional review time before three findings have accrued on the subject. Thereafter a further day may be required.'
+    'The letter entered at disposal travels with the cable. Headquarters records the accuracy of the original account separately from the station judgment.'
   ],
   questioning: [
     'At a meeting the handler may take a fresh report or obtain a further statement on an open file. On fresh tasking a source can usually inspect work at their own desk. When questioning an earlier statement, establish which detail the source checked and which rested on another person’s word. Enter any qualification or correction under the date of the visit and attach it to the original contact report. The addendum carries no independent documentary weight.'
@@ -22,7 +22,7 @@ export const orders = {
     'Referral to headquarters permanently withdraws the source. An inquiry may cost an innocent source a post. Following a confirmed referral, another member of the network may come under pressure.'
   ],
   headquarters: [
-    'Headquarters designates a dated report for transmission. Timely and accurate cables count toward station trust. Ordinary review takes one day below −2 trust and two days at −6 or below.'
+    'Headquarters designates a dated report for transmission. Timely and accurate cables count toward station trust. Headquarters acts on any cable filed before the event day.'
   ],
   city: [
     'Maintain ten dossiers for each sector. Enter related findings by file reference on the assessment. Where a later hearing reopens a matter, retain the earlier return. Cite any finding from another sector that bears on the estimate.',

@@ -61,7 +61,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
       });
     }
   }
-  await t.test('after the deadline only Hold is available', async () => {
+  await t.test('low standing never closes the cable keys: a cable filed before the event counts at once', async () => {
     const page = await browser.newPage({viewport:{width:320,height:568}});
     try {
       await page.clock.setFixedTime(new Date(save.savedAt));
@@ -71,14 +71,14 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.locator('.report-row[href="#report/R-002"]').click();
       const dock = page.locator('.filing-dock');
       await dock.getByRole('button',{name:'Hold at station'}).waitFor();
-      assert.equal(await dock.getByRole('button').count(),1);
-      assert.match(await dock.innerText(),/HQ can no longer act/);
-      await dock.getByRole('button',{name:'Hold at station'}).click();
+      assert.equal(await dock.getByRole('button').count(),3);
+      assert.doesNotMatch(await dock.innerText(),/HQ can no longer act/);
+      await dock.getByRole('button',{name:/Cable.*true/i}).click();
       await page.locator('.filing-receipt').waitFor();
       const order = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).files.find(f => f.id === 'R-002').decision,key);
-      assert.equal(order.belief,null);
-      assert.equal(order.disposition,'hold');
-      assert.equal(order.acted,false);
+      assert.equal(order.disposition,'send');
+      assert.equal(order.delay,0);
+      assert.equal(order.acted,true);
     } finally {
       await page.close();
     }
@@ -102,7 +102,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
         assert.equal(rect.y + rect.height,844);
         const end = await page.locator('main').evaluate(el => el.lastElementChild.getBoundingClientRect().bottom);
         assert.ok(end <= rect.y + 1,'the end of the report scrolls clear of the bar');
-        const controls = await bar.locator(selector === '.filing-dock' ? '.expired-filing' : '.text-link').boundingBox();
+        const controls = await bar.locator(selector === '.filing-dock' ? '.filing-choices' : '.text-link').boundingBox();
         assert.ok(rect.y + rect.height - (controls.y + controls.height) <= 8 + 34);
         if (selector === '.filing-dock') await bar.getByRole('button',{name:'Hold at station'}).click();
       }
