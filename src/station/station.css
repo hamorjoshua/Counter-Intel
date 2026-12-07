@@ -1210,7 +1210,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 @font-face {font-family:"Teletype";src:url('../casefile/fonts/TTY28RA-Book.ttf') format('truetype');font-weight:400;font-display:swap;unicode-range:U+0000-0024,U+0026-FFFF}
 .crt-monitor {
   --phosphor:#d3e4b4; --phosphor-dim:#9db089; --tube:#14261f;
-  min-width:0; margin:0 0 14px; padding:6px; border-radius:27px / 24px;
+  min-width:0; margin:0 0 14px; padding:6px; border-radius:23px / 20.5px;
   background:
     radial-gradient(circle at 20% 15%,#ffffff1f,transparent 60%),
     repeating-radial-gradient(circle at 37% 61%,#00000008 0 1px,transparent 1px 3px),
@@ -1269,7 +1269,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .crt-readout dd {margin:0 0 0 auto; text-align:right; font-size:14px; white-space:nowrap}
 /* The day strip shares the HQ phosphor display: one long, low screen with a key for the day. */
 .station-strip.crt-strip {display:block; padding:6px 0 4px; background:none}
-.crt-strip .crt-monitor {margin:0; border-radius:26px / 23px}
+.crt-strip .crt-monitor {margin:0; border-radius:22px / 20px}
 .crt-strip .crt-screen {border-radius:20px / 17px}
 .strip-glass {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:center; gap:clamp(6px,1.4vw,18px);
