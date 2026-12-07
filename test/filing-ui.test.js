@@ -140,7 +140,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
         const dialog = page.getByRole('dialog');
         if (await dialog.isVisible()) await dialog.getByRole('button',{name:'Advance day'}).click();
       }
-      assert.match(await page.locator('.return-notice').innerText(), /Day 3 begins/);
+      assert.match(await page.locator('.return-notice').textContent(), /Day 3 begins/);
       const finding = page.locator('.finding');
       assert.match(await finding.innerText(), /You doubted the claim/);
       assert.match(await finding.locator('ul').innerText(), /Bar association expenses/);
