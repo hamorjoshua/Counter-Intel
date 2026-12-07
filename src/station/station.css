@@ -24,6 +24,7 @@
 @font-face {font-family:Caslon;src:url('../casefile/fonts/libre-caslon-text-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face {font-family:"Libre Caslon Text Variable";src:url("../casefile/fonts/libre-caslon-text-variable.ttf") format("truetype");font-weight:400 700;font-display:swap}
 
+@font-face {font-family:Caveat;src:url('../casefile/fonts/caveat-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face {font-family:Stardos;src:url('../casefile/fonts/stardos-stencil-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 
 :root {
@@ -916,14 +917,18 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   padding-block:9px 8px;margin-bottom:-1px;
 }
 .register-folder .filter-button.active::after {display:none}
-.register-folder .filter-button span {background:#6c5c3e}
-.register-folder .filter-button.active span {background:#71532f}
+/* Each tab is labelled in type, with its count pencilled underneath. */
+.register-folder .filter-button {flex-direction:column;gap:0;line-height:1.1}
+.register-folder .filter-button span,.register-folder .filter-button.active span {
+  min-width:0;padding:0;background:none;clip-path:none;color:#3d4a5c;
+  font:400 1.45rem/1 Caveat,cursive;transform:rotate(-2deg);
+}
 .register-folder .folder-body {
   position:relative;padding:0 0 14px;border:1px solid var(--folder-edge);background:var(--manila);
   box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
 }
-.register-folder .register-head {background:none;border:0;padding:16px 24px 12px}
-.register-folder .register-head h2 {color:#2f2617}
+.register-folder .register-head {background:none;border:0;padding:16px 24px 12px;align-items:center}
+.register-folder .register-head h2 {color:#2f2617;font:400 1.3rem/1.2 var(--typewriter);letter-spacing:0}
 .register-folder .tractor-feed {margin:0 12px}
 @media (max-width:760px) {
   .register-folder .filter-bar {padding:0 4px;gap:2px}
