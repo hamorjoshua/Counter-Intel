@@ -1491,3 +1491,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .claim-caption .claim-tab {display:flex; align-items:center; padding:3px 10px 1px; background:#524e3c; color:#fbf1d8; text-transform:uppercase; white-space:nowrap}
 .claim-caption .claim-date {display:flex; align-items:center; min-height:44px; padding:6px 12px; background:#eee4c9; color:var(--ink);
   font:500 1rem/1.2 "Libre Franklin",sans-serif; letter-spacing:0}
+/* Caption, printout and paper tabs share one left edge inside the folder. */
+.report-folder .claim-caption {margin-inline:12px}
+.paper-table {padding:14px 12px}
