@@ -10,16 +10,16 @@ const photographs = import.meta.glob('./art/photographs/*.webp', {eager:true, im
 export function photographicPrint(plate, caption, personnel = false) {
   const url = photographs['./art/photographs/'+plate+'.webp'];
   return `<figure class="photo-print ${personnel ? 'id-photo' : 'case-photo'}">
-    <img src="${url}" alt="" width="${personnel ? 300 : 480}" height="${personnel ? 360 : 320}">
+    <img src="${url}" alt="" decoding="async" width="${personnel ? 300 : 480}" height="${personnel ? 360 : 320}">
     ${caption ? '<figcaption>'+caption+'</figcaption>' : ''}</figure>`;
 }
 
 export function illustration(name, className = '') {
-  return `<img class="print ${className}" src="${prints['./art/prints/'+name+'.webp']}" alt="" draggable="false">`;
+  return `<img class="print ${className}" src="${prints['./art/prints/'+name+'.webp']}" alt="" decoding="async" draggable="false">`;
 }
 
 export function portrait(id) {
-  return `<img class="portrait" src="${portraits['./art/'+id+'.webp']}" alt="" width="100" height="100">`;
+  return `<img class="portrait" src="${portraits['./art/'+id+'.webp']}" alt="" decoding="async" width="100" height="100">`;
 }
 
 const soundKey = 'counterintel-stamp-sound';
