@@ -610,7 +610,7 @@ function hqPage() {
     }).join('') : '<p class="crt-line">No graded cables on record.</p>';
     const monitor = (id, title, unit, body) => `<section class="crt-monitor" aria-labelledby="${id}"><div class="crt-screen"><div class="crt-glass">
         <header class="crt-head"><h2 id="${id}">${escape(title)}</h2>${help(unit)}</header>${body}</div></div>
-      <div class="crt-panel" aria-hidden="true"><span class="crt-plate">HQ Link · Type 51</span><span class="crt-lamp"></span><span class="crt-knob"></span><span class="crt-knob"></span></div></section>`;
+      </section>`;
     return `${pageHeading('Headquarters')}${cable}<div class="hq-ledgers">
       ${monitor('crt-assessment', 'Reporting assessment', 'headquarters', assessment)}
       ${monitor('crt-calibration', 'Grade calibration', 'grades', calibration + (ungraded ? `<p class="crt-line">Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''))}
