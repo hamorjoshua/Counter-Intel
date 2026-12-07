@@ -714,22 +714,24 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   background:#faf4df;color:#383427;box-shadow:0 1px 2px #483a2542;
   text-transform:uppercase;text-wrap:balance;
 }
-.district-name .eyebrow,.file-index>.eyebrow,.file-index>.request-mark,.report-folder .claim-caption,.paper-bay > label {
+.district-name .eyebrow,.file-index>.eyebrow,.file-index>.request-mark,.report-folder .claim-caption,.paper-pick > label {
   font:400 1rem/1.15 "League Gothic",sans-serif;letter-spacing:.06em;
 }
 .paper-table {padding:14px}
 .paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .paper-bay {min-width:0}
-.paper-bay > label {
+/* The label and its selector cast one shadow, as a single tabbed slip. */
+.paper-pick {filter:drop-shadow(0 1px 2px #483a2542) drop-shadow(0 2px 4px #483a252e)}
+.paper-pick > label {
   display:table;padding:3px 10px 1px;background:#524e3c;color:#fbf1d8;
   text-transform:uppercase;
 }
-.paper-bay > select {
+.paper-pick > select {
   font-family:"Libre Franklin",sans-serif;
   width:100%;min-height:44px;padding:6px;border:0;border-radius:0;
   background:#eee4c9;color:var(--ink);font-size:1rem;font-weight:500;line-height:1.2;
 }
-.paper-bay > select option {font:inherit}
+.paper-pick > select option {font:inherit}
 @media (min-width:761px) {
   .file-spread:has(.report-folder) {grid-template-columns:minmax(0,1fr) minmax(300px,28%)}
 }

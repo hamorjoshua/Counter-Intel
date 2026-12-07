@@ -96,7 +96,7 @@ export function reportPapers(r, view, warnings, grades) {
   }).join(''));
 
   return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
-    '<div class="paper-bay"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div>').join('')}</div>
+    '<div class="paper-bay"><div class="paper-pick"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div></div>').join('')}</div>
     <div class="file-copies" hidden>${papers.join('')}</div></div>`;
 }
 
@@ -111,7 +111,7 @@ export function comparePapers(app, reportId) {
     picks.forEach((select,i) => {
       const paper = papers.get(reading.keys[i]);
       select.value = paper.dataset.paper;
-      const bay = select.parentElement;
+      const bay = select.closest('.paper-bay');
       const old = bay.querySelector('.desk-paper');
       if (old && old !== paper) tray.append(old);
       bay.append(paper);
@@ -125,7 +125,7 @@ export function comparePapers(app, reportId) {
   picks.forEach((select,i) => {
     for (const [key,el] of papers) select.add(new Option(el.dataset.title,key));
     select.onchange = () => choose(i,select.value);
-    select.parentElement.onclick = event => {
+    select.closest('.paper-bay').onclick = event => {
       const link = event.target.closest('[data-compare]');
       if (link) {
         choose(1-i,link.dataset.compare);
