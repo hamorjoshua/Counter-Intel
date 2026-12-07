@@ -910,11 +910,11 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .register-folder .filter-button,.register-folder .filter-button:last-child {
   position:relative;margin-bottom:-1px;border:1px solid var(--folder-edge);border-bottom:0;border-radius:8px 8px 0 0;
   background:linear-gradient(#5a46241f,#5a462438),var(--manila);color:#463a26;
-  box-shadow:inset 0 -5px 6px -5px #3e301c59;padding-block:6px 7px;
+  box-shadow:inset 0 -5px 6px -5px #3e301c59;padding-block:10px 5px;
 }
 .register-folder .filter-button.active {
   z-index:2;background:var(--manila);color:#2f2617;box-shadow:none;border-top:1px solid var(--folder-edge);
-  padding-block:9px 8px;margin-bottom:-1px;
+  padding-block:13px 6px;margin-bottom:-1px;
 }
 .register-folder .filter-button.active::after {display:none}
 /* Each tab is labelled in type, with its count pencilled underneath. */
