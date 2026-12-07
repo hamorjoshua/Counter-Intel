@@ -852,12 +852,13 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   mask-composite:subtract,add,add,add,add;
 }
 /* Each card's tab stands above its top edge at one of six stations across the card. */
-.paper-bay > .source-card {--tab-w:30%; margin-top:calc(var(--sp-2) + 26px)}
+.paper-bay > .source-card {margin-top:calc(var(--sp-2) + 24px)}
+/* Six tabs, one per agent, sized so a full drawer's tabs would share one row. */
 .card-tab {
-  position:absolute; bottom:calc(100% - 1px); left:calc(var(--slot) * (100% - var(--tab-w)) / 5); width:var(--tab-w);
-  height:27px; padding:5px 8px 0; overflow:hidden; text-align:center; white-space:nowrap; text-overflow:ellipsis;
+  position:absolute; bottom:calc(100% - 1px); left:calc(var(--slot) * 100% / 6 + 1px); width:calc(100% / 6 - 2px);
+  height:25px; padding:4px 2px 0; overflow:hidden; text-align:center; white-space:nowrap; text-overflow:clip;
   border:1px solid var(--edge); border-bottom:0; border-radius:6px 6px 0 0; background:var(--stock);
-  font:13px/20px var(--font-typed); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-carbon);
+  font:11px/18px var(--font-typed); letter-spacing:.02em; text-transform:uppercase; color:var(--ink-carbon);
 }
 .source-card .paper-index small, .source-card dt {font:600 var(--t-micro) var(--font-form); letter-spacing:.10em}
 .source-card .paper-index small:last-child {font-family:var(--font-typed)}
