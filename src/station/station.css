@@ -1359,3 +1359,15 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   box-shadow:inset 0 0 0 1.5px #6d5d39,inset 0 2px 4px #6d5d3955,0 0 0 3px #c4ae76,0 0 0 4px #5f5133,0 1.5px 0 2px #4f4329,0 3px 5px 1px #0005;
 }
 .site-header .manual-link:focus-visible {outline:2px solid #f0d58f; outline-offset:7px; text-decoration:none}
+/* Back is a flat woodblock-print block: red, cream condensed capitals, a plain arrow. */
+.back-block {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-block:8px 16px; padding:0 16px 0 13px;
+  border:0; border-radius:0; background:#a8432e; color:#f6e9cf; cursor:pointer;
+  font:600 1rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.08em; text-transform:uppercase;
+}
+.back-block svg {width:17px; height:17px; flex:none}
+.back-block span {padding-top:1px}
+.back-block+.file-heading {padding-top:0}
+.back-block:active {background:#8f3725}
+.back-block:focus-visible {outline:3px solid #b36020; outline-offset:2px}
+@media (hover:hover) {.back-block:hover {background:#b44b35}}

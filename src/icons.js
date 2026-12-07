@@ -13,6 +13,7 @@ const marks = {
   'file-search': 'M3 2h11v3H5v11h6v2H3z M14 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8z M14 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M16 14l1-1 3 4-1 1z',
   'clock-3': 'M10 1a9 9 0 1 1 0 18 9 9 0 0 1 0-18z M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M9 5h2v5h4v2H9z',
   'arrow-right': 'M2 9h11l-3-4h2l6 5-6 5h-2l3-4H2z',
+  'arrow-left': 'M18 9H7l3-4H8l-6 5 6 5h2l-3-4h11z',
   'arrow-up-right': 'M5 4h11v11h-2V8l-9 9-2-2 9-9H5z',
   'chevron-right': 'M6 3h3l7 7-7 7H6l7-7z',
   'skip-forward': 'M3 3l10 7-10 7z M15 3h2v14h-2z',
