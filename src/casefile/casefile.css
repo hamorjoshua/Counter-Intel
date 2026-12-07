@@ -337,7 +337,7 @@ th { font:13px var(--printed); }
   color:#262119; background-color:#f5eddb; background-image:linear-gradient(transparent calc(var(--crease) - 1px),#79633c17 var(--crease),#fff3 calc(var(--crease) + 1px),transparent calc(var(--crease) + 3px)),var(--bond);
   background-position:center,var(--crop-x) var(--crop-y); background-size:100% 100%,350px 250px;
   box-shadow:0 1px 1px #a3967e,1px 3px 5px #695d4670; padding:17px 19px; font-size:15px; }
-.paper-bed > .registry-paper { max-height:calc(100% - 8px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#96877365 transparent; }
+.paper-bed > .registry-paper { max-height:calc(100% - 8px); overflow-y:auto; overscroll-behavior:none; scrollbar-width:thin; scrollbar-color:#96877365 transparent; }
 .paper-bed > :is(.action-paper,.contact-paper,.assessment-paper,.ledger-paper,.extract-paper) { min-height:calc(100% - 8px); }
 .paper-bed > .registry-paper::after { pointer-events:none; }
 .registry-paper h2,.registry-paper h3,.letterhead,.attestation small,.message-address small { font-family:var(--printed); }

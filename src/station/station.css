@@ -589,7 +589,7 @@ th {font-weight:400}
 }
 
 /* Keep the document text selectable and the controls responsive to a single tap. */
-html {overscroll-behavior:none}
+html,body {overscroll-behavior:none}
 button, summary, .main-nav, .map-pin, .grades {-webkit-user-select:none;user-select:none;touch-action:manipulation}
 body {padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 .site-header {padding-top:env(safe-area-inset-top)}
@@ -610,7 +610,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .installed-station .site-header {flex:none;background:var(--deep)}
 .installed-station .header-inner {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
 .installed-station .station-pages {
-  display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:12px;
+  display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:none;scroll-padding:12px;
   padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .installed-station .skip-link:focus {top:calc(env(safe-area-inset-top) + 5px)}
