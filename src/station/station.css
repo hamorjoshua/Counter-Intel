@@ -1207,7 +1207,7 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 
 /* Headquarters ledgers: a 1951 instrument display. Hammertone case, rounded P1 green-phosphor tube,
    teleprinter lettering from the wire, raster lines and a soft bloom. */
-@font-face {font-family:"Teletype";src:url('../casefile/fonts/TTY28RA-Book.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face {font-family:"Teletype";src:url('../casefile/fonts/TTY28RA-Book.ttf') format('truetype');font-weight:400;font-display:swap;unicode-range:U+0000-0024,U+0026-FFFF}
 .crt-monitor {
   --phosphor:#7dffa0; --phosphor-dim:#5bd27f; --tube:#03170b;
   min-width:0; margin:0 0 14px; padding:16px; border-radius:14px;
