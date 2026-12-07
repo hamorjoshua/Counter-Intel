@@ -1136,3 +1136,23 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .record-verdict.contradicted {color:var(--ink-dispute)}
 .dossier-page .appointment .panel .panel-heading,.dossier-page .appointment.panel .panel-heading {align-items:center}
 .dossier-page .appointment .panel-heading h2 > .trade-print {width:52px; height:34px}
+
+/* Agent files: the private notebook. The title is a raised UI label; the entries are pencilled on the rules. */
+.panel.private-notebook {
+  /* Caveat at 24/28 sets its baseline 22px into each line, so each rule is lifted 7px to sit just under the letters. */
+  --rule:28px; --rule-offset:-7px;
+  padding:14px 0 0; background:var(--paper); border-top:0; border-right:0; border-bottom:0;
+}
+.notebook-label {
+  display:table; margin:0 0 0 18px; padding:6px 11px 5px; border:0; border-radius:2px;
+  background:#fffdf5; box-shadow:0 1px 2px #2c3a2e33,0 3px 8px #2c3a2e1f;
+  font:500 12px/16px "IBM Plex Sans",system-ui,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#3b453d;
+}
+.notebook-lines {
+  margin-top:12px; padding:0 21px var(--rule); min-height:calc(var(--rule) * 3);
+  /* One rule per line box, drawn under the baseline of the pencilled text. */
+  background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),#7f937c55 calc(var(--rule) - 1px) var(--rule)) 0 var(--rule-offset);
+  font:400 24px/var(--rule) Caveat,cursive; color:#33415a;
+}
+.notebook-lines p {margin:0}
+.notebook-entry {color:inherit; text-decoration:underline; text-decoration-color:#33415a99; text-decoration-thickness:1px; text-underline-offset:1px}

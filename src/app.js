@@ -509,8 +509,10 @@ function agentsPage() {
   const underReview = view.agents.find(a => a.id === view.suspect);
   return `${pageHeading('Agent files')}
     ${fixture ? `<section class="panel personnel-index">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>` : rolodex(rolodexAgent)}
-    <aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2>
-      ${underReview ? link('agent',underReview.id,escape(underReview.codename)+' · Under review '+icon('arrow-right'),'text-link') : '<p class="typescript">No agent under review</p>'}</aside>`;
+    ${fixture ? `<aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2>
+      ${underReview ? link('agent',underReview.id,escape(underReview.codename)+' · Under review '+icon('arrow-right'),'text-link') : '<p class="typescript">No agent under review</p>'}</aside>`
+    : `<aside class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="notebook-label" id="notebook-label">Private notebook</h2>
+      <div class="notebook-lines">${underReview ? '<p>'+link('agent',underReview.id,escape(underReview.codename)+' · under review →','notebook-entry')+'</p>' : '<p>No agent under review</p>'}</div></aside>`}`;
 }
 
 function agentPage(id) {
