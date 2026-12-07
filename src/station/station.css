@@ -601,27 +601,15 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .desk-brief {padding:12px 18px;border-bottom:1px solid var(--rule)}
 .desk-brief p {margin:0 0 .55em}
 .desk-brief small {display:block}
-/* In the installed app the safe areas belong to the stationary shell. */
-html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
-.installed-station body {
-  height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
-  padding:0;background:var(--deep);
-}
-.installed-station #app {display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
-.installed-station .site-header {flex:none;background:var(--deep)}
+/* The installed app scrolls the document itself, as a browser tab does: an inner overflow scroller with
+   overscroll-behavior:none made iOS blank images and art while scrolling. The header stays pinned instead,
+   and html/body overscroll-behavior:none still stops the rubber band. */
+.installed-station .site-header {position:sticky;top:0;z-index:5;background:var(--deep)}
 .installed-station .header-inner {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
-.installed-station .station-pages {
-  display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:none;scroll-padding:12px;
-  padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
-}
 .installed-station .skip-link:focus {top:calc(env(safe-area-inset-top) + 5px)}
 /* Keep portrait header artwork below the iPhone's fading status-bar edge. */
 @media (max-width:760px) and (orientation:portrait) {
   .installed-station .site-header {padding-top:calc(env(safe-area-inset-top) + 20px)}
-}
-@media (max-width:760px) {
-  .installed-station #app > :is(.filing-dock,.filing-receipt) {position:static;flex:none;padding-bottom:8px}
-  .installed-station .shell {padding-bottom:0}
 }
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */

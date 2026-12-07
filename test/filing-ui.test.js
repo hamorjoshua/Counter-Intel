@@ -83,7 +83,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.close();
     }
   });
-  await t.test('installed phone fits the expired filing bar and receipt below the scrollable report', async () => {
+  await t.test('installed phone pins the header and seats the filing bar and receipt at the foot of the scrolling report', async () => {
     const page = await browser.newPage({viewport:{width:390,height:844}});
     try {
       const client = await page.context().newCDPSession(page);
@@ -94,30 +94,27 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.evaluate(([key,save]) => localStorage.setItem(key,JSON.stringify({...save,trust:-6})),[key,save]);
       await page.reload();
       await page.locator('.report-row[href="#report/R-002"]').click();
-      const pages = page.locator('.station-pages');
       for (const selector of ['.filing-dock','.filing-receipt']) {
         const bar = page.locator(selector);
         await bar.waitFor();
-        await pages.evaluate(el => { el.scrollTop = el.scrollHeight; });
-        const frame = await pages.boundingBox();
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const rect = await bar.boundingBox();
-        assert.equal(frame.y + frame.height,rect.y);
         assert.equal(rect.y + rect.height,844);
+        const end = await page.locator('main').evaluate(el => el.lastElementChild.getBoundingClientRect().bottom);
+        assert.ok(end <= rect.y + 1,'the end of the report scrolls clear of the bar');
         const controls = await bar.locator(selector === '.filing-dock' ? '.expired-filing' : '.text-link').boundingBox();
-        assert.ok(rect.y + rect.height - (controls.y + controls.height) <= 8);
+        assert.ok(rect.y + rect.height - (controls.y + controls.height) <= 8 + 34);
         if (selector === '.filing-dock') await bar.getByRole('button',{name:'Hold at station'}).click();
       }
       const receipt = page.locator('.filing-receipt');
       await receipt.evaluate(el => el.replaceChildren());
       assert.equal(await receipt.boundingBox(),null);
-      const expanded = await pages.boundingBox();
-      assert.equal(expanded.y + expanded.height,844);
       await page.locator('.main-nav a[href="#station"]').click();
       await page.locator('.next-decision').waitFor();
       assert.equal(await page.locator('.filing-dock,.filing-receipt,.site-footer').count(),0);
       assert.equal(await page.locator('.shell').evaluate(el => getComputedStyle(el).paddingBottom),'0px');
-      const frame = await pages.boundingBox();
-      assert.equal(frame.y + frame.height,844);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      assert.equal(Math.round((await page.locator('.site-header').boundingBox()).y),0,'the header stays pinned while the page scrolls');
     } finally {
       await page.close();
     }
