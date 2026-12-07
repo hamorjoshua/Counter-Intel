@@ -11,6 +11,11 @@
   font-display:swap;
 }
 @font-face {
+  font-family:"Cutive Mono";
+  src:url("/fonts/cutive-mono/CutiveMono-Regular.woff2") format("woff2");
+  font-weight:400;font-display:swap;
+}
+@font-face {
   font-family:"League Gothic";
   src:url("/fonts/league-gothic/LeagueGothic-Regular.woff2") format("woff2");
   font-weight:400;font-display:swap;
@@ -617,7 +622,9 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 }
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */
+/* Tractor-fed stock is printed in Cutive Mono, not the station typewriter. */
 .routing-panel,.report-folder .claim-section {
+  --type:"Cutive Mono",monospace;
   --serif:var(--type);
   --feed:20px;
   --pitch:24px;
