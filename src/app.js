@@ -322,7 +322,7 @@ function judgementReview(r) {
     if (e.echo) cues.push(e.source+' repeated an earlier record.');
     else cues.push(e.source+' '+(e.supports === truth ? 'anticipated the finding' : 'gave a misleading indication')+' · '+e.text);
   }
-  return `<p><strong>${escape(verdict)}</strong> ${escape(delivery)}</p><p>Evidence on file</p><ul>${cues.map(cue => '<li>'+escape(cue)+'</li>').join('')}</ul>
+  return `<p><strong>${escape(verdict)}</strong> ${escape(delivery)}</p><p class="finding-label">Evidence on file</p><ul>${cues.map(cue => '<li>'+escape(cue)+'</li>').join('')}</ul>
     ${r.laterEvidence.length ? '<small>Received after filing · '+escape(r.laterEvidence.map(e => e.source).join(', '))+'</small>' : ''}`;
 }
 

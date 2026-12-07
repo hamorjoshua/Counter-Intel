@@ -1156,3 +1156,25 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 }
 .notebook-lines p {margin:0}
 .notebook-entry {color:inherit; text-decoration:underline; text-decoration-color:#33415a99; text-decoration-thickness:1px; text-underline-offset:1px}
+
+/* The finding lies in the folder as a typed document: cream stock, its own edge and shadow, no rules. */
+.report-folder .finding {
+  margin:14px; padding:20px 22px 22px; border:1px solid #d8ceb8; border-radius:0;
+  background:var(--paper-cream); color:var(--ink-carbon); box-shadow:1px 2px 4px #44341e30;
+}
+.report-folder .finding .eyebrow {
+  display:block; margin-bottom:6px; color:var(--ink-form);
+  font:600 var(--t-meta) var(--font-form); letter-spacing:.08em; text-transform:uppercase;
+}
+.report-folder .finding h2 {margin:0 0 var(--sp-4); font:700 var(--t-display) var(--font-typed); letter-spacing:-.01em}
+.report-folder .finding p,.report-folder .finding li {max-width:52ch; font:var(--t-body) var(--font-typed)}
+.report-folder .finding p {margin:0 0 var(--sp-4)}
+.report-folder .finding strong {font-weight:700}
+.report-folder .finding .finding-label {
+  margin:var(--sp-5) 0 var(--sp-2); color:var(--ink-form);
+  font:600 var(--t-meta) var(--font-form); letter-spacing:.08em; text-transform:uppercase;
+}
+.report-folder .finding ul {margin:0 0 var(--sp-4); padding:0; list-style:none; display:grid; gap:var(--sp-2)}
+.report-folder .finding li {padding-left:1.1em; text-indent:-1.1em}
+.report-folder .finding li::before {content:"–"; display:inline-block; width:1.1em; text-indent:0}
+.report-folder .finding small {display:block; color:var(--ink-form); font:11.5px/15px var(--font-typed)}
