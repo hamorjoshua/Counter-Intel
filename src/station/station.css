@@ -1324,3 +1324,27 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .enamel-sign .map-caption {font-weight:500; font-size:.84rem; letter-spacing:.02em}
 .enamel-sign .pin-code {font:600 .74rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.05em; text-indent:.05em}
 @media (max-width:540px) {.enamel-sign .pin-code {font-size:.68rem; letter-spacing:.04em; text-indent:.04em}}
+/* Navigation tabs are lithograph tickets: sage when closed, red for the open page, with side notches,
+   an inner rule and a hard offset print shadow. The ticket is drawn on ::before so its mask spares the shadow. */
+.main-nav {gap:8px; padding-block:8px}
+.main-nav .nav-button,.main-nav .nav-button[aria-current] {
+  isolation:isolate; clip-path:none; background:none; margin:0; padding-inline:clamp(14px,1.6vw,22px);
+  color:#1d352d; filter:drop-shadow(2px 2px 0 #0d1c17);
+}
+.main-nav .nav-button::before,.main-nav .nav-button[aria-current]::before {
+  content:''; position:absolute; inset:0; z-index:-1; border:0; border-image:none; filter:none; pointer-events:none;
+  background:#93b4a1;
+  -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;
+}
+.main-nav .nav-button::after {content:''; position:absolute; inset:4px 9px; border:1px solid currentColor; opacity:.5; pointer-events:none}
+.main-nav .nav-button svg {color:currentColor}
+.main-nav .nav-button[aria-current] {color:#f8e9cc; font-weight:600}
+.main-nav .nav-button[aria-current]::before {background:#b0452f}
+.main-nav .nav-button:focus-visible {outline:2px solid #f0d58f; outline-offset:3px; background:none; color:inherit}
+@media (hover:hover) {.main-nav .nav-button:not([aria-current]):hover {background:none} .main-nav .nav-button:not([aria-current]):hover::before {background:#a5c3b1}}
+@media (max-width:760px) {
+  .main-nav {gap:6px; padding:2px 8px 10px; border-top:0}
+  .main-nav .nav-button,.main-nav .nav-button[aria-current] {padding-inline:6px; min-height:52px}
+  .main-nav .nav-button::after {inset:4px 7px}
+}
