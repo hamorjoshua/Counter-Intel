@@ -859,8 +859,8 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
    The tabs are tinted pale blue, as index tabs were, to stand off the cream card and the folder. */
 .card-tab {
   position:absolute; bottom:calc(100% - 1px); left:calc(10px + var(--slot) * (100% - 10px) / 6 + var(--slot) * 2px / 5); width:calc((100% - 10px) / 6 - 2px);
-  height:25px; padding:4px 2px 0; overflow:hidden; text-align:center; white-space:nowrap; text-overflow:clip;
-  border:1px solid #93a6b0; border-bottom:0; border-radius:6px 6px 0 0; background:#cfdce2;
+  height:25px; padding:5px 2px 0; overflow:hidden; text-align:center; white-space:nowrap; text-overflow:clip;
+  border:0; border-radius:6px 6px 0 0; background:#cfdce2;
   font:11px/18px var(--font-typed); letter-spacing:.02em; text-transform:uppercase; color:var(--ink-carbon);
 }
 .source-card .paper-index small, .source-card dt {font:600 var(--t-micro) var(--font-form); letter-spacing:.10em}
