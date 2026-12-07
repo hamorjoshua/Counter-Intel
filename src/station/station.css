@@ -819,11 +819,6 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 }
 .paper-stamp.adverse {color:var(--ink-dispute)}
 .desk-paper .button {margin-top:var(--sp-4)}
-.field-report::before {
-  content:''; position:absolute; right:18px; top:12px; width:23px; height:6px;
-  background:url('../casefile/art/staple.webp') center/contain no-repeat;
-}
-.field-report .paper-index {padding-right:26px}
 .account-section.desk-paper h2 {font-size:22px; line-height:26px}
 .account-section.desk-paper .paper-byline {margin-bottom:var(--sp-4)}
 [data-paper="meeting"] {--inset:20px 22px}

@@ -246,7 +246,6 @@ th { font:13px var(--printed); }
   filter:drop-shadow(1px 2px 1px #56453155); }
 .manual-index { display:grid; }
 [data-object="manual-page"] { padding:23px 16px 16px 22px; }
-[data-object="manual-page"]::before { content:''; position:absolute; left:12px; top:8px; width:25px; height:7px; background:url('./art/staple.webp') center/contain no-repeat; }
 .stamp-sheet .stamp { margin:8px 6px 0 0; }
 .pencil,[data-object="notebook"] .panel-body > p:first-child { font:22px var(--pencil); color:#3b3a36; }
 .empty-state { padding:10px 0; }
