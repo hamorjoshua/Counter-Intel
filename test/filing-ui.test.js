@@ -107,6 +107,17 @@ test('the reader can file each verdict with one tap while reading its evidence',
         assert.ok(rect.y + rect.height - (controls.y + controls.height) <= 8);
         if (selector === '.filing-dock') await bar.getByRole('button',{name:'Hold at station'}).click();
       }
+      const receipt = page.locator('.filing-receipt');
+      await receipt.evaluate(el => el.replaceChildren());
+      assert.equal(await receipt.boundingBox(),null);
+      const expanded = await pages.boundingBox();
+      assert.equal(expanded.y + expanded.height,844);
+      await page.locator('.main-nav a[href="#station"]').click();
+      await page.locator('.next-decision').waitFor();
+      assert.equal(await page.locator('.filing-dock,.filing-receipt,.site-footer').count(),0);
+      assert.equal(await page.locator('.shell').evaluate(el => getComputedStyle(el).paddingBottom),'0px');
+      const frame = await pages.boundingBox();
+      assert.equal(frame.y + frame.height,844);
     } finally {
       await page.close();
     }
