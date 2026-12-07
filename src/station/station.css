@@ -854,10 +854,11 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 /* Each card's tab stands above its top edge at one of six stations across the card. */
 .paper-bay > .source-card {margin-top:calc(var(--sp-2) + 24px)}
 /* Six tabs, one per agent, sized so a full drawer's tabs would share one row.
-   The card's top-right corner is square, so the last tab runs flush down its edge.
+   The first tab clears the rounded top-left corner; the top-right corner is square,
+   so the last tab runs flush down its edge.
    The tabs are tinted pale blue, as index tabs were, to stand off the cream card and the folder. */
 .card-tab {
-  position:absolute; bottom:calc(100% - 1px); left:calc(var(--slot) * 100% / 6 + 1px + var(--slot) * 1px / 5); width:calc(100% / 6 - 2px);
+  position:absolute; bottom:calc(100% - 1px); left:calc(10px + var(--slot) * (100% - 10px) / 6 + var(--slot) * 2px / 5); width:calc((100% - 10px) / 6 - 2px);
   height:25px; padding:4px 2px 0; overflow:hidden; text-align:center; white-space:nowrap; text-overflow:clip;
   border:1px solid #93a6b0; border-bottom:0; border-radius:6px 6px 0 0; background:#cfdce2;
   font:11px/18px var(--font-typed); letter-spacing:.02em; text-transform:uppercase; color:var(--ink-carbon);
