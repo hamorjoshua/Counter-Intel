@@ -1465,3 +1465,18 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .question-key:focus-visible {outline:3px solid #b36020; outline-offset:3px}
 @media (hover:hover) {.question-key:not(:disabled):hover {filter:brightness(1.12)}}
 .appointment .question-key {font-size:1.25rem; min-height:48px; margin-top:10px}
+/* The day notice is a strip of ticker tape run out from the left edge of the screen and torn off where the text ends. */
+.crt-strip + .return-notice {
+  --bleed:max(0px,calc((100vw - 100%) / 2));
+  width:fit-content; max-width:calc(100% + var(--bleed)); margin:12px 0 14px calc(-1 * var(--bleed));
+  padding:6px 26px 5px calc(var(--bleed) + 2px);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border:0; border-radius:0; color:#2c2a24;
+  background:
+    linear-gradient(#ffffff40,transparent 30%,transparent 72%,#5c513422),
+    #ece2c6 url('../casefile/art/bond.webp') center/320px;
+  box-shadow:none; filter:drop-shadow(0 1.5px 1px #3d34224d);
+  font:400 13px/1.2 "Teletype","Courier Prime",monospace; letter-spacing:.06em; text-transform:uppercase;
+  clip-path:polygon(0 0,100% 0,calc(100% - 4px) 14%,calc(100% - 1px) 27%,calc(100% - 6px) 41%,calc(100% - 2px) 55%,calc(100% - 7px) 68%,calc(100% - 3px) 82%,calc(100% - 5px) 92%,100% 100%,0 100%);
+}
+@media (max-width:540px) {.crt-strip + .return-notice {font-size:9.5px; letter-spacing:0; padding:6px 15px 5px calc(var(--bleed) + 2px)}}
