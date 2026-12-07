@@ -1320,3 +1320,5 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .enamel-sign .north-mark {font-weight:600; font-size:.8rem}
 .enamel-sign .pin-name {font-weight:600; font-size:clamp(.74rem,1.05vw,.86rem); letter-spacing:.02em; padding-top:2px}
 .enamel-sign .map-caption {font-weight:500; font-size:.84rem; letter-spacing:.02em}
+.enamel-sign .pin-code {font:600 .74rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.05em; text-indent:.05em}
+@media (max-width:540px) {.enamel-sign .pin-code {font-size:.68rem; letter-spacing:.04em; text-indent:.04em}}
