@@ -1451,20 +1451,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .report-heading>p {margin-top:10px; font:400 1.05rem/1.3 "IBM Plex Sans",system-ui,sans-serif; letter-spacing:.01em; color:#2f3530}
 /* Questioning an agent is a painted pine sign: square, faintly grained, tall cream capitals and an arrow. */
 .question-key {
-  display:flex; align-items:center; justify-content:center; gap:9px; width:fit-content; max-width:100%; min-height:40px; margin-top:12px; padding:6px 16px;
-  border:0; border-radius:0; cursor:pointer; color:#f3e7cb; text-align:center;
-  background:
-    repeating-linear-gradient(178deg,#ffffff06 0 2px,transparent 2px 5px,#0000000d 5px 6px,transparent 6px 11px),
-    linear-gradient(#23413a,#1b352e);
-  font:400 1.2rem/1 "League Gothic","IBM Plex Sans Condensed",sans-serif; letter-spacing:.05em; text-transform:uppercase;
+  display:block; width:fit-content; min-height:0; margin-top:12px; padding:0; border:0; background:none; cursor:pointer;
+  font:12.5px/16px var(--font-typed); color:var(--ink-dispute); text-align:left;
+  text-decoration:underline; text-underline-offset:3px;
 }
-.question-key svg {width:18px; height:18px; flex:none}
-.question-key span {padding-top:2px; text-wrap:balance}
+.desk-paper footer .question-key {margin-top:0}
 .question-key:disabled {opacity:.45; cursor:not-allowed}
-.question-key:not(:disabled):active {background:repeating-linear-gradient(178deg,#ffffff06 0 2px,transparent 2px 5px,#0000000d 5px 6px,transparent 6px 11px),#152a24}
-.question-key:focus-visible {outline:3px solid #b36020; outline-offset:3px}
-@media (hover:hover) {.question-key:not(:disabled):hover {filter:brightness(1.12)}}
-.appointment .question-key {font-size:1.1rem; min-height:38px; margin-top:10px}
+.question-key:focus-visible {outline:2px solid var(--ink-dispute); outline-offset:3px}
 /* The day notice is a strip of ticker tape run out from the left edge of the screen and torn off where the text ends. */
 .crt-strip + .return-notice {
   --bleed:max(0px,calc((100vw - 100%) / 2));
