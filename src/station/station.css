@@ -1481,3 +1481,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 @media (max-width:540px) {.crt-strip + .return-notice {font-size:9.5px; letter-spacing:0; padding:6px 15px 5px calc(var(--bleed) + 2px)}}
 .crt-strip + .return-notice + .file-heading {padding-top:4px}
+/* The tab and its selector run on one line: the dark label tab ends where the dropdown begins. */
+.paper-pick {display:flex; align-items:stretch}
+.paper-pick > label {display:flex; align-items:center; flex:none; padding:2px 10px 0; white-space:nowrap}
+.paper-pick > select {flex:1; min-width:0; width:auto}
