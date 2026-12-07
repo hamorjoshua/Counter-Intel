@@ -1419,3 +1419,21 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .filing-receipt :is(.receipt-mark,.receipt-destination,.text-link,.undo-filing,p,span,a) {font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
 .filing-dock .dock-heading > span:not(.eyebrow) {font-weight:500; font-size:.86rem; letter-spacing:.03em}
 .filing-dock .expired-filing p {font-weight:500; font-size:.95rem}
+/* The receipt keeps the adding-machine body; Undo is the tan key, its countdown running along the skirt. */
+.filing-receipt {
+  background:linear-gradient(#3a3832,#2b2a25); color:#efe6cf;
+  border-top:0; box-shadow:inset 0 1px 0 #ffffff1f,0 -1px 0 #1b1a16,0 -3px 10px #17281e40;
+}
+.filing-receipt a {color:#efe6cf}
+.filing-receipt .undo-filing {
+  clip-path:none; overflow:hidden; border:0; border-radius:8px; min-height:40px; min-width:64px; padding:0 14px; margin-bottom:5px;
+  background:linear-gradient(#ffffff26,transparent 45%),#dccb9b; color:#2b2a20;
+  font:600 1rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.06em; text-transform:uppercase;
+  box-shadow:inset 0 1px 0 #ffffff59,0 0 0 1.5px #86744c,0 5px 0 1.5px #86744c,0 7px 6px 1px #0006;
+  transition:transform .06s,box-shadow .06s;
+}
+.filing-receipt .undo-filing::before {content:none}
+.filing-receipt .undo-filing::after {background:#86744c}
+.filing-receipt .undo-filing:active {transform:translateY(4px); box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1.5px #86744c,0 1px 0 1.5px #86744c,0 2px 3px 1px #0005}
+.filing-receipt .undo-filing:focus-visible {outline:3px solid #e0a050; outline-offset:4px; text-decoration:none}
+@media (hover:hover) {.filing-receipt .undo-filing:hover {filter:brightness(1.05); text-decoration:none}}
