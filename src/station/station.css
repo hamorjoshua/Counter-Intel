@@ -999,3 +999,140 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .rolodex-sign {font:.85rem/1.45 var(--typewriter); color:var(--muted)}
 .rolodex-open {display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:8px; font:.95rem var(--typewriter); color:var(--red); text-decoration:underline; text-underline-offset:3px}
 .rolodex-open svg {width:15px; height:15px}
+
+/* ── Personnel dossier ────────────────────────────────────────────────────────
+   The agent's personnel page follows the dossier stationery spec. Zero lines:
+   hierarchy comes from whitespace, type voice, scale, ink and paper silhouette. */
+@font-face {font-family:"Courier Prime";src:url('../casefile/fonts/courier-prime-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face {font-family:"Courier Prime";src:url('../casefile/fonts/courier-prime-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face {font-family:"IBM Plex Sans Condensed";src:url('/fonts/ibm-plex-sans-condensed/ibm-plex-sans-condensed-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face {font-family:"IBM Plex Sans Condensed";src:url('/fonts/ibm-plex-sans-condensed/ibm-plex-sans-condensed-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face {font-family:Besley;src:url('/fonts/besley/besley-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face {font-family:Besley;src:url('/fonts/besley/besley-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face {font-family:Besley;src:url('/fonts/besley/besley-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face {font-family:Besley;src:url('/fonts/besley/besley-latin-400-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face {font-family:"IBM Plex Sans";src:url('/fonts/ibm-plex-sans/ibm-plex-sans-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face {font-family:"IBM Plex Sans";src:url('/fonts/ibm-plex-sans/ibm-plex-sans-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+
+.dossier-page {
+  /* Four voices: typed, form print, civic serif, and UI chrome. */
+  --font-typed:"Courier Prime","Courier New",monospace;
+  --font-form:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  --font-serif:Besley,Georgia,serif;
+  --font-ui:"IBM Plex Sans",system-ui,sans-serif;
+  --t-ui:12.5px/18.5px;
+  --paper-manila:#ede3cc;
+  --ink-stamp-fill:#1f3a31;
+  --ink-ui:#525654;
+  --type:var(--font-typed); --serif:var(--font-serif);
+}
+.dossier-page .form-label {
+  display:block; font:600 var(--t-meta) var(--font-form); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-form);
+}
+
+/* Heading */
+.dossier-page .personnel-heading .eyebrow {font:600 var(--t-meta) var(--font-form); letter-spacing:.08em; color:var(--ink-form)}
+.dossier-page .personnel-heading h1 {font-family:var(--font-serif); font-weight:600; letter-spacing:-.01em}
+.dossier-page .personnel-heading p {font:var(--t-subhead) var(--font-typed); color:var(--ink-form)}
+
+/* Every sheet on the page is plain stock with its own perimeter: no bands, accent bars or rules. */
+.dossier-page .panel {
+  border:1px solid #d8ceb8; border-radius:0; background:var(--paper-cream); color:var(--ink-carbon);
+  padding:20px 22px 22px; box-shadow:1px 2px 4px #44341e30;
+}
+.dossier-page .panel .panel-heading {
+  min-height:0; padding:0; margin:0 0 var(--sp-4); border:0; background:none; color:var(--ink-carbon); align-items:baseline;
+}
+.dossier-page .panel .panel-heading h2 {font:600 var(--t-title) var(--font-serif); letter-spacing:-.01em; color:var(--ink-carbon)}
+.dossier-page .panel .panel-heading h2 > .trade-print {color:var(--ink-form); border:0; padding-right:0}
+.dossier-page .panel .panel-heading .text-link,.dossier-page .desk-guidance .text-link {
+  font:500 var(--t-ui) var(--font-ui); color:var(--ink-support); text-underline-offset:3px; white-space:nowrap;
+  /* Text height on the page, with the tap area kept by padding that does not move the layout. */
+  display:inline; min-height:0; min-width:0; padding:13px 6px; margin:-13px -6px;
+}
+.dossier-page .panel .panel-body {padding:0; background:none}
+.dossier-page .panel .panel-body > p {font:var(--t-body) var(--font-typed); margin:0}
+.dossier-page .empty-state {padding:0; font:var(--t-body) var(--font-typed); color:var(--ink-form)}
+.dossier-page .notebook-slip {--stock:var(--paper-blush); background:var(--paper-blush); border:1px solid #d4b8ae; padding:16px 18px}
+.dossier-page .notebook-slip .panel-body {background:none}
+.dossier-page .appointment .contact-status {font:var(--t-body) var(--font-typed)}
+
+/* Mounted silver-gelatin photograph */
+.dossier-page .photo-print.id-photo {padding:0; border:0; background:none; box-shadow:none}
+.dossier-page .id-photo img {border:4px solid #faf7f0; box-shadow:0 2px 5px rgb(30 27 24 / 16%); filter:grayscale(1) contrast(1.15)}
+
+/* 11. Handler's file: a manila dossier cover sheet */
+.handler-file {
+  min-width:0; margin:0 0 14px; padding:24px 26px 26px; border:1px solid #cfc2a5; background:var(--paper-manila);
+  color:var(--ink-carbon); box-shadow:1px 2px 4px #44341e30;
+}
+.dossier-head {display:flex; justify-content:space-between; align-items:baseline; gap:var(--sp-3); margin-bottom:20px}
+.dossier-head .form-label {margin-bottom:var(--sp-1)}
+.dossier-head h2 {font:600 24px/28px var(--font-serif); letter-spacing:-.01em}
+.file-code {flex:none; font:var(--t-micro) var(--font-typed); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-form)}
+.dossier-id {display:grid; grid-template-columns:112px minmax(0,1fr); gap:22px; align-items:start; margin-bottom:22px}
+.handler-file .id-photo {width:112px; max-width:none; transform:rotate(-1deg)}
+.handler-file .id-photo img {width:112px; height:136px; object-fit:cover}
+.handler-file .id-photo figcaption {
+  padding:0; margin-top:var(--sp-2); text-align:center; font:600 var(--t-micro) var(--font-form);
+  letter-spacing:.1em; text-transform:uppercase; color:var(--ink-form);
+}
+.particulars {display:grid; gap:var(--sp-3); margin:0}
+.particulars dt {font:600 var(--t-micro) var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-form)}
+.particulars dd {margin:2px 0 0; font:var(--t-subhead) var(--font-typed); color:var(--ink-carbon)}
+.dossier-bio {margin:0; max-width:50ch; font:14px/22px var(--font-typed); color:var(--ink-carbon)}
+
+/* 12. Source assessment: desk guidance off the paper, then the sage worksheet */
+.assessment-desk {min-width:0; margin:0 0 14px}
+.desk-guidance {margin:0 0 var(--sp-3); max-width:62ch; font:400 var(--t-ui) var(--font-ui); letter-spacing:.005em; color:var(--ink-ui)}
+.desk-guidance .text-link::after {content:" →"}
+.assessment-sheet {padding:24px 24px 26px; border:1px solid #c1caae; background:var(--paper-sage); color:var(--ink-carbon); box-shadow:1px 2px 4px #44341e30}
+.assessment-sheet > .form-label {font-size:9.5px; line-height:12px; letter-spacing:.1em; margin-bottom:var(--sp-1)}
+.assessment-sheet > h2 {margin:0 0 20px; font:600 var(--t-display) var(--font-serif); letter-spacing:-.01em}
+.assessment-sheet .grade-field {margin:0; padding:0; border:0}
+.assessment-sheet .grade-field + .grade-field {margin-top:var(--sp-6)}
+.assessment-sheet .grade-field legend {
+  margin-bottom:var(--sp-2); padding:0; font:600 var(--t-meta) var(--font-form); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-form);
+}
+.assessment-sheet .grade-subject {color:var(--ink-carbon)}
+.assessment-sheet .grades {grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; max-width:none; margin-bottom:10px}
+.assessment-sheet .grades label,.assessment-sheet .grades label:last-child,.assessment-sheet .grades label:nth-child(3) {
+  height:40px; min-height:40px; border:0; border-radius:2px; outline:0; background:rgb(30 27 24 / 4%);
+  font:600 16px/1 var(--font-serif); color:rgb(30 27 24 / 75%);
+}
+@media (hover:hover) {.assessment-sheet .grades label:hover {background:rgb(42 82 68 / 12%); color:var(--ink-carbon)}}
+.assessment-sheet .grades label:has(:checked) {
+  background:repeating-linear-gradient(135deg,#ffffff0f 0 1px,transparent 1px 5px),var(--ink-stamp-fill);
+  color:#f6f0e1; font-weight:700; outline:0;
+  box-shadow:inset 0 0 0 2px #1f3a31,inset 0 0 0 3px rgb(236 214 140 / 45%);
+}
+.assessment-sheet .grades label:has(:focus-visible) {outline:3px solid #aa6620; outline-offset:1px}
+.assessment-sheet .grade-readout {display:block; margin:0 0 var(--sp-2); font:13.5px/18px var(--font-typed); color:var(--ink-carbon)}
+.assessment-sheet .grade-readout b {font-weight:700}
+.assessment-sheet .grade-returns {display:grid; gap:var(--sp-1); margin:0; font:12px/16px var(--font-typed); font-variant-numeric:tabular-nums; color:var(--ink-form)}
+
+/* Unsettled reports: entries separated by space alone */
+.dossier-page .report-list .report-row {padding:0; border:0; background:none}
+.dossier-page .report-list .report-row + .report-row {margin-top:var(--sp-5)}
+.dossier-page .report-row .report-row-main > strong {font:600 var(--t-title) var(--font-serif); letter-spacing:-.01em}
+.dossier-page .report-row .registry-line,.dossier-page .report-row .row-foot {font:12px/16px var(--font-typed)}
+.dossier-page .row-foot>span+span {border:0; padding-left:0}
+.dossier-page .row-foot>span+span::before {content:"· "}
+@media (hover:hover) {.dossier-page .report-list .report-row:hover {background:none} .dossier-page .report-row:hover .report-row-main>strong {text-decoration:underline}}
+
+/* Reporting record: tallies, then each settled report with a stance stamp */
+.dossier-page .field-grid dt {font:600 var(--t-micro) var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-form)}
+.dossier-page .field-grid dd {margin-top:2px; font:var(--t-subhead) var(--font-typed); font-variant-numeric:tabular-nums; color:var(--ink-carbon)}
+.dossier-page .record-list {display:grid; gap:var(--sp-5); margin-top:var(--sp-6)}
+.dossier-page .record-row {padding:0; border:0; align-items:start; gap:var(--sp-3)}
+.dossier-page .record-row small {font:12px/16px var(--font-typed); color:var(--ink-form)}
+.dossier-page .record-row strong {margin:2px 0; font:600 var(--t-subhead) var(--font-serif); color:var(--ink-carbon)}
+@media (hover:hover) {.dossier-page .record-row:hover {background:none} .dossier-page .record-row:hover strong {text-decoration:underline}}
+.record-verdict {
+  flex:none; margin-top:2px; padding:4px 8px; border:1.5px solid currentColor; border-radius:1px;
+  font:600 11px/11px var(--font-form); letter-spacing:.1em; text-transform:uppercase; transform:rotate(-.6deg);
+}
+.record-verdict.borne-out {color:var(--ink-support)}
+.record-verdict.contradicted {color:var(--ink-dispute)}
+.dossier-page .appointment .panel .panel-heading,.dossier-page .appointment.panel .panel-heading {align-items:center}
+.dossier-page .appointment .panel-heading h2 > .trade-print {width:52px; height:34px}

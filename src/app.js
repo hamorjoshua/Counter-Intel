@@ -438,12 +438,14 @@ function documentOdds(r) {
 function gradeSelect(a, subject) {
   if (!fixture) {
     const selected = a.grades[subject];
-    const reads = Object.entries(a.record.subjects[subject] ?? {}).filter(([,n]) => n.total);
-    const returns = reads.length ? reads.map(([kind,n]) => escape(kind)+' · '+n.correct+' of '+n.total+' borne out').join('<br>') : 'No settled accounts on this subject';
-    return `<fieldset class="grade-field"><legend>Standing grade · ${escape(subject)}</legend><div class="grades">
+    // Firsthand tallies come before relayed ones.
+    const order = kind => kind === 'Firsthand' ? 0 : kind === 'Relayed' ? 1 : 2;
+    const reads = Object.entries(a.record.subjects[subject] ?? {}).filter(([,n]) => n.total).sort(([x],[y]) => order(x) - order(y));
+    const returns = reads.length ? reads.map(([kind,n]) => '<span>'+escape(kind)+' · '+n.correct+' of '+n.total+' borne out</span>').join('') : '<span>No settled accounts on this subject</span>';
+    return `<fieldset class="grade-field"><legend>Standing grade · <span class="grade-subject">${escape(subject)}</span></legend><div class="grades">
       ${Object.entries(grades).map(([g,label]) => `<label><input type="radio" name="grade-${a.id}-${escape(subject)}"
         data-grade-agent="${a.id}" data-subject="${escape(subject)}" value="${g}" aria-label="${g} · ${label}" ${g === selected ? 'checked' : ''}><span>${g}</span></label>`).join('')}
-      </div><small>${selected} · ${grades[selected]}</small><small class="grade-returns">${returns}</small></fieldset>`;
+      </div><small class="grade-readout"><b>${selected}</b> · ${grades[selected]}</small><small class="grade-returns">${returns}</small></fieldset>`;
   }
   return `<label class="select-label">Standing grade · ${escape(subject)}
     <select data-grade-agent="${a.id}" data-subject="${escape(subject)}">
@@ -528,10 +530,21 @@ function agentPage(id) {
     ${fixture && breakdown.length ? fields(breakdown) : ''}
     </div>
     ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
-      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div><span>Account ${(r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth ? 'borne out' : 'contradicted'}</span>`, 'record-row')).join('')}</div>` : ''}
+      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${(() => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; })()}`, 'record-row')).join('')}</div>` : ''}
     </section>`;
   const reportsPanel = `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${reports.some(r => !r.outcome) ? reportRows(reports.filter(r => !r.outcome)) : empty('No open reports')}</section>`;
+  // The personnel page follows the dossier stationery: a manila cover sheet and a sage worksheet.
+  const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
+  const dossier = `<section class="dossier-sheet handler-file" aria-labelledby="handler-file-title">
+    <header class="dossier-head"><div><small class="form-label">Handler’s file</small><h2 id="handler-file-title">${escape(a.codename)}</h2></div><small class="file-code">File · ${fileCode}</small></header>
+    <div class="dossier-id">${photographicPrint(a.id, 'ID photograph', true)}
+      <dl class="particulars">${[['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]].map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div>
+    <p class="dossier-bio">${escape(a.bio)}</p></section>`;
+  const worksheet = `<section class="assessment-desk" aria-labelledby="assessment-title">
+    <p class="desk-guidance">Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ uses the grade on sent cables to set review time and judges it against the eventual finding. ${help('grades')}</p>
+    <div class="dossier-sheet assessment-sheet"><small class="form-label">Assessment desk</small><h2 id="assessment-title">Your source assessment</h2>
+      ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}</div></section>`;
   const appointment = `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
       ${btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)}
       ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)).join('')}</div></section>`;
@@ -548,11 +561,11 @@ function agentPage(id) {
   if (fixture) return `${pageHeading(a.codename,a.access)}
     <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
-  return `<header class="file-heading personnel-heading">${portrait(a.id)}
+  return `<div class="dossier-page"><header class="file-heading personnel-heading">${portrait(a.id)}
     <div><span class="eyebrow">Personnel · ${escape(getSector(a.sectorId).name)}</span>
     <h1 tabindex="-1">${escape(a.codename)}</h1><p>${escape(a.access)}</p></div></header>
-    <div class="personnel-work">${appointment}${profile}</div><div class="personnel-work">${assessment}${notebook}</div>
-    <div class="detail-grid">${reportsPanel}${record}</div>`;
+    <div class="personnel-work">${appointment}${dossier}</div><div class="personnel-work">${worksheet}${notebook}</div>
+    <div class="detail-grid">${reportsPanel}${record}</div></div>`;
 }
 
 function hqPage() {
