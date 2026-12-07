@@ -18,7 +18,7 @@ export const orders = {
     'At a meeting the handler may take a fresh report or obtain a further statement on an open file. On fresh tasking a source can usually inspect work at their own desk. When questioning an earlier statement, establish which detail the source checked and which rested on another person’s word. Enter any qualification or correction under the date of the visit and attach it to the original contact report. The addendum carries no independent documentary weight.'
   ],
   exposure: [
-    'Repeated visits may expose a source. Compare observations across successive contacts with the record on the subject. Enter any suspension or resumption of contact in the notebook. Routine meetings and reports cease during suspension.',
+    'A meeting occupies the day; its report or statement reaches the station the next morning. Compare observations across successive contacts with the record on the subject. Enter any suspension or resumption of contact in the notebook. Routine meetings and reports cease during suspension.',
     'Referral to headquarters permanently withdraws the source. An inquiry may cost an innocent source a post. Following a confirmed referral, another member of the network may come under pressure.'
   ],
   headquarters: [

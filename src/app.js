@@ -13,7 +13,7 @@ import { icon } from './icons.js';
 import { SECTORS } from './content.js';
 import {
   newGame, restoreGame, stationView, advanceDay, assessReport, undoFiling,
-  meetAgent, gradeAgent, noteSuspect, handleSuspect,
+  meetAgent, commissionCheck, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
 const app = document.querySelector('#app');
@@ -412,7 +412,7 @@ function reportPage(id) {
     <section class="file-section claim-section"><span class="eyebrow">Reported claim${r.eventDay ? ' · Event ' + dateOf(r.eventDay) : ''}</span><p class="claim-text">${escape(r.claim)}</p>
     </section><section id="assessment" aria-label="Station assessment">${decisionPanel(r, a)}</section>
     <section class="file-section account-section">${accountHeader(a,r,'Source account',true)}<blockquote>${escape(r.testimony)}</blockquote>
-      ${a.canQuestion && !r.decision && !r.answer ? btn('question', r.id, 'Question '+escape(a.codename)) : ''}
+      ${a.canQuestion && r.askInTime ? btn('question', r.id, 'Question '+escape(a.codename)) : ''}
       ${r.answer ? `<div class="meeting-addendum"><span class="eyebrow">Meeting note · ${dateOf(r.answer.day)}</span>
         <h3>${escape(a.codename)} · ${r.answer.supports ? 'Supports' : 'Disputes'}</h3><blockquote>${escape(r.answer.text)}</blockquote></div>` : ''}</section>
     ${r.peer ? `<section class="file-section account-section">${accountHeader(view.agents.find(a => a.id === r.peer.agentId),r.peer,'Independent account')}<blockquote>${escape(r.peer.testimony)}</blockquote></section>` : ''}
@@ -457,7 +457,7 @@ function gradeSelect(a, subject) {
 function availability(a) {
   if (a.loss) return 'Lost · ' + a.loss;
   if (a.suspended) return 'Contact suspended';
-  if (a.metToday) return 'Met today';
+  if (a.metToday) return a.reportDue ? 'Met today · report arrives tomorrow' : 'Met today · statement arrives tomorrow';
   if (a.status === 'resting') return 'Resting today';
   return a.canQuestion ? 'Available for a meeting' : 'Unavailable today';
 }
@@ -521,7 +521,7 @@ function agentPage(id) {
   const a = view.agents.find(a => a.id === id);
   const reports = view.reports.filter(r => r.agentId === a.id || r.peer?.agentId === a.id);
   const settledReports = reports.filter(r => r.outcome);
-  const openQuestions = reports.filter(r => r.agentId === a.id && !r.decision && !r.answer);
+  const openQuestions = reports.filter(r => r.agentId === a.id && r.askInTime && !r.answerDue);
   const meetingDetail = escape(availability(a));
   const breakdown = Object.entries(a.record.subjects).flatMap(([subject, kinds]) =>
     Object.entries(kinds).map(([kind, count]) => [subject + ' · ' + kind, count.correct + ' of ' + count.total + ' borne out']));
@@ -802,16 +802,19 @@ app.addEventListener('click', async event => {
       if (!file) break;
       const next = meetAgent(state, file.agentId, value);
       if (next === state) break;
-      update(next, 'Meeting recorded.');
-      if (view.reports.find(r => r.id === value).answer) location.hash = href('report', value);
+      update(next, 'Meeting recorded. ' + file.agentId.toUpperCase() + '’s further statement arrives tomorrow.');
+      break;
+    }
+    case 'check': {
+      const next = commissionCheck(state, value);
+      if (next === state) break;
+      update(next, 'Registry check commissioned. The result arrives tomorrow.');
       break;
     }
     case 'meet': {
       const next = meetAgent(state, value);
       if (next === state) break;
-      update(next, 'Meeting recorded.');
-      if (view.agents.find(a => a.id === value).loss) break;
-      location.hash = href('report', view.reports[0].id);
+      update(next, 'Meeting recorded. ' + value.toUpperCase() + '’s report arrives tomorrow.');
       break;
     }
     case 'reset':

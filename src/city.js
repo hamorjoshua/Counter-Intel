@@ -177,7 +177,6 @@ export function closePlan(state, result) {
     let text;
     if (result === 'completed') {
       const person = state.network[dossiers.get(file.dossierId).agentId];
-      person.exposure += 2;
       if (file.petition) {
         file.harmFromTransfer = !file.harm;
         file.harm = true;

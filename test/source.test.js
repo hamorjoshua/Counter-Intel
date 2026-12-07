@@ -4,7 +4,8 @@ import { DOSSIERS } from '../src/content.js';
 import { witnesses } from '../src/city.js';
 import { access } from '../src/accounts.js';
 import assert from 'node:assert/strict';
-import { newGame, advanceDay, assessReport, gradeAgent, meetAgent, stationView, restoreGame } from '../src/sim.js';
+import { newGame, advanceDay, assessReport, commissionCheck, gradeAgent, meetAgent, stationView, restoreGame } from '../src/sim.js';
+import { meetFresh } from './meetings.js';
 
 test('honest observations within access outperform relayed accounts and the public breakdown matches settled files', () => {
   let near = 0, nearRight = 0, far = 0, farRight = 0;
@@ -54,27 +55,32 @@ test('honest observations within access outperform relayed accounts and the publ
   assert.deepEqual(innocentSigns, new Set(['rook', 'wick', 'seam']));
 });
 
-test('a question spends the same visit as fresh reporting and keeps both readings in one family', () => {
+test('a question spends the day’s visit like fresh reporting; the statement arrives the next day in the same family', () => {
   let completed = 0;
   for (let seed = 1; seed <= 20; seed++) {
     const start = newGame(0, seed);
     const first = stationView(start).reports[0];
     const agent = first.agentId;
-    const questioned = meetAgent(start, agent, first.id);
+    if (start.files[0].eventDay <= start.day + 1) continue;
+    const asked = meetAgent(start, agent, first.id);
     const fresh = meetAgent(start, agent);
-    assert.equal(questioned.network[agent].exposure, fresh.network[agent].exposure);
-    assert.equal(questioned.network[agent].loss, fresh.network[agent].loss);
-    if (questioned.network[agent].loss) continue;
     completed++;
-    assert.equal(fresh.files.length, start.files.length + 1);
-    assert.equal(questioned.files.length, start.files.length);
-    const filed = stationView(questioned).reports[0];
+    assert.equal(fresh.files.length, start.files.length);
+    assert.equal(fresh.pendingReports.length, 1);
+    assert.equal(asked.files.length, start.files.length);
+    assert.equal(stationView(asked).reports[0].answer, null);
+    assert.equal(stationView(asked).reports[0].answerDue, start.day + 1);
+    // The statement is on file the next morning and adds no independent document weight.
+    const questioned = advanceDay(asked);
+    const unasked = stationView(advanceDay(start)).reports.find(r => r.id === first.id);
+    const filed = stationView(questioned).reports.find(r => r.id === first.id);
     assert.equal(filed.answer.family, filed.family);
-    assert.deepEqual(filed.evidence, first.evidence);
-    assert.equal(filed.confidence, first.confidence);
-    assert.equal(filed.credibility, first.credibility);
+    assert.deepEqual(filed.evidence, unasked.evidence);
+    assert.equal(filed.confidence, unasked.confidence);
+    assert.equal(filed.credibility, unasked.credibility);
     assert.ok(filed.answer.text);
-    assert.equal(meetAgent(questioned, agent), questioned);
+    assert.equal(meetAgent(asked, agent), asked);
+    assert.equal(meetAgent(asked, agent, first.id), asked);
     assert.equal(meetAgent(questioned, agent, first.id), questioned);
     const sent = assessReport(start, first.id, 'credit', 'send');
     assert.equal(meetAgent(sent, agent, first.id), sent);
@@ -145,11 +151,10 @@ test('a checked source shifts attempts from firsthand access to weaker accounts'
       dossierId: own.id, opened: -5, eventDay: -3, kind: 'Firsthand', supports: true,
       decision: { disposition: 'send', belief: 'credit' } }));
     initial.files.push(...earlier);
-    const ordinary = meetAgent(initial, own.agentId);
+    const normal = meetFresh(initial, own.agentId).file;
     for (const f of earlier) f.decision.disposition = 'hold';
-    const checked = meetAgent(initial, own.agentId);
-    if (checked.files.length === initial.files.length) continue;
-    const normal = ordinary.files[0], watched = checked.files[0];
+    const watched = meetFresh(initial, own.agentId).file;
+    if (!normal || !watched) continue;
     const bucket = watched.kind === 'Firsthand' && access(DOSSIERS.find(d => d.id === watched.dossierId)).within ? 'close' : 'other';
     attempts[bucket] += Number(watched.lie);
     shifted[bucket] += Number(watched.lie) - Number(normal.lie);
@@ -272,4 +277,29 @@ test('corrections and confirmations both carry evidence and both can mislead', (
   assert.ok(falseCorrection > .08 && falseConfirmation > .10);
   assert.ok(share(replies.wrong, 'corrected') > falseCorrection + .30);
   assert.ok(share(replies.right, 'confirmed') > falseConfirmation + .30);
+});
+
+test('a registry check takes a day, one claim at a time, and files an independent return that moves the estimate', () => {
+  let state = newGame(0, 31);
+  while (!state.files.some(f => !f.decision && f.eventDay > state.day + 1)) state = advanceDay(state);
+  const file = state.files.find(f => !f.decision && f.eventDay > state.day + 1);
+  const before = stationView(state).reports.find(r => r.id === file.id);
+  assert.ok(before.canCheck);
+  const ordered = commissionCheck(state, file.id);
+  const pending = stationView(ordered).reports.find(r => r.id === file.id);
+  assert.equal(pending.checkDue, state.day + 1);
+  assert.ok(!pending.evidence.some(e => e.family === file.id + '/check'));
+  assert.equal(commissionCheck(ordered, file.id), ordered);
+  const other = ordered.files.find(f => f.id !== file.id && !f.decision && f.eventDay > state.day + 1);
+  if (other) assert.equal(commissionCheck(ordered, other.id), ordered);
+  const morning = advanceDay(ordered);
+  const filed = stationView(morning).reports.find(r => r.id === file.id);
+  const check = filed.evidence.find(e => e.family === file.id + '/check');
+  assert.ok(check && !check.echo);
+  const unchecked = stationView(advanceDay(state)).reports.find(r => r.id === file.id);
+  assert.notEqual(filed.confidence, unchecked.confidence);
+  assert.deepEqual(stationView(restoreGame(JSON.stringify(morning), 0)), stationView(morning));
+  const late = structuredClone(state);
+  late.files.find(f => f.id === file.id).eventDay = state.day + 1;
+  assert.equal(commissionCheck(late, file.id), late);
 });

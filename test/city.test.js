@@ -4,6 +4,7 @@ import { assignment } from '../src/assignments.js';
 import { DOSSIERS } from '../src/content.js';
 import { cityLinks, cityService, nextStep, settleStep } from '../src/city.js';
 import { advanceDay, assessReport, handleSuspect, meetAgent, newGame, noteSuspect, restoreGame, sharedRisk, stationView } from '../src/sim.js';
+import { meetFresh } from './meetings.js';
 
 test('a settled remand panel moves the railway estimate with a traceable reference', () => {
   const files = DOSSIERS.filter(d => d.id === 'escort');
@@ -43,15 +44,15 @@ test('a handler with the same report and budget more often passes when a second 
     const initial = newGame(0, seed);
     initial.doubleAgent = 'wick';
     initial.handler.credit = 5;
-    const paired = meetAgent(initial, 'wick');
-    if (paired.files.length === initial.files.length || paired.files[0].peer?.agentId !== 'folio') continue;
+    const paired = meetFresh(initial, 'wick').file;
+    if (!paired || paired.peer?.agentId !== 'folio') continue;
     initial.network.folio.suspended = true;
-    const single = meetAgent(initial, 'wick');
-    assert.equal(paired.files[0].dossierId, single.files[0].dossierId);
-    if (paired.files[0].lie) {
+    const single = meetFresh(initial, 'wick').file;
+    assert.equal(paired.dossierId, single.dossierId);
+    if (paired.lie) {
       attempted++;
-      assert.ok(single.files[0].lie);
-    } else if (single.files[0].lie) avoided++;
+      assert.ok(single.lie);
+    } else if (single.lie) avoided++;
   }
   assert.ok(avoided > 0 && attempted > 0);
 });
@@ -105,7 +106,7 @@ test('a false endpoint leaves the service on the same leg and a failed fallback 
   assert.equal(state.service.abandoned, 1);
 });
 
-test('completion harms the petitions and raises exposure only in the participating sectors', () => {
+test('completion harms the petitions only in the participating sectors', () => {
   let state = posting();
   for (let day = 0; day < 2; day++) state = advanceDay(state);
   assert.equal(state.files.find(f => f.id === 'R-001').harm, false);
@@ -117,10 +118,6 @@ test('completion harms the petitions and raises exposure only in the participati
   state = advanceDay(state);
   assert.equal(state.service.completed, 1);
   assert.ok(state.trust < baseline.trust);
-  for (const [id, person] of Object.entries(state.network)) {
-    if (['folio','wick'].includes(id)) assert.ok(person.exposure > baseline.network[id].exposure);
-    else assert.equal(person.exposure, baseline.network[id].exposure);
-  }
   for (const id of ['R-001','R-002']) {
     const report = stationView(state).reports.find(r => r.id === id);
     assert.equal(report.outcome.harm, true);

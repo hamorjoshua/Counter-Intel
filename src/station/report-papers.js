@@ -35,7 +35,8 @@ export function reportPapers(r, view, warnings, grades) {
       <footer>${compareLink(key+'-record','Consult source card')}${!peer && r.peer ? compareLink('witness','Compare witness statement') : ''}
       ${!peer && r.answer ? compareLink('meeting','Read further statement') : ''}
       ${!peer && r.petitionText ? compareLink('petition','Read attached petition') : ''}
-      ${!peer && agent.canQuestion && !r.decision && !r.answer ? '<button type="button" class="compare-paper" data-action="question" data-value="'+escape(r.id)+'">Question '+escape(name)+'</button>' : ''}</footer>`);
+      ${!peer && agent.canQuestion && r.askInTime ? '<button type="button" class="compare-paper" data-action="question" data-value="'+escape(r.id)+'">Question '+escape(name)+' · statement tomorrow</button>' : ''}
+      ${!peer && r.answerDue ? '<small class="paper-due">Further statement expected tomorrow</small>' : ''}</footer>`);
     const rows = Object.entries(agent.record.subjects[a.subject] ?? {});
     const letter = peer ? agent.grades[a.subject] : r.sourceGrade;
     add(key+'-record','source-card','Personnel registry · '+a.subject,'Record card',
@@ -84,11 +85,14 @@ export function reportPapers(r, view, warnings, grades) {
     if (!original) pending.push(expectedReturn(r,'document return',r.opened+1,true));
     if (original && !received.some(e => e.echo)) pending.push(expectedReturn(r,'sector digest (copy)',original.day+1));
     if (view.day < r.opened+2) pending.push(expectedReturn(r,'liaison return',r.opened+2));
+    if (r.checkDue) pending.push(expectedReturn(r,'registry check',r.checkDue));
   }
+  const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
+    : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
     `<strong class="estimate-reading">${estimates[credibilityGrade(r.confidence)-1]}</strong>
     <p>Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight} Weigh the personal testimony separately.</p>
-    ${returns}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
+    ${returns}${check}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
     ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`);
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',

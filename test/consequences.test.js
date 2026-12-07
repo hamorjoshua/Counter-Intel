@@ -100,19 +100,23 @@ test('suspension stops all new reports, resumption restores access, and referral
   }
 });
 
-test('meetings can permanently cost access, with danger visible only through observations', () => {
+test('meetings cost time, never the agent: the report comes the next day and back-to-back visits need a rest day', () => {
   let state = newGame(0, 8);
   const id = stationView(state).agents.find(a => a.canMeet).id;
   let meetings = 0;
-  for (let i = 0; i < 180 && !state.network[id].loss; i++) {
+  for (let i = 0; i < 60; i++) {
     const next = meetAgent(state, id);
-    if (next !== state) meetings++;
-    state = advanceDay(next);
+    if (next !== state) {
+      meetings++;
+      assert.equal(next.files.length, state.files.length);
+      assert.ok(stationView(next).agents.find(a => a.id === id).reportDue);
+      const morning = advanceDay(next);
+      assert.ok(morning.files.some(f => f.channel === 'meeting' && f.opened === morning.day && f.dossierId));
+      state = morning;
+    } else state = advanceDay(state);
   }
-  assert.ok(meetings > 0 && state.network[id].loss);
-  const latest = state.files[0].opened;
-  const later = until(state, state.day + 20);
-  assert.ok(!stationView(later).reports.some(f => f.agentId === id && f.opened > latest));
+  assert.ok(meetings > 20);
+  assert.equal(state.network[id].loss, null);
 });
 
 test('a dated HQ request survives filing and grade, timeliness and accuracy affect standing', () => {

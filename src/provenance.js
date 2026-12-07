@@ -2,6 +2,7 @@
 // A source's personal statement has no known error rate. The chief assesses it.
 export const DOCUMENT_ACCURACY = .72;
 export const LIAISON_ACCURACY = .78;
+export const CHECK_ACCURACY = .80;
 
 export function likelihoodRatio(accuracy, supports) {
   const odds = accuracy / (1 - accuracy);
