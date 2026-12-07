@@ -248,7 +248,7 @@ function station() {
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
     <section class="panel map-panel${fixture ? '' : ' enamel-sign'}"><div class="atlas-heading"><div><span class="eyebrow">Sector survey</span><h2>City of Veyr</h2></div>
       <span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span></div>
-      <div class="sector-map"><img class="map-art" src="${cityPlan}" alt="" fetchpriority="high">
+      <div class="sector-map"><img class="map-art" src="${cityPlan}" alt="" decoding="sync" fetchpriority="high">
         ${SECTORS.map((sector, i) => {
           const first = open.find(r => r.sectorId === sector.id);
           const warning = warnings.has(sector.id);

@@ -1305,14 +1305,25 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
   margin-bottom:4px;
 }
 .map-panel.enamel-sign::before {
-  inset:9px; border:16px solid transparent; border-image:url('./art/interface/enamel-rule.svg') 16 stretch;
+  /* Drawn with gradients, not an image, so Safari never has to re-decode it while scrolling. */
+  --rule:#eadfbf;
+  inset:10px; border:0; border-image:none;
+  background:
+    linear-gradient(var(--rule),var(--rule)) top center / calc(100% - 14.5px) 1.5px no-repeat,
+    linear-gradient(var(--rule),var(--rule)) bottom center / calc(100% - 14.5px) 1.5px no-repeat,
+    linear-gradient(var(--rule),var(--rule)) left center / 1.5px calc(100% - 14.5px) no-repeat,
+    linear-gradient(var(--rule),var(--rule)) right center / 1.5px calc(100% - 14.5px) no-repeat,
+    radial-gradient(circle at .75px .75px,transparent 5.4px,var(--rule) 5.9px 7px,transparent 7.5px) left top / 8px 8px no-repeat,
+    radial-gradient(circle at 7.25px .75px,transparent 5.4px,var(--rule) 5.9px 7px,transparent 7.5px) right top / 8px 8px no-repeat,
+    radial-gradient(circle at .75px 7.25px,transparent 5.4px,var(--rule) 5.9px 7px,transparent 7.5px) left bottom / 8px 8px no-repeat,
+    radial-gradient(circle at 7.25px 7.25px,transparent 5.4px,var(--rule) 5.9px 7px,transparent 7.5px) right bottom / 8px 8px no-repeat;
 }
 .enamel-sign .atlas-heading {background:none; padding:6px 10px 12px}
 .enamel-sign .sector-map {border:0; border-radius:3px 3px 0 0; box-shadow:0 0 0 1px #0e1f19}
 .enamel-sign .map-caption {border:0; border-radius:0 0 3px 3px; box-shadow:0 0 0 1px #0e1f19; background:#e4e3cf}
 @media (max-width:540px) {
   .map-panel.enamel-sign {padding:19px; border-radius:13px}
-  .map-panel.enamel-sign::before {inset:7px}
+  .map-panel.enamel-sign::before {inset:8px}
   .enamel-sign .atlas-heading {padding:4px 8px 10px}
 }
 /* Sign lettering, not typewriter: condensed sans for the plaque's small type, pins and legend. */
