@@ -198,8 +198,6 @@ dd {font-size:1rem;margin-top:2px}
 .filing-dock,.filing-receipt {color:#f9f2dc;background:var(--pine);padding:8px 12px;border-top:3px solid #ac986a;}
 .dock-heading {flex-wrap:wrap;gap:2px 8px;margin-bottom:10px;color:#dbdcc8}
 .dock-heading .eyebrow {color:#f2e7c9;font-size:.83rem}
-.filing-options .button {font-family:var(--serif)}
-.filing-options .button.primary {font-family:"Libre Caslon Text Variable",var(--serif); font-weight:600}
 .filing-choices {display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
 .filing-choices .button {justify-content:center;text-align:center;padding-inline:8px}
 .expired-filing {display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:580px;margin:auto}
@@ -532,7 +530,11 @@ th {font-weight:400}
   content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border:12px solid transparent;
   border-image:var(--station-frame,url('./art/interface/cartouche.svg')) 12 stretch;
 }
-.button,.undo-filing {background:#f1efdf;color:var(--pine);font-weight:700;padding:9px 15px}
+.button,.undo-filing,.strip-control,.manual-link,.nav-button[aria-current] {
+  font-family:"Libre Caslon Text Variable",Caslon,Georgia,serif;
+  font-weight:600;
+}
+.button,.undo-filing {background:#f1efdf;color:var(--pine);padding:9px 15px}
 .button.primary {background:var(--engraving),#335042;color:#fff3d4}
 .filing-choices .button.primary,.undo-filing,.strip-control {background:#ebd8a7;color:#29382c}
 .filing-choices .hold-report {background:transparent;color:#f2e7c9;font-size:.8rem;font-weight:400;padding-inline:12px}
