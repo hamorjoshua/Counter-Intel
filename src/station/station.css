@@ -1299,9 +1299,9 @@ html.installed-station {height:100%;overflow:hidden;background:var(--deep)}
 .map-panel.enamel-sign {
   clip-path:none; border-radius:16px; padding:24px;
   background:
-    radial-gradient(ellipse 120% 70% at 30% 0%,#ffffff1c,transparent 55%),
-    linear-gradient(165deg,#2c4d43,#1f3a32 50%,#18302a);
-  box-shadow:inset 0 1px 0 #ffffff3a,inset 0 -2px 2px #0006,inset 0 0 0 1px #10221c,0 3px 0 #10221c,0 6px 12px #10221c40;
+    radial-gradient(circle at 20% 15%,#ffffff0f,transparent 60%),
+    linear-gradient(#26453c,#1d382f);
+  box-shadow:inset 0 1px 0 #ffffff33,inset 0 -1px 0 #00000026,0 1.5px 0 #10221c,0 4px 8px #2a241a33;
 }
 .map-panel.enamel-sign::before {
   inset:9px; border:16px solid transparent; border-image:url('./art/interface/enamel-rule.svg') 16 stretch;
