@@ -1494,3 +1494,4 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* Caption, printout and paper tabs share one left edge inside the folder. */
 .report-folder .claim-caption {margin-inline:12px}
 .paper-table {padding:14px 12px}
+.paper-pick > label,.claim-caption .claim-tab {font-size:1.2rem}
