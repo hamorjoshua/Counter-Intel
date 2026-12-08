@@ -812,7 +812,7 @@ app.addEventListener('click', async event => {
       const received = view.reports.filter(r => r.opened === view.day).length;
       const findings = view.reports.filter(r => r.outcome?.day === view.day).length;
       notice.textContent = `Day ${view.day} begins · ${dateOf(view.day)} · ${countLabel(received, 'new report')} · ${countLabel(findings, 'finding')}`;
-      app.querySelector('.station-strip').after(notice);
+      (app.querySelector('.planner-page') ?? app.querySelector('.station-strip')).after(notice);
       announcement.textContent = notice.textContent;
       break;
     }

@@ -1466,7 +1466,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 @media (hover:hover) {.question-key:not(:disabled):hover {filter:brightness(1.12)}}
 .appointment .question-key {font-size:1.1rem; min-height:38px; margin-top:10px}
 /* The day notice is a strip of ticker tape run out from the left edge of the screen and torn off where the text ends. */
-.crt-strip + .return-notice {
+.planner-page + .return-notice {
   --bleed:max(0px,calc((100vw - 100%) / 2));
   width:fit-content; max-width:calc(100% + var(--bleed)); margin:12px 0 4px calc(-1 * var(--bleed));
   padding:6px 26px 5px calc(var(--bleed) + 2px);
@@ -1479,8 +1479,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   font:400 13px/1.2 "Teletype","Courier Prime",monospace; letter-spacing:.06em; text-transform:uppercase;
   clip-path:polygon(0 0,100% 0,calc(100% - 4px) 14%,calc(100% - 1px) 27%,calc(100% - 6px) 41%,calc(100% - 2px) 55%,calc(100% - 7px) 68%,calc(100% - 3px) 82%,calc(100% - 5px) 92%,100% 100%,0 100%);
 }
-@media (max-width:540px) {.crt-strip + .return-notice {font-size:9.5px; letter-spacing:0; padding:6px 15px 5px calc(var(--bleed) + 2px)}}
-.crt-strip + .return-notice + .file-heading {padding-top:4px}
+@media (max-width:540px) {.planner-page + .return-notice {font-size:9.5px; letter-spacing:0; padding:6px 15px 5px calc(var(--bleed) + 2px)}}
+.planner-page + .return-notice + .file-heading {padding-top:4px}
 /* The tab and its selector run on one line: the dark label tab ends where the dropdown begins. */
 .paper-pick {display:flex; align-items:stretch}
 .paper-pick > label {display:flex; align-items:center; flex:none; padding:2px 10px 0; white-space:nowrap}
@@ -1523,4 +1523,3 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .dispatch-folder .watch-log p,.dispatch-folder .watch-empty {margin:4px 0; font:12.5px/1.45 var(--font-typed); color:var(--ink)}
 .watch-log .text-link {display:inline; min-height:0; padding:0; font:inherit; line-height:inherit; white-space:nowrap}
 .desk-paper .instrument-note {font:12px/16px var(--font-typed); color:var(--ink-form); margin:12px 0 6px}
-.crt-strip + .return-notice + .planner-page {margin-top:10px}
