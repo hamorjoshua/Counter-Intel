@@ -235,18 +235,23 @@ function deskBrief(open) {
     ${lessons[view.day-1] ? '<p>'+lessons[view.day-1]+'</p>' : ''}</div>`;
 }
 
-// Today's three bookings, each answered tomorrow morning.
+// Today's three bookings, written into tomorrow's page of the station planner.
 function bookingSlip() {
   const b = view.bookings;
   const agentName = id => view.agents.find(a => a.id === id).codename;
   const sectorName = id => SECTORS.find(s => s.id === id).name;
-  const cells = [
-    ['Interview', b.interview ? escape(agentName(b.interview.agentId)) + (b.interview.reportId ? ' · statement on ' + link('report', b.interview.reportId, escape(b.interview.reportId), 'text-link') : ' · fresh report') : null, link('agents', '', 'choose an agent', 'text-link')],
-    ['Registry', b.registry ? 'Record for ' + link('report', b.registry, escape(b.registry), 'text-link') : null, 'from a report’s estimate paper'],
-    ['Watch', b.watch ? link('sector', b.watch, escape(sectorName(b.watch)), 'text-link') : null, 'from a sector file'],
+  const date = new Date(Date.UTC(1951, 10, 18 + view.day + 1));
+  const weekday = date.toLocaleDateString('en-GB', {weekday: 'long', timeZone: 'UTC'});
+  const month = date.toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+  const ink = (page, value, text) => link(page, value, escape(text), 'planner-link');
+  const lines = [
+    ['Interview', b.interview && ((b.interview.reportId ? 'Ask ' + escape(agentName(b.interview.agentId)) + ' about ' + ink('report', b.interview.reportId, b.interview.reportId) : escape(agentName(b.interview.agentId)) + ' — new report')), href('agents')],
+    ['Registry', b.registry && ('Record for ' + ink('report', b.registry, b.registry)), null],
+    ['Watch', b.watch && ink('sector', b.watch, sectorName(b.watch)), null],
   ];
-  return `<section class="booking-slip" aria-label="Booked for tomorrow"><h2>Booked for tomorrow · ${escape(dateOf(view.day + 1))}</h2><dl>
-    ${cells.map(([label, booked, open]) => `<div class="${booked ? 'booked' : ''}"><dt>${label}</dt><dd>${booked ?? '<span class="slot-open">Open</span> · ' + open}</dd></div>`).join('')}</dl></section>`;
+  return `<section class="planner-page" aria-label="Booked for tomorrow, ${escape(weekday)} ${date.getUTCDate()} ${escape(month)}">
+    <header class="planner-date"><span class="planner-weekday">${escape(weekday)}</span><span class="planner-day">${date.getUTCDate()}</span><span class="planner-month">${escape(month)}</span></header>
+    <ol class="planner-lines">${lines.map(([slot, entry, open]) => `<li><span class="planner-slot">${slot}</span><span class="planner-entry">${entry || '<span class="sr-only">Open</span>'}</span></li>`).join('')}</ol></section>`;
 }
 
 function station() {
