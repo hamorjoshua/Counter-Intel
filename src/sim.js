@@ -697,7 +697,15 @@ export function stationView(state) {
   const desk = { interview: state.interviewDay === state.day, registry: state.checkDay === state.day, watch: state.watchDay === state.day };
   const watchLog = (state.watchLog ?? []).map(entry => ({ sectorId: entry.sectorId, day: entry.day, arrived: entry.day + 1 <= state.day,
     observations: entry.day + 1 <= state.day ? entry.observations.map(({ id, supports }) => ({ id, supports })) : [] }));
-  return { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, watchLog };
+  // What has been booked today for tomorrow morning.
+  const interviewed = agentIds.find(id => state.network[id].lastMeeting === state.day && desk.interview);
+  const asked = interviewed && state.files.find(f => f.answer?.day === state.day + 1 && dossiersById.get(f.dossierId).agentId === interviewed);
+  const bookings = {
+    interview: interviewed ? { agentId: interviewed, reportId: asked?.id ?? null } : null,
+    registry: state.files.find(f => f.check?.ordered === state.day)?.id ?? null,
+    watch: desk.watch ? state.watchLog[0].sectorId : null,
+  };
+  return { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, watchLog, bookings };
 }
 
 function validFile(file) {

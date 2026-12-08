@@ -159,9 +159,7 @@ function strip() {
       <small class="${delta < 0 ? 'trust-loss' : ''}" aria-label="Last trust change: ${delta == null ? 'unrecorded' : change}">${change}</small></div>
     <a class="strip-stat strip-due" href="#reports/open" aria-label="${due} decisions due today, ${open} open">
       <span>Due<span class="due-today-label"> today</span> / open</span><b>${due} / ${open}</b></a>
-    <button type="button" class="crt-key" data-action="advance">Advance day</button>
-    <p class="strip-desk" aria-label="Today’s desk">${[['interview','Interview'],['registry','Registry'],['watch','Watch']].map(([key, label]) =>
-      `<span class="${view.desk[key] ? 'desk-used' : ''}">${label}${view.desk[key] ? '<span class="sr-only"> used today</span>' : ''}</span>`).join('')}</p></div></div></div></div>`;
+    <button type="button" class="crt-key" data-action="advance">Advance day</button></div></div></div></div>`;
 }
 
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
@@ -237,12 +235,26 @@ function deskBrief(open) {
     ${lessons[view.day-1] ? '<p>'+lessons[view.day-1]+'</p>' : ''}</div>`;
 }
 
+// Today's three bookings, each answered tomorrow morning.
+function bookingSlip() {
+  const b = view.bookings;
+  const agentName = id => view.agents.find(a => a.id === id).codename;
+  const sectorName = id => SECTORS.find(s => s.id === id).name;
+  const cells = [
+    ['Interview', b.interview ? escape(agentName(b.interview.agentId)) + (b.interview.reportId ? ' · statement on ' + link('report', b.interview.reportId, escape(b.interview.reportId), 'text-link') : ' · fresh report') : null, link('agents', '', 'choose an agent', 'text-link')],
+    ['Registry', b.registry ? 'Record for ' + link('report', b.registry, escape(b.registry), 'text-link') : null, 'from a report’s estimate paper'],
+    ['Watch', b.watch ? link('sector', b.watch, escape(sectorName(b.watch)), 'text-link') : null, 'from a sector file'],
+  ];
+  return `<section class="booking-slip" aria-label="Booked for tomorrow"><h2>Booked for tomorrow · ${escape(dateOf(view.day + 1))}</h2><dl>
+    ${cells.map(([label, booked, open]) => `<div class="${booked ? 'booked' : ''}"><dt>${label}</dt><dd>${booked ?? '<span class="slot-open">Open</span> · ' + open}</dd></div>`).join('')}</dl></section>`;
+}
+
 function station() {
   const open = view.reports.filter(r => !r.decision).sort(filingOrder);
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
   const returns = new Set(view.reports.filter(r => r.outcome && r.outcome.day >= view.day-1).map(r => r.sectorId));
   const latest = view.reports.filter(r => r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
-  return `${pageHeading('Station desk')}
+  return `${pageHeading('Station desk')}${fixture ? '' : bookingSlip()}
     <div class="desk-layout"><section class="panel routing-panel">
       ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+countLabel(open.length,'file')+'</span>')}
       ${deskBrief(open)}
