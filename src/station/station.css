@@ -1502,13 +1502,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* Tomorrow's bookings: a page of the station planner. The date sits in the margin; each booking is inked on its line. */
 .planner-page {
   --line:31px;
-  position:relative; display:grid; grid-template-columns:4.2em minmax(0,1fr); margin:0 0 18px; padding:6px 14px 8px 0;
+  position:relative; display:grid; grid-template-columns:5.4em minmax(0,1fr); margin:0 0 18px; padding:6px 14px 8px 0;
   background:#fbf7ea; color:#2b3a67; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
 }
-.planner-date {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border-right:1px solid #c9625488; color:#3a362c}
-.planner-day {font:700 1.9rem/.95 Besley,Georgia,serif}
-.planner-weekday {font:600 .72rem/1.1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a3b2c}
-.planner-month {font:400 .72rem/1.1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6b6553}
+.planner-date {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px 8px; border-right:1px solid #c9625488; color:#3a362c}
+.planner-day {margin-bottom:2px; font:700 1.9rem/.9 Besley,Georgia,serif}
+.planner-weekday {font:600 .72rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a3b2c}
+.planner-month {font:400 .68rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.06em; white-space:nowrap; text-transform:uppercase; color:#6b6553}
 .planner-lines {list-style:none; margin:0; padding:0 0 0 12px}
 .planner-lines li {display:flex; column-gap:10px; align-items:baseline; padding-top:6px; box-sizing:border-box; min-height:var(--line); border-bottom:1px solid #8aa0c455}
 .planner-slot {flex:none; font:500 .66rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#7b8496}
