@@ -13,7 +13,7 @@ import { icon } from './icons.js';
 import { SECTORS } from './content.js';
 import {
   newGame, restoreGame, stationView, advanceDay, assessReport, undoFiling,
-  meetAgent, commissionCheck, gradeAgent, noteSuspect, handleSuspect,
+  meetAgent, commissionCheck, sendWatch, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
 const app = document.querySelector('#app');
@@ -159,7 +159,9 @@ function strip() {
       <small class="${delta < 0 ? 'trust-loss' : ''}" aria-label="Last trust change: ${delta == null ? 'unrecorded' : change}">${change}</small></div>
     <a class="strip-stat strip-due" href="#reports/open" aria-label="${due} decisions due today, ${open} open">
       <span>Due<span class="due-today-label"> today</span> / open</span><b>${due} / ${open}</b></a>
-    <button type="button" class="crt-key" data-action="advance">Advance day</button></div></div></div></div>`;
+    <button type="button" class="crt-key" data-action="advance">Advance day</button>
+    <p class="strip-desk" aria-label="Today’s desk">${[['interview','Interview'],['registry','Registry'],['watch','Watch']].map(([key, label]) =>
+      `<span class="${view.desk[key] ? 'desk-used' : ''}">${label}${view.desk[key] ? '<span class="sr-only"> used today</span>' : ''}</span>`).join('')}</p></div></div></div></div>`;
 }
 
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
@@ -281,7 +283,24 @@ function sectorPage(id) {
     ${reports.length ? reportRows(reports) : empty('No reports received')}
     </section>` : dispatchFolder('Sector reporting', reports.length, 'report', reports.length
       ? '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true}) + '</div>').join('') + '</div>'
-      : printout([], 'No reports received'))}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
+      : printout([], 'No reports received'))}${fixture ? '' : surveillanceLog(sector)}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
+}
+
+// Each location keeps a running log, as current as the last time the team was sent.
+function surveillanceLog(sector) {
+  const entries = view.watchLog.filter(entry => entry.sectorId === sector.id);
+  const send = btn('watch', sector.id, view.desk.watch ? '<span>The team is out today</span>' : '<span>Post the watch · log tomorrow</span>' + icon('arrow-right'), 'question-key', view.desk.watch);
+  const lines = entries.map(entry => {
+    const head = `<h3>Watch of ${escape(dateOf(entry.day))}${entry.arrived ? ' · filed ' + escape(dateOf(entry.day + 1)) : ''}</h3>`;
+    if (!entry.arrived) return `<li>${head}<p>The team is posted. The log is filed tomorrow morning.</p></li>`;
+    const seen = entry.observations.map(({ id, supports }) => {
+      const r = view.reports.find(report => report.id === id);
+      return `<p>${escape(r.watchLines[supports ? 0 : 1])} ${link('report', id, escape(id), 'text-link')}</p>`;
+    }).join('');
+    return `<li>${head}${seen || '<p>Nothing bearing on an open file.</p>'}</li>`;
+  }).join('');
+  return dispatchFolder('Surveillance log', entries.filter(e => e.arrived).length, 'watch',
+    `<div class="watch-log">${send}${lines ? '<ol>' + lines + '</ol>' : '<p class="watch-empty">No watch has been posted here.</p>'}</div>`);
 }
 
 function reportsPage(filter) {
@@ -458,7 +477,7 @@ function availability(a) {
   if (a.loss) return 'Lost · ' + a.loss;
   if (a.suspended) return 'Contact suspended';
   if (a.metToday) return a.reportDue ? 'Met today · report arrives tomorrow' : 'Met today · statement arrives tomorrow';
-  if (a.status === 'resting') return 'Resting today';
+  if (view.desk.interview) return 'Today’s interview is spent';
   return a.canQuestion ? 'Available for a meeting' : 'Unavailable today';
 }
 
@@ -803,6 +822,12 @@ app.addEventListener('click', async event => {
       const next = meetAgent(state, file.agentId, value);
       if (next === state) break;
       update(next, 'Meeting recorded. ' + file.agentId.toUpperCase() + '’s further statement arrives tomorrow.');
+      break;
+    }
+    case 'watch': {
+      const next = sendWatch(state, value);
+      if (next === state) break;
+      update(next, 'Surveillance team posted. The log is filed tomorrow.');
       break;
     }
     case 'check': {

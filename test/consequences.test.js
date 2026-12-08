@@ -30,7 +30,8 @@ test('the event closes the cable window and late evidence survives in both files
   const settled = report(until(sent, 3), file.id);
   assert.equal(settled.outcome.truth, file.truth);
   assert.equal(settled.evidence.length, 0);
-  assert.equal(settled.laterEvidence.length, 3);
+  // Only the liaison return arrives unasked; it lands after the event.
+  assert.deepEqual(settled.laterEvidence.map(e => e.source), ['Western liaison desk']);
 });
 
 test('sixty authored dossiers open in a single posting and their returns persist separately', () => {
@@ -44,7 +45,6 @@ test('sixty authored dossiers open in a single posting and their returns persist
     const expected = file.harm && !file.harmFromTransfer ? petitionCopy[dossier.id][file.truth ? 1 : 2] :
       file.truth ? dossier.confirmed : dossier.contradicted;
     assert.ok(r.outcome.detail.startsWith(expected));
-    assert.ok(r.evidence.concat(r.laterEvidence).some(e => e.source === dossier.origin));
     assert.ok(state.network[dossier.agentId].facts[dossier.id]);
     for (const ref of r.references) assert.ok(report(state, ref).outcome.day <= r.opened);
   }

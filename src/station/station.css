@@ -1499,3 +1499,18 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .paper-pick > select,.claim-caption .claim-date {box-sizing:border-box; height:30px; min-height:0; padding-block:0}
 /* Pending results on a paper: a quiet typed note under the links. */
 .desk-paper .paper-due {display:block; font:12.5px/16px var(--font-typed); color:var(--ink-form); text-transform:none; letter-spacing:0}
+/* Today's desk: one interview, one registry inquiry and one watch a day, shown on the strip. */
+.strip-glass .strip-desk {grid-column:1/-1; display:flex; gap:14px; margin:4px 0 0; padding-top:6px; border-top:1px solid #9db08940;
+  position:relative; z-index:1; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--phosphor)}
+.strip-glass .strip-desk>span::before {content:"○ "}
+.strip-glass .strip-desk>.desk-used {color:var(--phosphor-dim); text-decoration:line-through}
+.strip-glass .strip-desk>.desk-used::before {content:"● "}
+/* The surveillance log: a running sheet per location, newest watch first. */
+.watch-log {margin:0 12px 12px; padding:14px 16px; background:#f6f1e1; box-shadow:0 1px 2px #483a2542}
+.watch-log .question-key {margin:0 0 12px}
+.watch-log ol {list-style:none; margin:0; padding:0}
+.watch-log li {padding:10px 0; border-top:1px solid #c9bd9a}
+.watch-log h3 {margin:0 0 4px; font:600 .78rem/1.2 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#5a5340}
+.dispatch-folder .watch-log p,.dispatch-folder .watch-empty {margin:4px 0; font:12.5px/1.45 var(--font-typed); color:var(--ink)}
+.watch-log .text-link {display:inline; min-height:0; padding:0; font:inherit; line-height:inherit; white-space:nowrap}
+.desk-paper .instrument-note {font:12px/16px var(--font-typed); color:var(--ink-form); margin:12px 0 6px}

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import { advanceDay, assessReport, meetAgent, newGame, stationView } from '../src/sim.js';
+import { advanceDay, assessReport, commissionCheck, meetAgent, newGame, stationView } from '../src/sim.js';
+import { instrumentAccuracy } from '../src/provenance.js';
 
 function posterior(prior, observations) {
   let odds = prior / (100 - prior);
@@ -12,36 +13,28 @@ function posterior(prior, observations) {
   return Math.round(100 * odds / (1 + odds));
 }
 
-test('a bare claim has grade 6, an echo adds no weight, and independent documents update the odds', () => {
-  const initialCounts = new Set();
+test('a bare claim has grade 6; the registry record comes only on request, and each independent return updates the odds', () => {
   for (let seed = 1; seed <= 48; seed++) {
     const state = newGame(0, seed);
     state.files[0].eventDay = 5; // Keep this file open for both independent readings.
     const first = stationView(state).reports[0];
-    const tomorrow = advanceDay(state);
-    const copy = stationView(tomorrow).reports.find(r => r.id === first.id);
+    assert.equal(first.evidence.length, 0);
+    assert.equal(first.credibility, 6);
+    assert.equal(first.confidence, first.prior);
+    const unasked = stationView(advanceDay(state)).reports.find(r => r.id === first.id);
+    assert.equal(unasked.evidence.length, 0);
+    const tomorrow = advanceDay(commissionCheck(state, first.id));
+    const record = stationView(tomorrow).reports.find(r => r.id === first.id);
+    assert.equal(record.evidence.length, 1);
+    const [doc] = record.evidence;
+    assert.equal(doc.instrument, 'registry');
+    const accuracy = instrumentAccuracy('registry', first.topic);
+    assert.equal(record.confidence, posterior(first.prior, [[accuracy, doc.supports]]));
     const checked = stationView(advanceDay(tomorrow)).reports.find(r => r.id === first.id);
-    const observations = checked.evidence.filter(item => !item.echo);
-    assert.equal(observations.length, 2);
-    assert.equal(new Set(observations.map(e => e.family)).size, 2);
-    const echoed = checked.evidence.find(item => item.echo && item.family === observations[0].family);
-    assert.ok(echoed);
-    assert.equal(echoed.supports, observations[0].supports);
-    initialCounts.add(first.evidence.length);
-    if (first.evidence.length === 0) {
-      assert.equal(first.credibility, 6);
-      assert.equal(first.confidence, first.prior);
-    } else {
-      assert.ok(copy.evidence.some(item => item.echo));
-      assert.equal(first.confidence, copy.confidence);
-      assert.equal(first.credibility, copy.credibility);
-    }
-    assert.equal(copy.confidence, posterior(first.prior, [[0.72, observations[0].supports]]));
-    assert.equal(checked.confidence, posterior(first.prior, [
-      [0.72, observations[0].supports], [0.78, observations[1].supports],
-    ]));
+    const liaison = checked.evidence.find(e => e.source === 'Western liaison desk');
+    assert.equal(new Set(checked.evidence.map(e => e.family)).size, 2);
+    assert.equal(checked.confidence, posterior(first.prior, [[accuracy, doc.supports], [0.78, liaison.supports]]));
   }
-  assert.deepEqual(initialCounts, new Set([0, 1]));
 });
 
 test('a photographic enclosure follows the received original and its reading', () => {

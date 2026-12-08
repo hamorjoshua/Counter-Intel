@@ -2,9 +2,10 @@ import { claims, laterReadings, thirdReading } from './continuations.js';
 import { losses } from './personnel-copy.js';
 import { petitions as petitionCopy } from './finding-copy.js';
 import { witnesses, reviseFiledReturn, cityService, validService, beginPlan, nextStep, settleStep, closePlan } from './city.js';
-import { AGENTS, DOSSIERS } from './content.js';
-import { CHECK_ACCURACY, DOCUMENT_ACCURACY, LIAISON_ACCURACY, weighDocuments } from './provenance.js';
-import { eventCopy, petitions } from './events.js';
+import { AGENTS, DOSSIERS, SECTORS } from './content.js';
+import { CHECK_ACCURACY, DOCUMENT_ACCURACY, LIAISON_ACCURACY, instrumentAccuracy, weighDocuments } from './provenance.js';
+import { watchPair } from './watch-copy.js';
+import { eventCopy, petitions, postingsByAgent } from './events.js';
 import { assignment, canRecur, cases, dossierCopy } from './assignments.js';
 
 import { access, answerText, primarySubject, subjectGrades, signs, sourceAccount } from './accounts.js';
@@ -74,7 +75,7 @@ function contactRemark(state, id) {
 
 function canVisit(state, id) {
   const person = state.network[id];
-  return !person.loss && !person.suspended && person.restDay !== state.day && person.lastMeeting !== state.day;
+  return !person.loss && !person.suspended && state.interviewDay !== state.day;
 }
 
 function freshChoices(state, id) {
@@ -145,7 +146,7 @@ function openReport(state, id, channel) {
     edition: earlier?.count ?? 0, opened: state.day, channel, eventDay, references, reversal, unaided, previous: agent.lastReturn,
     petition, renewed, lie, kind, remark, warning: state.attention > 1 && draw(state) < .5,
     documentSupports: reading(DOCUMENT_ACCURACY), liaisonSupports: reading(LIAISON_ACCURACY),
-    documentDelay: draw(state) < .35 ? 1 : 0, decision: null, harm: false,
+    documentDelay: draw(state) < .35 ? 1 : 0, decision: null, harm: false, onRequest: true,
   };
   if (opening && eventDay === state.day + 2) file.documentDelay = 1;
   if (paired) {
@@ -335,8 +336,8 @@ export function meetAgent(previous, agentId, reportId = null) {
   if (!target && !freshChoices(previous, agentId).length) return previous;
   const state = structuredClone(previous);
   const agent = state.network[agentId];
-  if (agent.lastMeeting === state.day - 1) agent.restDay = state.day + 1;
   agent.lastMeeting = state.day;
+  state.interviewDay = state.day;
   if (target) {
     const file = state.files.find(f => f.id === target.id);
     const remark = contactRemark(state, agentId);
@@ -371,8 +372,28 @@ export function commissionCheck(previous, reportId) {
       !answerInTime(previous, file)) return previous;
   const state = structuredClone(previous);
   const copy = state.files[index];
-  copy.check = { ordered: state.day, day: state.day + 1, supports: draw(state) < CHECK_ACCURACY ? copy.truth : !copy.truth };
+  const accuracy = copy.onRequest ? instrumentAccuracy('registry', dossiersById.get(copy.dossierId).topic) : CHECK_ACCURACY;
+  copy.check = { ordered: state.day, day: state.day + 1, accuracy, supports: draw(state) < accuracy ? copy.truth : !copy.truth };
   state.checkDay = state.day;
+  return state;
+}
+
+// The surveillance team watches one location a day. Its log covers every claim
+// open there and is on file the next morning; a later watch supersedes an earlier one.
+export function sendWatch(previous, sectorId) {
+  if (previous.watchDay === previous.day || !SECTORS.some(s => s.id === sectorId)) return previous;
+  const state = structuredClone(previous);
+  const observations = [];
+  for (const file of state.files) {
+    const dossier = dossiersById.get(file.dossierId);
+    if (dossier.sectorId !== sectorId || file.eventDay == null || file.opened > state.day || file.eventDay <= state.day) continue;
+    const accuracy = instrumentAccuracy('watch', dossier.topic, file.eventDay - state.day);
+    const supports = draw(state) < accuracy ? file.truth : !file.truth;
+    observations.push({ id: file.id, supports });
+    if (!file.decision) file.watch = { day: state.day, accuracy, supports };
+  }
+  (state.watchLog ??= []).unshift({ sectorId, day: state.day, observations });
+  state.watchDay = state.day;
   return state;
 }
 
@@ -529,7 +550,7 @@ function availableEvidence(file, dossier, day) {
   const readings = [];
   const firstDay = file.opened + file.documentDelay;
   const docFamily = `${file.id}/document`;
-  if (day >= firstDay) {
+  if (!file.onRequest && day >= firstDay) {
     const side = file.documentSupports ? 'for' : 'against';
     const text = dossier.independent[side];
     const original = dossiersById.get(file.dossierId);
@@ -540,7 +561,7 @@ function availableEvidence(file, dossier, day) {
       accuracy: DOCUMENT_ACCURACY, supports: file.documentSupports,
       text, ...(photograph ? {photograph} : {}) });
   }
-  if (day >= firstDay + 1) {
+  if (!file.onRequest && day >= firstDay + 1) {
     readings.push({ family: docFamily, source: 'Sector digest', echo: true, day: firstDay + 1,
       accuracy: DOCUMENT_ACCURACY, supports: file.documentSupports, text: dossier.echo });
   }
@@ -549,11 +570,25 @@ function availableEvidence(file, dossier, day) {
       accuracy: LIAISON_ACCURACY, supports: file.liaisonSupports,
       text: dossier.independent[file.liaisonSupports ? 'for' : 'against'] });
   }
-  if (file.check && day >= file.check.day) {
+  if (file.check && day >= file.check.day && file.onRequest) {
+    // The registry inquiry brings in the record that used to arrive unasked.
+    const side = file.check.supports ? 'for' : 'against';
+    const original = dossiersById.get(file.dossierId);
+    const photograph = dossier.origin === original.origin && dossier.independent[side] === original.independent[side]
+      ? original.photographs?.[side] : undefined;
+    readings.push({ family: docFamily, source: dossier.origin, echo: false, day: file.check.day, instrument: 'registry',
+      accuracy: file.check.accuracy, supports: file.check.supports, text: dossier.independent[side], ...(photograph ? {photograph} : {}) });
+  } else if (file.check && day >= file.check.day) {
     readings.push({ family: `${file.id}/check`, source: 'Station registry check', echo: false, day: file.check.day,
-      accuracy: CHECK_ACCURACY, supports: file.check.supports,
+      accuracy: file.check.accuracy ?? CHECK_ACCURACY, supports: file.check.supports,
       text: file.check.supports ? 'The registry clerk’s cross-check of the sector files bears out the claim.'
         : 'The registry clerk’s cross-check of the sector files tells against the claim.' });
+  }
+  if (file.watch && day >= file.watch.day + 1) {
+    const [seenFor, seenAgainst] = watchPair(dossier, file, postingsByAgent.get(dossier.agentId));
+    readings.push({ family: `${file.id}/watch`, source: 'Surveillance log · ' + SECTORS.find(s => s.id === dossier.sectorId).name,
+      echo: false, day: file.watch.day + 1, instrument: 'watch', accuracy: file.watch.accuracy, supports: file.watch.supports,
+      text: file.watch.supports ? seenFor : seenAgainst });
   }
   return readings;
 }
@@ -612,6 +647,7 @@ function reportView(state, file, records) {
       supports: file.peer.supports, testimony: later?.peer && file.peer.kind === 'Firsthand' ? later.peer[Number(!file.peer.supports)] : file.peer.testimony, family: id + '/' + file.peer.agentId } : null,
     family: id + '/agent',
     answerDue: file.answer && file.answer.day > state.day ? file.answer.day : null,
+    watchLines: watchPair(dossier, file, postingsByAgent.get(dossier.agentId)),
     checkDue: file.check && file.check.day > state.day ? file.check.day : null,
     canCheck: !decision && !file.check && state.checkDay !== state.day && answerInTime(state, file),
     askInTime: !decision && !file.answer && answerInTime(state, file),
@@ -658,7 +694,10 @@ export function stationView(state) {
       metYesterday: person.lastMeeting === state.day - 1, suspicion: state.suspect === agent.id,
       reportDue: (state.pendingReports ?? []).some(entry => entry.agentId === agent.id && entry.day > state.day) };
   });
-  return { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: state.checkDay === state.day };
+  const desk = { interview: state.interviewDay === state.day, registry: state.checkDay === state.day, watch: state.watchDay === state.day };
+  const watchLog = (state.watchLog ?? []).map(entry => ({ sectorId: entry.sectorId, day: entry.day, arrived: entry.day + 1 <= state.day,
+    observations: entry.day + 1 <= state.day ? entry.observations.map(({ id, supports }) => ({ id, supports })) : [] }));
+  return { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, watchLog };
 }
 
 function validFile(file) {

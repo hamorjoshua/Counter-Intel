@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { expectedReturn, filingDeadline, reportTiming } from '../src/filing-deadline.js';
-import { advanceDay, assessReport, gradeAgent, newGame, stationView } from '../src/sim.js';
+import { advanceDay, assessReport, commissionCheck, gradeAgent, newGame, stationView } from '../src/sim.js';
 
 test('the filing deadline is the day before the event at any standing', () => {
   for (const [delay, trust, date] of [[0, 0, '20 Dec'], [0, -4, '20 Dec'], [0, -8, '20 Dec']]) {
@@ -67,7 +67,8 @@ test('each opening file can receive fresh independent evidence while a cable is 
   for (let seed = 0; seed < 32; seed++) {
     const start = newGame(0, seed);
     for (const report of stationView(start).reports) {
-      let state = start;
+      // A registry inquiry ordered on arrival is on file before the deadline.
+      let state = commissionCheck(start, report.id);
       const cutoff = report.eventDay - report.reviewDays - 1;
       const originals = report.evidence.filter(e => !e.echo).length;
       while (state.day < cutoff) state = advanceDay(state);
