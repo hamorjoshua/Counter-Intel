@@ -245,13 +245,13 @@ function bookingSlip() {
   const month = date.toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
   const ink = (page, value, text) => link(page, value, escape(text), 'planner-link');
   const lines = [
-    ['Interview', b.interview && ((b.interview.reportId ? 'Ask ' + escape(agentName(b.interview.agentId)) + ' about ' + ink('report', b.interview.reportId, b.interview.reportId) : escape(agentName(b.interview.agentId)) + ' — new report')), href('agents')],
+    ['Interview', b.interview && ((b.interview.reportId ? escape(agentName(b.interview.agentId)) + ' re ' + ink('report', b.interview.reportId, b.interview.reportId) : escape(agentName(b.interview.agentId)) + ' — new report')), href('agents')],
     ['Registry', b.registry && ('Record for ' + ink('report', b.registry, b.registry)), null],
     ['Watch', b.watch && ink('sector', b.watch, sectorName(b.watch)), null],
   ];
   return `<section class="planner-page" aria-label="Booked for tomorrow, ${escape(weekday)} ${date.getUTCDate()} ${escape(month)}">
-    <header class="planner-date"><span class="planner-weekday">${escape(weekday)}</span><span class="planner-day">${date.getUTCDate()}</span><span class="planner-month">${escape(month)}</span></header>
-    <ol class="planner-lines">${lines.map(([slot, entry, open]) => `<li><span class="planner-slot">${slot}</span><span class="planner-entry">${entry || '<span class="sr-only">Open</span>'}</span></li>`).join('')}</ol></section>`;
+    <header class="planner-date"><span class="planner-day">${date.getUTCDate()}</span><span class="planner-weekday">${escape(weekday.slice(0, 3))}</span><span class="planner-month">${escape(month.replace(/^(\w{3})\w*/, '$1'))}</span></header>
+    <ol class="planner-lines">${lines.map(([slot, entry]) => `<li><span class="planner-slot">${slot}</span><span class="planner-entry">${entry || '<span class="sr-only">Open</span>'}</span></li>`).join('')}</ol></section>`;
 }
 
 function station() {

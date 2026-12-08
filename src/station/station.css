@@ -1499,24 +1499,20 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .paper-pick > select,.claim-caption .claim-date {box-sizing:border-box; height:30px; min-height:0; padding-block:0}
 /* Pending results on a paper: a quiet typed note under the links. */
 .desk-paper .paper-due {display:block; font:12.5px/16px var(--font-typed); color:var(--ink-form); text-transform:none; letter-spacing:0}
-/* Tomorrow's bookings: a page of the station planner, the entries inked in by hand. */
+/* Tomorrow's bookings: a page of the station planner. The date sits in the margin; each booking is inked on its line. */
 .planner-page {
-  --line:36px;
-  position:relative; margin:0 0 20px; padding:14px 18px 10px 18px;
-  background:#fbf7ea; color:#2b3a67;
-  box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
+  --line:31px;
+  position:relative; display:grid; grid-template-columns:4.2em minmax(0,1fr); margin:0 0 18px; padding:6px 14px 8px 0;
+  background:#fbf7ea; color:#2b3a67; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
 }
-.planner-page::before {content:""; position:absolute; top:0; bottom:0; left:calc(18px + 6.2em); width:1px; background:#c9625466}
-.planner-date {display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:10px; align-items:end;
-  padding:0 0 8px calc(6.2em + 12px); border-bottom:2px solid #2b3a6740; color:#33302a}
-.planner-day {grid-row:1/3; font:700 2.4rem/.9 Besley,Georgia,serif; color:#3a362c}
-.planner-weekday {font:600 .82rem/1.1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a3b2c}
-.planner-month {font:400 .82rem/1.2 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.06em; color:#6b6553}
-.planner-lines {list-style:none; margin:0; padding:0}
-.planner-lines li {display:grid; grid-template-columns:6.2em minmax(0,1fr); column-gap:12px; align-items:end; min-height:var(--line);
-  border-bottom:1px solid #8aa0c455}
-.planner-slot {padding-bottom:6px; font:500 .7rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#7b8496}
-.planner-entry {padding:0 0 2px 2px; font:400 25px/1.15 Caveat,cursive; color:#2b3a67; transform:rotate(-.4deg); transform-origin:left bottom}
+.planner-date {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border-right:1px solid #c9625488; color:#3a362c}
+.planner-day {font:700 1.9rem/.95 Besley,Georgia,serif}
+.planner-weekday {font:600 .72rem/1.1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a3b2c}
+.planner-month {font:400 .72rem/1.1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6b6553}
+.planner-lines {list-style:none; margin:0; padding:0 0 0 12px}
+.planner-lines li {display:grid; grid-template-columns:5.6em minmax(0,1fr); column-gap:8px; align-items:end; min-height:var(--line); border-bottom:1px solid #8aa0c455}
+.planner-slot {padding-bottom:6px; font:500 .66rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#7b8496}
+.planner-entry {padding:0 0 1px 2px; font:400 23px/1.1 Caveat,cursive; color:#2b3a67; transform:rotate(-.4deg); transform-origin:left bottom}
 .planner-link {white-space:nowrap; color:inherit; text-decoration:underline; text-decoration-color:#2b3a6788; text-decoration-thickness:1px; text-underline-offset:2px}
 /* The surveillance log: a running sheet per location, newest watch first. */
 .watch-log {margin:0 12px 12px; padding:14px 16px; background:#f6f1e1; box-shadow:0 1px 2px #483a2542}
