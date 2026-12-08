@@ -1502,10 +1502,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* Tomorrow's bookings: a page of the station planner. The date sits in the margin; each booking is inked on its line. */
 .planner-page {
   --line:31px;
-  position:relative; display:grid; grid-template-columns:4.8em minmax(0,1fr); margin:0 0 18px; padding:6px 14px 8px 0;
+  position:relative; display:grid; grid-template-columns:5.4em minmax(0,1fr); max-width:340px; margin:14px 0 16px; padding:6px 14px 8px 0;
   background:#fbf7ea; color:#2b3a67; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
 }
-.planner-date {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px 4px; border-right:1px solid #c9625488; color:#3a362c}
+.planner-date {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px 8px; border-right:1px solid #c9625488; color:#3a362c}
 .planner-day {margin-bottom:2px; font:700 1.9rem/.9 Besley,Georgia,serif}
 .planner-weekday {font:600 .72rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a3b2c}
 .planner-month {font:400 .68rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.06em; white-space:nowrap; text-transform:uppercase; color:#6b6553}
@@ -1523,3 +1523,4 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .dispatch-folder .watch-log p,.dispatch-folder .watch-empty {margin:4px 0; font:12.5px/1.45 var(--font-typed); color:var(--ink)}
 .watch-log .text-link {display:inline; min-height:0; padding:0; font:inherit; line-height:inherit; white-space:nowrap}
 .desk-paper .instrument-note {font:12px/16px var(--font-typed); color:var(--ink-form); margin:12px 0 6px}
+.crt-strip + .return-notice + .planner-page {margin-top:10px}
