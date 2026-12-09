@@ -1616,45 +1616,45 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 @supports not (text-box:trim-both cap alphabetic) {.planner-weekday {position:relative; top:-.06em}}
 
 /* Contact report: a printed form with boxes for the typist, the office stamp and the handler's signature. */
-.contact-form {
+.paper-form {
   --rule:#9c8f78; --print:#6d6250;
   display:grid; grid-template-columns:1fr 1fr 1.25fr; margin:0 0 4px;
   border:1px solid var(--rule); border-width:1px 0 0 1px;
 }
-.contact-form .form-cell {
+.paper-form .form-cell {
   position:relative; min-width:0; padding:4px 7px 6px;
   border:1px solid var(--rule); border-width:0 1px 1px 0;
 }
-.contact-form .form-span2 {grid-column:span 2}
-.contact-form .form-statement {grid-column:1 / -1; padding-bottom:10px}
-.contact-form .form-label {
+.paper-form .form-span2 {grid-column:span 2}
+.paper-form .form-statement {grid-column:1 / -1; padding-bottom:10px}
+.paper-form .form-label {
   display:block; margin-bottom:3px; color:var(--print);
   font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase;
 }
-.contact-form .form-typed {display:block; min-height:18px; font:13px/18px var(--font-typed); color:var(--ink-carbon); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.contact-form .form-access .form-typed {display:flex; gap:9px; overflow:visible}
-.contact-form .form-check {display:inline-flex; align-items:center; gap:5px}
-.contact-form .form-tick {
+.paper-form .form-typed {display:block; min-height:18px; font:13px/18px var(--font-typed); color:var(--ink-carbon); overflow-wrap:anywhere}
+.paper-form .form-access .form-typed {display:flex; gap:9px; overflow:visible}
+.paper-form .form-check {display:inline-flex; align-items:center; gap:5px}
+.paper-form .form-tick {
   display:inline-grid; place-items:center; width:12px; height:12px; flex:none;
   border:1px solid var(--rule); font:700 12px/1 var(--font-typed); color:var(--ink-carbon);
 }
 /* The statement is typed onto the printed rules. */
-.contact-form .form-statement blockquote {
+.paper-form .form-statement blockquote {
   margin:2px 0 0; padding:0 0 0 .45em; max-width:none; font:14px/24px var(--font-typed);
   background:repeating-linear-gradient(transparent 0 23px, #9c8f7866 23px 24px);
   background-position:0 -4.5px;
 }
-.contact-form .form-stampbox {min-height:68px}
-.contact-form .form-stampbox .paper-stamp {margin:6px 0 0 4px; white-space:nowrap}
-.contact-form .form-sign {display:flex; flex-direction:column}
-.contact-form .form-hand {
+.paper-form .form-stampbox {min-height:68px}
+.paper-form .form-stampbox .paper-stamp {margin:6px 0 0 4px; white-space:nowrap}
+.paper-form .form-sign {display:flex; flex-direction:column}
+.paper-form .form-hand {
   margin-top:auto; padding:0 2px 1px; border-bottom:1px dotted var(--rule);
   font:400 21px/1 Caveat,cursive; color:#1f1d1a; white-space:nowrap;
 }
-.contact-form .form-hand > span {display:inline-block; transform:rotate(-3deg); transform-origin:left bottom}
+.paper-form .form-hand > span {display:inline-block; transform:rotate(-3deg); transform-origin:left bottom}
 /* The date is struck with a rubber dater in black office ink. */
-.contact-form .form-date .form-typed {overflow:visible}
-.contact-form .form-dater {
+.paper-form .form-date .form-typed {overflow:visible}
+.paper-form .form-dater {
   display:inline-block; padding:1px 4px 0; border:1.5px solid currentColor; border-radius:2px;
   font:700 12px/16px "Courier Prime","Courier New",monospace; letter-spacing:.02em; color:#1f1d1a; white-space:nowrap;
   opacity:.82; transform:rotate(-2deg); text-shadow:0 0 .6px currentColor;
@@ -1680,3 +1680,15 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     var(--stock, var(--paper-cream));
   box-shadow:1px 2px 4px #44341e30, inset 0 0 0 .5px #fffaf044;
 }
+
+/* Shared form furniture for every printed sheet. */
+.paper-form .form-span3 {grid-column:1 / -1}
+.paper-form .form-statement p {margin:2px 0 0; padding:0; max-width:none; font:14px/24px var(--font-typed);
+  background:repeating-linear-gradient(transparent 0 23px, #9c8f7866 23px 24px); background-position:0 -4.5px}
+.paper-form .form-statement p + p {margin-top:0}
+.paper-form .form-statement .photo-print, .paper-form .form-statement figure {margin-top:8px}
+.paper-form .form-likelihood .form-typed {flex-wrap:wrap; row-gap:4px; white-space:normal; font-size:12.5px}
+.paper-form .estimate-reading {display:contents; font:inherit}
+.paper-form + small, .paper-form + footer {margin-top:var(--sp-3)}
+.carbon-copy .paper-form {--rule:#7d8a8f; --print:#56636a}
+.paper-form .form-access .form-typed {overflow-wrap:normal} .paper-form .form-check {white-space:nowrap}

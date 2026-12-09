@@ -13,21 +13,24 @@ function compareLink(key, label) {
   return `<button type="button" class="compare-paper" data-compare="${escape(key)}">${escape(label)}</button>`;
 }
 
-// The contact report is a printed form: the typist fills its boxes, the office stamps it, the handler signs.
-function contactForm(a, agent, peer, r) {
-  const box = (label, value, cls = '') => `<div class="form-cell ${cls}"><span class="form-label">${escape(label)}</span><span class="form-typed">${value}</span></div>`;
+// Most papers are printed forms: the typist fills their boxes, the office stamps them, a handler signs.
+const cell = (label, value, cls = '') => `<div class="form-cell ${cls}"><span class="form-label">${escape(label)}</span><span class="form-typed">${value}</span></div>`;
+const dater = date => `<span class="form-dater">${escape((date ?? '').toUpperCase())}</span>`;
+const ruled = (label, body, cls = '') => `<div class="form-cell form-statement ${cls}"><span class="form-label">${escape(label)}</span>${body}</div>`;
+const stampBox = (stamp, label = 'Office stamp', cls = 'form-span2') => `<div class="form-cell form-stampbox ${cls}"><span class="form-label">${escape(label)}</span>${stamp}</div>`;
+const sheet = cells => `<div class="paper-form">${cells.join('')}</div>`;
+const ticks = (options, chosen) => options.map(k => `<span class="form-check"><span class="form-tick" aria-hidden="true">${k === chosen ? 'X' : ''}</span>${escape(k)}</span>`).join('');
+
+function contactForm(a, agent, peer, statement = peer ? 'Statement of witness' : 'Statement of source') {
   const kinds = ['Firsthand','Relayed'];
-  const access = kinds.includes(a.kind)
-    ? kinds.map(k => `<span class="form-check"><span class="form-tick" aria-hidden="true">${k === a.kind ? 'X' : ''}</span>${k}</span>`).join('')
-    : escape(a.kind);
   const handler = AGENTS.find(person => person.id === agent.id)?.handler ?? '';
-  return `<div class="contact-form">
-    ${box(peer ? 'Witness' : 'Source', escape(agent.codename))}${box('Report no.', escape(a.reportId ?? ''))}${box('Date of contact', `<span class="form-dater">${escape((a.date ?? '').toUpperCase())}</span>`, 'form-date')}
-    ${box('Access', access, 'form-span2 form-access')}${box('Subject', escape(a.subject), 'form-subject')}
-    <div class="form-cell form-statement"><span class="form-label">${peer ? 'Statement of witness' : 'Statement of source'}</span><blockquote>${escape(a.testimony)}</blockquote></div>
-    <div class="form-cell form-span2 form-stampbox"><span class="form-label">Office stamp</span>${ink(a.supports)}</div>
-    <div class="form-cell form-sign"><span class="form-label">Handler</span><span class="form-hand"><span>${escape(handler)}</span></span></div>
-  </div>`;
+  return sheet([
+    cell(peer ? 'Witness' : 'Source', escape(agent.codename)), cell('Report no.', escape(a.reportId ?? '')), cell('Date of contact', dater(a.date), 'form-date'),
+    cell('Access', kinds.includes(a.kind) ? ticks(kinds, a.kind) : escape(a.kind), 'form-span2 form-access'), cell('Subject', escape(a.subject)),
+    ruled(statement, `<blockquote>${escape(a.testimony)}</blockquote>`),
+    stampBox(ink(a.supports)),
+    `<div class="form-cell form-sign"><span class="form-label">Handler</span><span class="form-hand"><span>${escape(handler)}</span></span></div>`,
+  ]);
 }
 
 export function reportPapers(r, view, warnings, grades) {
@@ -67,8 +70,8 @@ export function reportPapers(r, view, warnings, grades) {
         </dl></div>`, {cardAgent: agent});
   }
   account(r,false);
-  if (r.answer) add('meeting','field-report','Field section','Further statement',
-    `<blockquote>${escape(r.answer.text)}</blockquote>${ink(r.answer.supports)}<small>Same source as the contact report</small>`, {date: dateOf(r.answer.day)});
+  if (r.answer) add('meeting','field-report account-section','Field section · Further statement','Further statement',
+    `${contactForm({...r, reportId: r.id, date: dateOf(r.answer.day), testimony: r.answer.text, supports: r.answer.supports}, view.agents.find(person => person.id === r.agentId), false, 'Further statement of source')}<small>Same source as the contact report</small>`);
   if (r.peer) account(r.peer,true);
 
   const received = [...r.evidence,...r.laterEvidence];
@@ -82,9 +85,12 @@ export function reportPapers(r, view, warnings, grades) {
     const copy = e.echo && base ? compareLink(recordKey(base),'Compare original · '+base.source) : '';
     add(recordKey(e),'return-sheet evidence-item '+(e.echo ? 'carbon-copy' : liaison ? 'liaison-wire' : watched ? 'watch-sheet' : 'register-extract'),
       e.echo ? 'Registry carbon' : liaison ? 'Incoming cable · Independent return' : watched ? 'Watch report · Independent observation' : 'Certified extract · Independent record',e.source,
-      `<div class="paper-byline">${dateOf(e.day)}${r.decision && e.day > r.decision.day ? ' · Received after filing' : ''}</div>
-      <p>${escape(e.text)}</p>${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}
-      ${e.echo ? '<span class="paper-stamp adverse">Copy</span>'+copy : ink(e.supports)}`);
+      sheet([
+        cell(liaison ? 'From' : 'Record', escape(e.source), 'form-span2'), cell(liaison ? 'Date of cable' : 'Date of entry', dater(dateOf(e.day)), 'form-date'),
+        cell('Report no.', escape(r.id)), cell('Received', r.decision ? (e.day > r.decision.day ? 'After filing' : 'Before filing') : 'On file', 'form-span2'),
+        ruled(liaison ? 'Text of cable' : e.echo ? 'Entry as copied' : 'Entry', `<p>${escape(e.text)}</p>${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}`),
+        stampBox(e.echo ? '<span class="paper-stamp adverse">Copy</span>' : ink(e.supports), 'Office stamp', 'form-span3'),
+      ])+(copy ? '<footer>'+copy+'</footer>' : ''));
   }
 
   // The surveillance team files material, not prose: a strip of prints, an aerial
@@ -152,17 +158,27 @@ export function reportPapers(r, view, warnings, grades) {
   const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
-    `<strong class="estimate-reading">${estimates[credibilityGrade(r.confidence)-1]}</strong>
-    <p>Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight} Weigh the personal testimony separately.</p>
+    `${sheet([
+      cell('Report no.', escape(r.id)), cell('Prior estimate', r.prior+'%'), cell('Local prior', r.localPrior !== r.prior ? r.localPrior+'%' : '—'),
+      cell('Assessed likelihood', '<strong class="estimate-reading">'+ticks(estimates, estimates[credibilityGrade(r.confidence)-1])+'</strong>', 'form-span3 form-access form-likelihood'),
+      ruled('Remarks', `<p>Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight} Weigh the personal testimony separately.</p>`),
+    ])}
     ${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
     ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`);
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',
-    `<p>${escape(r.petitionText)}</p><p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p>`);
-  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',warnings.map(note => {
-    const [source, ...details] = note.split(' · ');
-    return details.length ? '<p><span class="note-source">'+escape(source)+' · </span>'+escape(details.join(' · '))+'</p>' : '<p>'+escape(note)+'</p>';
-  }).join(''));
+    sheet([
+      cell('Report no.', escape(r.id)), cell('Received', dater(dateOf(r.opened)), 'form-date form-span2'),
+      ruled('Particulars of request', `<p>${escape(r.petitionText)}</p>`),
+      ruled('Note for the station', `<p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p>`),
+    ]));
+  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',sheet([
+    cell('Report no.', escape(r.id)), cell('Minute of', dater(dateOf(view.day)), 'form-date form-span2'),
+    ruled('Observations', warnings.map(note => {
+      const [source, ...details] = note.split(' · ');
+      return details.length ? '<p><span class="note-source">'+escape(source)+' · </span>'+escape(details.join(' · '))+'</p>' : '<p>'+escape(note)+'</p>';
+    }).join('')),
+  ]));
 
   return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
     '<div class="paper-bay"><div class="paper-pick"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div></div>').join('')}</div>
