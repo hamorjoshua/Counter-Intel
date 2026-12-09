@@ -21,6 +21,49 @@ const stampBox = (stamp, label = 'Office stamp', cls = 'form-span2') => `<div cl
 const sheet = cells => `<div class="paper-form">${cells.join('')}</div>`;
 const ticks = (options, chosen) => options.map(k => `<span class="form-check"><span class="form-tick" aria-hidden="true">${k === chosen ? 'X' : ''}</span>${escape(k)}</span>`).join('');
 
+const hand = text => `<span class="form-hand"><span>${escape(text)}</span></span>`;
+const serial = (r, mod, base = 0) => base + ((Number(r.id.replace(/\D/g,'')) || 1) * 37) % mod;
+
+// A cipher telegram: precedence and routing strips, the decrypt pasted on in teleprinter tape.
+function cableForm(e, r) {
+  const day = 18 + e.day;
+  const dtg = String(day).padStart(2,'0') + String(9 + serial(r, 9)).padStart(2,'0') + String(serial(r, 6) * 10).padStart(2,'0') + 'Z NOV 51';
+  const words = e.text.toUpperCase().replace(/[’‘]/g,"'").replace(/\.(\s+|$)/g, (m, gap) => gap ? ' STOP ' : '').trim() + ' ENDS';
+  return `<div class="cable-form">
+    <div class="cable-class">Secret</div>
+    <div class="cable-strip"><span><i>Precedence</i>PRIORITY</span><span><i>Date–time group</i>${dtg}</span><span><i>Serial</i>LM/${String(serial(r, 900, 100))}</span></div>
+    <div class="cable-strip cable-route"><span><i>From</i>${escape(e.source.toUpperCase())}</span><span><i>To</i>RESTITUTION BRANCH VEYR</span></div>
+    <div class="cable-text"><i>Text</i><p><span class="cable-tape">${escape(words)}</span></p></div>
+    <div class="cable-foot">${ink(e.supports)}<span class="cable-recd"><i>Recd</i>${dater(dateOf(e.day))}</span></div>
+    <div class="cable-class">Secret</div>
+  </div>`;
+}
+
+// A certified extract: a fill-in certificate above one ruled line of the register, sealed and signed.
+function extractForm(e, r) {
+  const entry = serial(r, 800, 100);
+  return `<div class="extract-form">
+    <p class="extract-cert">Certified a true extract from the <span class="fill">${escape(e.source)}</span>, entry no. <span class="fill">${entry}</span>, taken for file <span class="fill">${escape(r.id)}</span>.</p>
+    <table class="extract-ledger"><thead><tr><th>No.</th><th>Date</th><th>Particulars</th></tr></thead>
+      <tbody><tr><td>${entry}</td><td>${escape(dateOf(e.day).replace(/ 1951$/,''))}</td><td>${escape(e.text)}</td></tr></tbody></table>
+    ${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}
+    <div class="extract-foot"><div class="extract-seal">${ink(e.supports)}</div>
+      <div class="extract-sign">${hand('pp. Registrar')}<span>Certifying officer</span></div></div>
+  </div>`;
+}
+
+// A duplicated digest: the third carbon of five, with its distribution ticked off.
+function digestForm(e, r, base) {
+  const n = serial(r, 60, 20);
+  return `<div class="digest-form">
+    <div class="digest-head"><b>Veyr district digest</b><span>No. ${n}</span><span>Copy 3 of 5</span></div>
+    <div class="digest-dist"><i>Distribution</i>${ticks(['Station','Registry','Liaison','Carrow Street'],'Registry')}</div>
+    <ol class="digest-items" start="${serial(r, 9, 2)}"><li>${escape(e.text)}</li></ol>
+    <div class="digest-source">Drawn from: ${escape(base?.source ?? 'register')} · ${escape(dateOf(e.day))}</div>
+    <span class="paper-stamp adverse">Copy</span>
+  </div>`;
+}
+
 function contactForm(a, agent, peer, statement = peer ? 'Statement of witness' : 'Statement of source') {
   const kinds = ['Firsthand','Relayed'];
   const handler = AGENTS.find(person => person.id === agent.id)?.handler ?? '';
@@ -85,12 +128,7 @@ export function reportPapers(r, view, warnings, grades) {
     const copy = e.echo && base ? compareLink(recordKey(base),'Compare original · '+base.source) : '';
     add(recordKey(e),'return-sheet evidence-item '+(e.echo ? 'carbon-copy' : liaison ? 'liaison-wire' : watched ? 'watch-sheet' : 'register-extract'),
       e.echo ? 'Registry carbon' : liaison ? 'Incoming cable · Independent return' : watched ? 'Watch report · Independent observation' : 'Certified extract · Independent record',e.source,
-      sheet([
-        cell(liaison ? 'From' : 'Record', escape(e.source), 'form-span2'), cell(liaison ? 'Date of cable' : 'Date of entry', dater(dateOf(e.day)), 'form-date'),
-        cell('Report no.', escape(r.id)), cell('Received', r.decision ? (e.day > r.decision.day ? 'After filing' : 'Before filing') : 'On file', 'form-span2'),
-        ruled(liaison ? 'Text of cable' : e.echo ? 'Entry as copied' : 'Entry', `<p>${escape(e.text)}</p>${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}`),
-        stampBox(e.echo ? '<span class="paper-stamp adverse">Copy</span>' : ink(e.supports), 'Office stamp', 'form-span3'),
-      ])+(copy ? '<footer>'+copy+'</footer>' : ''));
+      (liaison ? cableForm(e, r) : e.echo ? digestForm(e, r, base) : extractForm(e, r))+(copy ? '<footer>'+copy+'</footer>' : ''));
   }
 
   // The surveillance team files material, not prose: a strip of prints, an aerial
@@ -158,27 +196,33 @@ export function reportPapers(r, view, warnings, grades) {
   const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
-    `${sheet([
-      cell('Report no.', escape(r.id)), cell('Prior estimate', r.prior+'%'), cell('Local prior', r.localPrior !== r.prior ? r.localPrior+'%' : '—'),
-      cell('Assessed likelihood', '<strong class="estimate-reading">'+ticks(estimates, estimates[credibilityGrade(r.confidence)-1])+'</strong>', 'form-span3 form-access form-likelihood'),
-      ruled('Remarks', `<p>Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight} Weigh the personal testimony separately.</p>`),
-    ])}
+    `<div class="minute-form">
+      <div class="minute-head"><span>Minute sheet</span><span>File ${escape(r.id)}</span></div>
+      <div class="estimate-scale estimate-reading" aria-label="Assessed: ${estimates[credibilityGrade(r.confidence)-1]}">${estimates.map((label,i) =>
+        `<span class="${i === credibilityGrade(r.confidence)-1 ? 'chosen' : ''}"><i></i>${label}</span>`).join('')}</div>
+      <div class="minute-entry"><span class="minute-no">1.</span><p>Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}</p></div>
+      <div class="minute-entry"><span class="minute-no">2.</span><p>Weigh the personal testimony separately.</p></div>
+      <div class="minute-sig">${hand('H. of S.')}${dater(dateOf(r.decision ? r.decision.day : view.day))}</div>
+    </div>
     ${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
     ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`);
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',
-    sheet([
-      cell('Report no.', escape(r.id)), cell('Received', dater(dateOf(r.opened)), 'form-date form-span2'),
-      ruled('Particulars of request', `<p>${escape(r.petitionText)}</p>`),
-      ruled('Note for the station', `<p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p>`),
-    ]));
-  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',sheet([
-    cell('Report no.', escape(r.id)), cell('Minute of', dater(dateOf(view.day)), 'form-date form-span2'),
-    ruled('Observations', warnings.map(note => {
+    `<ol class="questionnaire">
+      <li><span class="q">Matter on which advice is sought</span><span class="a">${escape(r.id)} · ${escape(r.title)}</span></li>
+      <li><span class="q">Particulars</span><span class="a">${escape(r.petitionText)}</span></li>
+      <li><span class="q">Date received</span><span class="a">${dater(dateOf(r.opened))}</span></li>
+    </ol>
+    <div class="office-use"><i>For office use only</i><p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p></div>`);
+  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',`<div class="minute-form">
+    <div class="minute-head"><span>Station security · Minute</span><span>File ${escape(r.id)}</span></div>
+    ${warnings.map((note, i) => {
       const [source, ...details] = note.split(' · ');
-      return details.length ? '<p><span class="note-source">'+escape(source)+' · </span>'+escape(details.join(' · '))+'</p>' : '<p>'+escape(note)+'</p>';
-    }).join('')),
-  ]));
+      const body = details.length ? '<span class="note-source">'+escape(source)+' · </span>'+escape(details.join(' · ')) : escape(note);
+      return '<div class="minute-entry"><span class="minute-no">'+(i+1)+'.</span><p>'+body+'</p></div>';
+    }).join('')}
+    <div class="minute-sig">${hand('Security officer')}${dater(dateOf(view.day))}</div>
+  </div>`);
 
   return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
     '<div class="paper-bay"><div class="paper-pick"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div></div>').join('')}</div>

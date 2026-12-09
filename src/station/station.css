@@ -1633,8 +1633,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .paper-form .form-typed {display:block; min-height:18px; font:13px/18px var(--font-typed); color:var(--ink-carbon); overflow-wrap:anywhere}
 .paper-form .form-access .form-typed {display:flex; gap:9px; overflow:visible}
-.paper-form .form-check {display:inline-flex; align-items:center; gap:5px}
-.paper-form .form-tick {
+.form-check {display:inline-flex; align-items:center; gap:5px}
+.form-tick {
   display:inline-grid; place-items:center; width:12px; height:12px; flex:none;
   border:1px solid var(--rule); font:700 12px/1 var(--font-typed); color:var(--ink-carbon);
 }
@@ -1654,7 +1654,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .paper-form .form-hand > span {display:inline-block; transform:rotate(-3deg); transform-origin:left bottom}
 /* The date is struck with a rubber dater in black office ink. */
 .paper-form .form-date .form-typed {overflow:visible}
-.paper-form .form-dater {
+.form-dater {
   display:inline-block; padding:1px 4px 0; border:1.5px solid currentColor; border-radius:2px;
   font:700 12px/16px "Courier Prime","Courier New",monospace; letter-spacing:.02em; color:#1f1d1a; white-space:nowrap;
   opacity:.82; transform:rotate(-2deg); text-shadow:0 0 .6px currentColor;
@@ -1691,4 +1691,77 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .paper-form .estimate-reading {display:contents; font:inherit}
 .paper-form + small, .paper-form + footer {margin-top:var(--sp-3)}
 .carbon-copy .paper-form {--rule:#7d8a8f; --print:#56636a}
-.paper-form .form-access .form-typed {overflow-wrap:normal} .paper-form .form-check {white-space:nowrap}
+.paper-form .form-access .form-typed {overflow-wrap:normal} .form-check {white-space:nowrap}
+
+/* Each kind of paper copies a real form of its own. */
+:is(.cable-form,.extract-form,.digest-form,.minute-form,.questionnaire,.office-use) {--rule:#9c8f78; --print:#6d6250}
+:is(.cable-form,.digest-form,.office-use) i, .cable-text > i {font-style:normal; display:block; font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase; color:var(--print)}
+
+/* Cipher telegram: classification bands, routing strips and pasted teleprinter tape. */
+.cable-form {display:grid; gap:0; border:1.5px solid #6f5a1e; --rule:#8f7a3a; --print:#5e4c18}
+.cable-class {text-align:center; font:700 11px/18px var(--font-form); letter-spacing:.4em; text-transform:uppercase; color:#8b2e24; border-bottom:1.5px solid #6f5a1e}
+.cable-form > .cable-class:last-child {border:0; border-top:1.5px solid #6f5a1e}
+.cable-strip {display:grid; grid-template-columns:auto 1fr auto; border-bottom:1px solid var(--rule)}
+.cable-route {grid-template-columns:1fr 1fr}
+.cable-strip > span {padding:4px 7px 5px; font:12px/16px var(--font-typed); border-right:1px solid var(--rule); min-width:0; overflow-wrap:anywhere}
+.cable-strip > span:last-child {border-right:0}
+.cable-text {padding:6px 7px 10px; border-bottom:1px solid var(--rule)}
+.cable-text p {margin:6px 0 0; max-width:none; font:12.5px/23px "Courier Prime","Courier New",monospace; letter-spacing:.04em}
+.cable-tape {background:#f7f0d8; padding:2px 5px; box-decoration-break:clone; -webkit-box-decoration-break:clone; box-shadow:0 .5px 1px #5e4c1840}
+.cable-foot {display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 7px 10px}
+.cable-recd {text-align:right}
+
+/* Certified extract: fill-in certificate, one ruled register line, seal and signature. */
+.extract-cert {margin:0 0 14px; max-width:none; font:italic 13px/26px var(--font-serif); color:var(--print)}
+.extract-cert .fill {font:normal 13px/1 var(--font-typed); color:var(--ink-carbon); border-bottom:1px dotted var(--rule); padding:0 3px}
+.extract-ledger {width:100%; border-collapse:collapse; margin:0 0 12px; font:12.5px/18px var(--font-typed)}
+.extract-ledger th {font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase; color:var(--print); text-align:left; padding:3px 6px; border:1px solid var(--rule); border-width:1.5px 1px 1px}
+.extract-ledger td {padding:6px 6px 8px; vertical-align:top; border:1px solid var(--rule); border-top:0}
+.extract-ledger td:nth-child(-n+2) {white-space:nowrap}
+.extract-ledger th:first-child, .extract-ledger td:first-child {border-left:0}
+.extract-ledger th:last-child, .extract-ledger td:last-child {border-right:0}
+.extract-foot {display:flex; justify-content:space-between; align-items:flex-end; gap:10px}
+.extract-sign {display:grid; justify-items:start; min-width:120px}
+.extract-sign .form-hand {width:100%; padding:0 2px 1px; border-bottom:1px solid var(--rule); font:400 20px/1 Caveat,cursive; color:#1f1d1a}
+.extract-sign .form-hand > span {display:inline-block; transform:rotate(-3deg)}
+.extract-sign > span:last-child {font:600 8.5px/14px var(--font-form); letter-spacing:.09em; text-transform:uppercase; color:var(--print)}
+
+/* Duplicated digest: carbon register marks, distribution list, numbered items. */
+.digest-form {--rule:#7d8a8f; --print:#56636a; display:grid; gap:10px}
+.digest-head {display:flex; gap:10px; align-items:baseline; padding-bottom:6px; border-bottom:2px solid var(--print); font:12px/16px var(--font-typed)}
+.digest-head b {flex:1; font:700 12px/16px var(--font-form); letter-spacing:.14em; text-transform:uppercase}
+.digest-dist {display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; font:12px/16px var(--font-typed)}
+.digest-dist i {flex-basis:100%}
+.digest-items {margin:0; padding-left:2.2em; font:13.5px/22px var(--font-typed); text-shadow:.3px 0 currentColor}
+.digest-source {font:11.5px/15px var(--font-typed); color:var(--ink-copy); border-top:1px dashed var(--rule); padding-top:6px}
+.digest-form .paper-stamp {margin-top:2px}
+
+/* Minute sheet: a wide left margin for paragraph numbers, initialled and dated at the foot. */
+.minute-form {position:relative; padding-left:34px; border-left:1px solid #b98a7d99}
+.minute-head {display:flex; justify-content:space-between; margin:0 0 12px -34px; padding:0 0 4px 34px; border-bottom:1.5px solid var(--rule); font:600 9px/12px var(--font-form); letter-spacing:.12em; text-transform:uppercase; color:var(--print)}
+.minute-entry {position:relative; margin-bottom:10px}
+.minute-entry p {margin:0; font:14px/22px var(--font-typed)}
+.minute-no {position:absolute; left:-26px; top:0; font:14px/22px var(--font-typed)}
+.minute-sig {display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:6px}
+.minute-sig .form-hand {font:400 20px/1 Caveat,cursive; color:#1f1d1a}
+.minute-sig .form-hand > span {display:inline-block; transform:rotate(-4deg)}
+/* The estimative scale: five words along a printed line, the chosen one ringed in pencil. */
+.estimate-scale {display:grid; grid-template-columns:repeat(5,1fr); margin:4px 0 16px -34px; padding:14px 0 0; position:relative; font:600 8.5px/11px var(--font-form); letter-spacing:.04em; text-transform:uppercase; color:var(--print); text-align:center}
+.estimate-scale::before {content:""; position:absolute; top:6px; left:10%; right:10%; border-top:1px solid var(--rule)}
+.estimate-scale span {position:relative; padding:4px 2px 0}
+.estimate-scale i {position:absolute; top:-12px; left:50%; height:9px; border-left:1px solid var(--rule)}
+.estimate-scale .chosen {color:var(--ink-carbon)}
+.estimate-scale .chosen::after {content:""; position:absolute; inset:-1px -1px -4px; border:1.5px solid #2f2c27b0; border-radius:50% 46% 52% 48%; transform:rotate(-4deg)}
+
+/* Petition: a numbered questionnaire with dotted answer lines and a shaded office-use box. */
+.questionnaire {margin:0 0 14px; padding-left:1.4em; display:grid; gap:10px; font:12.5px/18px var(--font-form)}
+.questionnaire li {color:var(--print)}
+.questionnaire .q {display:block; font:600 9.5px/13px var(--font-form); letter-spacing:.06em; text-transform:uppercase}
+.questionnaire .a {display:block; padding:2px 2px 3px; font:14px/22px var(--font-typed); color:var(--ink-carbon);
+  background:repeating-linear-gradient(transparent 0 21px, var(--rule) 21px 22px) 0 0 / 100% 22px; background-image:radial-gradient(circle, var(--rule) .6px, transparent .8px); background-size:4px 22px; background-position:0 20px}
+.office-use {padding:8px 10px 10px; background:repeating-linear-gradient(135deg,#7a5a4a12 0 2px,transparent 2px 6px); border:1px solid var(--rule)}
+.office-use p {margin:4px 0 0; font:13.5px/21px var(--font-typed)}
+
+:is(.extract-form,.cable-form,.digest-form) .paper-stamp {white-space:nowrap}
+.digest-dist .form-tick {border-color:var(--rule)}
+.form-tick {border:1px solid #9c8f78}
