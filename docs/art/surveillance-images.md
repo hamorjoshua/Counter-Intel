@@ -1,1751 +1,11831 @@
-# Surveillance images: generation list
+# Surveillance images: generation brief
 
-Generated from the game text (src/surveillance-copy.js and src/dossiers-extra.js). 120 claims, 2 outcomes each.
+Built by `node docs/art/surveillance/build-brief.mjs` from the game text and `docs/art/surveillance/brief-data.json`. Edit the JSON, not this file.
 
-**Per claim and outcome there are two required images:**
-- **Street photograph** — the circled middle frame of the contact strip. The two frames either side are cropped from it until (optional) separate frames exist.
-- **Aerial photograph** — the vertical reconnaissance frame. The game draws the circle, the label, the frame data and the scale bar over it.
+The surveillance team files two prints on each claim: a **street photograph** (the circled middle frame of a contact strip; the game crops the neighbouring frames from the same image) and an **aerial reconnaissance photograph** (a vertical frame from an aircraft). Each claim needs both kinds for both outcomes: **supports** (filed when the claim as written is true) and **disputes** (filed when it is false).
 
-That is **480 required images** (120 claims × 2 outcomes × 2 kinds). Optional extra street frames would add 480 more.
+**120 claims × 2 outcomes × 2 kinds = 480 images.** The player taps a print to see it full screen, so a subject can be small in a wide frame, but it must be readable at full screen.
 
-“Supports” is the version the team files when the claim is true; “Disputes” is the version when it is false. Both are needed: the player must not be able to tell the outcome from whether a picture exists.
+## Workflow
 
-Suggested order: the original 60 claims first (marked ★), then the 60 added claims.
+1. Work sector by sector. Do the original 60 claims (marked ★, listed first in each sector) before the 60 added ones.
+2. **Street, first image:** paste the entry’s *Street 1* prompt into the generator. It produces the **supports** version.
+3. **Street, second image:** give the generator that first image to edit (image-to-image / edit mode) with the *Street 2* instruction. It produces the **disputes** version. Do not generate the second image from scratch: the pair must share viewpoint, building, light, weather and framing, and differ only in the telling detail.
+4. **Aerial:** the same, with *Aerial 1* (supports, full prompt) and *Aerial 2* (disputes, edit).
+5. Check each pair side by side: everything identical except the detail; the detail readable full screen; no legible text, insignia or modern objects; nobody looking at the camera; in aerials north up, shadows falling towards the top, an irregular street plan, the target inside the central 70%.
+6. Save the masters, about **2000 px on the long side** (street 3:2, e.g. 2000 × 1333; aerial 1:1, 2000 × 2000), in `docs/art/surveillance/source/` as `<id>-supports-street.jpg`, `<id>-disputes-street.jpg`, `<id>-supports-aerial.jpg`, `<id>-disputes-aerial.jpg` (png or webp also fine). No side frames are needed.
+7. Run `python3 scripts/surveillance-art.py`. It writes the game prints to `src/station/art/surveillance/`.
+8. The circle on each aerial is not at a fixed spot: its position is recorded per image afterwards. Just make sure the target is clear.
 
-## File names and sizes
+**Generate clean.** Ask for a clean, sharp black-and-white photograph and nothing else: no grain, no film or vintage effects, no vignette, no blown highlights, no borders, film edges or text. The processing script adds the darkroom tone curve, uneven exposure, vignette and softening, and the browser lays grain over the print. Everything “old” about the look comes from there.
 
-| Kind | File | Size | Aspect |
-|---|---|---|---|
-| Street, circled frame | `src/station/art/surveillance/<id>-supports-street.webp` (and `-disputes-`) | 900 × 600 | 3:2 landscape |
-| Street, optional frames 1 and 3 | `<id>-supports-street-1.webp`, `<id>-supports-street-3.webp` | 900 × 600 | 3:2 |
-| Aerial | `src/station/art/surveillance/<id>-supports-aerial.webp` (and `-disputes-`) | 900 × 900 | 1:1 square |
+**Style references.** Two approved samples were judged close to right: a street frame looking across the law school courtyard into a panelled courtroom, and an aerial of the teachers’ college forecourt. Keep that look (real stone, period interiors seen through glass, plausible scale from the air) but make the street frames *less composed* (hurried, tilted, partly blocked, as below) and the aerials *less regular and less sharp* (irregular historic street plan rather than a 45° grid, detail softened by altitude, north up with shadows falling north). The two samples are references only: generate those claims like every other entry, and let the new pairs replace the sample files in `source/`.
 
-WebP, greyscale, quality ~80.
+**Caption language.** The prompts below rewrite the photographers’ grease-pencil shorthand into plain visual description. Things a camera cannot see (what papers say, names, sounds, intentions) are left out, and events indoors are shown from outside, through windows, open doors or across a yard.
 
-## Style: street photographs
+## Style prefixes
 
-What it should look like: **covert surveillance photographs taken in a divided, occupied Central European city in November 1951**, printed as a contact sheet by a service darkroom. They are evidence, not art. Think of the photographs in real Cold War surveillance files, the street work of Weegee crossed with the long-lens watcher’s shots in *The Conversation*.
+These open every full prompt below (already included there).
 
-- **Film and print:** black-and-white 35 mm, a medium-speed film of the period (Kodak Plus-X look). Visible, even grain; slightly soft; mid-grey tones with blocked shadows and some blown highlights. No colour cast, no sepia.
-- **How it was taken:** from hiding. A long lens from a parked van, an upper window across the street, a café table or a doorway. Often partly blocked at one edge: a window frame, a curtain, a car door pillar, a lamp post, a passer-by’s shoulder out of focus in the foreground. Telephoto compression; shallow focus; slight motion blur on a moving figure.
-- **Framing:** slightly off, the way a real watcher shoots: subjects at mid-distance, sometimes cut by the frame edge, never posed. Nobody looks at the camera. Faces are turned away, in profile, under hat brims or too small to identify. The subject is the action (a van at a door, a case handed over, a figure boarding a tram).
-- **Light and weather:** flat overcast November light, early dusk or grey morning. Wet cobbles, puddles, coal-smoke haze, bare trees. Street lamps lit in the late frames.
-- **The city:** heavy nineteenth-century stone blocks, some with war damage and boarded windows; courtyards with arched entrances; tram lines and overhead wires; requisitioned villas; factory walls; a railway goods yard. Shop signs and notices may appear but **no legible text**.
-- **Period details:** 1940s cars and lorries (boxy saloons, canvas-topped army lorries, jeeps, closed vans), trams, bicycles, handcarts. Long overcoats, felt hats, headscarves, uniforms of an unspecified occupying army.
-- **Avoid:** real insignia or flags (no swastikas, no stars, no hammer and sickle, no recognisable national markings); modern objects, cars or street furniture; text, captions, borders, film edges or frame numbers in the image (the game adds them); cinematic lighting, dramatic angles, a clean or posed look. These should look rougher than the game’s existing record photographs.
+**Street**
 
-## Style: aerial photographs
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
+```
 
-What it should look like: **a vertical reconnaissance photograph taken from an aircraft over the city in November 1951**, as interpreted at a photographic interpretation unit.
+**Aerial**
 
-- **Camera:** straight down (vertical, not oblique), from about 8,000–12,000 ft. Panchromatic black-and-white, high contrast, fine grain, slightly soft at the corners with light vignetting.
-- **Scale:** the frame covers roughly 300–400 m across. People are dots; cars and lorries are small rectangles; queues read as lines of dots; open yards, crates, tarpaulins and parked vehicles are readable shapes.
-- **Light:** low winter sun, so long shadows fall across streets and courtyards. Patchy cloud shadow is fine; cloud covering the target is not.
-- **Composition:** the subject of the note (the van, the queue, the empty yard) sits **just right of centre and a little above it** (about 52% across, 44% down), where the game draws its circle. Keep that spot clear and readable.
-- **The city from above:** dense perimeter blocks around inner courtyards, slate and tile roofs, tram lines, a river with barges, rail yards with rows of wagons, a factory with chimneys, villas with gardens on a hill, some roofless bombed blocks.
-- **Avoid:** fiducial marks, text, data strips or scale bars (the game adds them); satellite-style colour or sharpness; oblique views; modern roads or cars.
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+```
 
+## Edit instructions
 
-## Aldtor — FOLIO
+The second image of each pair is made by editing the first. The entries give the filled-in text; the templates are:
 
-*Setting:* The occupation court sits in the old law school. Petitioners wait in the cloakroom.
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: <supports detail>. Show: <disputes detail>. Everything
+else stays exactly as it is.
+```
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: <supports target>.
+Show: <disputes target>. Everything else stays exactly as it is.
+```
+
+## Camera positions for street photographs
+
+Each claim’s street pair has one vantage. They are spread across the claims so that no vantage dominates and neighbouring entries differ. Every street prompt also asks for the hurried, handheld feel: slight tilt, imperfect framing, something partly blocking one edge, nobody looking at the camera.
+
+| Vantage | Claims | What the frame shows |
+|---|---|---|
+| Parked car | 16 | From inside a parked car …: the car’s dark door pillar or windscreen frame cuts across one edge, out of focus, a few raindrops on the glass. |
+| Upper window | 18 | From an upper-floor window …, looking down at an angle: the window frame and a fold of net curtain, out of focus, cut one edge. |
+| Café or bar table | 12 | From a table …, through the window glass: faint reflections on the pane, the window frame and the blurred rim of a cup or a chair back in the near foreground. |
+| Doorway or arch | 17 | From the shadow of …: the dark stone or timber jamb fills one edge, out of focus. |
+| Tram or bus window | 14 | Through the window of …: the window frame and a passenger’s blurred shoulder or hat at one edge. |
+| Rooftop or high landing | 15 | From …, looking steeply down: a parapet, chimney or railing out of focus across one edge or corner. |
+| Behind street furniture | 14 | At street level, from behind …: its side, out of focus, fills one edge of the frame. |
+| Long lens from a distance | 14 | From a long way off, …, with a long lens: flattened perspective, the subject small in the frame but sharp, a soft foreground. |
+
+## Light and weather
+
+November in Central Europe: light about 07:30, sunset about 16:20, dark by 16:45. Each street pair is set at one time (normally the time on the supports caption) and both images share it. The entry says which light that gives and notes the disputes caption’s time where it differs.
+
+| Time | Light |
+|---|---|
+| before 07:15 | still dark before dawn: wet streets lit by sparse street lamps and a few lit windows, deep shadows |
+| 07:15–09:00 | grey early morning just after first light: dim, cold and flat, some lamps and windows still lit |
+| 09:00–14:00 | flat overcast daylight, soft and even, no hard shadows |
+| 14:00–15:45 | failing afternoon light: dim, grey and low in contrast, the first windows lit |
+| 15:45–16:45 | dusk: the last blue-grey light in the sky, street lamps and windows coming on |
+| after 16:45 | night: dark, lit by street lamps, lit windows and vehicle lamps, wet surfaces reflecting them |
+
+Weather throughout: overcast and damp, sometimes drizzle or fog, wet cobbles, coal smoke. Each prompt names one of these.
+
+**All aerials** are flown between 10:30 and 13:30 whatever the caption says: low November sun from the south, shadows falling north, **north at the top of every frame**, an irregular historic street plan.
+
+## Location bible
+
+Recurring places in each sector, fixed so that every image of a place looks like the same place. Entries refer to them by label. Each full prompt repeats the description.
+
+### Aldtor
+
+*The occupation court sits in the old law school. Petitioners wait in the cloakroom.*
+
+- **ALD-FRONT · Law school front and square.** The old law school, now the occupation court: a long three-storey range of grey sandstone from the 1880s in a sober Gothic-revival style, tall mullioned windows with small leaded panes in the upper lights, a rusticated ground floor with barred basement windows, a steep slate roof with dormers. In the middle a broad flight of worn stone steps rises to a deep arched entrance (the hearing door). Beside the steps is a small ground-floor window with a roller shutter (the petition counter); at the east end a plain door (the registrar’s entrance in the east wing). It faces an irregular cobbled square with bare lime trees, a tram stop and shelter on the corner, and across the square the court hotel, a narrow four-storey stucco building with a glazed iron canopy over its door. *From above:* a long slate-roofed range with a projecting centre on the north side of an irregular, wedge-shaped square; the main steps are a pale band in the middle of the range; the court hotel on the far side of the square.
+- **ALD-SIDE · Law school side yard and side street.** On the east flank of the law school, a cobbled yard behind tall iron gates on a narrow side street: a short flight of six stone side steps with an iron handrail up to a plain panelled door (the staff and judges’ door), a long iron bicycle rack against the wall, room for two or three cars. Further along the side street are a side door with a single step and the arched entrance of court three. Same grey sandstone and barred basement windows as the front. *From above:* a small cobbled yard on the east side of the law school opening onto a narrow side street, the bicycle rack a thin dark line along its wall.
+- **ALD-COURT · Law school inner courtyard.** An enclosed flagstone courtyard about 25 m across inside the law school, reached by a carriage arch from the rear lane. Sandstone walls four storeys high with tall mullioned windows; on the raised ground floor the panel room and the courtrooms have big plain-glass lower panes through which dark panelled walls, long tables and wooden chairs can be seen. Barred basement windows at pavement level. In one corner the records room door and a squat brick yard stove with an iron chimney. *From above:* a deep rectangular light well inside the main range, flagstones pale, a small chimney in one corner.
+- **ALD-REAR · Rear lane: registry, archive, store and library.** The plainer rear wing of the law school in dark brick with sandstone dressings, along a narrow cobbled service lane: the archive door (double timber doors at a waist-high loading step), the registry steps (four stone steps to a side door with an iron lamp bracket), the court store door (heavy, iron-strapped), and at the lane’s end the library wing with tall arched windows, a double door and a bicycle rack. Across the lane a low wall and the single-storey bindery workshop. The lane runs out to the station road at one end and a tram stop on the main road at the other. *From above:* a narrow lane along the back (north side) of the range, the archive loading step a small pale block, the bindery a low roof across the lane, the library wing at the west end.
+- **ALD-PRISON · Remand wing and prison yard.** West of the law school: a grim four-storey brick cell block with small barred windows behind a high brick wall on a wide street with tram rails. In the wall an arched main gate with heavy timber doors and a wicket; along from it the remand gate (a smaller timber door in an arch) with a hatch beside it; then the visitors’ door under a short iron canopy. Inside, an inner yard with the north wing on one side and the property store along another, its wide timber hatch at waist height and a small service window beside it, and a yard gate in the east wall. *From above:* a walled rectangle west of the law school: a long cell block, a bare inner yard, the property store a low roof along the yard.
+- **ALD-COLLEGE · Former teachers’ college.** A large symmetrical stone-faced building of about 1900, three storeys, standing alone in its own block, with a central assembly hall under a glazed ridge roof and two small inner light courts. On the side facing a large paved forecourt: a columned porch with broad steps and a lamp. The forecourt is bounded by a low wall with railings and a few bare plane trees; a long bicycle rack stands against the building beside it. Around it, four- and five-storey tenement blocks round courtyards, some roofless and gutted from the war. The approved aerial sample shows this building. *From above:* a cross-shaped stone building with two dark light courts and a glazed central roof, a big pale paved forecourt beside it with trees round its edge and a bicycle rack along the building, tenement blocks and bombed shells around.
+- **ALD-PAPER · Evening newspaper building.** A narrow six-storey commercial building of the 1900s on a busy street: stone ground floor, glazed front door, and beside it a wide arched loading bay where the delivery vans draw up; a side street where the vans queue. Opposite, on the corner, a café with a large plate-glass window. *From above:* a narrow, deep building with a rear yard, the loading bay opening onto the street, a side street running off beside it.
+- **ALD-JUDGES · Judges’ street.** A quiet street of tall stucco townhouses of the 1870s with small front gardens behind low walls and iron gates, steps up to the front doors, bare trees and gas lamps; at the end of the street the judges’ chambers, a two-storey stone building with a gate. *From above:* a straight street of narrow houses with small front gardens, the chambers a squarer roof at one end.
+
+### North Quay
+
+*The river commands share a landing stage. Each keeps its own pay office.*
+
+- **QUAY-STAGE · Shared landing stage.** A long timber pontoon on iron floats moored along a granite quay wall, reached by two hinged gangways and stone steps; iron bollards, lamps on posts, a small timber shelter hut with a stovepipe. Moored alongside: the two exchange launches, grey motor launches about 15 m long with a small wheelhouse and a stubby funnel. The river is about 150 m wide, grey and flat, the far bank faint in mist; cranes and warehouse roofs downstream. *From above:* a thin pale strip of pontoon along the dark quay wall, two small grey hulls alongside, the wide river taking up part of the frame.
+- **QUAY-PAY · Pay offices.** A squat two-storey brick building on the cobbled quay road: two barred pay wickets side by side in its long wall (one for each river command), a front door, a side door, and at one end the strongroom door behind iron bars with a lamp over it. Rail tracks set in the cobbles in front; warehouses behind. *From above:* a small flat-roofed block on the quay road, its long wall facing the road where queues form.
+- **QUAY-GATE · Quay gate and paymaster’s office.** Brick piers and iron gates in the quay wall, a striped barrier pole, a small timber gate hut with a sliding window and a lamp on a bracket. Just inside, the paymaster’s office, a small single-storey brick annex with a bicycle against its wall. Outside, a cobbled road runs inland between warehouses, with a tram stop opposite. *From above:* a gap in the long quay wall with a tiny hut beside it, the inland road leading away.
+- **QUAY-SHEDS · Quay sheds, weigh-house and repair shop.** Long brick warehouses with sliding timber doors and rails in the cobbles. The customs shed has big double doors straight onto its own lighter berth. The weigh-house is a small two-storey building with a squat tower, beside a yard of fuel drums stacked in rows. The repair shop has a yard gate and a berth along its wall. The quay shed used to hold detainees is a long blind shed with one door and a sentry, a barge moored behind it. *From above:* a row of long pitched roofs along the quay, a yard of drums like a grid of small dots beside a small tower, berths with barges along the edge.
+- **QUAY-BOARD · River board and river court.** A stuccoed classical building of the 1840s on the quay with a portico and tall board-room windows; the board steps go down from the portico to the water. The river court is in its side wing, with a side door and steps to the quay road and shuttered records-wing windows. *From above:* a square pale building with a portico facing the river, steps down to the water.
+- **QUAY-LOCK · Upper lock.** Upstream of the quay: a stone lock chamber with timber mitre gates, long balance beams and a hand winch, and the lock keeper’s small two-storey brick house with a pantiled roof right beside the chamber; a towpath on the far side. *From above:* a narrow straight chamber beside the river, the gates as dark bars across it, a small house at one end.
+- **QUAY-RIVER · Berths, moorings and the boom.** The working river along the quay: a floating boom of chained timber baulks across the channel with a brick winch house on the bank; the ice-breaker’s berth (a stout black-hulled steamer with a tall funnel); the floating crane, a square pontoon with a lattice jib; the harbour tug; an engine slip with a slip hut and a slate duty board on its wall; the fishing berth with small wooden boats; lighters and barges moored in tiers; a wreck buoy in midstream. *From above:* the river with berths along one bank, boats and barges as small dark shapes, the boom a thin line across the water.
+
+### Rosenfeld
+
+*Houses taken for the occupation overlook a square of temporary rooms.*
+
+- **ROS-SQUARE · Square of temporary rooms.** A former market square, unpaved and muddy in places, lined on three sides by rows of single-storey timber huts (the temporary rooms) with tarred-felt roofs, small windows, stovepipes and plain doors; wireless aerial wires strung between poles along the roofs; washing lines. In the middle a cast-iron hand pump, beside it a low brick coal bunker with a timber lid, and a bench. The fourth side rises to the requisitioned houses; a three-storey plain tenement (the lodgings) stands on one corner. *From above:* an open square of trodden earth framed by rows of small low roofs, the pump and bunker as small marks in the middle, villas with gardens up the slope to the north.
+- **ROS-HOUSES · Requisitioned houses and rear lane.** A row of large detached villas of about 1905 on the slope above the square: rendered walls, steep tiled roofs with gables, verandas, gravel drives between stone gateposts, porches with steps. Behind them a rear lane of high rendered walls with plain timber kitchen gates, drying yards with washing lines, and area steps behind iron railings down to the cellars, with coal chutes. One villa serves as the delegation nursery, one as the convalescent house. *From above:* large separate villas in gardens on a slope, gravel drives pale, a narrow lane behind them, the square below.
+- **ROS-VILLA · The Rosenfeld house.** The largest villa, at the head of the square: three storeys, a terrace with a stone balustrade, tall shuttered windows, a curving gravel drive up to the front door, and a striped barrier pole where the drive meets the square. *From above:* the biggest house at the top of the square, a curved pale drive and a terrace on its garden side.
+- **ROS-GUEST · Command guest house.** A former small hotel on the road beside the square: three storeys, stucco, a glazed front door under a lamp, a small paved forecourt and a striped barrier that can be swung back beside the door or out to the street. *From above:* a squarish block on the road with a small forecourt in front.
+- **ROS-LODGINGS · Lodgings.** Plain three-storey tenements on the corner of the square and the streets off it: rendered fronts, a street door with a lamp bracket, curtained windows; narrow pavements. *From above:* ordinary terraced blocks on the corner of the square.
+- **ROS-ROAD · Rosenfeld road, school and boundary post.** The main road below the square: tram rails, a tram stop with a shelter, the single-storey brick Rosenfeld school with tall windows, a yard and an iron gate. Further down, the boundary post: a striped barrier pole, a sentry hut, a single lamp. Just past it on the western side, the refugee office in a former tax office with a plain doorway. A small park with a pond lies off the road. *From above:* a road with tram lines curving downhill, the school yard a pale rectangle, the barrier post a thin line across the road.
+
+### Glassworks
+
+*The eastern command occupies the factory offices. The furnaces still belong to the company.*
+
+- **GLS-GATE · Works gate, lodge and clock house.** The main gate on the works road: two square brick piers with stone caps, a steel sliding gate, a striped barrier pole, the gatekeeper’s lodge (a small brick building with a sliding window). Beside it the clock house, a long low shed with the time clocks under a canopy, and a notice board on the wall. Railings along the road, a tram stop opposite. *From above:* a gap in the works wall on the road, a small lodge and a long low shed beside it.
+- **GLS-OFFICES · Factory offices (eastern command).** A three-storey brick office block of about 1900 with stone bands and a central door up steps; the counting-house wing with a coal chute; the accounts block; the single-storey laboratory block with tall windows and a bicycle rack; the switch room annex, a small flat-roofed brick annex with a steel door against the furnace hall wall. *From above:* a rectangular office block by the works gate with lower wings, a small yard in front.
+- **GLS-FURNACE · Furnace hall.** A tall brick hall with a long roof lantern venting heat haze, a huge round brick chimney and a smaller annealing stack; at one end the arched furnace gate where the shifts assemble, the furnace glow inside; beside it the furnace house with the standby generator’s short iron exhaust stack. The furnace crown is a low brick vault visible above the roof line from high up. *From above:* the biggest roof in the works with a ridge lantern, the round chimney casting a long shadow north, the furnace gate at one end.
+- **GLS-YARDS · Yards, sidings and loading bay.** Cobbled yards crossed by rail sidings: the loading bay, a raised platform under a canopy; the packing shed; the sand hopper on steel legs over the siding; the press shop with tall sliding doors; the works stores, a two-storey building with rooms over; the works garage. Stacks of crates and cullet bins; the main line beyond the works fence. *From above:* sidings curving into the works, long shed roofs, the hopper as a small square over the track, the main line along one edge.
+- **GLS-SURGERY · Works surgery.** A small single-storey rendered building with a brass plate beside its door, a bicycle rack, a garage bay for the works ambulance, and a path to the security office. *From above:* a small low building with a path leading off to another block.
+- **GLS-PRINT · Works print shop.** A two-storey brick building: ground-floor print room windows, a side door with paper bales, and basement steps behind an iron grille. *From above:* a small block with a side yard.
+- **GLS-CANTEEN · Works canteen.** A long single-storey hall with tall windows and a double door onto the yard. *From above:* a long low roof near the gate.
+
+### Observatory Hill
+
+*The four delegations have separate entrances to the former astronomy institute.*
+
+- **HILL-INST · Former astronomy institute.** A large 1890s building of dark brick with pale stone dressings on the wooded hilltop, a central copper observatory dome (dark in the photograph) over the conference hall and two smaller domes at the corners. Four wings round an inner courtyard, each wing with its own entrance porch and gravel car rank: the four delegations use separate entrances (no flags or markings). Tall arched conference-room windows on the first floor, small interpreters’ booth windows high in the hall wall; the library wing door on the service road; the registrar’s wing; the receipt office; and the map room annex, a single-storey brick annex with a skylight. *From above:* a big square building with an inner courtyard and a round dark dome at its centre, an entrance with a car rank on each of its four sides, bare woods all round.
+- **HILL-FORE · Main forecourt and gate.** A gravel forecourt with a ring of parked cars, the commission entrance steps, the press entrance, iron gates and a stone gatehouse at the top of the hill road. *From above:* a pale gravel oval in front of the institute, cars parked round it.
+- **HILL-COURT · Inner courtyard.** A gravel courtyard with crossing paths and a dry fountain, linking the four wings and their doors; corridor windows on all sides. *From above:* a square courtyard inside the institute with a cross of paths.
+- **HILL-FLATS · Institute flats.** A row of three-storey staff houses on the slope just below the institute, rendered, with front paths and small porches. *From above:* a short row of houses on the slope with paths up to the institute.
+- **HILL-ROAD · Hill road, landing and boundary post.** The hill road winds up through bare beech woods between stone retaining walls. At its foot: a small river landing with a timber jetty; the boundary post (a striped barrier pole with a sentry hut on each side); and the relief society warehouse, a brick warehouse with double doors onto the camp road. *From above:* a winding road through woods, the river and a jetty at the bottom, a barrier across the road.
+
+### South Station
+
+*The sector boundary cuts across the goods yard. The carriages pass between two railway accounts.*
+
+- **TER-PLATF · South Station platforms.** A large 1870s station: an arched iron-and-glass train shed over six platforms, the glass blackened with soot, iron columns; at the platform heads iron railing barriers with gates; platform four in the middle; vehicle ramps at the outer ends of the platforms beyond the shed; the station office, a brick building with a bay window; a side gate onto the street; a buffet with large windows and a newspaper kiosk on the concourse. *From above:* a long arched train-shed roof with the platforms running out beyond it to the south, ramps at their ends, a street with a side gate.
+- **TER-SOUTH · South line platform.** An outer platform for the south line beside the train shed, with a low canopy, a vehicle ramp and an ambulance bay at its end. *From above:* a single long platform beside the main shed with a ramp at one end.
+- **TER-YARD · Goods yard and boundary road.** A wide fan of sidings south of the station, cut across by the boundary road: a cobbled road over the tracks with a striped barrier pole, a sentry hut on each side and a high wire fence along the boundary. The eastern yard lies behind the wire with an inner gate; the shared pool road; the western long bay; the yard master’s cabin, a small timber hut with a stovepipe; the goods dock, a raised brick platform with a canopy. *From above:* a broad fan of parallel tracks with rows of wagons, a road crossing it with a fence line, small huts among the sidings.
+- **TER-SHEDS · Carriage sheds.** Long brick carriage sheds with tall arched doors; an open-air inspection pit with a gate at its head beside them; the stores cage of wire mesh; the cleaning road with the cleaners’ van; the eastern shop road; the scrap road with old wooden coaches; the officers’ club siding behind a wall with a gate. *From above:* long shed roofs with tracks running in, a pit as a dark slot, sidings of coaches beside them.
+
+## Aldtor
 
 ### ★ The assessor’s chair · `hearing`
 
-*Claim:* An east command officer will sit on the next detention panel.
+**Claim:** An east command officer will sit on the next detention panel.
+**Place:** ALD-COURT (street) · ALD-SIDE (aerial)
+**Vantage:** Upper window, on the first floor across the inner courtyard
+**Light:** 08:55, grey early morning. Captions: supports 08:55, disputes 08:44.
 
-**Supports** — A captain in command uniform was shown the panel room by the senior usher.
+**Street 1 — supports, full prompt** → `hearing-supports-street`
 
-- `hearing-supports-street` (circled frame): captain, map case, senior usher leading. *Before:* command car at the side steps. *After:* panel room blind half down.
-- `hearing-supports-aerial`: Command car, law school yard at the circle. A command staff car is drawn up at the side steps, where only court vehicles park. The driver stands beside it; he is waiting, not dropping off.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Only court staff used the panel room. The usher set out the deputy judge’s blotter at the third place.
+Place: Law school inner courtyard. An enclosed flagstone courtyard about
+25 m across inside the law school, reached by a carriage arch from the
+rear lane. Sandstone walls four storeys high with tall mullioned
+windows; on the raised ground floor the panel room and the courtrooms
+have big plain-glass lower panes through which dark panelled walls, long
+tables and wooden chairs can be seen. Barred basement windows at
+pavement level. In one corner the records room door and a squat brick
+yard stove with an iron chimney.
 
-- `hearing-disputes-street` (circled frame): blotter laid at third place. *Before:* usher unlocks panel room. *After:* deputy judge in, clerk with files.
-- `hearing-disputes-aerial`: Law school side yard at the circle. The yard holds the registrar’s car and the court bicycles, as on earlier sorties. No military pattern vehicle in the frame.
+Camera: From an upper-floor window on the first floor across the inner
+courtyard, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
+
+Light: November, about 08:55, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Damp and overcast,
+wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: Across the wet flagstones of the inner courtyard, the sandstone
+wall of the court with its tall mullioned windows. Through the big plain
+lower panes of one window on the raised ground floor we look into the
+panel room: dark wood panelling, a long table, wooden chairs, a door at
+the back.
+
+In this frame: a grey-haired usher in a dark suit holding the panel room
+door open, and an officer in a belted greatcoat and peaked cap walking
+in past him with a flat leather map case under his arm; the table still
+bare.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `hearing-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a grey-haired usher in a dark suit holding the panel
+room door open, and an officer in a belted greatcoat and peaked cap
+walking in past him with a flat leather map case under his arm; the
+table still bare. Show: a man in a dark suit alone in the room, bending
+over the long table to lay a blotter and papers at the third place.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `hearing-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school side yard and side street: a small cobbled yard on the
+east side of the law school opening onto a narrow side street, the
+bicycle rack a thin dark line along its wall. The law school’s east side
+yard and side steps, with the side street, the slate roofs of the main
+range and the inner light well around it.
+
+Target: a long dark military staff car drawn up at the foot of the side
+steps, the tiny figure of its driver standing beside it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `hearing-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a long dark military
+staff car drawn up at the foot of the side steps, the tiny figure of its
+driver standing beside it. Show: only a small dark saloon parked against
+the yard wall and a row of bicycles in the rack; no other vehicle.
+Everything else stays exactly as it is.
+```
 
 ### ★ Custody volumes · `volumes`
 
-*Claim:* The eastern registry will take custody of the occupation court’s remand books.
+**Claim:** The eastern registry will take custody of the occupation court’s remand books.
+**Place:** ALD-REAR (street) · ALD-REAR (aerial)
+**Vantage:** Parked car, at the far end of the rear lane, through the windscreen
+**Light:** 14:12, failing afternoon light. Captions: supports 14:12, disputes 11:06; both images use 14:12 so the pair matches.
 
-**Supports** — Two clerks carried bound remand books to a closed van at the archive door.
+**Street 1 — supports, full prompt** → `volumes-supports-street`
 
-- `volumes-supports-street` (circled frame): two clerks, bound volumes, no wrapping. *Before:* closed van backs to archive door. *After:* doors shut, eastern plates.
-- `volumes-supports-aerial`: Closed van, archive door at the circle. A closed van is backed hard against the archive door, rear doors open toward the building. No vehicle has stood at that door on earlier sorties.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The bindery boy returned six remand volumes to the court registry by hand.
+Place: Rear lane: registry, archive, store and library. The plainer rear
+wing of the law school in dark brick with sandstone dressings, along a
+narrow cobbled service lane: the archive door (double timber doors at a
+waist-high loading step), the registry steps (four stone steps to a side
+door with an iron lamp bracket), the court store door (heavy,
+iron-strapped), and at the lane’s end the library wing with tall arched
+windows, a double door and a bicycle rack. Across the lane a low wall
+and the single-storey bindery workshop. The lane runs out to the station
+road at one end and a tram stop on the main road at the other.
 
-- `volumes-disputes-street` (circled frame): six volumes, string-tied, under his arms. *Before:* bindery boy at registry steps. *After:* boy leaves, empty-handed.
-- `volumes-disputes-aerial`: Archive door, registry wing at the circle. Archive door clear, nothing parked within fifty yards. One figure on the path from the bindery to the registry wing.
+Camera: From inside a parked car at the far end of the rear lane,
+through the windscreen: the car’s dark door pillar or windscreen frame
+cuts across one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 14:12, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Fine drizzle, wet stone and
+pavements glistening.
+
+Scene: The narrow cobbled service lane behind the court: the brick rear
+wing with its double timber archive door at a loading step, the registry
+steps a little further on, the low bindery wall opposite.
+
+In this frame: a closed box van backed hard against the open archive
+door with its rear doors open, and two clerks in dark coats carrying
+armfuls of large bound ledgers, unwrapped, from the door into the van.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `volumes-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a closed box van backed hard against the open archive
+door with its rear doors open, and two clerks in dark coats carrying
+armfuls of large bound ledgers, unwrapped, from the door into the van.
+Show: the archive door shut and the lane empty of vehicles; on the
+registry steps a boy in a cap and short jacket with a stack of six big
+bound volumes tied with string under his arms. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `volumes-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Rear lane: registry, archive, store and library: a narrow lane
+along the back (north side) of the range, the archive loading step a
+small pale block, the bindery a low roof across the lane, the library
+wing at the west end. The rear lane of the law school with the archive
+loading step, the bindery roof across the lane and the registry wing at
+its end.
+
+Target: a closed van backed against the archive door, its rear doors
+open towards the building.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `volumes-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a closed van backed
+against the archive door, its rear doors open towards the building.
+Show: the lane clear, nothing parked anywhere near the archive door, one
+tiny figure on the path from the bindery to the registry wing.
+Everything else stays exactly as it is.
+```
 
 ### ★ A clerk on leave · `petition`
 
-*Claim:* The eastern authorities will remove the petition clerk from the court.
+**Claim:** The eastern authorities will remove the petition clerk from the court.
+**Place:** ALD-FRONT (street) · ALD-FRONT (aerial)
+**Vantage:** Behind street furniture, the tram shelter on the corner of the square
+**Light:** 09:25, flat overcast midday. Captions: supports 09:25, disputes 09:30.
 
-**Supports** — The petition clerk’s window stayed shuttered. Petitioners queued at the registrar’s door instead.
+**Street 1 — supports, full prompt** → `petition-supports-street`
 
-- `petition-supports-street` (circled frame): eleven queuing at registrar’s door. *Before:* petition window, shutter down. *After:* shutter still down, no notice.
-- `petition-supports-aerial`: Queue, east wing door at the circle. About a dozen figures have formed at the east wing door, the registrar’s entrance. Nobody stands at the petition counter by the main steps.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The petition clerk opened his window at nine and took papers through the morning.
+Place: Law school front and square. The old law school, now the
+occupation court: a long three-storey range of grey sandstone from the
+1880s in a sober Gothic-revival style, tall mullioned windows with small
+leaded panes in the upper lights, a rusticated ground floor with barred
+basement windows, a steep slate roof with dormers. In the middle a broad
+flight of worn stone steps rises to a deep arched entrance (the hearing
+door). Beside the steps is a small ground-floor window with a roller
+shutter (the petition counter); at the east end a plain door (the
+registrar’s entrance in the east wing). It faces an irregular cobbled
+square with bare lime trees, a tram stop and shelter on the corner, and
+across the square the court hotel, a narrow four-storey stucco building
+with a glazed iron canopy over its door.
 
-- `petition-disputes-street` (circled frame): woman passes papers through. *Before:* shutter up, clerk at window. *After:* queue of four, moving.
-- `petition-disputes-aerial`: Main steps, petition counter at the circle. A short line at the main steps beside the petition counter. The east wing door is clear.
+Camera: At street level, from behind the tram shelter on the corner of
+the square: its side, out of focus, fills one edge of the frame.
+
+Light: November, about 09:25, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The front of the law school across the cobbled square: the broad
+main steps, the small petition counter window beside them, and further
+along the plain door of the east wing.
+
+In this frame: the petition counter’s roller shutter pulled down, and a
+queue of about eleven people (women in headscarves, old men in caps,
+papers in hand) standing along the wall at the east wing door.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `petition-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the petition counter’s roller shutter pulled down, and
+a queue of about eleven people (women in headscarves, old men in caps,
+papers in hand) standing along the wall at the east wing door. Show: the
+petition counter’s shutter up and a clerk visible behind the glass, a
+woman in a headscarf passing papers through to him with three or four
+people behind her; nobody at the east wing door. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `petition-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school front and square: a long slate-roofed range with a
+projecting centre on the north side of an irregular, wedge-shaped
+square; the main steps are a pale band in the middle of the range; the
+court hotel on the far side of the square. The law school front on the
+north side of the irregular square: the main steps in the middle of the
+range, the east wing door at its eastern end.
+
+Target: a line of about a dozen dots at the east wing door; nobody by
+the main steps.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `petition-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a line of about a dozen
+dots at the east wing door; nobody by the main steps. Show: a short line
+of four or five dots at the foot of the main steps by the petition
+window; the east wing door clear. Everything else stays exactly as it
+is.
+```
 
 ### ★ The second courtroom · `furniture`
 
-*Claim:* The east command will move detention hearings into the former teachers’ college.
+**Claim:** The east command will move detention hearings into the former teachers’ college.
+**Place:** ALD-COLLEGE (street) · ALD-COLLEGE (aerial)
+**Vantage:** Tram or bus window, a tram passing the college forecourt
+**Light:** 07:22, grey early morning. Captions: supports 07:22, disputes 18:42; both images use 07:22 so the pair matches.
+**Note:** The disputes caption is an evening class; here the students arrive for an early class so the pair shares one light.
 
-**Supports** — A lorry unloaded court benches and a dock rail at the teachers’ college.
+**Street 1 — supports, full prompt** → `furniture-supports-street`
 
-- `furniture-supports-street` (circled frame): dock rail carried in, two porters. *Before:* lorry at college gate, tailboard down. *After:* benches stacked in the porch.
-- `furniture-supports-aerial`: Lorry, teachers’ college porch at the circle. Flatbed at the college porch, half unloaded. Long pieces stacked on the steps are consistent with benches; one shorter piece of rail form.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The college assembly room had its school chairs out for an evening class.
+Place: Former teachers’ college. A large symmetrical stone-faced
+building of about 1900, three storeys, standing alone in its own block,
+with a central assembly hall under a glazed ridge roof and two small
+inner light courts. On the side facing a large paved forecourt: a
+columned porch with broad steps and a lamp. The forecourt is bounded by
+a low wall with railings and a few bare plane trees; a long bicycle rack
+stands against the building beside it. Around it, four- and five-storey
+tenement blocks round courtyards, some roofless and gutted from the war.
+The approved aerial sample shows this building.
 
-- `furniture-disputes-street` (circled frame): students with exercise books. *Before:* assembly room lit, chairs in rows. *After:* caretaker locks up.
-- `furniture-disputes-aerial`: Teachers’ college forecourt at the circle. Forecourt empty but for a full bicycle rack, as on other evening frames. No goods vehicle.
+Camera: Through the window of a tram passing the college forecourt: the
+window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 07:22, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Just after rain:
+puddles, dripping eaves, every surface wet.
+
+Scene: The college’s columned porch and broad steps seen across the
+paved forecourt and its low railing, bare plane trees, the bicycle rack
+along the wall, the porch lamp still lit.
+
+In this frame: a flatbed lorry backed to the porch steps with its
+tailboard down, two porters in caps and aprons carrying a long wooden
+dock rail up the steps, plain wooden court benches stacked in the porch.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `furniture-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a flatbed lorry backed to the porch steps with its
+tailboard down, two porters in caps and aprons carrying a long wooden
+dock rail up the steps, plain wooden court benches stacked in the porch.
+Show: no lorry; the forecourt empty apart from the bicycles in the rack,
+and a few students in coats with exercise books under their arms going
+up the steps into the porch. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `furniture-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former teachers’ college: a cross-shaped stone building with two
+dark light courts and a glazed central roof, a big pale paved forecourt
+beside it with trees round its edge and a bicycle rack along the
+building, tenement blocks and bombed shells around. The teachers’
+college in its own block, the large paved forecourt beside it with bare
+trees round its edge and the bicycle rack along the building; tenements
+and bombed shells around. The approved aerial sample shows this place
+(reference for the look only, but make the street plan irregular and the
+detail softer).
+
+Target: a flatbed lorry drawn up at the college porch, half unloaded,
+long pale shapes (benches) stacked on the porch steps and one shorter
+piece beside them.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `furniture-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a flatbed lorry drawn
+up at the college porch, half unloaded, long pale shapes (benches)
+stacked on the porch steps and one shorter piece beside them. Show: the
+forecourt empty apart from the full bicycle rack and one parked car near
+a corner; no goods vehicle. Everything else stays exactly as it is.
+```
 
 ### ★ Admission of counsel · `counsel`
 
-*Claim:* The eastern prosecutor will bar western counsel from the exchange hearings.
+**Claim:** The eastern prosecutor will bar western counsel from the exchange hearings.
+**Place:** ALD-FRONT (street) · ALD-FRONT (aerial)
+**Vantage:** Café or bar table, in a café on the square, opposite the law school
+**Light:** 10:03, flat overcast midday. Captions: supports 10:03, disputes 12:58.
 
-**Supports** — A western solicitor was turned back at the exchange hearing door by a command clerk.
+**Street 1 — supports, full prompt** → `counsel-supports-street`
 
-- `counsel-supports-street` (circled frame): command clerk, hand up, sheet shown. *Before:* solicitor at hearing door, two files. *After:* solicitor down steps, files unopened.
-- `counsel-supports-aerial`: Hearing door, law school steps at the circle. One figure walking back down the steps to a parked car while the others wait at the door. The car has not moved since the previous frame.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Western counsel went in with their files and came out at the luncheon adjournment.
+Place: Law school front and square. The old law school, now the
+occupation court: a long three-storey range of grey sandstone from the
+1880s in a sober Gothic-revival style, tall mullioned windows with small
+leaded panes in the upper lights, a rusticated ground floor with barred
+basement windows, a steep slate roof with dormers. In the middle a broad
+flight of worn stone steps rises to a deep arched entrance (the hearing
+door). Beside the steps is a small ground-floor window with a roller
+shutter (the petition counter); at the east end a plain door (the
+registrar’s entrance in the east wing). It faces an irregular cobbled
+square with bare lime trees, a tram stop and shelter on the corner, and
+across the square the court hotel, a narrow four-storey stucco building
+with a glazed iron canopy over its door.
 
-- `counsel-disputes-street` (circled frame): out at adjournment, talking. *Before:* western counsel in, with files. *After:* back in behind the clerk.
-- `counsel-disputes-aerial`: Cars at the law school kerb at the circle. The two cars that brought counsel are still at the kerb at midday, drivers out beside them. Counsel did not leave before the adjournment.
+Camera: From a table in a café on the square, opposite the law school,
+through the window glass: faint reflections on the pane, the window
+frame and the blurred rim of a cup or a chair back in the near
+foreground.
+
+Light: November, about 10:03, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The top of the law school’s main steps and the deep arched
+hearing door, seen across the square; two cars parked at the kerb below
+the steps, drivers by them.
+
+In this frame: a clerk in a dark tunic standing in the doorway with one
+hand raised, holding up a sheet of paper to a man in a dark overcoat and
+homburg who has two files under his arm and is stopped on the top step.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `counsel-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a clerk in a dark tunic standing in the doorway with
+one hand raised, holding up a sheet of paper to a man in a dark overcoat
+and homburg who has two files under his arm and is stopped on the top
+step. Show: the hearing door open and two men in dark overcoats with
+files under their arms walking in past a clerk who stands aside for
+them. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `counsel-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school front and square: a long slate-roofed range with a
+projecting centre on the north side of an irregular, wedge-shaped
+square; the main steps are a pale band in the middle of the range; the
+court hotel on the far side of the square. The law school main steps and
+the kerb of the square below them, two cars parked at the kerb.
+
+Target: one tiny figure walking back down the steps towards one of the
+parked cars while a few dots stay at the door.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `counsel-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one tiny figure walking
+back down the steps towards one of the parked cars while a few dots stay
+at the door. Show: both cars at the kerb with a dot standing beside
+each, nobody on the steps. Everything else stays exactly as it is.
+```
 
 ### ★ Sealed effects · `effects`
 
-*Claim:* Property held for released internees will be sent to the eastern depot.
+**Claim:** Property held for released internees will be sent to the eastern depot.
+**Place:** ALD-PRISON (street) · ALD-PRISON (aerial)
+**Vantage:** Upper window, of a tenement across the street, over the top of the prison wall
+**Light:** 15:34, failing afternoon light. Captions: supports 15:34, disputes 13:40; both images use 15:34 so the pair matches.
 
-**Supports** — Porters loaded labelled suitcases from the property store onto an eastbound lorry.
+**Street 1 — supports, full prompt** → `effects-supports-street`
 
-- `effects-supports-street` (circled frame): porter, two cases, luggage labels. *Before:* lorry at property store hatch. *After:* tarpaulin down, lorry turns east.
-- `effects-supports-aerial`: Covered lorry, property store at the circle. Covered lorry loading at the store hatch, cab toward the eastern gate. A line of small oblong objects from hatch to tailboard, consistent with cases.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Released internees collected parcels from the property store window all afternoon.
+Place: Remand wing and prison yard. West of the law school: a grim
+four-storey brick cell block with small barred windows behind a high
+brick wall on a wide street with tram rails. In the wall an arched main
+gate with heavy timber doors and a wicket; along from it the remand gate
+(a smaller timber door in an arch) with a hatch beside it; then the
+visitors’ door under a short iron canopy. Inside, an inner yard with the
+north wing on one side and the property store along another, its wide
+timber hatch at waist height and a small service window beside it, and a
+yard gate in the east wall.
 
-- `effects-disputes-street` (circled frame): man signs, takes brown parcel. *Before:* queue at property window. *After:* queue still seven deep.
-- `effects-disputes-aerial`: Queue, property store wall at the circle. About fifteen figures along the store wall. Yard empty of vehicles; the hatch doors appear closed.
+Camera: From an upper-floor window of a tenement across the street, over
+the top of the prison wall, looking down at an angle: the window frame
+and a fold of net curtain, out of focus, cut one edge.
+
+Light: November, about 15:34, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Fine drizzle, wet stone and
+pavements glistening.
+
+Scene: Over the coping of the high brick wall, the inner yard of the
+remand wing: the property store along the far side with its wide timber
+hatch and small service window, the yard gate to the right.
+
+In this frame: a canvas-covered army lorry backed to the open hatch, a
+porter carrying two suitcases with paper luggage labels to its
+tailboard, more cases waiting in a line on the ground.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `effects-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a canvas-covered army lorry backed to the open hatch,
+a porter carrying two suitcases with paper luggage labels to its
+tailboard, more cases waiting in a line on the ground. Show: no vehicle
+in the yard and the hatch shut; a line of about seven people in shabby
+coats along the store wall, and at the service window a man taking a
+brown paper parcel. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `effects-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Remand wing and prison yard: a walled rectangle west of the law
+school: a long cell block, a bare inner yard, the property store a low
+roof along the yard. The walled inner yard of the remand wing, the
+property store along one side, the yard gate in the east wall.
+
+Target: a covered lorry at the store hatch, its cab towards the east
+gate, a line of small oblong dots from hatch to tailboard.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `effects-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a covered lorry at the
+store hatch, its cab towards the east gate, a line of small oblong dots
+from hatch to tailboard. Show: about fifteen dots in a line along the
+store wall, the yard empty of vehicles. Everything else stays exactly as
+it is.
+```
 
 ### ★ The editor’s undertaking · `columnist`
 
-*Claim:* The eastern examiner will require the evening editor to name his court correspondent.
+**Claim:** The eastern examiner will require the evening editor to name his court correspondent.
+**Place:** ALD-PAPER (street) · ALD-PAPER (aerial)
+**Vantage:** Café or bar table, in the corner café opposite the newspaper
+**Light:** 16:52, night under lamps. Captions: supports 16:52, disputes 13:00; both images use 16:52 so the pair matches.
 
-**Supports** — A service car waited outside the newspaper while the evening editor was taken across to the examiner.
+**Street 1 — supports, full prompt** → `columnist-supports-street`
 
-- `columnist-supports-street` (circled frame): editor, hat in hand, two men. *Before:* service car at newspaper door. *After:* car back, editor alone on step.
-- `columnist-supports-aerial`: Saloon, newspaper loading bay at the circle. A black saloon stands in the loading bay where the delivery vans draw up. The vans are queued in the side street instead.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The evening editor kept his usual hours. No service car called at the newspaper.
+Place: Evening newspaper building. A narrow six-storey commercial
+building of the 1900s on a busy street: stone ground floor, glazed front
+door, and beside it a wide arched loading bay where the delivery vans
+draw up; a side street where the vans queue. Opposite, on the corner, a
+café with a large plate-glass window.
 
-- `columnist-disputes-street` (circled frame): luncheon at the corner café. *Before:* editor arrives on foot. *After:* leaves, proofs under arm.
-- `columnist-disputes-aerial`: Newspaper loading bay at the circle. Delivery vans at the bay in their usual order. No private car stopped at the frontage.
+Camera: From a table in the corner café opposite the newspaper, through
+the window glass: faint reflections on the pane, the window frame and
+the blurred rim of a cup or a chair back in the near foreground.
+
+Light: November, about 16:52, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Thin fog
+hanging in the distance, coal smoke in the air.
+
+Scene: The newspaper building’s stone front across the street: the lit
+glass of its front door and the arched loading bay beside it, the side
+street off to one side.
+
+In this frame: a black saloon at the kerb in front of the door, two men
+in overcoats walking a bareheaded man (his hat in his hand) out to it;
+the delivery vans waiting in the side street.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `columnist-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a black saloon at the kerb in front of the door, two
+men in overcoats walking a bareheaded man (his hat in his hand) out to
+it; the delivery vans waiting in the side street. Show: no car at the
+frontage; small delivery vans lined up at the loading bay, and a man
+coming out of the door alone with a bundle of proof sheets under his
+arm. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `columnist-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Evening newspaper building: a narrow, deep building with a rear
+yard, the loading bay opening onto the street, a side street running off
+beside it. The narrow newspaper building and its loading bay on a busy
+street, the side street beside it.
+
+Target: a black saloon standing in the loading bay, the small delivery
+vans queued in the side street instead.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `columnist-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a black saloon standing
+in the loading bay, the small delivery vans queued in the side street
+instead. Show: three small delivery vans in a row at the loading bay, no
+car at the frontage. Everything else stays exactly as it is.
+```
 
 ### ★ The judge from the east bench · `asylumjudge`
 
-*Claim:* An eastern examining judge will seek protection from the western authorities.
+**Claim:** An eastern examining judge will seek protection from the western authorities.
+**Place:** ALD-JUDGES (street) · ALD-JUDGES (aerial)
+**Vantage:** Parked car, further down the judges’ street, through the windscreen
+**Light:** 07:12, before dawn. Captions: supports 07:12, disputes 08:41; both images use 07:12 so the pair matches.
 
-**Supports** — The examining judge’s wife was seen carrying a packed case into a western taxi.
+**Street 1 — supports, full prompt** → `asylumjudge-supports-street`
 
-- `asylumjudge-supports-street` (circled frame): case into western taxi, boot. *Before:* wife at door, one packed case. *After:* taxi off; she goes back in.
-- `asylumjudge-supports-aerial`: Taxi, judge’s gate at the circle. A taxi of western pattern, roof sign showing, stopped at the judge’s gate. Western cabs are not seen in this street on earlier sorties.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The examining judge walked to his chambers at the usual hour with his clerk.
+Place: Judges’ street. A quiet street of tall stucco townhouses of the
+1870s with small front gardens behind low walls and iron gates, steps up
+to the front doors, bare trees and gas lamps; at the end of the street
+the judges’ chambers, a two-storey stone building with a gate.
 
-- `asylumjudge-disputes-street` (circled frame): both at the chambers gate. *Before:* judge leaves house, clerk waiting. *After:* judge at window, robed.
-- `asylumjudge-disputes-aerial`: Judge’s house to chambers at the circle. Nothing parked at the house. Two figures on the path toward the chambers at the hour the judge usually walks.
+Camera: From inside a parked car further down the judges’ street,
+through the windscreen: the car’s dark door pillar or windscreen frame
+cuts across one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 07:12, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Just after
+rain: puddles, dripping eaves, every surface wet.
+
+Scene: The judge’s tall stucco house behind its low garden wall and iron
+gate, the front door lit at the top of a few steps, a street lamp near
+the gate.
+
+In this frame: a taxi stopped at the gate with its boot open and a lit,
+blank roof sign, and a woman in a headscarf and long coat lifting a
+packed suitcase into the boot.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `asylumjudge-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a taxi stopped at the gate with its boot open and a
+lit, blank roof sign, and a woman in a headscarf and long coat lifting a
+packed suitcase into the boot. Show: nothing at the gate; a man in a
+dark overcoat and homburg coming out through it, and a younger man with
+a briefcase waiting for him on the pavement. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `asylumjudge-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Judges’ street: a straight street of narrow houses with small
+front gardens, the chambers a squarer roof at one end. The street of
+tall townhouses with front gardens, the judge’s house on one side and
+the chambers at the end of the street.
+
+Target: a taxi stopped at the judge’s gate.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `asylumjudge-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a taxi stopped at the
+judge’s gate. Show: nothing parked at the house; two dots on the
+pavement walking towards the chambers. Everything else stays exactly as
+it is.
+```
 
 ### ★ The annex to the judgment · `blacklists`
 
-*Claim:* The eastern security directorate will obtain the sealed list of witnesses in the mill trial.
+**Claim:** The eastern security directorate will obtain the sealed list of witnesses in the mill trial.
+**Place:** ALD-REAR (street) · ALD-REAR (aerial)
+**Vantage:** Doorway or arch, the bindery doorway across the rear lane
+**Light:** 11:31, flat overcast midday. Captions: supports 11:31, disputes 11:26.
 
-**Supports** — Two men in plain coats signed at the archive desk and left with a sealed box.
+**Street 1 — supports, full prompt** → `blacklists-supports-street`
 
-- `blacklists-supports-street` (circled frame): sealed box out, string and wax. *Before:* two men, plain coats, archive steps. *After:* into dark saloon, engine running.
-- `blacklists-supports-aerial`: Saloon, archive entrance at the circle. A dark saloon at the archive entrance with exhaust showing in the cold air. Two figures crossing to it, one carrying a box-sized object.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The archive desk turned away a man in a plain coat who asked for the mill annex.
+Place: Rear lane: registry, archive, store and library. The plainer rear
+wing of the law school in dark brick with sandstone dressings, along a
+narrow cobbled service lane: the archive door (double timber doors at a
+waist-high loading step), the registry steps (four stone steps to a side
+door with an iron lamp bracket), the court store door (heavy,
+iron-strapped), and at the lane’s end the library wing with tall arched
+windows, a double door and a bicycle rack. Across the lane a low wall
+and the single-storey bindery workshop. The lane runs out to the station
+road at one end and a tram stop on the main road at the other.
 
-- `blacklists-disputes-street` (circled frame): out again, hands empty. *Before:* man in plain coat enters archive. *After:* walks off toward tram stop.
-- `blacklists-disputes-aerial`: Archive entrance at the circle. One figure leaving the archive on foot toward the tram stop. No vehicle waited for him.
+Camera: From the shadow of the bindery doorway across the rear lane: the
+dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 11:31, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The archive door at its loading step in the cobbled rear lane,
+the lane leading out towards the tram stop on the main road.
+
+In this frame: two men in plain belted raincoats and hats coming out of
+the archive door, one carrying a box tied with string and sealed with
+blobs of wax, towards a dark saloon waiting at the step with its exhaust
+smoking in the cold.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `blacklists-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: two men in plain belted raincoats and hats coming out
+of the archive door, one carrying a box tied with string and sealed with
+blobs of wax, towards a dark saloon waiting at the step with its exhaust
+smoking in the cold. Show: no car in the lane; one man in a plain
+raincoat walking away from the archive door with empty hands, towards
+the end of the lane. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `blacklists-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Rear lane: registry, archive, store and library: a narrow lane
+along the back (north side) of the range, the archive loading step a
+small pale block, the bindery a low roof across the lane, the library
+wing at the west end. The rear lane with the archive entrance, and the
+tram stop where the lane meets the main road.
+
+Target: a dark saloon at the archive entrance with a faint pale plume of
+exhaust, two dots crossing to it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `blacklists-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a dark saloon at the
+archive entrance with a faint pale plume of exhaust, two dots crossing
+to it. Show: one dot walking away from the archive towards the tram
+stop; no vehicle in the lane. Everything else stays exactly as it is.
+```
 
 ### ★ Letters from custody · `letters`
 
-*Claim:* The eastern prison command will divert the next mail from the remand wing to its censorship office.
+**Claim:** The eastern prison command will divert the next mail from the remand wing to its censorship office.
+**Place:** ALD-PRISON (street) · ALD-PRISON (aerial)
+**Vantage:** Behind street furniture, an advertising column across the road from the remand gate
+**Light:** 16:02, dusk, lamps coming on.
 
-**Supports** — The remand wing mail sack went into a service car instead of the post van.
+**Street 1 — supports, full prompt** → `letters-supports-street`
 
-- `letters-supports-street` (circled frame): sack into service car boot. *Before:* remand wing gate, one sack. *After:* post van calls, leaves empty.
-- `letters-supports-aerial`: Car, remand wing gate at the circle. A private car at the remand gate at the hour of the post collection, a figure at the boot. The post van is not in frame.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The post van collected the remand wing sack at its usual time.
+Place: Remand wing and prison yard. West of the law school: a grim
+four-storey brick cell block with small barred windows behind a high
+brick wall on a wide street with tram rails. In the wall an arched main
+gate with heavy timber doors and a wicket; along from it the remand gate
+(a smaller timber door in an arch) with a hatch beside it; then the
+visitors’ door under a short iron canopy. Inside, an inner yard with the
+north wing on one side and the property store along another, its wide
+timber hatch at waist height and a small service window beside it, and a
+yard gate in the east wall.
 
-- `letters-disputes-street` (circled frame): sack handed up, postman signs. *Before:* post van at remand gate. *After:* van away to sorting office.
-- `letters-disputes-aerial`: Post van, remand wing gate at the circle. Post van at the remand gate, as in previous afternoon frames. No other vehicle there.
+Camera: At street level, from behind an advertising column across the
+road from the remand gate: its side, out of focus, fills one edge of the
+frame.
+
+Light: November, about 16:02, dusk: the last blue-grey light in the sky,
+street lamps and windows coming on. Fine drizzle, wet stone and
+pavements glistening.
+
+Scene: The high brick wall of the remand wing with the remand gate, a
+smaller timber door in an arch, and a street lamp beside it just coming
+on; tram rails in the road.
+
+In this frame: a private black car at the kerb by the gate with its boot
+open, a man in an overcoat putting a canvas mail sack into the boot
+while a warder holds the gate.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `letters-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a private black car at the kerb by the gate with its
+boot open, a man in an overcoat putting a canvas mail sack into the boot
+while a warder holds the gate. Show: a small post van at the kerb by the
+gate, a warder handing a canvas mail sack up to a postman in cap and
+cape who is signing a book. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `letters-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Remand wing and prison yard: a walled rectangle west of the law
+school: a long cell block, a bare inner yard, the property store a low
+roof along the yard. The remand gate in the high wall on the street side
+of the prison block.
+
+Target: a private car at the remand gate with a dot at its boot; no van.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `letters-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a private car at the
+remand gate with a dot at its boot; no van. Show: a small post van at
+the remand gate; no other vehicle. Everything else stays exactly as it
+is.
+```
 
 ### The missing carbons · `carbons`
 
-*Claim:* The security directorate will question the senior copyist about the missing carbon sheets.
+**Claim:** The security directorate will question the senior copyist about the missing carbon sheets.
+**Place:** ALD-SIDE (street) · ALD-SIDE (aerial)
+**Vantage:** Rooftop or high landing, the top landing of a tenement stairwell overlooking the side yard
+**Light:** 13:08, flat overcast midday. Captions: supports 13:08, disputes 18:01; both images use 13:08 so the pair matches.
 
-**Supports** — The senior copyist was driven from the court to the directorate offices in a service car.
+**Street 1 — supports, full prompt** → `carbons-supports-street`
 
-- `carbons-supports-street` (circled frame): senior copyist, coat over arm, escort. *Before:* service car at court staff door. *After:* copyist back alone, on foot.
-- `carbons-supports-aerial`: Service car, court staff door at the circle. A service car stands at the staff door where only the typists’ bicycles are kept. Two figures are crossing to it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The senior copyist left the court at six with the other typists and caught her usual tram.
+Place: Law school side yard and side street. On the east flank of the
+law school, a cobbled yard behind tall iron gates on a narrow side
+street: a short flight of six stone side steps with an iron handrail up
+to a plain panelled door (the staff and judges’ door), a long iron
+bicycle rack against the wall, room for two or three cars. Further along
+the side street are a side door with a single step and the arched
+entrance of court three. Same grey sandstone and barred basement windows
+as the front.
 
-- `carbons-disputes-street` (circled frame): senior copyist with two colleagues. *Before:* typists out of staff door. *After:* boards the number nine tram.
-- `carbons-disputes-aerial`: Tram stop, law school corner at the circle. A group of figures at the tram stop by the law school at the end of the day. Nothing at the staff door.
+Camera: From the top landing of a tenement stairwell overlooking the
+side yard, looking steeply down: a parapet, chimney or railing out of
+focus across one edge or corner.
+
+Light: November, about 13:08, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The law school side yard from above: the plain staff door at the
+top of the side steps, the typists’ bicycles in the iron rack, the open
+gates to the side street.
+
+In this frame: a dark service car at the foot of the steps, and a
+middle-aged woman in a hat with her coat over her arm coming down the
+steps with a man in a plain raincoat close at her elbow.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `carbons-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a dark service car at the foot of the steps, and a
+middle-aged woman in a hat with her coat over her arm coming down the
+steps with a man in a plain raincoat close at her elbow. Show: no car; a
+group of women typists in coats and hats coming out of the staff door
+together, an older woman in the middle of them. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `carbons-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school side yard and side street: a small cobbled yard on the
+east side of the law school opening onto a narrow side street, the
+bicycle rack a thin dark line along its wall. The side yard with its
+bicycle rack, and the tram stop at the law school corner on the main
+road.
+
+Target: a car at the staff door beside the bicycle rack, two dots
+crossing to it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `carbons-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the staff door
+beside the bicycle rack, two dots crossing to it. Show: a group of dots
+at the tram stop on the corner; nothing at the staff door. Everything
+else stays exactly as it is.
+```
 
 ### The court bailiffs · `bailiffs`
 
-*Claim:* The east command will replace the court bailiffs with military police for serving summonses.
+**Claim:** The east command will replace the court bailiffs with military police for serving summonses.
+**Place:** ALD-SIDE (street) · ALD-SIDE (aerial)
+**Vantage:** Doorway or arch, a doorway on the side street opposite the yard gates
+**Light:** 08:34, grey early morning. Captions: supports 08:34, disputes 08:20.
 
-**Supports** — Military policemen left the law school in a field car with bundles of summonses.
+**Street 1 — supports, full prompt** → `bailiffs-supports-street`
 
-- `bailiffs-supports-street` (circled frame): two military police, summons bundle. *Before:* field car at court yard gate. *After:* car off toward Aldtor market.
-- `bailiffs-supports-aerial`: Field car, court yard at the circle. A military field car in the court yard beside the bailiffs’ bicycle rack. The rack is still full at mid-morning.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The court bailiffs wheeled their bicycles out of the yard with their summons satchels.
+Place: Law school side yard and side street. On the east flank of the
+law school, a cobbled yard behind tall iron gates on a narrow side
+street: a short flight of six stone side steps with an iron handrail up
+to a plain panelled door (the staff and judges’ door), a long iron
+bicycle rack against the wall, room for two or three cars. Further along
+the side street are a side door with a single step and the arched
+entrance of court three. Same grey sandstone and barred basement windows
+as the front.
 
-- `bailiffs-disputes-street` (circled frame): old bailiff, satchel, clips on. *Before:* bailiffs in yard, bicycles. *After:* out through the gate, singly.
-- `bailiffs-disputes-aerial`: Court yard, bicycle rack at the circle. The bicycle rack in the court yard is nearly empty by mid-morning. No military vehicle in the yard.
+Camera: From the shadow of a doorway on the side street opposite the
+yard gates: the dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 08:34, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Just after rain:
+puddles, dripping eaves, every surface wet.
+
+Scene: The open iron gates of the law school side yard, seen across the
+narrow side street; inside, the cobbles and the long bicycle rack
+against the wall.
+
+In this frame: a canvas-topped military field car standing just inside
+the gates, two military policemen in helmets and belts climbing in with
+a bundle of papers tied with tape; the bicycle rack still full.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `bailiffs-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a canvas-topped military field car standing just
+inside the gates, two military policemen in helmets and belts climbing
+in with a bundle of papers tied with tape; the bicycle rack still full.
+Show: no vehicle; an elderly bailiff in a long coat with a leather
+satchel across his body wheeling his bicycle out of the gate, trouser
+clips on, the rack behind him half empty. Everything else stays exactly
+as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `bailiffs-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school side yard and side street: a small cobbled yard on the
+east side of the law school opening onto a narrow side street, the
+bicycle rack a thin dark line along its wall. The side yard and its
+gates onto the side street.
+
+Target: a small open military field car in the yard beside the full
+bicycle rack.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `bailiffs-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a small open military
+field car in the yard beside the full bicycle rack. Show: the bicycle
+rack nearly empty and no vehicle in the yard. Everything else stays
+exactly as it is.
+```
 
 ### Bail for the foreman · `surety`
 
-*Claim:* The court will release the dock foreman held since August on bail.
+**Claim:** The court will release the dock foreman held since August on bail.
+**Place:** ALD-PRISON (street) · ALD-PRISON (aerial)
+**Vantage:** Tram or bus window, a tram waiting at the stop across the road
+**Light:** 10:52, flat overcast midday. Captions: supports 10:52, disputes 10:33.
 
-**Supports** — The dock foreman walked out of the remand gate with his brother-in-law and a parcel of clothes.
+**Street 1 — supports, full prompt** → `surety-supports-street`
 
-- `surety-supports-street` (circled frame): foreman out, parcel under arm. *Before:* remand gate, two men waiting. *After:* three walk toward the tram.
-- `surety-supports-aerial`: Remand wing gate at the circle. Three figures walking away from the remand gate toward the tram stop. The gate is shut behind them.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The foreman’s wife handed in a parcel at the remand gate and left without him.
+Place: Remand wing and prison yard. West of the law school: a grim
+four-storey brick cell block with small barred windows behind a high
+brick wall on a wide street with tram rails. In the wall an arched main
+gate with heavy timber doors and a wicket; along from it the remand gate
+(a smaller timber door in an arch) with a hatch beside it; then the
+visitors’ door under a short iron canopy. Inside, an inner yard with the
+north wing on one side and the property store along another, its wide
+timber hatch at waist height and a small service window beside it, and a
+yard gate in the east wall.
 
-- `surety-disputes-street` (circled frame): parcel handed through hatch. *Before:* wife at remand gate, parcel. *After:* she leaves alone.
-- `surety-disputes-aerial`: Remand wing gate at the circle. One figure at the hatch beside the remand gate, then on the path back alone. Nobody is let out.
+Camera: Through the window of a tram waiting at the stop across the
+road: the window frame and a passenger’s blurred shoulder or hat at one
+edge.
+
+Light: November, about 10:52, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The remand gate in the high brick wall, the hatch beside it, a
+wide street with tram rails in front.
+
+In this frame: the wicket in the gate open and a thin man stepping out
+with a parcel of clothes under his arm, two men in caps waiting for him
+on the pavement.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `surety-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the wicket in the gate open and a thin man stepping
+out with a parcel of clothes under his arm, two men in caps waiting for
+him on the pavement. Show: the gate shut; a woman in a headscarf alone
+at the hatch handing a parcel through. Everything else stays exactly as
+it is.
+```
+
+**Aerial 1 — supports, full prompt** → `surety-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Remand wing and prison yard: a walled rectangle west of the law
+school: a long cell block, a bare inner yard, the property store a low
+roof along the yard. The remand gate on the street side of the prison
+wall and the tram stop along the street.
+
+Target: three dots walking together away from the remand gate towards
+the tram stop.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `surety-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: three dots walking
+together away from the remand gate towards the tram stop. Show: a single
+dot at the hatch beside the gate, nobody else. Everything else stays
+exactly as it is.
+```
 
 ### A prosecutor from the capital · `deputy-prosecutor`
 
-*Claim:* The eastern prosecutor’s office will send a new deputy prosecutor from the capital to Aldtor.
+**Claim:** The eastern prosecutor’s office will send a new deputy prosecutor from the capital to Aldtor.
+**Place:** ALD-FRONT (street) · ALD-FRONT (aerial)
+**Vantage:** Parked car, at the kerb of the square, through the side window
+**Light:** 16:24, dusk, lamps coming on. Captions: supports 16:24, disputes 08:52; both images use 16:24 so the pair matches.
 
-**Supports** — A stranger with two suitcases was met off the capital train by the prosecutor’s clerk and taken to the court hotel.
+**Street 1 — supports, full prompt** → `deputy-prosecutor-supports-street`
 
-- `deputy-prosecutor-supports-street` (circled frame): prosecutor’s clerk greets stranger, two cases. *Before:* capital train in, platform two. *After:* both into court hotel.
-- `deputy-prosecutor-supports-aerial`: Court hotel entrance at the circle. A taxi at the court hotel entrance with luggage going in. The prosecutor’s office car is parked behind it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Dr Vogt walked into court for the remand list at nine as usual.
+Place: Law school front and square. The old law school, now the
+occupation court: a long three-storey range of grey sandstone from the
+1880s in a sober Gothic-revival style, tall mullioned windows with small
+leaded panes in the upper lights, a rusticated ground floor with barred
+basement windows, a steep slate roof with dormers. In the middle a broad
+flight of worn stone steps rises to a deep arched entrance (the hearing
+door). Beside the steps is a small ground-floor window with a roller
+shutter (the petition counter); at the east end a plain door (the
+registrar’s entrance in the east wing). It faces an irregular cobbled
+square with bare lime trees, a tram stop and shelter on the corner, and
+across the square the court hotel, a narrow four-storey stucco building
+with a glazed iron canopy over its door.
 
-- `deputy-prosecutor-disputes-street` (circled frame): files under arm, usher at door. *Before:* Dr Vogt at law school steps. *After:* Vogt to luncheon, usual café.
-- `deputy-prosecutor-disputes-aerial`: Law school steps at the circle. Figures on the law school steps at the opening of the list. Nothing at the court hotel.
+Camera: From inside a parked car at the kerb of the square, through the
+side window: the car’s dark door pillar or windscreen frame cuts across
+one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 16:24, dusk: the last blue-grey light in the sky,
+street lamps and windows coming on. Fine drizzle, wet stone and
+pavements glistening.
+
+Scene: The entrance of the court hotel across the square: a narrow
+four-storey stucco building with a glazed iron canopy over the door,
+lamps lit under it.
+
+In this frame: a taxi at the kerb under the canopy, a clerk in a dark
+coat leading a stranger in a travelling coat who carries two suitcases
+in at the door; a second black car parked behind the taxi.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `deputy-prosecutor-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a taxi at the kerb under the canopy, a clerk in a dark
+coat leading a stranger in a travelling coat who carries two suitcases
+in at the door; a second black car parked behind the taxi. Show: nothing
+at the hotel kerb; a doorman alone under the canopy, the square empty.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `deputy-prosecutor-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school front and square: a long slate-roofed range with a
+projecting centre on the north side of an irregular, wedge-shaped
+square; the main steps are a pale band in the middle of the range; the
+court hotel on the far side of the square. The square in front of the
+law school, the main steps on its north side and the court hotel on the
+far side.
+
+Target: a taxi and a second car at the court hotel entrance, dots
+carrying luggage in.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `deputy-prosecutor-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a taxi and a second car
+at the court hotel entrance, dots carrying luggage in. Show: a few dots
+on the law school steps; nothing at the court hotel. Everything else
+stays exactly as it is.
+```
 
 ### The petition for clemency · `clemency`
 
-*Claim:* The eastern commandant will commute the death sentence passed on the signalman convicted of sabotage.
+**Claim:** The eastern commandant will commute the death sentence passed on the signalman convicted of sabotage.
+**Place:** ALD-PRISON (street) · ALD-PRISON (aerial)
+**Vantage:** Upper window, on the second floor across the street from the prison
+**Light:** 14:20, failing afternoon light. Captions: supports 14:20, disputes 05:12; both images use 14:20 so the pair matches.
 
-**Supports** — The signalman’s mother was let in at the prison visitors’ door with a parcel.
+**Street 1 — supports, full prompt** → `clemency-supports-street`
 
-- `clemency-supports-street` (circled frame): signalman’s mother admitted, parcel. *Before:* visitors’ door, women queuing. *After:* out again, parcel gone.
-- `clemency-supports-aerial`: Prison visitors’ door at the circle. A short queue at the visitors’ door on visiting day. One figure carrying a parcel is admitted.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The prison chaplain arrived at the main gate before dawn and was let in.
+Place: Remand wing and prison yard. West of the law school: a grim
+four-storey brick cell block with small barred windows behind a high
+brick wall on a wide street with tram rails. In the wall an arched main
+gate with heavy timber doors and a wicket; along from it the remand gate
+(a smaller timber door in an arch) with a hatch beside it; then the
+visitors’ door under a short iron canopy. Inside, an inner yard with the
+north wing on one side and the property store along another, its wide
+timber hatch at waist height and a small service window beside it, and a
+yard gate in the east wall.
 
-- `clemency-disputes-street` (circled frame): gate opened, official car inside. *Before:* chaplain at main gate, dark. *After:* chaplain out, head down.
-- `clemency-disputes-aerial`: Prison inner yard at the circle. A closed van and an official car in the inner yard beside the north wing. The visitors’ door is shut on a visiting day.
+Camera: From an upper-floor window on the second floor across the street
+from the prison, looking down at an angle: the window frame and a fold
+of net curtain, out of focus, cut one edge.
+
+Light: November, about 14:20, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Thin fog hanging in the distance,
+coal smoke in the air.
+
+Scene: The prison frontage across the street: the arched main gate in
+the high brick wall and, further along, the visitors’ door under its
+short iron canopy.
+
+In this frame: a short queue of women at the visitors’ door, an elderly
+woman in black holding a paper parcel being let in by a warder; the main
+gate shut.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `clemency-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a short queue of women at the visitors’ door, an
+elderly woman in black holding a paper parcel being let in by a warder;
+the main gate shut. Show: the visitors’ door shut with three women
+waiting outside it; the wicket in the main gate open, a priest in a
+black cassock and hat stepping in, and through the gap a black official
+car standing in the yard. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `clemency-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Remand wing and prison yard: a walled rectangle west of the law
+school: a long cell block, a bare inner yard, the property store a low
+roof along the yard. The prison block with its inner yard and north
+wing, the visitors’ door on the street side.
+
+Target: a short line of dots at the visitors’ door, one being admitted;
+the inner yard empty.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `clemency-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a short line of dots at
+the visitors’ door, one being admitted; the inner yard empty. Show: a
+closed van and a car in the inner yard beside the north wing; the
+visitors’ door shut with a few dots outside. Everything else stays
+exactly as it is.
+```
 
 ### The court seal · `seal`
 
-*Claim:* The eastern ministry will take the court’s brass seal to the capital for replacement.
+**Claim:** The eastern ministry will take the court’s brass seal to the capital for replacement.
+**Place:** ALD-REAR (street) · ALD-REAR (aerial)
+**Vantage:** Behind street furniture, a lamp post and a parked handcart at the corner of the rear lane
+**Light:** 11:12, flat overcast midday. Captions: supports 11:12, disputes 14:05; both images use 11:12 so the pair matches.
 
-**Supports** — A ministry courier left the registrar’s office carrying a small sealed wooden box.
+**Street 1 — supports, full prompt** → `seal-supports-street`
 
-- `seal-supports-street` (circled frame): courier out, small box, wax seal. *Before:* ministry car at registry steps. *After:* car away toward the station.
-- `seal-supports-aerial`: Ministry car, registry steps at the circle. A ministry car at the registry steps, facing the station road. One figure walking to it with a small object.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — An engraver with a tool roll was shown into the registrar’s office for the afternoon.
+Place: Rear lane: registry, archive, store and library. The plainer rear
+wing of the law school in dark brick with sandstone dressings, along a
+narrow cobbled service lane: the archive door (double timber doors at a
+waist-high loading step), the registry steps (four stone steps to a side
+door with an iron lamp bracket), the court store door (heavy,
+iron-strapped), and at the lane’s end the library wing with tall arched
+windows, a double door and a bicycle rack. Across the lane a low wall
+and the single-storey bindery workshop. The lane runs out to the station
+road at one end and a tram stop on the main road at the other.
 
-- `seal-disputes-street` (circled frame): shown in by registrar. *Before:* old man at registry door, tool roll. *After:* out, tool roll, no box.
-- `seal-disputes-aerial`: Registry steps at the circle. Nothing at the registry steps. One bicycle against the railing.
+Camera: At street level, from behind a lamp post and a parked handcart
+at the corner of the rear lane: its side, out of focus, fills one edge
+of the frame.
+
+Light: November, about 11:12, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The registry steps in the rear lane: four stone steps up to a
+side door with an iron lamp bracket and a railing, the lane running off
+towards the station road.
+
+In this frame: a black saloon at the foot of the steps facing down the
+lane, and a man in a dark overcoat coming down the steps carrying a
+small wooden box sealed with a blob of wax.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `seal-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a black saloon at the foot of the steps facing down
+the lane, and a man in a dark overcoat coming down the steps carrying a
+small wooden box sealed with a blob of wax. Show: nothing parked at the
+steps, one bicycle against the railing, and an old man with a rolled
+cloth tool roll under his arm being shown in at the door. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `seal-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Rear lane: registry, archive, store and library: a narrow lane
+along the back (north side) of the range, the archive loading step a
+small pale block, the bindery a low roof across the lane, the library
+wing at the west end. The registry steps on the rear lane and the lane’s
+exit to the station road.
+
+Target: a car at the registry steps facing the station road, a dot
+walking to it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `seal-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the registry
+steps facing the station road, a dot walking to it. Show: nothing at the
+registry steps but one bicycle against the railing. Everything else
+stays exactly as it is.
+```
 
 ### The warehouse fire exhibits · `exhibits`
 
-*Claim:* The eastern police will remove the exhibits in the warehouse fire case from the court store before the trial.
+**Claim:** The eastern police will remove the exhibits in the warehouse fire case from the court store before the trial.
+**Place:** ALD-REAR (street) · ALD-REAR (aerial)
+**Vantage:** Doorway or arch, the carriage arch across the rear lane
+**Light:** 09:41, flat overcast midday. Captions: supports 09:41, disputes 10:02.
 
-**Supports** — Police loaded labelled exhibits, among them a paraffin can, into a van at the court store.
+**Street 1 — supports, full prompt** → `exhibits-supports-street`
 
-- `exhibits-supports-street` (circled frame): constable, paraffin can, label tied on. *Before:* police van at court store. *After:* crate in, doors shut.
-- `exhibits-supports-aerial`: Police van, court store at the circle. A police van backed to the court store door, rear doors open. Figures carrying small objects between door and van.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Two insurance assessors were let into the court store and left after an hour with their notebooks.
+Place: Rear lane: registry, archive, store and library. The plainer rear
+wing of the law school in dark brick with sandstone dressings, along a
+narrow cobbled service lane: the archive door (double timber doors at a
+waist-high loading step), the registry steps (four stone steps to a side
+door with an iron lamp bracket), the court store door (heavy,
+iron-strapped), and at the lane’s end the library wing with tall arched
+windows, a double door and a bicycle rack. Across the lane a low wall
+and the single-storey bindery workshop. The lane runs out to the station
+road at one end and a tram stop on the main road at the other.
 
-- `exhibits-disputes-street` (circled frame): clerk unlocks for them. *Before:* two men at store door, notebooks. *After:* out, notebooks, hands empty.
-- `exhibits-disputes-aerial`: Court store door at the circle. The store door is shut and the yard empty but for a private car by the wall.
+Camera: From the shadow of the carriage arch across the rear lane: the
+dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 09:41, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The court store door in the brick rear wing, heavy and
+iron-strapped, opening onto the cobbled lane.
+
+In this frame: a police van backed to the open store door with its rear
+doors open, a constable in cape and helmet carrying a paraffin can with
+a paper label tied to its handle towards it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `exhibits-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a police van backed to the open store door with its
+rear doors open, a constable in cape and helmet carrying a paraffin can
+with a paper label tied to its handle towards it. Show: no van; a clerk
+holding the store door open for two men in civilian overcoats with
+notebooks in their hands; a private car parked by the wall. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `exhibits-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Rear lane: registry, archive, store and library: a narrow lane
+along the back (north side) of the range, the archive loading step a
+small pale block, the bindery a low roof across the lane, the library
+wing at the west end. The court store door on the rear lane.
+
+Target: a police van backed to the store door, rear doors open, dots
+carrying small objects between door and van.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `exhibits-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a police van backed to
+the store door, rear doors open, dots carrying small objects between
+door and van. Show: the store door shut and the lane empty but for a
+private car by the wall. Everything else stays exactly as it is.
+```
 
 ### The maintenance list · `maintenance`
 
-*Claim:* The east command will transfer the court’s pending maintenance cases to the eastern district court.
+**Claim:** The east command will transfer the court’s pending maintenance cases to the eastern district court.
+**Place:** ALD-SIDE (street) · ALD-SIDE (aerial)
+**Vantage:** Rooftop or high landing, a high stair window above the side street
+**Light:** 15:08, failing afternoon light. Captions: supports 15:08, disputes 09:30; both images use 15:08 so the pair matches.
 
-**Supports** — A district court van collected bundled files from the law school side door.
+**Street 1 — supports, full prompt** → `maintenance-supports-street`
 
-- `maintenance-supports-street` (circled frame): clerk with tied bundles, labels showing. *Before:* district court van at side door. *After:* van away east.
-- `maintenance-supports-aerial`: Van, law school side door at the circle. A small van at the law school side door, bundles stacked on the step beside it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Women with children queued outside court three for the maintenance list.
+Place: Law school side yard and side street. On the east flank of the
+law school, a cobbled yard behind tall iron gates on a narrow side
+street: a short flight of six stone side steps with an iron handrail up
+to a plain panelled door (the staff and judges’ door), a long iron
+bicycle rack against the wall, room for two or three cars. Further along
+the side street are a side door with a single step and the arched
+entrance of court three. Same grey sandstone and barred basement windows
+as the front.
 
-- `maintenance-disputes-street` (circled frame): one with pram, papers in hand. *Before:* women queue at court three. *After:* out, two with orders.
-- `maintenance-disputes-aerial`: Court three entrance at the circle. A queue of figures at the court three entrance, several with prams.
+Camera: From a high stair window above the side street, looking steeply
+down: a parapet, chimney or railing out of focus across one edge or
+corner.
+
+Light: November, about 15:08, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Fine drizzle, wet stone and
+pavements glistening.
+
+Scene: The side street along the law school’s east flank: the side door
+with its single step, and further along the arched entrance of court
+three.
+
+In this frame: a small van at the side door, a clerk carrying bundles of
+files tied with tape and hung with paper labels, more bundles stacked on
+the step.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `maintenance-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a small van at the side door, a clerk carrying bundles
+of files tied with tape and hung with paper labels, more bundles stacked
+on the step. Show: nothing at the side door; a queue of women with
+children outside the court three entrance, one with a pram, papers in
+their hands. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `maintenance-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school side yard and side street: a small cobbled yard on the
+east side of the law school opening onto a narrow side street, the
+bicycle rack a thin dark line along its wall. The side street along the
+east flank of the law school, with the side door and the court three
+entrance.
+
+Target: a small van at the side door with bundles stacked on the step.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `maintenance-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a small van at the side
+door with bundles stacked on the step. Show: a queue of dots at the
+court three entrance, several small pale shapes of prams among them.
+Everything else stays exactly as it is.
+```
 
 ### Cards of the acquitted · `fingerprints`
 
-*Claim:* The eastern police will collect the court’s fingerprint cards of acquitted defendants.
+**Claim:** The eastern police will collect the court’s fingerprint cards of acquitted defendants.
+**Place:** ALD-COURT (street) · ALD-COURT (aerial)
+**Vantage:** Doorway or arch, the carriage arch into the inner courtyard
+**Light:** 10:20, flat overcast midday. Captions: supports 10:20, disputes 15:10; both images use 10:20 so the pair matches.
 
-**Supports** — A police clerk carried card cabinet drawers from the records room to a police car.
+**Street 1 — supports, full prompt** → `fingerprints-supports-street`
 
-- `fingerprints-supports-street` (circled frame): clerk, long card drawer, both arms. *Before:* police car at records room door. *After:* second drawer into boot.
-- `fingerprints-supports-aerial`: Police car, records room at the circle. A police car at the records room door with its boot open. A figure carrying a long narrow object.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Smoke rose from the court yard stove while the registrar stood by with a box.
+Place: Law school inner courtyard. An enclosed flagstone courtyard about
+25 m across inside the law school, reached by a carriage arch from the
+rear lane. Sandstone walls four storeys high with tall mullioned
+windows; on the raised ground floor the panel room and the courtrooms
+have big plain-glass lower panes through which dark panelled walls, long
+tables and wooden chairs can be seen. Barred basement windows at
+pavement level. In one corner the records room door and a squat brick
+yard stove with an iron chimney.
 
-- `fingerprints-disputes-street` (circled frame): registrar with box, feeding stove. *Before:* court yard stove, stoker. *After:* box empty, registrar goes in.
-- `fingerprints-disputes-aerial`: Court yard stove at the circle. Smoke from the yard stove chimney. Two figures beside it, one holding a box.
+Camera: From the shadow of the carriage arch into the inner courtyard:
+the dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 10:20, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The flagstone inner courtyard: the records room door in the far
+corner and the squat brick yard stove with its iron chimney beside it.
+
+In this frame: a police car standing at the records room door with its
+boot open, a clerk carrying a long narrow card-index drawer in both arms
+towards it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `fingerprints-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a police car standing at the records room door with
+its boot open, a clerk carrying a long narrow card-index drawer in both
+arms towards it. Show: no car; smoke rising from the yard stove’s
+chimney, a man in a dark suit feeding cards from a cardboard box into
+its open door while a stoker stands by. Everything else stays exactly as
+it is.
+```
+
+**Aerial 1 — supports, full prompt** → `fingerprints-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Law school inner courtyard: a deep rectangular light well inside
+the main range, flagstones pale, a small chimney in one corner. The
+inner light well of the law school, the records room corner and the yard
+stove.
+
+Target: a police car in the courtyard at the records room door with its
+boot open, a dot carrying a long narrow object.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `fingerprints-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a police car in the
+courtyard at the records room door with its boot open, a dot carrying a
+long narrow object. Show: a pale plume of smoke from the yard stove, two
+dots beside it; no vehicle. Everything else stays exactly as it is.
+```
 
 ### The pre-war reports · `law-reports`
 
-*Claim:* The eastern ministry will remove the pre-war law reports from the court library.
+**Claim:** The eastern ministry will remove the pre-war law reports from the court library.
+**Place:** ALD-REAR (street) · ALD-REAR (aerial)
+**Vantage:** Café or bar table, in a café at the end of the lane
+**Light:** 13:15, flat overcast midday. Captions: supports 13:15, disputes 14:30; both images use 13:15 so the pair matches.
 
-**Supports** — Library porters carried tea chests of bound volumes out to a ministry lorry.
+**Street 1 — supports, full prompt** → `law-reports-supports-street`
 
-- `law-reports-supports-street` (circled frame): tea chest, bound volumes, gilt spines. *Before:* ministry lorry at library door. *After:* tailboard up, chests roped.
-- `law-reports-supports-aerial`: Lorry, library wing at the circle. A lorry at the library wing with square loads on its bed, consistent with tea chests. A line of figures carrying.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Advocates came and went from the court library through the afternoon.
+Place: Rear lane: registry, archive, store and library. The plainer rear
+wing of the law school in dark brick with sandstone dressings, along a
+narrow cobbled service lane: the archive door (double timber doors at a
+waist-high loading step), the registry steps (four stone steps to a side
+door with an iron lamp bracket), the court store door (heavy,
+iron-strapped), and at the lane’s end the library wing with tall arched
+windows, a double door and a bicycle rack. Across the lane a low wall
+and the single-storey bindery workshop. The lane runs out to the station
+road at one end and a tram stop on the main road at the other.
 
-- `law-reports-disputes-street` (circled frame): two more, with files. *Before:* advocate into library, robe bag. *After:* librarian locks up.
-- `law-reports-disputes-aerial`: Library wing at the circle. No vehicle at the library wing. Bicycles at the rack by the door.
+Camera: From a table in a café at the end of the lane, through the
+window glass: faint reflections on the pane, the window frame and the
+blurred rim of a cup or a chair back in the near foreground.
 
-## North Quay — ROOK
+Light: November, about 13:15, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
 
-*Setting:* The river commands share a landing stage. Each keeps its own pay office.
+Scene: The library wing at the end of the rear lane: tall arched
+windows, a double door at street level, a bicycle rack beside it.
+
+In this frame: a ministry lorry at the library door, porters lifting
+square wooden tea chests packed with bound volumes onto its bed.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `law-reports-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a ministry lorry at the library door, porters lifting
+square wooden tea chests packed with bound volumes onto its bed. Show:
+no vehicle; bicycles in the rack and a man with a lawyer’s robe bag over
+his shoulder going in at the door, two more with files behind him.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `law-reports-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Rear lane: registry, archive, store and library: a narrow lane
+along the back (north side) of the range, the archive loading step a
+small pale block, the bindery a low roof across the lane, the library
+wing at the west end. The library wing at the west end of the rear lane.
+
+Target: a lorry at the library wing with square loads on its bed and a
+line of dots carrying.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `law-reports-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a lorry at the library
+wing with square loads on its bed and a line of dots carrying. Show: no
+vehicle at the library wing; bicycles in the rack by the door.
+Everything else stays exactly as it is.
+```
+
+## North Quay
 
 ### ★ Pilot allowances · `pilots`
 
-*Claim:* The east command will put its own pilots aboard the exchange launches.
+**Claim:** The east command will put its own pilots aboard the exchange launches.
+**Place:** QUAY-STAGE (street) · QUAY-STAGE (aerial)
+**Vantage:** Rooftop or high landing, the flat roof of a quay warehouse
+**Light:** 06:42, before dawn. Captions: supports 06:42, disputes 06:48.
 
-**Supports** — Four men in command caps went aboard the exchange launches before the crews.
+**Street 1 — supports, full prompt** → `pilots-supports-street`
 
-- `pilots-supports-street` (circled frame): first aboard, crews still on stage. *Before:* four men, command caps, gangway. *After:* launches cast off.
-- `pilots-supports-aerial`: Exchange launches, landing stage at the circle. Four figures on the foredeck of the leading launch before cast-off, with the crews still grouped on the stage. Pilots ordinarily board last.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The regular harbour pilots took the exchange launches out without passengers in uniform.
+Place: Shared landing stage. A long timber pontoon on iron floats moored
+along a granite quay wall, reached by two hinged gangways and stone
+steps; iron bollards, lamps on posts, a small timber shelter hut with a
+stovepipe. Moored alongside: the two exchange launches, grey motor
+launches about 15 m long with a small wheelhouse and a stubby funnel.
+The river is about 150 m wide, grey and flat, the far bank faint in
+mist; cranes and warehouse roofs downstream.
 
-- `pilots-disputes-street` (circled frame): aboard, no uniform on deck. *Before:* civil pilots on stage, own caps. *After:* launches away, decks clear.
-- `pilots-disputes-aerial`: Exchange launches, landing stage at the circle. Both launches under way with only wheelhouse crews visible on deck. Line handlers alone on the stage.
+Camera: From the flat roof of a quay warehouse, looking steeply down: a
+parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 06:42, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Damp and
+overcast, wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The landing stage below in the dark before dawn, lit by lamps on
+posts; the two grey exchange launches alongside with engines running,
+exhaust drifting in the cold air.
+
+In this frame: four men in peaked caps and long military greatcoats
+stepping onto the foredeck of the leading launch, while the crews in
+jerseys and civilian caps still stand in a group on the stage.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `pilots-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: four men in peaked caps and long military greatcoats
+stepping onto the foredeck of the leading launch, while the crews in
+jerseys and civilian caps still stand in a group on the stage. Show: the
+pilots in their own civilian caps and pea jackets climbing aboard, no
+uniform anywhere on deck, two line handlers on the stage. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `pilots-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Shared landing stage: a thin pale strip of pontoon along the dark
+quay wall, two small grey hulls alongside, the wide river taking up part
+of the frame. The landing stage along the quay wall with the two
+launches.
+
+Target: both launches still alongside, four dots on the foredeck of the
+leading launch and a cluster of dots on the stage.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `pilots-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: both launches still
+alongside, four dots on the foredeck of the leading launch and a cluster
+of dots on the stage. Show: both launches just off the stage and under
+way with small wakes, a single dot in each wheelhouse, two dots on the
+stage. Everything else stays exactly as it is.
+```
 
 ### ★ The quay pay chest · `paychest`
 
-*Claim:* The east command will transfer the quay payroll inland.
+**Claim:** The east command will transfer the quay payroll inland.
+**Place:** QUAY-PAY (street) · QUAY-PAY (aerial)
+**Vantage:** Parked car, on the quay road, through the windscreen
+**Light:** 05:58, before dawn. Captions: supports 05:58, disputes 07:20; both images use 05:58 so the pair matches.
 
-**Supports** — An armoured van left the quay pay office inland under escort.
+**Street 1 — supports, full prompt** → `paychest-supports-street`
 
-- `paychest-supports-street` (circled frame): chest out, two guards, rifles slung. *Before:* armoured van at pay office door. *After:* van inland, motorcycle ahead.
-- `paychest-supports-aerial`: Box van, inland road at the circle. A box-bodied van with a motorcycle ahead of it on the road out of the quay. The pay office door stands open; no queue has formed.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The quay pay window opened on time and paid out from the strongroom.
+Place: Pay offices. A squat two-storey brick building on the cobbled
+quay road: two barred pay wickets side by side in its long wall (one for
+each river command), a front door, a side door, and at one end the
+strongroom door behind iron bars with a lamp over it. Rail tracks set in
+the cobbles in front; warehouses behind.
 
-- `paychest-disputes-street` (circled frame): dockhand counts notes at the sill. *Before:* pay window up, queue forms. *After:* queue cleared, window still up.
-- `paychest-disputes-aerial`: Queue, quay pay office at the circle. A long queue of dockhands along the pay office wall at the shift hour. No vehicle at the strongroom door.
+Camera: From inside a parked car on the quay road, through the
+windscreen: the car’s dark door pillar or windscreen frame cuts across
+one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 05:58, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Fine drizzle,
+wet stone and pavements glistening.
+
+Scene: The end of the pay office building on the quay road before dawn,
+the barred strongroom door under a lamp, wet cobbles and rails shining.
+
+In this frame: a squat armoured van backed to the open strongroom door,
+two guards with rifles slung carrying a heavy iron-bound chest between
+them, a motorcycle and rider waiting in front of the van.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `paychest-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a squat armoured van backed to the open strongroom
+door, two guards with rifles slung carrying a heavy iron-bound chest
+between them, a motorcycle and rider waiting in front of the van. Show:
+no vehicle and the strongroom door shut; along the wall a pay wicket lit
+with its shutter up and a queue of dockhands in caps forming beside it.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `paychest-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Pay offices: a small flat-roofed block on the quay road, its long
+wall facing the road where queues form. The pay office on the quay road
+and the road leading inland from the quay.
+
+Target: a box van with a small motorcycle ahead of it on the inland road
+just leaving the quay; the pay office door open, no queue.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `paychest-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a box van with a small
+motorcycle ahead of it on the inland road just leaving the quay; the pay
+office door open, no queue. Show: a long queue of dots along the pay
+office wall; no vehicle at the strongroom door. Everything else stays
+exactly as it is.
+```
 
 ### ★ The river examiner · `board`
 
-*Claim:* An east command examiner will take the vacant seat on the river board.
+**Claim:** An east command examiner will take the vacant seat on the river board.
+**Place:** QUAY-BOARD (street) · QUAY-BOARD (aerial)
+**Vantage:** Long lens from a distance, across the harbour basin
+**Light:** 08:17, grey early morning. Captions: supports 08:17, disputes 09:05; both images use 08:17 so the pair matches.
 
-**Supports** — A command examiner was met off the morning launch and shown to the river board.
+**Street 1 — supports, full prompt** → `board-supports-street`
 
-- `board-supports-street` (circled frame): examiner met at steps, portfolio. *Before:* morning launch alongside. *After:* in at the river board door.
-- `board-supports-aerial`: Launch, board steps at the circle. Launch alongside the board steps with a small group waiting on the quay and a car behind them. Board launches are not usually met.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The vacant chair at the river board stayed empty through the sitting.
+Place: River board and river court. A stuccoed classical building of the
+1840s on the quay with a portico and tall board-room windows; the board
+steps go down from the portico to the water. The river court is in its
+side wing, with a side door and steps to the quay road and shuttered
+records-wing windows.
 
-- `board-disputes-street` (circled frame): through window: end chair empty. *Before:* board members arrive. *After:* sitting ends, chair still empty.
-- `board-disputes-aerial`: River board building at the circle. The members’ cars only outside the board. Nothing at the steps during the sitting.
+Camera: From a long way off, across the harbour basin, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 08:17, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The river board’s stuccoed portico above the water and the board
+steps going down to it, the morning launch coming alongside, grey water
+in the foreground.
+
+In this frame: a man in a long military greatcoat with a portfolio under
+his arm being met at the top of the steps by two civilians, a black car
+waiting behind them.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `board-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in a long military greatcoat with a portfolio
+under his arm being met at the top of the steps by two civilians, a
+black car waiting behind them. Show: the passengers walking up the steps
+on their own, nobody waiting for them and no car, only the members’ cars
+parked under the portico. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `board-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: River board and river court: a square pale building with a portico
+facing the river, steps down to the water. The river board building and
+its steps down to the water.
+
+Target: a launch at the board steps, a small group of dots waiting on
+the quay and a car behind them.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `board-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a launch at the board
+steps, a small group of dots waiting on the quay and a car behind them.
+Show: a few cars parked in front of the board, the steps empty.
+Everything else stays exactly as it is.
+```
 
 ### ★ The floating stores · `stores`
 
-*Claim:* The eastern river command will move its repair stores to a barge.
+**Claim:** The eastern river command will move its repair stores to a barge.
+**Place:** QUAY-SHEDS (street) · QUAY-SHEDS (aerial)
+**Vantage:** Upper window, of a warehouse across the basin
+**Light:** 10:16, flat overcast midday. Captions: supports 10:16, disputes 09:45.
 
-**Supports** — Dock hands carried crated spares down the gangway onto a moored barge.
+**Street 1 — supports, full prompt** → `stores-supports-street`
 
-- `stores-supports-street` (circled frame): crate down gangway, stencilled. *Before:* barge moored at shop wall. *After:* barge hatches covered.
-- `stores-supports-aerial`: Barge, repair shop berth at the circle. Barge alongside with hatches open and a gangway down; crates on deck. The shop yard behind it is barer than on the last sortie.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The repair shop received a new delivery of spares through its yard gate.
+Place: Quay sheds, weigh-house and repair shop. Long brick warehouses
+with sliding timber doors and rails in the cobbles. The customs shed has
+big double doors straight onto its own lighter berth. The weigh-house is
+a small two-storey building with a squat tower, beside a yard of fuel
+drums stacked in rows. The repair shop has a yard gate and a berth along
+its wall. The quay shed used to hold detainees is a long blind shed with
+one door and a sentry, a barge moored behind it.
 
-- `stores-disputes-street` (circled frame): crates carried into the shop. *Before:* lorry at repair shop gate. *After:* lorry out, gate shut.
-- `stores-disputes-aerial`: Repair shop yard at the circle. Goods lorry inside the yard gate with crates on the ground beside it. The berth is empty.
+Camera: From an upper-floor window of a warehouse across the basin,
+looking down at an angle: the window frame and a fold of net curtain,
+out of focus, cut one edge.
+
+Light: November, about 10:16, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The repair shop’s brick wall along the quay edge, its berth, and
+its yard gate standing open beside it.
+
+In this frame: a barge moored at the shop wall with hatches open and a
+gangway down, dock hands carrying a wooden crate down the gangway, more
+crates on deck.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `stores-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a barge moored at the shop wall with hatches open and
+a gangway down, dock hands carrying a wooden crate down the gangway,
+more crates on deck. Show: the berth empty; through the open yard gate a
+lorry inside, men carrying crates from it into the shop. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `stores-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Quay sheds, weigh-house and repair shop: a row of long pitched
+roofs along the quay, a yard of drums like a grid of small dots beside a
+small tower, berths with barges along the edge. The repair shop, its
+yard and its berth on the quay.
+
+Target: a barge alongside the repair shop with hatches open, a gangway
+and pale crates on deck; the shop yard bare.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `stores-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a barge alongside the
+repair shop with hatches open, a gangway and pale crates on deck; the
+shop yard bare. Show: a goods lorry inside the yard gate with crates on
+the ground beside it; the berth empty. Everything else stays exactly as
+it is.
+```
 
 ### ★ The widow’s signature · `widow`
 
-*Claim:* The east command will bring the missing launch engineer back onto its roll.
+**Claim:** The east command will bring the missing launch engineer back onto its roll.
+**Place:** QUAY-RIVER (street) · QUAY-RIVER (aerial)
+**Vantage:** Doorway or arch, the slip shed doorway opposite the engine slip hut
+**Light:** 06:31, before dawn.
 
-**Supports** — The missing engineer’s name was chalked on the launch duty board.
+**Street 1 — supports, full prompt** → `widow-supports-street`
 
-- `widow-supports-street` (circled frame): enlarged: missing man chalked, line three. *Before:* launch duty board, slate. *After:* man in engineer’s cap reads it.
-- `widow-supports-aerial`: Second launch, engine slip at the circle. The second launch has smoke at her funnel at the shift hour. She has lain cold on every weekday frame since the engineer was reported missing.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The launch duty board still had a blank where the missing engineer used to sign.
+Place: Berths, moorings and the boom. The working river along the quay:
+a floating boom of chained timber baulks across the channel with a brick
+winch house on the bank; the ice-breaker’s berth (a stout black-hulled
+steamer with a tall funnel); the floating crane, a square pontoon with a
+lattice jib; the harbour tug; an engine slip with a slip hut and a slate
+duty board on its wall; the fishing berth with small wooden boats;
+lighters and barges moored in tiers; a wreck buoy in midstream.
 
-- `widow-disputes-street` (circled frame): enlarged: line three blank. *Before:* launch duty board, slate. *After:* mechanic chalks a name lower down.
-- `widow-disputes-aerial`: Second launch, engine slip at the circle. Funnel cover still on the second launch at the shift hour. No figure aboard.
+Camera: From the shadow of the slip shed doorway opposite the engine
+slip hut: the dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 06:31, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Damp and
+overcast, wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The launch duty board, a big black slate on the wall of the
+engine slip hut, lit by a caged bulkhead lamp, ruled rows of chalk
+scrawl (not readable); the second launch on the slip behind.
+
+In this frame: a fresh line of chalk scrawl on the third row, and a man
+in an engineer’s cap standing close to the board reading it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `widow-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a fresh line of chalk scrawl on the third row, and a
+man in an engineer’s cap standing close to the board reading it. Show:
+the third row blank between written rows, and a mechanic in overalls
+chalking on a row lower down. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `widow-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Berths, moorings and the boom: the river with berths along one
+bank, boats and barges as small dark shapes, the boom a thin line across
+the water. The engine slip with the second launch lying at it.
+
+Target: smoke rising from the funnel of the second launch.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `widow-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: smoke rising from the
+funnel of the second launch. Show: the second launch cold with a pale
+canvas cover on her funnel, nobody aboard. Everything else stays exactly
+as it is.
+```
 
 ### ★ Winter reserve · `lampoil`
 
-*Claim:* The eastern flotilla will take delivery of the winter fuel reserve at North Quay.
+**Claim:** The eastern flotilla will take delivery of the winter fuel reserve at North Quay.
+**Place:** QUAY-SHEDS (street) · QUAY-SHEDS (aerial)
+**Vantage:** Rooftop or high landing, a warehouse roof across the berth
+**Light:** 21:52, night under lamps. Captions: supports 21:52, disputes 23:00.
 
-**Supports** — Fuel drums were rolled onto the flotilla tender at North Quay after dark.
+**Street 1 — supports, full prompt** → `lampoil-supports-street`
 
-- `lampoil-supports-street` (circled frame): drums up the planks, flotilla stencil. *Before:* tender alongside, showing no lights. *After:* weigh-house yard half clear.
-- `lampoil-supports-aerial`: Weigh-house yard, dawn at the circle. The drum stacks cover about half the ground they did on the previous frame. The tender at the next berth is lying low in the water.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The fuel drums stayed stacked in the weigh-house yard overnight.
+Place: Quay sheds, weigh-house and repair shop. Long brick warehouses
+with sliding timber doors and rails in the cobbles. The customs shed has
+big double doors straight onto its own lighter berth. The weigh-house is
+a small two-storey building with a squat tower, beside a yard of fuel
+drums stacked in rows. The repair shop has a yard gate and a berth along
+its wall. The quay shed used to hold detainees is a long blind shed with
+one door and a sentry, a barge moored behind it.
 
-- `lampoil-disputes-street` (circled frame): tarpaulin drawn over. *Before:* weigh-house yard, drums stacked. *After:* unmoved, frost on the lids.
-- `lampoil-disputes-aerial`: Weigh-house yard, dawn at the circle. Drums in rows under tarpaulin, same footprint as the previous frame. The tender rides high at her berth.
+Camera: From a warehouse roof across the berth, looking steeply down: a
+parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 21:52, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Fine drizzle,
+wet stone and pavements glistening.
+
+Scene: The weigh-house yard at night: rows of fuel drums under a single
+lamp on a pole, the squat tower of the weigh-house, and a dark tender
+alongside at the next berth.
+
+In this frame: men rolling drums up planks onto the tender’s deck, the
+tender showing no lights, half the stacks in the yard gone.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `lampoil-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: men rolling drums up planks onto the tender’s deck,
+the tender showing no lights, half the stacks in the yard gone. Show:
+the drums in full rows under a tarpaulin, the tender riding high with
+nobody aboard, the yard deserted. Everything else stays exactly as it
+is.
+```
+
+**Aerial 1 — supports, full prompt** → `lampoil-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Quay sheds, weigh-house and repair shop: a row of long pitched
+roofs along the quay, a yard of drums like a grid of small dots beside a
+small tower, berths with barges along the edge. The weigh-house yard and
+the tender at the next berth.
+
+Target: the drum stacks covering about half the ground of the yard, the
+tender lying low in the water.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `lampoil-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the drum stacks
+covering about half the ground of the yard, the tender lying low in the
+water. Show: drums in full rows under tarpaulin filling the yard, the
+tender riding high. Everything else stays exactly as it is.
+```
 
 ### ★ The auditor’s lodging · `auditor`
 
-*Claim:* The eastern security service will audit the quay’s payments to former prisoners.
+**Claim:** The eastern security service will audit the quay’s payments to former prisoners.
+**Place:** QUAY-GATE (street) · QUAY-GATE (aerial)
+**Vantage:** Behind street furniture, a stack of crates on the quay road
+**Light:** 09:31, flat overcast midday. Captions: supports 09:31, disputes 11:00.
 
-**Supports** — Two auditors with service passes went into the quay paymaster’s office with ledgers.
+**Street 1 — supports, full prompt** → `auditor-supports-street`
 
-- `auditor-supports-street` (circled frame): service pass held up to the guard. *Before:* two men show passes at gate. *After:* into paymaster’s office, ledgers.
-- `auditor-supports-aerial`: Saloon, paymaster’s office at the circle. A strange saloon parked inside the quay gate beside the paymaster’s office, where only his bicycle stands on earlier frames.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The paymaster’s office kept its usual callers. No service passes were shown at the gate.
+Place: Quay gate and paymaster’s office. Brick piers and iron gates in
+the quay wall, a striped barrier pole, a small timber gate hut with a
+sliding window and a lamp on a bracket. Just inside, the paymaster’s
+office, a small single-storey brick annex with a bicycle against its
+wall. Outside, a cobbled road runs inland between warehouses, with a
+tram stop opposite.
 
-- `auditor-disputes-street` (circled frame): postman, then coal merchant. *Before:* gate: river accountant passes. *After:* paymaster leaves for the day.
-- `auditor-disputes-aerial`: Paymaster’s office, quay gate at the circle. The bicycle alone against the office wall. Gate traffic is on foot.
+Camera: At street level, from behind a stack of crates on the quay road:
+its side, out of focus, fills one edge of the frame.
+
+Light: November, about 09:31, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The quay gate: brick piers, the barrier pole, the guard hut; just
+inside, the paymaster’s small office with a bicycle against its wall.
+
+In this frame: two men in plain overcoats and hats stopped at the
+barrier with ledgers under their arms, one holding up a pass card to the
+guard; a strange black saloon parked inside beside the paymaster’s
+office.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `auditor-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: two men in plain overcoats and hats stopped at the
+barrier with ledgers under their arms, one holding up a pass card to the
+guard; a strange black saloon parked inside beside the paymaster’s
+office. Show: the barrier up and a man with a briefcase walking through
+on foot with a nod to the guard; only the bicycle against the office
+wall. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `auditor-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Quay gate and paymaster’s office: a gap in the long quay wall with
+a tiny hut beside it, the inland road leading away. The quay gate and
+the paymaster’s office just inside it.
+
+Target: a saloon parked inside the gate beside the paymaster’s office.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `auditor-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a saloon parked inside
+the gate beside the paymaster’s office. Show: only a bicycle against the
+office wall, two dots walking through the gate. Everything else stays
+exactly as it is.
+```
 
 ### ★ What the witness is owed · `customs-witness`
 
-*Claim:* The eastern service will release a customs witness back to his quay post.
+**Claim:** The eastern service will release a customs witness back to his quay post.
+**Place:** QUAY-GATE (street) · QUAY-GATE (aerial)
+**Vantage:** Tram or bus window, a tram stopped opposite the quay gate
+**Light:** 06:04, before dawn.
 
-**Supports** — The customs witness was seen in his own cap at the quay gate, checking passes.
+**Street 1 — supports, full prompt** → `customs-witness-supports-street`
 
-- `customs-witness-supports-street` (circled frame): witness at barrier, his own cap. *Before:* quay gate, shift change. *After:* checking passes, thinner.
-- `customs-witness-supports-aerial`: Quay gate hut at the circle. More men than usual stopping at the gate hut at the shift change, some standing to talk to whoever is on the barrier.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Another man stood the customs witness’s shift at the quay gate.
+Place: Quay gate and paymaster’s office. Brick piers and iron gates in
+the quay wall, a striped barrier pole, a small timber gate hut with a
+sliding window and a lamp on a bracket. Just inside, the paymaster’s
+office, a small single-storey brick annex with a bicycle against its
+wall. Outside, a cobbled road runs inland between warehouses, with a
+tram stop opposite.
 
-- `customs-witness-disputes-street` (circled frame): relief hand at the barrier. *Before:* quay gate, shift change. *After:* same man, no change.
-- `customs-witness-disputes-aerial`: Quay gate hut at the circle. Ordinary flow through the gate at the shift change. Nobody lingering at the hut.
+Camera: Through the window of a tram stopped opposite the quay gate: the
+window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 06:04, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Just after
+rain: puddles, dripping eaves, every surface wet.
+
+Scene: The quay gate at the shift change before dawn, lit by the lamp
+over the gate hut, a stream of dockhands with caps and bags passing the
+barrier.
+
+In this frame: a thin man in a peaked cap without a badge at the barrier
+checking passes, and several workers stopping to shake his hand.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `customs-witness-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a thin man in a peaked cap without a badge at the
+barrier checking passes, and several workers stopping to shake his hand.
+Show: a younger man in a plain cap at the barrier waving the men through
+without a pause. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `customs-witness-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Quay gate and paymaster’s office: a gap in the long quay wall with
+a tiny hut beside it, the inland road leading away. The quay gate and
+gate hut with dockhands passing.
+
+Target: dots bunching round the gate hut, more stopping than passing.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `customs-witness-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: dots bunching round the
+gate hut, more stopping than passing. Show: an even stream of dots
+through the gate, nobody lingering. Everything else stays exactly as it
+is.
+```
 
 ### ★ The manifests on account · `disputed-manifests`
 
-*Claim:* The eastern service will take the disputed passenger manifests out of the river court.
+**Claim:** The eastern service will take the disputed passenger manifests out of the river court.
+**Place:** QUAY-BOARD (street) · QUAY-BOARD (aerial)
+**Vantage:** Café or bar table, in a dockside café across the quay road
+**Light:** 15:22, failing afternoon light. Captions: supports 15:22, disputes 17:02; both images use 15:22 so the pair matches.
 
-**Supports** — A service clerk left the river court carrying a strapped bundle of manifests.
+**Street 1 — supports, full prompt** → `disputed-manifests-supports-street`
 
-- `disputed-manifests-supports-street` (circled frame): service clerk, strapped bundle. *Before:* small van at river court door. *After:* into the van, bundle on lap.
-- `disputed-manifests-supports-aerial`: Van, river court steps at the circle. A small van at the court steps with its rear doors open and cases on the pavement beside it. The court has no deliveries on its schedule.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The river court clerk locked the manifest press and took the key home.
+Place: River board and river court. A stuccoed classical building of the
+1840s on the quay with a portico and tall board-room windows; the board
+steps go down from the portico to the water. The river court is in its
+side wing, with a side door and steps to the quay road and shuttered
+records-wing windows.
 
-- `disputed-manifests-disputes-street` (circled frame): key on chain into waistcoat. *Before:* court clerk locks up. *After:* walks home along the quay.
-- `disputed-manifests-disputes-aerial`: River court, records wing at the circle. No vehicle at the court. Records-wing shutters closed.
+Camera: From a table in a dockside café across the quay road, through
+the window glass: faint reflections on the pane, the window frame and
+the blurred rim of a cup or a chair back in the near foreground.
+
+Light: November, about 15:22, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Damp and overcast, wet cobbles and
+puddles, coal smoke drifting from chimneys.
+
+Scene: The river court’s side door in the board building, a few steps
+down to the quay road, the shuttered records-wing windows beside it.
+
+In this frame: a small van at the steps with its rear doors open, a man
+in a dark coat coming down with a bundle of big ledgers held together by
+a leather strap.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `disputed-manifests-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a small van at the steps with its rear doors open, a
+man in a dark coat coming down with a bundle of big ledgers held
+together by a leather strap. Show: no vehicle; a clerk in a bowler hat
+locking the door, a key on a chain in his hand. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `disputed-manifests-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: River board and river court: a square pale building with a portico
+facing the river, steps down to the water. The river court side of the
+board building and its steps to the quay road.
+
+Target: a small van at the court steps, rear doors open, small pale
+cases on the pavement beside it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `disputed-manifests-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a small van at the
+court steps, rear doors open, small pale cases on the pavement beside
+it. Show: nothing at the court steps. Everything else stays exactly as
+it is.
+```
 
 ### ★ Berths on the river · `detention-barge`
 
-*Claim:* The east command will take the men detained at the quay to its inland holding centre.
+**Claim:** The east command will take the men detained at the quay to its inland holding centre.
+**Place:** QUAY-SHEDS (street) · QUAY-SHEDS (aerial)
+**Vantage:** Long lens from a distance, across the basin
+**Light:** 05:14, before dawn. Captions: supports 05:14, disputes 06:02.
 
-**Supports** — The detained men were marched from the quay shed onto an inland lorry.
+**Street 1 — supports, full prompt** → `detention-barge-supports-street`
 
-- `detention-barge-supports-street` (circled frame): column of men, guards either side. *Before:* lorry at quay shed, canvas back. *After:* lorry turns inland.
-- `detention-barge-supports-aerial`: Lorries, quay shed door at the circle. Two canvas-backed lorries at the shed door and a line of figures from door to tailboard. A count from the frame gives about twenty.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The quay shed guard changed as usual. No lorry came for the detained men.
+Place: Quay sheds, weigh-house and repair shop. Long brick warehouses
+with sliding timber doors and rails in the cobbles. The customs shed has
+big double doors straight onto its own lighter berth. The weigh-house is
+a small two-storey building with a squat tower, beside a yard of fuel
+drums stacked in rows. The repair shop has a yard gate and a berth along
+its wall. The quay shed used to hold detainees is a long blind shed with
+one door and a sentry, a barge moored behind it.
 
-- `detention-barge-disputes-street` (circled frame): relieved guard walks off. *Before:* guard change at shed door. *After:* nurse goes in with bag.
-- `detention-barge-disputes-aerial`: Quay shed and barge at the circle. One sentry at the shed door, the barge moored as before. No vehicles.
+Camera: From a long way off, across the basin, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 05:14, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Fine drizzle,
+wet stone and pavements glistening.
+
+Scene: The long blind quay shed with its single door under a floodlamp,
+the barge moored behind it, the quay wet and dark.
+
+In this frame: a canvas-backed lorry at the shed door, a column of men
+with bundles walking to its tailboard between guards with rifles.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `detention-barge-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a canvas-backed lorry at the shed door, a column of
+men with bundles walking to its tailboard between guards with rifles.
+Show: no lorry; one sentry in a greatcoat at the shed door, the quay
+empty. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `detention-barge-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Quay sheds, weigh-house and repair shop: a row of long pitched
+roofs along the quay, a yard of drums like a grid of small dots beside a
+small tower, berths with barges along the edge. The quay shed and the
+barge moored behind it.
+
+Target: two canvas-backed lorries at the shed door and a line of about
+twenty dots from the door to the tailboards.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `detention-barge-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: two canvas-backed
+lorries at the shed door and a line of about twenty dots from the door
+to the tailboards. Show: one dot at the shed door, the barge alongside,
+no vehicles. Everything else stays exactly as it is.
+```
 
 ### The paymaster’s settlement · `paymaster`
 
-*Claim:* The east command will replace the quay paymaster with an officer from its finance branch.
+**Claim:** The east command will replace the quay paymaster with an officer from its finance branch.
+**Place:** QUAY-PAY (street) · QUAY-PAY (aerial)
+**Vantage:** Upper window, across the quay road from the pay office
+**Light:** 16:32, dusk, lamps coming on. Captions: supports 16:32, disputes 07:30; both images use 16:32 so the pair matches.
 
-**Supports** — The quay paymaster left the pay office in working hours carrying a desk clock and a cardboard box.
+**Street 1 — supports, full prompt** → `paymaster-supports-street`
 
-- `paymaster-supports-street` (circled frame): desk clock, cardboard box, no hat. *Before:* paymaster at pay office door. *After:* finance officer in, briefcase.
-- `paymaster-supports-aerial`: Quay pay office at the circle. A command car at the pay office door in working hours, driver waiting. One figure leaving on foot with a bulky object.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The quay paymaster opened his office at seven and took the morning callers.
+Place: Pay offices. A squat two-storey brick building on the cobbled
+quay road: two barred pay wickets side by side in its long wall (one for
+each river command), a front door, a side door, and at one end the
+strongroom door behind iron bars with a lamp over it. Rail tracks set in
+the cobbles in front; warehouses behind.
 
-- `paymaster-disputes-street` (circled frame): dockhand at his window, cap off. *Before:* paymaster arrives, hat, umbrella. *After:* paymaster back from lunch.
-- `paymaster-disputes-aerial`: Quay pay office at the circle. A short line at the paymaster’s side window. No vehicle at the door.
+Camera: From an upper-floor window across the quay road from the pay
+office, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
+
+Light: November, about 16:32, dusk: the last blue-grey light in the sky,
+street lamps and windows coming on. Thin fog hanging in the distance,
+coal smoke in the air.
+
+Scene: The pay office front door at dusk, the barred windows lit, the
+side window of the paymaster’s room beside the door.
+
+In this frame: an elderly man without a hat coming out carrying a desk
+clock and a cardboard box, a command car with its driver waiting at the
+door.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `paymaster-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an elderly man without a hat coming out carrying a
+desk clock and a cardboard box, a command car with its driver waiting at
+the door. Show: no car; a dockhand with his cap in his hand at the lit
+side window, a short line behind him. Everything else stays exactly as
+it is.
+```
+
+**Aerial 1 — supports, full prompt** → `paymaster-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Pay offices: a small flat-roofed block on the quay road, its long
+wall facing the road where queues form. The pay office on the quay road.
+
+Target: a command car at the pay office door, a dot leaving on foot with
+a bulky object.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `paymaster-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a command car at the
+pay office door, a dot leaving on foot with a bulky object. Show: a
+short line of dots at the side window; no vehicle. Everything else stays
+exactly as it is.
+```
 
 ### The upper lock · `lock-keeper`
 
-*Claim:* The east command will dismiss the civilian keeper of the upper lock.
+**Claim:** The east command will dismiss the civilian keeper of the upper lock.
+**Place:** QUAY-LOCK (street) · QUAY-LOCK (aerial)
+**Vantage:** Long lens from a distance, on the towpath across the lock
+**Light:** 10:10, flat overcast midday. Captions: supports 10:10, disputes 07:20; both images use 10:10 so the pair matches.
 
-**Supports** — The lock keeper’s furniture was carried out of the lock house onto a barge.
+**Street 1 — supports, full prompt** → `lock-keeper-supports-street`
 
-- `lock-keeper-supports-street` (circled frame): wardrobe out, keeper’s wife watching. *Before:* barge alongside lock house. *After:* command boatman at gate winch.
-- `lock-keeper-supports-aerial`: Upper lock house at the circle. A barge moored at the lock house with furniture on its deck. A uniformed figure at the gate winch.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The lock keeper worked the upper lock gates himself through the morning.
+Place: Upper lock. Upstream of the quay: a stone lock chamber with
+timber mitre gates, long balance beams and a hand winch, and the lock
+keeper’s small two-storey brick house with a pantiled roof right beside
+the chamber; a towpath on the far side.
 
-- `lock-keeper-disputes-street` (circled frame): barge through, keeper waves. *Before:* keeper at winch, gate opening. *After:* keeper at lock house door, pipe.
-- `lock-keeper-disputes-aerial`: Upper lock at the circle. Lower gates open, one barge in the chamber. A single figure at the winch.
+Camera: From a long way off, on the towpath across the lock, with a long
+lens: flattened perspective, the subject small in the frame but sharp, a
+soft foreground.
+
+Light: November, about 10:10, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The upper lock: the stone chamber, the timber gates with their
+long balance beams and winch, the lock keeper’s brick house right beside
+the chamber.
+
+In this frame: a barge moored alongside the lock house, two men carrying
+a wardrobe out of the door onto it, a woman in an apron watching,
+furniture on the barge deck, and a man in a military cap at the gate
+winch.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `lock-keeper-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a barge moored alongside the lock house, two men
+carrying a wardrobe out of the door onto it, a woman in an apron
+watching, furniture on the barge deck, and a man in a military cap at
+the gate winch. Show: an old man in a cap and waistcoat at the winch
+working a gate open, a barge entering the chamber, no furniture
+anywhere. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `lock-keeper-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Upper lock: a narrow straight chamber beside the river, the gates
+as dark bars across it, a small house at one end. The upper lock and the
+lock house.
+
+Target: a barge at the lock house with furniture shapes on its deck, a
+dot at the gate winch.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `lock-keeper-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a barge at the lock
+house with furniture shapes on its deck, a dot at the gate winch. Show:
+the lower gates open, one barge in the chamber, a single dot at the
+winch. Everything else stays exactly as it is.
+```
 
 ### The sunken lighter · `salvage`
 
-*Claim:* The eastern river command will give the salvage of the sunken grain lighter to a command diving team.
+**Claim:** The eastern river command will give the salvage of the sunken grain lighter to a command diving team.
+**Place:** QUAY-RIVER (street) · QUAY-RIVER (aerial)
+**Vantage:** Rooftop or high landing, the top floor loading door of a riverside warehouse
+**Light:** 09:20, flat overcast midday. Captions: supports 09:20, disputes 09:25.
 
-**Supports** — A command launch with a diving pump moored over the sunken lighter and put a diver down.
+**Street 1 — supports, full prompt** → `salvage-supports-street`
 
-- `salvage-supports-street` (circled frame): diver in helmet, command crew at pump. *Before:* command launch over wreck buoy. *After:* civil barge tied up at quay.
-- `salvage-supports-aerial`: Command launch, wreck buoy at the circle. A grey launch at the wreck buoy with a pump on deck. The civil salvage barge lies at the quay, derrick lowered.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The civil salvage barge stayed moored over the lighter with its own divers working.
+Place: Berths, moorings and the boom. The working river along the quay:
+a floating boom of chained timber baulks across the channel with a brick
+winch house on the bank; the ice-breaker’s berth (a stout black-hulled
+steamer with a tall funnel); the floating crane, a square pontoon with a
+lattice jib; the harbour tug; an engine slip with a slip hut and a slate
+duty board on its wall; the fishing berth with small wooden boats;
+lighters and barges moored in tiers; a wreck buoy in midstream.
 
-- `salvage-disputes-street` (circled frame): firm’s diver over side, own pump. *Before:* civil salvage barge at wreck buoy. *After:* air hose still paying out.
-- `salvage-disputes-aerial`: Salvage barge, wreck buoy at the circle. The civil salvage barge at the wreck buoy, derrick raised, air bubbles alongside.
+Camera: From the top floor loading door of a riverside warehouse,
+looking steeply down: a parapet, chimney or railing out of focus across
+one edge or corner.
+
+Light: November, about 09:20, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: Midstream, the wreck buoy over the sunken lighter; along the quay
+in the foreground the civil salvage barge’s berth.
+
+In this frame: a grey command launch moored at the buoy with a hand pump
+on deck, a diver in a round brass helmet on the ladder and men in naval
+caps at the pump; the civil salvage barge tied up at the quay with its
+derrick lowered.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `salvage-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a grey command launch moored at the buoy with a hand
+pump on deck, a diver in a round brass helmet on the ladder and men in
+naval caps at the pump; the civil salvage barge tied up at the quay with
+its derrick lowered. Show: the civil salvage barge moored at the buoy
+with its derrick raised, its own diver going over the side, an air hose
+paying out; the berth at the quay empty. Everything else stays exactly
+as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `salvage-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Berths, moorings and the boom: the river with berths along one
+bank, boats and barges as small dark shapes, the boom a thin line across
+the water. The river with the wreck buoy in midstream and the quay
+berths.
+
+Target: a grey launch at the wreck buoy with a pump on deck; the salvage
+barge at the quay, derrick lowered.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `salvage-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a grey launch at the
+wreck buoy with a pump on deck; the salvage barge at the quay, derrick
+lowered. Show: the salvage barge at the wreck buoy, derrick raised, a
+patch of white bubbles alongside. Everything else stays exactly as it
+is.
+```
 
 ### The harbour tug · `tug-captain`
 
-*Claim:* The east command will post the master of the harbour tug to the upper river flotilla.
+**Claim:** The east command will post the master of the harbour tug to the upper river flotilla.
+**Place:** QUAY-STAGE (street) · QUAY-STAGE (aerial)
+**Vantage:** Café or bar table, in a quayside bar with a steamed-up window
+**Light:** 06:34, before dawn. Captions: supports 06:34, disputes 06:35.
 
-**Supports** — The tug master carried his sea bag aboard an upriver launch.
+**Street 1 — supports, full prompt** → `tug-captain-supports-street`
 
-- `tug-captain-supports-street` (circled frame): tug master, sea bag, wife on stage. *Before:* upriver launch at stage. *After:* launch away upstream.
-- `tug-captain-supports-aerial`: Upriver launch, landing stage at the circle. A launch leaving the stage upstream. The harbour tug lies at its berth without steam.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The tug master took the harbour tug out on the morning tow.
+Place: Shared landing stage. A long timber pontoon on iron floats moored
+along a granite quay wall, reached by two hinged gangways and stone
+steps; iron bollards, lamps on posts, a small timber shelter hut with a
+stovepipe. Moored alongside: the two exchange launches, grey motor
+launches about 15 m long with a small wheelhouse and a stubby funnel.
+The river is about 150 m wide, grey and flat, the far bank faint in
+mist; cranes and warehouse roofs downstream.
 
-- `tug-captain-disputes-street` (circled frame): master in wheelhouse, cap on. *Before:* harbour tug, steam up. *After:* tug away, lighter in tow.
-- `tug-captain-disputes-aerial`: Harbour tug, midstream at the circle. The harbour tug under way with a lighter in tow, smoke at its funnel.
+Camera: From a table in a quayside bar with a steamed-up window, through
+the window glass: faint reflections on the pane, the window frame and
+the blurred rim of a cup or a chair back in the near foreground.
+
+Light: November, about 06:34, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Fine drizzle,
+wet stone and pavements glistening.
+
+Scene: The landing stage before dawn under its lamps, the harbour tug at
+its berth beyond.
+
+In this frame: a man in a master’s cap carrying a sea bag aboard an
+upriver launch, a woman in a shawl on the stage, the tug beyond cold
+with no smoke.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `tug-captain-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in a master’s cap carrying a sea bag aboard an
+upriver launch, a woman in a shawl on the stage, the tug beyond cold
+with no smoke. Show: no launch boarding; the harbour tug with steam up,
+smoke from its funnel and a man in a master’s cap in its lit wheelhouse.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `tug-captain-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Shared landing stage: a thin pale strip of pontoon along the dark
+quay wall, two small grey hulls alongside, the wide river taking up part
+of the frame. The landing stage and the tug berth beside it.
+
+Target: a launch leaving the stage upstream, the tug at its berth
+without smoke.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `tug-captain-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a launch leaving the
+stage upstream, the tug at its berth without smoke. Show: the tug under
+way in midstream with a lighter in tow, smoke trailing. Everything else
+stays exactly as it is.
+```
 
 ### The cashier who came back · `returned-cashier`
 
-*Claim:* The east command will take back the cashier who returned from the western sector.
+**Claim:** The east command will take back the cashier who returned from the western sector.
+**Place:** QUAY-PAY (street) · QUAY-PAY (aerial)
+**Vantage:** Doorway or arch, a warehouse doorway across the quay road
+**Light:** 06:43, before dawn. Captions: supports 06:43, disputes 06:35.
+**Note:** The disputes captions are at the labour exchange; the pair stays at the pay office and shows the second wicket dark.
 
-**Supports** — The returned cashier was let in at the pay office side door before the morning shift.
+**Street 1 — supports, full prompt** → `returned-cashier-supports-street`
 
-- `returned-cashier-supports-street` (circled frame): returned cashier admitted, key handed over. *Before:* pay office side door. *After:* second wicket opens.
-- `returned-cashier-supports-aerial`: Quay pay office wickets at the circle. Two lines at the pay office wickets where only one has formed on recent frames.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The returned cashier was seen boarding the brickworks lorry at the labour exchange.
+Place: Pay offices. A squat two-storey brick building on the cobbled
+quay road: two barred pay wickets side by side in its long wall (one for
+each river command), a front door, a side door, and at one end the
+strongroom door behind iron bars with a lamp over it. Rail tracks set in
+the cobbles in front; warehouses behind.
 
-- `returned-cashier-disputes-street` (circled frame): returned cashier climbs aboard. *Before:* labour exchange yard, open lorry. *After:* lorry off toward brickworks.
-- `returned-cashier-disputes-aerial`: Lorry, exchange yard at the circle. An open lorry leaving the labour exchange yard with a load of standing men, on the brickworks road.
+Camera: From the shadow of a warehouse doorway across the quay road: the
+dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 06:43, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Thin fog
+hanging in the distance, coal smoke in the air.
+
+Scene: The pay office’s long wall before dawn under a lamp: the side
+door and the two barred pay wickets.
+
+In this frame: a man in an overcoat being let in at the side door by a
+clerk who hands him a key, and the second wicket’s shutter going up,
+lit.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `returned-cashier-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in an overcoat being let in at the side door by
+a clerk who hands him a key, and the second wicket’s shutter going up,
+lit. Show: the side door shut, the second wicket dark and shuttered,
+only the first wicket lit with a few men at it. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `returned-cashier-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Pay offices: a small flat-roofed block on the quay road, its long
+wall facing the road where queues form. The pay office wall with its two
+wickets.
+
+Target: two lines of dots, one at each wicket.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `returned-cashier-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: two lines of dots, one
+at each wicket. Show: a single line of dots at one wicket. Everything
+else stays exactly as it is.
+```
 
 ### The ice-breaker · `icebreaker`
 
-*Claim:* The eastern river command will take the ice-breaker upriver before the freeze.
+**Claim:** The eastern river command will take the ice-breaker upriver before the freeze.
+**Place:** QUAY-RIVER (street) · QUAY-RIVER (aerial)
+**Vantage:** Long lens from a distance, on the far bank of the river
+**Light:** 05:50, before dawn. Captions: supports 05:50, disputes 12:00; both images use 05:50 so the pair matches.
 
-**Supports** — The ice-breaker raised steam and left North Quay upstream with its crew’s kit aboard.
+**Street 1 — supports, full prompt** → `icebreaker-supports-street`
 
-- `icebreaker-supports-street` (circled frame): crew kit bags lashed on deck. *Before:* ice-breaker, smoke at funnel. *After:* under way upstream.
-- `icebreaker-supports-aerial`: Ice-breaker berth at the circle. The ice-breaker berth is empty. A wake upstream of the quay.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The ice-breaker lay at its quay berth with a banked fire and a watchman aboard.
+Place: Berths, moorings and the boom. The working river along the quay:
+a floating boom of chained timber baulks across the channel with a brick
+winch house on the bank; the ice-breaker’s berth (a stout black-hulled
+steamer with a tall funnel); the floating crane, a square pontoon with a
+lattice jib; the harbour tug; an engine slip with a slip hut and a slate
+duty board on its wall; the fishing berth with small wooden boats;
+lighters and barges moored in tiers; a wreck buoy in midstream.
 
-- `icebreaker-disputes-street` (circled frame): watchman on deck, brazier. *Before:* ice-breaker at berth, fire banked. *After:* unchanged, warps doubled.
-- `icebreaker-disputes-aerial`: Ice-breaker berth at the circle. The ice-breaker at its berth with doubled warps and a thin trail of smoke.
+Camera: From a long way off, on the far bank of the river, with a long
+lens: flattened perspective, the subject small in the frame but sharp, a
+soft foreground.
+
+Light: November, about 05:50, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Just after
+rain: puddles, dripping eaves, every surface wet.
+
+Scene: The ice-breaker’s berth along the quay before dawn: a stout
+black-hulled steamer with a tall funnel, lamps on the quay.
+
+In this frame: thick smoke at the funnel, the crew’s kit bags lashed on
+deck under a tarpaulin, men casting off the warps.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `icebreaker-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: thick smoke at the funnel, the crew’s kit bags lashed
+on deck under a tarpaulin, men casting off the warps. Show: a thin trail
+of smoke from the funnel, the warps doubled to the bollards, a watchman
+at a glowing brazier on deck. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `icebreaker-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Berths, moorings and the boom: the river with berths along one
+bank, boats and barges as small dark shapes, the boom a thin line across
+the water. The ice-breaker berth on the quay.
+
+Target: the berth empty, a fading wake curving away upstream.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `icebreaker-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the berth empty, a
+fading wake curving away upstream. Show: the ice-breaker at its berth
+with doubled warps and a thin trail of smoke. Everything else stays
+exactly as it is.
+```
 
 ### The floating crane · `pontoon-crane`
 
-*Claim:* The eastern river command will tow the floating crane to the inland harbour.
+**Claim:** The eastern river command will tow the floating crane to the inland harbour.
+**Place:** QUAY-RIVER (street) · QUAY-RIVER (aerial)
+**Vantage:** Tram or bus window, a tram crossing the river bridge upstream
+**Light:** 07:15, grey early morning. Captions: supports 07:15, disputes 10:00; both images use 07:15 so the pair matches.
 
-**Supports** — Two tugs made fast to the floating crane and towed it out toward the inland harbour.
+**Street 1 — supports, full prompt** → `pontoon-crane-supports-street`
 
-- `pontoon-crane-supports-street` (circled frame): jib lowered and lashed, tow lines. *Before:* two tugs alongside crane. *After:* crane under tow, upstream.
-- `pontoon-crane-supports-aerial`: Floating crane, under tow at the circle. The floating crane under tow by two tugs, jib lowered. Its North Quay berth is empty.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The floating crane worked coal barges at North Quay through the day.
+Place: Berths, moorings and the boom. The working river along the quay:
+a floating boom of chained timber baulks across the channel with a brick
+winch house on the bank; the ice-breaker’s berth (a stout black-hulled
+steamer with a tall funnel); the floating crane, a square pontoon with a
+lattice jib; the harbour tug; an engine slip with a slip hut and a slate
+duty board on its wall; the fishing berth with small wooden boats;
+lighters and barges moored in tiers; a wreck buoy in midstream.
 
-- `pontoon-crane-disputes-street` (circled frame): grab full of coal. *Before:* crane jib swinging over barge. *After:* still working, barge low.
-- `pontoon-crane-disputes-aerial`: Floating crane, North Quay at the circle. The floating crane at its berth with its jib over a loaded barge.
+Camera: Through the window of a tram crossing the river bridge upstream:
+the window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 07:15, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Damp and overcast,
+wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The floating crane’s berth along the quay, a square pontoon with
+a lattice jib, coal barges moored nearby.
+
+In this frame: two tugs alongside the crane, its jib lowered and lashed
+down, the tow lines taut.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `pontoon-crane-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: two tugs alongside the crane, its jib lowered and
+lashed down, the tow lines taut. Show: the crane’s jib swung out over a
+loaded coal barge, a grab full of coal hanging from it. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `pontoon-crane-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Berths, moorings and the boom: the river with berths along one
+bank, boats and barges as small dark shapes, the boom a thin line across
+the water. The floating crane’s berth.
+
+Target: the crane under tow by two tugs just off its berth, jib lowered.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `pontoon-crane-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the crane under tow by
+two tugs just off its berth, jib lowered. Show: the crane at its berth
+with its jib over a loaded barge. Everything else stays exactly as it
+is.
+```
 
 ### The impounded tobacco · `tobacco`
 
-*Claim:* The east command will ship the impounded tobacco from the customs shed to its own depot.
+**Claim:** The east command will ship the impounded tobacco from the customs shed to its own depot.
+**Place:** QUAY-SHEDS (street) · QUAY-SHEDS (aerial)
+**Vantage:** Behind street furniture, a capstan and bollards on the quay
+**Light:** 13:10, flat overcast midday. Captions: supports 13:10, disputes 09:00.
 
-**Supports** — Lightermen loaded bales from the customs shed onto a lighter under command guard.
+**Street 1 — supports, full prompt** → `tobacco-supports-street`
 
-- `tobacco-supports-street` (circled frame): bales on handcart, command guard. *Before:* customs shed doors open. *After:* lighter low in water.
-- `tobacco-supports-aerial`: Customs shed, lighter berth at the circle. A lighter at the customs shed berth, its deck stacked with bales. Shed doors open.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The customs shed stayed padlocked. Lightermen waited outside and went home at noon.
+Place: Quay sheds, weigh-house and repair shop. Long brick warehouses
+with sliding timber doors and rails in the cobbles. The customs shed has
+big double doors straight onto its own lighter berth. The weigh-house is
+a small two-storey building with a squat tower, beside a yard of fuel
+drums stacked in rows. The repair shop has a yard gate and a berth along
+its wall. The quay shed used to hold detainees is a long blind shed with
+one door and a sentry, a barge moored behind it.
 
-- `tobacco-disputes-street` (circled frame): lightermen sitting on bollards. *Before:* customs shed, padlock on. *After:* lightermen leave, no work done.
-- `tobacco-disputes-aerial`: Customs shed at the circle. Shed doors closed, an empty lighter alongside, a group of figures idle on the quay.
+Camera: At street level, from behind a capstan and bollards on the quay:
+its side, out of focus, fills one edge of the frame.
+
+Light: November, about 13:10, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The customs shed’s big double doors onto its own lighter berth.
+
+In this frame: the doors open, lightermen pushing a handcart of bales
+towards a lighter that sits low with bales on deck, a guard in a
+greatcoat with a rifle watching.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `tobacco-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the doors open, lightermen pushing a handcart of bales
+towards a lighter that sits low with bales on deck, a guard in a
+greatcoat with a rifle watching. Show: the doors shut with a padlock, an
+empty lighter alongside, lightermen sitting on the bollards with their
+hands in their pockets. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `tobacco-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Quay sheds, weigh-house and repair shop: a row of long pitched
+roofs along the quay, a yard of drums like a grid of small dots beside a
+small tower, berths with barges along the edge. The customs shed and its
+lighter berth.
+
+Target: a lighter at the customs berth stacked with bales, the shed
+doors open.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `tobacco-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a lighter at the
+customs berth stacked with bales, the shed doors open. Show: the shed
+doors closed, an empty lighter, a group of dots idle on the quay.
+Everything else stays exactly as it is.
+```
 
 ### The seized fishing boats · `fishing-boats`
 
-*Claim:* The east command will move the seized fishing boats from North Quay to the naval basin.
+**Claim:** The east command will move the seized fishing boats from North Quay to the naval basin.
+**Place:** QUAY-RIVER (street) · QUAY-RIVER (aerial)
+**Vantage:** Parked car, on the quay road, through the side window
+**Light:** 08:12, grey early morning. Captions: supports 08:12, disputes 12:00; both images use 08:12 so the pair matches.
 
-**Supports** — A naval launch towed the seized fishing boats out of North Quay in a line.
+**Street 1 — supports, full prompt** → `fishing-boats-supports-street`
 
-- `fishing-boats-supports-street` (circled frame): boats roped in line, sailors aboard. *Before:* naval launch at fishing berth. *After:* line away downstream.
-- `fishing-boats-supports-aerial`: Fishing berth, North Quay at the circle. The fishing berth is empty. A line of small boats astern of a launch, downstream.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The seized fishing boats stayed moored at North Quay with a civilian watchman on the stage.
+Place: Berths, moorings and the boom. The working river along the quay:
+a floating boom of chained timber baulks across the channel with a brick
+winch house on the bank; the ice-breaker’s berth (a stout black-hulled
+steamer with a tall funnel); the floating crane, a square pontoon with a
+lattice jib; the harbour tug; an engine slip with a slip hut and a slate
+duty board on its wall; the fishing berth with small wooden boats;
+lighters and barges moored in tiers; a wreck buoy in midstream.
 
-- `fishing-boats-disputes-street` (circled frame): watchman on stage, brazier. *Before:* fishing boats moored, eleven. *After:* owners mending nets.
-- `fishing-boats-disputes-aerial`: Fishing berth, North Quay at the circle. Eleven small boats at the fishing berth, nets spread on the quay.
+Camera: From inside a parked car on the quay road, through the side
+window: the car’s dark door pillar or windscreen frame cuts across one
+edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 08:12, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The fishing berth: a stone quay edge with small wooden fishing
+boats.
+
+In this frame: a grey naval launch at the berth and sailors aboard the
+small boats roping them in a line astern of it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `fishing-boats-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a grey naval launch at the berth and sailors aboard
+the small boats roping them in a line astern of it. Show: eleven small
+boats moored side by side, nets spread on the quay, an old watchman at a
+brazier on the stage. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `fishing-boats-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Berths, moorings and the boom: the river with berths along one
+bank, boats and barges as small dark shapes, the boom a thin line across
+the water. The fishing berth.
+
+Target: the boats roped in a line astern of a launch moving away
+downstream, the berth emptying.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `fishing-boats-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the boats roped in a
+line astern of a launch moving away downstream, the berth emptying.
+Show: eleven small boats at the berth, nets spread pale on the quay.
+Everything else stays exactly as it is.
+```
 
 ### The boom at night · `grain-lighters`
 
-*Claim:* The east command will let the western grain lighters through the boom at North Quay.
+**Claim:** The east command will let the western grain lighters through the boom at North Quay.
+**Place:** QUAY-RIVER (street) · QUAY-RIVER (aerial)
+**Vantage:** Upper window, of a riverside warehouse above the boom
+**Light:** 19:10, night under lamps. Captions: supports 19:10, disputes 21:00.
 
-**Supports** — The boom at North Quay was swung open after dark for a line of grain lighters.
+**Street 1 — supports, full prompt** → `grain-lighters-supports-street`
 
-- `grain-lighters-supports-street` (circled frame): boom open, first lighter through. *Before:* boom crew at winch, lamps lit. *After:* fourth lighter through.
-- `grain-lighters-supports-aerial`: North Quay boom at the circle. At first light a line of loaded lighters lies moored above the boom. They were below it on the last sortie.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The boom stayed closed overnight. No lighters waited below it.
+Place: Berths, moorings and the boom. The working river along the quay:
+a floating boom of chained timber baulks across the channel with a brick
+winch house on the bank; the ice-breaker’s berth (a stout black-hulled
+steamer with a tall funnel); the floating crane, a square pontoon with a
+lattice jib; the harbour tug; an engine slip with a slip hut and a slate
+duty board on its wall; the fishing berth with small wooden boats;
+lighters and barges moored in tiers; a wreck buoy in midstream.
 
-- `grain-lighters-disputes-street` (circled frame): boom shut, crew gone. *Before:* boom shut, chain taut. *After:* no lights below boom.
-- `grain-lighters-disputes-aerial`: North Quay boom at the circle. The boom closed across the channel. Nothing moored on either side of it.
+Camera: From an upper-floor window of a riverside warehouse above the
+boom, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
 
-## Rosenfeld — SEAM
+Light: November, about 19:10, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Just after
+rain: puddles, dripping eaves, every surface wet.
 
-*Setting:* Houses taken for the occupation overlook a square of temporary rooms.
+Scene: The boom across the channel at night, the brick winch house on
+the bank with a lamp, black water.
+
+In this frame: the boom swung open and the first loaded grain lighter
+passing through with a lamp at its bow, more lights waiting below.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `grain-lighters-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the boom swung open and the first loaded grain lighter
+passing through with a lamp at its bow, more lights waiting below. Show:
+the boom shut across the channel with its chain taut, the winch house
+dark, no vessels and no lights below it. Everything else stays exactly
+as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `grain-lighters-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Berths, moorings and the boom: the river with berths along one
+bank, boats and barges as small dark shapes, the boom a thin line across
+the water. The boom across the channel and the water on either side.
+
+Target: a line of loaded lighters moored above the boom.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `grain-lighters-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a line of loaded
+lighters moored above the boom. Show: the boom closed across the
+channel, nothing moored on either side. Everything else stays exactly as
+it is.
+```
+
+## Rosenfeld
 
 ### ★ House six · `housekeeper`
 
-*Claim:* The east command will clear the local staff out of house six.
+**Claim:** The east command will clear the local staff out of house six.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Doorway or arch, a garden doorway further up the rear lane
+**Light:** 14:03, failing afternoon light. Captions: supports 14:03, disputes 07:16; both images use 14:03 so the pair matches.
 
-**Supports** — The local staff of house six carried their bundles out through the kitchen gate.
+**Street 1 — supports, full prompt** → `housekeeper-supports-street`
 
-- `housekeeper-supports-street` (circled frame): woman, bundle, pair of shoes in hand. *Before:* house six kitchen gate. *After:* five more out, gate shut behind.
-- `housekeeper-supports-aerial`: Lane behind house six at the circle. Six figures in the lane behind house six carrying loads, moving away from the kitchen gate. A guard stands at the gate.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The house six cook took in the bread delivery as usual.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `housekeeper-disputes-street` (circled frame): cook takes the bread, signs. *Before:* baker’s boy at kitchen gate. *After:* staff at windows, aprons on.
-- `housekeeper-disputes-aerial`: House six rear court at the circle. Washing out in the rear court and the baker’s handcart at the kitchen gate. Nothing in the lane.
+Camera: From the shadow of a garden doorway further up the rear lane:
+the dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 14:03, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Damp and overcast, wet cobbles and
+puddles, coal smoke drifting from chimneys.
+
+Scene: The rear lane behind the villas: a high rendered wall with the
+plain timber kitchen gate of house six, washing lines just visible over
+the wall, the lane running away past it.
+
+In this frame: the gate open and a woman carrying a bundle and a pair of
+shoes in her hand stepping out into the lane, five more women with
+bundles behind her, a guard in a greatcoat holding the gate.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `housekeeper-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the gate open and a woman carrying a bundle and a pair
+of shoes in her hand stepping out into the lane, five more women with
+bundles behind her, a guard in a greatcoat holding the gate. Show: the
+gate open and a baker’s boy with a handcart of loaves handing bread to a
+stout cook in an apron; sheets on the line over the wall. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `housekeeper-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. House six, its rear court and the lane behind it.
+
+Target: six dots in the lane moving away from the kitchen gate, one dot
+standing at the gate.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `housekeeper-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: six dots in the lane
+moving away from the kitchen gate, one dot standing at the gate. Show:
+washing lines full in the rear court and a handcart at the kitchen gate;
+the lane empty. Everything else stays exactly as it is.
+```
 
 ### ★ A dining room in Rosenfeld · `dining`
 
-*Claim:* The eastern delegation will receive the western commissioners in Rosenfeld.
+**Claim:** The eastern delegation will receive the western commissioners in Rosenfeld.
+**Place:** ROS-VILLA (street) · ROS-VILLA (aerial)
+**Vantage:** Upper window, of the lodgings across the square
+**Light:** 13:00, flat overcast midday.
 
-**Supports** — Western commission cars were waved through to the Rosenfeld house at one o’clock.
+**Street 1 — supports, full prompt** → `dining-supports-street`
 
-- `dining-supports-street` (circled frame): second car through, commissioner. *Before:* barrier up, western pennants. *After:* steward at the door.
-- `dining-supports-aerial`: Cars, Rosenfeld house drive at the circle. Three cars on the drive, bonnet flags visible from above. The barrier on the square stands open.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The Rosenfeld house kept its shutters closed over the luncheon hour.
+Place: The Rosenfeld house. The largest villa, at the head of the
+square: three storeys, a terrace with a stone balustrade, tall shuttered
+windows, a curving gravel drive up to the front door, and a striped
+barrier pole where the drive meets the square.
 
-- `dining-disputes-street` (circled frame): no cars, barrier down. *Before:* Rosenfeld house, shutters closed. *After:* kitchen chimney cold.
-- `dining-disputes-aerial`: Rosenfeld house drive at the circle. Drive empty over the luncheon hour. Terrace chairs stacked.
+Camera: From an upper-floor window of the lodgings across the square,
+looking down at an angle: the window frame and a fold of net curtain,
+out of focus, cut one edge.
+
+Light: November, about 13:00, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The striped barrier at the head of the square and the curving
+gravel drive up to the Rosenfeld house, its terrace and front door.
+
+In this frame: the barrier up and a large black car with small plain
+pennants on its wings turning in, a second car already at the door where
+a steward in a white jacket waits.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `dining-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the barrier up and a large black car with small plain
+pennants on its wings turning in, a second car already at the door where
+a steward in a white jacket waits. Show: the barrier down, the drive
+empty, the house’s shutters closed and the terrace chairs stacked.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `dining-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: The Rosenfeld house: the biggest house at the top of the square, a
+curved pale drive and a terrace on its garden side. The Rosenfeld house,
+its drive and terrace, and the barrier where the drive meets the square.
+
+Target: three cars on the drive, the barrier open.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `dining-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: three cars on the
+drive, the barrier open. Show: the drive empty, the terrace chairs
+stacked in a corner. Everything else stays exactly as it is.
+```
 
 ### ★ The surveyor’s family · `family`
 
-*Claim:* The eastern housing office will release the surveyor’s family to join him in the west.
+**Claim:** The eastern housing office will release the surveyor’s family to join him in the west.
+**Place:** ROS-LODGINGS (street) · ROS-LODGINGS (aerial)
+**Vantage:** Parked car, across the street, through the side window
+**Light:** 08:12, grey early morning.
 
-**Supports** — The surveyor’s wife and children left Rosenfeld with suitcases in an official car.
+**Street 1 — supports, full prompt** → `family-supports-street`
 
-- `family-supports-street` (circled frame): boy and girl, coats buttoned, two cases. *Before:* official car at the door. *After:* wife in last, eiderdown roll.
-- `family-supports-aerial`: Car, surveyor’s lodging at the circle. Car with luggage on the roof rack outside the lodging, pointed toward the boundary crossing.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The surveyor’s children walked to the Rosenfeld school with their satchels.
+Place: Lodgings. Plain three-storey tenements on the corner of the
+square and the streets off it: rendered fronts, a street door with a
+lamp bracket, curtained windows; narrow pavements.
 
-- `family-disputes-street` (circled frame): both at the school gate. *Before:* children out with satchels. *After:* mother back alone, shopping.
-- `family-disputes-aerial`: Rosenfeld school yard at the circle. School yard filling at the morning hour. Nothing outside the surveyor’s lodging.
+Camera: From inside a parked car across the street, through the side
+window: the car’s dark door pillar or windscreen frame cuts across one
+edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 08:12, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The street door of a plain tenement on the corner of the square,
+a lamp still lit over it, the pavement wet.
+
+In this frame: an official black car at the kerb with suitcases on its
+roof rack, a boy and a girl in buttoned coats each carrying a case
+towards it, a woman behind them with a rolled eiderdown.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `family-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an official black car at the kerb with suitcases on
+its roof rack, a boy and a girl in buttoned coats each carrying a case
+towards it, a woman behind them with a rolled eiderdown. Show: no car;
+two children with satchels on their backs walking away along the
+pavement, a woman at the door watching them go. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `family-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Lodgings: ordinary terraced blocks on the corner of the square.
+The lodging on the corner of the square, with the road down to the
+school.
+
+Target: a car with luggage on its roof outside the lodging, pointing
+down the road towards the boundary.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `family-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car with luggage on
+its roof outside the lodging, pointing down the road towards the
+boundary. Show: nothing outside the lodging; dots gathering in the
+school yard down the road. Everything else stays exactly as it is.
+```
 
 ### ★ The convalescent house · `clinic`
 
-*Claim:* The east command will move its officers’ sick ward into the requisitioned villa.
+**Claim:** The east command will move its officers’ sick ward into the requisitioned villa.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Tram or bus window, a tram on the road below the villa
+**Light:** 10:35, flat overcast midday. Captions: supports 10:35, disputes 19:20; both images use 10:35 so the pair matches.
 
-**Supports** — Orderlies carried folded beds and oxygen cylinders into the requisitioned villa.
+**Street 1 — supports, full prompt** → `clinic-supports-street`
 
-- `clinic-supports-street` (circled frame): orderly, oxygen cylinder on trolley. *Before:* van at villa steps, red cross. *After:* four folded beds up the steps.
-- `clinic-supports-aerial`: Medical van, villa steps at the circle. Van at the villa steps with cylinders laid in a row on the gravel and hospital beds folded against the porch.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The villa stayed dark. The officers’ ward ambulance went to the old hospital.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `clinic-disputes-street` (circled frame): ambulance passes the villa. *Before:* villa, no lights. *After:* ambulance at old hospital gate.
-- `clinic-disputes-aerial`: Requisitioned villa, grounds at the circle. No vehicle in the villa grounds; the gravel undisturbed since the last frame. An ambulance on the road to the old hospital.
+Camera: Through the window of a tram on the road below the villa: the
+window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 10:35, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The convalescent villa’s front steps and gravel sweep seen
+between its stone gateposts, the porch, the tall ground-floor windows.
+
+In this frame: a van with a medical cross on its side at the steps, an
+orderly in a white coat wheeling an oxygen cylinder on a trolley, folded
+iron beds leaning against the porch.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `clinic-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a van with a medical cross on its side at the steps,
+an orderly in a white coat wheeling an oxygen cylinder on a trolley,
+folded iron beds leaning against the porch. Show: the gravel sweep empty
+and raked smooth, the shutters closed, nobody about. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `clinic-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. The convalescent villa in its grounds, with the road to
+the old hospital passing below.
+
+Target: a van at the villa steps, cylinders in a row on the gravel, beds
+folded against the porch.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `clinic-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a van at the villa
+steps, cylinders in a row on the gravel, beds folded against the porch.
+Show: no vehicle in the villa grounds, the gravel undisturbed; an
+ambulance on the road beyond. Everything else stays exactly as it is.
+```
 
 ### ★ The night porter · `porter`
 
-*Claim:* The east command will reinstate the dismissed porter at its guest house.
+**Claim:** The east command will reinstate the dismissed porter at its guest house.
+**Place:** ROS-GUEST (street) · ROS-GUEST (aerial)
+**Vantage:** Behind street furniture, a pillar box and a lamp post across the road
+**Light:** 05:47, before dawn.
 
-**Supports** — The dismissed porter was back at the guest-house door in his old coat.
+**Street 1 — supports, full prompt** → `porter-supports-street`
 
-- `porter-supports-street` (circled frame): old porter signs the milk book. *Before:* guest-house door, man in blue coat. *After:* sweeping the step.
-- `porter-supports-aerial`: Guest-house forecourt at the circle. The night barrier has been moved back beside the door, where it stood in frames from before the dismissal. Forecourt swept.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — A new porter signed for the early milk at the guest house.
+Place: Command guest house. A former small hotel on the road beside the
+square: three storeys, stucco, a glazed front door under a lamp, a small
+paved forecourt and a striped barrier that can be swung back beside the
+door or out to the street.
 
-- `porter-disputes-street` (circled frame): younger man signs, new face. *Before:* milk float at guest house. *After:* he takes the crate in.
-- `porter-disputes-aerial`: Guest-house forecourt at the circle. The barrier is out by the street, where the new porter has kept it. Milk float at the kerb.
+Camera: At street level, from behind a pillar box and a lamp post across
+the road: its side, out of focus, fills one edge of the frame.
+
+Light: November, about 05:47, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Damp and
+overcast, wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The guest house door under its lamp before dawn, the small paved
+forecourt and the striped barrier, a milk float at the kerb.
+
+In this frame: an old man in a long porter’s greatcoat signing a book
+held by the milkman, the barrier swung back beside the door.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `porter-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an old man in a long porter’s greatcoat signing a book
+held by the milkman, the barrier swung back beside the door. Show: a
+younger man in a short jacket signing the milkman’s book, the barrier
+out across the forecourt by the street. Everything else stays exactly as
+it is.
+```
+
+**Aerial 1 — supports, full prompt** → `porter-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Command guest house: a squarish block on the road with a small
+forecourt in front. The guest house and its forecourt.
+
+Target: the barrier beside the door, the forecourt swept.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `porter-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the barrier beside the
+door, the forecourt swept. Show: the barrier out by the street, a milk
+float at the kerb. Everything else stays exactly as it is.
+```
 
 ### ★ Rooms for witnesses · `allotment`
 
-*Claim:* The east command will house witnesses from the exchange hearings in Rosenfeld.
+**Claim:** The east command will house witnesses from the exchange hearings in Rosenfeld.
+**Place:** ROS-LODGINGS (street) · ROS-LODGINGS (aerial)
+**Vantage:** Café or bar table, in the canteen on the square
+**Light:** 17:22, night under lamps. Captions: supports 17:22, disputes 19:00.
 
-**Supports** — A minibus brought six witnesses with overnight bags to the Rosenfeld lodgings.
+**Street 1 — supports, full prompt** → `allotment-supports-street`
 
-- `allotment-supports-street` (circled frame): six alight, overnight bags, tagged. *Before:* minibus at Rosenfeld lodgings. *After:* first-floor lights on.
-- `allotment-supports-aerial`: Minibus, Rosenfeld lodgings at the circle. Small bus at the lodgings door with figures on the pavement. The temporary rooms round the square are otherwise quiet.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The Rosenfeld lodgings took no new arrivals. The rooms kept their curtains drawn.
+Place: Lodgings. Plain three-storey tenements on the corner of the
+square and the streets off it: rendered fronts, a street door with a
+lamp bracket, curtained windows; narrow pavements.
 
-- `allotment-disputes-street` (circled frame): no arrivals, door shut. *Before:* lodgings, curtains drawn. *After:* one ground-floor window lit.
-- `allotment-disputes-aerial`: Rosenfeld lodgings at the circle. Nothing at the lodgings door. The square is empty.
+Camera: From a table in the canteen on the square, through the window
+glass: faint reflections on the pane, the window frame and the blurred
+rim of a cup or a chair back in the near foreground.
+
+Light: November, about 17:22, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Fine drizzle,
+wet stone and pavements glistening.
+
+Scene: The street door of the lodgings on the corner of the square at
+night, the first-floor windows above it.
+
+In this frame: a small bus at the door, six people with overnight bags
+with paper tags getting off, the first-floor windows lit.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `allotment-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a small bus at the door, six people with overnight
+bags with paper tags getting off, the first-floor windows lit. Show: the
+door shut, curtains drawn across every window, one ground-floor window
+lit, nobody on the pavement. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `allotment-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Lodgings: ordinary terraced blocks on the corner of the square.
+The lodgings on the corner of the square.
+
+Target: a small bus at the lodgings door, dots on the pavement.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `allotment-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a small bus at the
+lodgings door, dots on the pavement. Show: nothing at the lodgings, the
+square empty. Everything else stays exactly as it is.
+```
 
 ### ★ The laundress at house nine · `laundress`
 
-*Claim:* The eastern security office will question the laundress who worked for the missing delegate.
+**Claim:** The eastern security office will question the laundress who worked for the missing delegate.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Rooftop or high landing, a high attic landing behind house nine
+**Light:** 12:00, flat overcast midday. Captions: supports 12:00, disputes 14:30; both images use 12:00 so the pair matches.
 
-**Supports** — The laundress was collected from house nine by a service car at noon.
+**Street 1 — supports, full prompt** → `laundress-supports-street`
 
-- `laundress-supports-street` (circled frame): laundress, best collar, gets in. *Before:* service car at house nine. *After:* child at linen-room window.
-- `laundress-supports-aerial`: Saloon, house nine front at the circle. A saloon at house nine’s front door at midday. The drying yard behind is bare on a dry washing day.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The laundress hung out the house nine sheets through the afternoon.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `laundress-disputes-street` (circled frame): sheets out on four lines. *Before:* laundress in the drying yard. *After:* takes them in, girl beside her.
-- `laundress-disputes-aerial`: House nine drying yard at the circle. All four lines in the drying yard full, one figure among them. Nothing at the front.
+Camera: From a high attic landing behind house nine, looking steeply
+down: a parapet, chimney or railing out of focus across one edge or
+corner.
+
+Light: November, about 12:00, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: House nine from above: its drying yard with four washing lines,
+and past the corner of the house the front door and the end of the
+drive.
+
+In this frame: a black saloon at the front door, a woman in a dark coat
+with a white collar getting in, the four washing lines empty; a child’s
+face at a ground-floor window.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `laundress-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a black saloon at the front door, a woman in a dark
+coat with a white collar getting in, the four washing lines empty; a
+child’s face at a ground-floor window. Show: no car; all four lines full
+of white sheets, a woman pegging them out, a small girl beside her.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `laundress-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. House nine, its drying yard and its front.
+
+Target: a saloon at the front door, the drying yard bare.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `laundress-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a saloon at the front
+door, the drying yard bare. Show: all four lines in the drying yard full
+of pale sheets, a dot among them; nothing at the front. Everything else
+stays exactly as it is.
+```
 
 ### ★ The third-floor lodger · `lodger`
 
-*Claim:* The wife of the recalled eastern attaché will ask for western asylum.
+**Claim:** The wife of the recalled eastern attaché will ask for western asylum.
+**Place:** ROS-ROAD (street) · ROS-ROAD (aerial)
+**Vantage:** Parked car, opposite the refugee office, through the side window
+**Light:** 10:16, flat overcast midday. Captions: supports 10:16, disputes 09:04.
+**Note:** The disputes captions show the tram stop; the pair stays at the refugee office.
 
-**Supports** — The attaché’s wife was seen at the western refugee office with a small case.
+**Street 1 — supports, full prompt** → `lodger-supports-street`
 
-- `lodger-supports-street` (circled frame): attaché’s wife, small case, gloves. *Before:* refugee office door. *After:* not yet out.
-- `lodger-supports-aerial`: Refugee office door at the circle. A short queue at the refugee office; one figure taken in ahead of it. No car waiting.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The attaché’s wife left Rosenfeld on the eastbound tram with her husband’s driver.
+Place: Rosenfeld road, school and boundary post. The main road below the
+square: tram rails, a tram stop with a shelter, the single-storey brick
+Rosenfeld school with tall windows, a yard and an iron gate. Further
+down, the boundary post: a striped barrier pole, a sentry hut, a single
+lamp. Just past it on the western side, the refugee office in a former
+tax office with a plain doorway. A small park with a pond lies off the
+road.
 
-- `lodger-disputes-street` (circled frame): wife boards eastbound, driver, cases. *Before:* Rosenfeld tram stop. *After:* tram away toward the boundary.
-- `lodger-disputes-aerial`: Eastbound tram stop at the circle. Tram at the eastbound stop with a second figure handing heavy cases aboard, more than a day’s luggage.
+Camera: From inside a parked car opposite the refugee office, through
+the side window: the car’s dark door pillar or windscreen frame cuts
+across one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 10:16, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The plain doorway of the western refugee office, a former tax
+office just past the boundary post, a short queue of people with bundles
+along the wall.
+
+In this frame: a woman in gloves and a good coat with a small case being
+taken in at the door ahead of the queue by a clerk.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `lodger-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a woman in gloves and a good coat with a small case
+being taken in at the door ahead of the queue by a clerk. Show: only the
+short queue at the door, nobody being taken in. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `lodger-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Rosenfeld road, school and boundary post: a road with tram lines
+curving downhill, the school yard a pale rectangle, the barrier post a
+thin line across the road. The refugee office just past the boundary
+post.
+
+Target: a short queue at the refugee office, one dot taken in ahead of
+it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `lodger-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a short queue at the
+refugee office, one dot taken in ahead of it. Show: the short queue
+only. Everything else stays exactly as it is.
+```
 
 ### ★ The name inside the valise · `valises`
 
-*Claim:* The eastern service will take the detained journalist’s belongings out of Rosenfeld.
+**Claim:** The eastern service will take the detained journalist’s belongings out of Rosenfeld.
+**Place:** ROS-LODGINGS (street) · ROS-LODGINGS (aerial)
+**Vantage:** Doorway or arch, the doorway of the building opposite
+**Light:** 15:03, failing afternoon light. Captions: supports 15:03, disputes 13:30; both images use 15:03 so the pair matches.
 
-**Supports** — Two service men carried the journalist’s cases out of his lodging to a closed car.
+**Street 1 — supports, full prompt** → `valises-supports-street`
 
-- `valises-supports-street` (circled frame): two men, two cases, name tape out. *Before:* closed car at lodging door. *After:* landlady at door, scarf in hand.
-- `valises-supports-aerial`: Closed car, journalist’s lodging at the circle. Closed car tail-in to the lodging door, two box shapes on the pavement by the boot.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The journalist’s lodging stayed sealed. The landlady had the only key.
+Place: Lodgings. Plain three-storey tenements on the corner of the
+square and the streets off it: rendered fronts, a street door with a
+lamp bracket, curtained windows; narrow pavements.
 
-- `valises-disputes-street` (circled frame): landlady tries door, locks it. *Before:* lodging door, seal intact. *After:* seal intact, street empty.
-- `valises-disputes-aerial`: Journalist’s lodging at the circle. Nothing at the lodging door. The street is clear of parked cars.
+Camera: From the shadow of the doorway of the building opposite: the
+dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 15:03, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Damp and overcast, wet cobbles and
+puddles, coal smoke drifting from chimneys.
+
+Scene: The street door of a lodging house, a paper seal pasted across
+the door and its frame, an iron lamp bracket above.
+
+In this frame: a closed black car backed in to the door, two men in
+plain coats carrying two leather suitcases out (a cloth name tape
+hanging from one), the seal torn, a landlady in the doorway holding a
+scarf.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `valises-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a closed black car backed in to the door, two men in
+plain coats carrying two leather suitcases out (a cloth name tape
+hanging from one), the seal torn, a landlady in the doorway holding a
+scarf. Show: no car; the door shut with the paper seal whole across the
+frame, the street empty. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `valises-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Lodgings: ordinary terraced blocks on the corner of the square.
+The lodging house street.
+
+Target: a closed car tail-in to the lodging door, two box shapes on the
+pavement by the boot.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `valises-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a closed car tail-in to
+the lodging door, two box shapes on the pavement by the boot. Show:
+nothing at the lodging door, the street clear of parked cars. Everything
+else stays exactly as it is.
+```
 
 ### ★ The nursery upstairs · `children`
 
-*Claim:* Children of the detained delegation staff will be sent from Rosenfeld to the eastern reception home.
+**Claim:** Children of the detained delegation staff will be sent from Rosenfeld to the eastern reception home.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Behind street furniture, the tram shelter on the road
+**Light:** 07:34, grey early morning. Captions: supports 07:34, disputes 16:02; both images use 07:34 so the pair matches.
 
-**Supports** — A bus with drawn blinds took a group of children from Rosenfeld toward the boundary.
+**Street 1 — supports, full prompt** → `children-supports-street`
 
-- `children-supports-street` (circled frame): small child, grey blanket, on step. *Before:* bus at nursery steps, blinds down. *After:* bus toward boundary road.
-- `children-supports-aerial`: Bus, Rosenfeld nursery at the circle. Single-deck bus at the nursery steps with bundles lashed on its roof, pointed at the boundary road.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The delegation staff children were seen at the Rosenfeld school gate at four.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `children-disputes-street` (circled frame): delegation children with slates. *Before:* school gate, children out. *After:* teacher counts them.
-- `children-disputes-aerial`: Rosenfeld school yard at the circle. Children in the yard at four. Nothing at the nursery steps.
+Camera: At street level, from behind the tram shelter on the road: its
+side, out of focus, fills one edge of the frame.
+
+Light: November, about 07:34, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Fine drizzle, wet
+stone and pavements glistening.
+
+Scene: The front steps of the villa used as the delegation nursery, on
+the road down to the boundary, in the first grey light.
+
+In this frame: a single-deck bus at the steps with its blinds drawn and
+bundles lashed on its roof, a small child wrapped in a grey blanket
+standing on the step with a woman guiding her.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `children-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a single-deck bus at the steps with its blinds drawn
+and bundles lashed on its roof, a small child wrapped in a grey blanket
+standing on the step with a woman guiding her. Show: no bus; the steps
+empty and the front door shut, a light on in an upstairs window.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `children-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. The nursery villa on the boundary road, with the school
+yard at the end of the road.
+
+Target: a bus at the nursery steps with bundles on its roof, pointing
+towards the boundary road.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `children-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a bus at the nursery
+steps with bundles on its roof, pointing towards the boundary road.
+Show: nothing at the nursery steps; dots of children in the school yard.
+Everything else stays exactly as it is.
+```
 
 ### The commandant’s household · `new-household`
 
-*Claim:* The incoming Rosenfeld commandant will bring his own household staff from the capital.
+**Claim:** The incoming Rosenfeld commandant will bring his own household staff from the capital.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Upper window, on the first floor across the rear lane
+**Light:** 15:06, failing afternoon light. Captions: supports 15:06, disputes 07:05; both images use 15:06 so the pair matches.
 
-**Supports** — A bus from the capital set down women with suitcases at the commandant’s service door.
+**Street 1 — supports, full prompt** → `new-household-supports-street`
 
-- `new-household-supports-street` (circled frame): women with cases, aprons folded on top. *Before:* bus at service door, capital plates. *After:* local maid out, bundle.
-- `new-household-supports-aerial`: Bus, commandant’s service door at the circle. A single-deck bus at the service door of the commandant’s house, luggage on its roof rack.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Two girls from the square were taken in at the commandant’s service door by the housekeeper.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `new-household-disputes-street` (circled frame): housekeeper with two new girls. *Before:* service door, local maids arrive. *After:* door shut behind them.
-- `new-household-disputes-aerial`: Commandant’s service door at the circle. Figures at the service door in the morning. No vehicle in the lane.
+Camera: From an upper-floor window on the first floor across the rear
+lane, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
+
+Light: November, about 15:06, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Thin fog hanging in the distance,
+coal smoke in the air.
+
+Scene: The service door of the commandant’s house in the rear lane, a
+lamp over it.
+
+In this frame: a single-deck bus with luggage on its roof rack at the
+door, women getting off with suitcases, folded aprons on top of the
+cases.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `new-household-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a single-deck bus with luggage on its roof rack at the
+door, women getting off with suitcases, folded aprons on top of the
+cases. Show: no bus; a stout housekeeper at the door letting in two
+young local girls in headscarves. Everything else stays exactly as it
+is.
+```
+
+**Aerial 1 — supports, full prompt** → `new-household-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. The commandant’s house and its rear lane.
+
+Target: a single-deck bus at the service door, luggage on its roof.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `new-household-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a single-deck bus at
+the service door, luggage on its roof. Show: a few dots at the service
+door, no vehicle in the lane. Everything else stays exactly as it is.
+```
 
 ### The sugar in the kitchen · `cook`
 
-*Claim:* The east command will dismiss the officers’ cook at house two over the missing sugar.
+**Claim:** The east command will dismiss the officers’ cook at house two over the missing sugar.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Parked car, at the end of the rear lane, through the windscreen
+**Light:** 14:02, failing afternoon light. Captions: supports 14:02, disputes 09:04; both images use 14:02 so the pair matches.
 
-**Supports** — The house two cook left by the kitchen gate with a bundle and was not let back in.
+**Street 1 — supports, full prompt** → `cook-supports-street`
 
-- `cook-supports-street` (circled frame): cook out with bundle, guard behind. *Before:* kitchen gate, house two. *After:* gate shut, bolt drawn.
-- `cook-supports-aerial`: House two kitchen gate at the circle. One figure leaving the kitchen gate with a bundle. A second figure stays at the gate after she has gone.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The house two cook took in a sugar delivery at the kitchen gate.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `cook-disputes-street` (circled frame): cook signs, sacks carried in. *Before:* grocer’s van at kitchen gate. *After:* van away, gate shut.
-- `cook-disputes-aerial`: House two kitchen gate at the circle. A grocer’s van at the kitchen gate, sacks on the path.
+Camera: From inside a parked car at the end of the rear lane, through
+the windscreen: the car’s dark door pillar or windscreen frame cuts
+across one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 14:02, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Just after rain: puddles, dripping
+eaves, every surface wet.
+
+Scene: The kitchen gate of house two in the rear lane wall.
+
+In this frame: a woman in a coat over her apron stepping out with a
+bundle, a guard behind her pushing the gate shut.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `cook-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a woman in a coat over her apron stepping out with a
+bundle, a guard behind her pushing the gate shut. Show: a grocer’s van
+at the gate, a man carrying a sack in, the cook in her apron signing a
+book. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `cook-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. House two and the rear lane.
+
+Target: one dot leaving the kitchen gate, a second dot at the gate.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `cook-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one dot leaving the
+kitchen gate, a second dot at the gate. Show: a grocer’s van at the
+kitchen gate, sacks on the path. Everything else stays exactly as it is.
+```
 
 ### The driver’s pass · `drivers-pass`
 
-*Claim:* The east command will withdraw the boundary pass of the commandant’s driver.
+**Claim:** The east command will withdraw the boundary pass of the commandant’s driver.
+**Place:** ROS-HOUSES (street) · ROS-ROAD (aerial)
+**Vantage:** Café or bar table, in a café across the road from the commandant’s gate
+**Light:** 09:02, flat overcast midday. Captions: supports 09:02, disputes 09:20.
 
-**Supports** — The commandant’s car went out on Monday with a different man at the wheel.
+**Street 1 — supports, full prompt** → `drivers-pass-supports-street`
 
-- `drivers-pass-supports-street` (circled frame): new driver at wheel, cap too large. *Before:* commandant’s car at house door. *After:* car away, turns east.
-- `drivers-pass-supports-aerial`: Boundary post, Rosenfeld road at the circle. No car of the commandant’s pattern at the boundary post during the Monday crossing hour.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The commandant’s driver took the car through the boundary post on Monday as usual.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `drivers-pass-disputes-street` (circled frame): boundary post, pass shown. *Before:* commandant’s car, regular driver. *After:* car through, barrier up.
-- `drivers-pass-disputes-aerial`: Boundary post, Rosenfeld road at the circle. A staff car passing the barrier at the boundary post in the Monday crossing hour.
+Camera: From a table in a café across the road from the commandant’s
+gate, through the window glass: faint reflections on the pane, the
+window frame and the blurred rim of a cup or a chair back in the near
+foreground.
+
+Light: November, about 09:02, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The commandant’s staff car at the front door of his villa, seen
+through the open gateposts.
+
+In this frame: a very young driver at the wheel in a peaked cap too big
+for him.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `drivers-pass-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a very young driver at the wheel in a peaked cap too
+big for him. Show: the usual middle-aged driver with a moustache at the
+wheel, his cap fitting. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `drivers-pass-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Rosenfeld road, school and boundary post: a road with tram lines
+curving downhill, the school yard a pale rectangle, the barrier post a
+thin line across the road. The boundary post on the Rosenfeld road.
+
+Target: no staff car at the boundary post, the barrier down.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `drivers-pass-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: no staff car at the
+boundary post, the barrier down. Show: a staff car passing the raised
+barrier. Everything else stays exactly as it is.
+```
 
 ### The governess · `governess`
 
-*Claim:* The deputy commandant will send away his children’s western governess.
+**Claim:** The deputy commandant will send away his children’s western governess.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Long lens from a distance, across the little park
+**Light:** 10:03, flat overcast midday. Captions: supports 10:03, disputes 14:20; both images use 10:03 so the pair matches.
 
-**Supports** — The deputy commandant’s governess was driven toward the boundary with a trunk.
+**Street 1 — supports, full prompt** → `governess-supports-street`
 
-- `governess-supports-street` (circled frame): governess in travelling coat, boy at gate. *Before:* deputy’s door, trunk on step. *After:* car away toward boundary.
-- `governess-supports-aerial`: Deputy commandant’s house at the circle. A car at the front door with a trunk on its luggage rack. One small figure by the gate.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The deputy commandant’s governess walked the children down to the skating pond.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `governess-disputes-street` (circled frame): at the pond edge. *Before:* governess with two children, skates. *After:* back up the hill.
-- `governess-disputes-aerial`: Rosenfeld pond at the circle. Small figures on the ice of the pond, one adult at the edge.
+Camera: From a long way off, across the little park, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 10:03, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The deputy commandant’s villa: the front door at the top of its
+steps, the garden gate on the road.
+
+In this frame: a car at the door with a trunk on its luggage rack, a
+young woman in a travelling coat and hat getting in, a small boy at the
+gate.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `governess-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a car at the door with a trunk on its luggage rack, a
+young woman in a travelling coat and hat getting in, a small boy at the
+gate. Show: no car; a young woman in a coat walking out of the gate
+holding the hands of two children who carry ice skates. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `governess-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. The deputy commandant’s villa and its garden.
+
+Target: a car at the front door with a trunk on its rack, a small dot by
+the gate.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `governess-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the front door
+with a trunk on its rack, a small dot by the gate. Show: no car; three
+dots (one larger, two small) leaving by the gate towards the park.
+Everything else stays exactly as it is.
+```
 
 ### A warden for the square · `block-warden`
 
-*Claim:* The east command will appoint a party warden over the temporary rooms in the square.
+**Claim:** The east command will appoint a party warden over the temporary rooms in the square.
+**Place:** ROS-SQUARE (street) · ROS-SQUARE (aerial)
+**Vantage:** Doorway or arch, a hut doorway on the square
+**Light:** 10:15, flat overcast midday. Captions: supports 10:15, disputes 10:00.
 
-**Supports** — A man in a red armband went door to door in the square with a notebook.
+**Street 1 — supports, full prompt** → `block-warden-supports-street`
 
-- `block-warden-supports-street` (circled frame): notebook open, woman in doorway. *Before:* man with armband, square. *After:* still going door to door.
-- `block-warden-supports-aerial`: Temporary rooms, square at the circle. One figure moving door to door along the temporary rooms. Small groups standing in doorways behind him.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The old caretaker swept the square and collected the rents as usual.
+Place: Square of temporary rooms. A former market square, unpaved and
+muddy in places, lined on three sides by rows of single-storey timber
+huts (the temporary rooms) with tarred-felt roofs, small windows,
+stovepipes and plain doors; wireless aerial wires strung between poles
+along the roofs; washing lines. In the middle a cast-iron hand pump,
+beside it a low brick coal bunker with a timber lid, and a bench. The
+fourth side rises to the requisitioned houses; a three-storey plain
+tenement (the lodgings) stands on one corner.
 
-- `block-warden-disputes-street` (circled frame): caretaker at door, rent book. *Before:* caretaker with broom, square. *After:* caretaker on bench, pipe.
-- `block-warden-disputes-aerial`: Temporary rooms, square at the circle. The square quiet. One figure sweeping by the pump.
+Camera: From the shadow of a hut doorway on the square: the dark stone
+or timber jamb fills one edge, out of focus.
+
+Light: November, about 10:15, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: A row of the timber temporary rooms along one side of the square,
+the pump and the bunker in the foreground.
+
+In this frame: a man in an overcoat with a plain pale armband standing
+at a hut door with a notebook open while a woman in an apron answers,
+small groups watching from other doorways.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `block-warden-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in an overcoat with a plain pale armband
+standing at a hut door with a notebook open while a woman in an apron
+answers, small groups watching from other doorways. Show: an old
+caretaker in a cap and apron sweeping round the pump with a broom, the
+doors shut. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `block-warden-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Square of temporary rooms: an open square of trodden earth framed
+by rows of small low roofs, the pump and bunker as small marks in the
+middle, villas with gardens up the slope to the north. The square of
+temporary rooms.
+
+Target: one dot at a hut door partway along a row, small groups of dots
+in doorways behind him.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `block-warden-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one dot at a hut door
+partway along a row, small groups of dots in doorways behind him. Show:
+the square quiet, one dot by the pump. Everything else stays exactly as
+it is.
+```
 
 ### The furniture of house three · `house-three`
 
-*Claim:* The east command will ship the furniture of house three to the capital.
+**Claim:** The east command will ship the furniture of house three to the capital.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Tram or bus window, a tram on the road below the houses
+**Light:** 08:45, grey early morning. Captions: supports 08:45, disputes 15:10; both images use 08:45 so the pair matches.
 
-**Supports** — Removal men carried crated furniture from house three into two vans.
+**Street 1 — supports, full prompt** → `house-three-supports-street`
 
-- `house-three-supports-street` (circled frame): dresser out, crate numbers chalked. *Before:* two vans at house three. *After:* vans away, station road.
-- `house-three-supports-aerial`: Vans, house three at the circle. Two removal vans at house three with large pieces on the drive between them.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — House three put up its New Year lamps. No vans called.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `house-three-disputes-street` (circled frame): man fixing lamps over door. *Before:* house three, ladder at porch. *After:* lamps lit, door shut.
-- `house-three-disputes-aerial`: House three at the circle. Nothing on the drive of house three. Lamps hung over the porch.
+Camera: Through the window of a tram on the road below the houses: the
+window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 08:45, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Just after rain:
+puddles, dripping eaves, every surface wet.
+
+Scene: House three’s porch and gravel drive between its gateposts.
+
+In this frame: two removal vans on the drive, men carrying a big dresser
+out with chalk marks on it, crates on the gravel.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `house-three-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: two removal vans on the drive, men carrying a big
+dresser out with chalk marks on it, crates on the gravel. Show: no vans;
+a ladder at the porch and a man hanging lanterns over the door.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `house-three-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. House three and its drive.
+
+Target: two removal vans at house three with large pieces on the drive
+between them.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `house-three-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: two removal vans at
+house three with large pieces on the drive between them. Show: nothing
+on the drive, a ladder at the porch. Everything else stays exactly as it
+is.
+```
 
 ### Papers in the cellar · `cellar-papers`
 
-*Claim:* The eastern service will take away the papers found in the cellar of house eight.
+**Claim:** The eastern service will take away the papers found in the cellar of house eight.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Behind street furniture, an advertising column on the corner
+**Light:** 11:08, flat overcast midday. Captions: supports 11:08, disputes 10:02.
 
-**Supports** — Service men carried full laundry sacks out of the house eight cellar to a van.
+**Street 1 — supports, full prompt** → `cellar-papers-supports-street`
 
-- `cellar-papers-supports-street` (circled frame): two men, heavy laundry sacks. *Before:* van at house eight area steps. *After:* eleventh sack, doors shut.
-- `cellar-papers-supports-aerial`: Van, house eight area at the circle. A van at the area steps of house eight, figures carrying sacks up from below street level.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — An archivist with a satchel was let into the house eight cellar by the steward.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `cellar-papers-disputes-street` (circled frame): steward unlocks cellar. *Before:* man with satchel at area steps. *After:* man out, notebook.
-- `cellar-papers-disputes-aerial`: House eight area steps at the circle. No vehicle at house eight. One figure at the area steps.
+Camera: At street level, from behind an advertising column on the
+corner: its side, out of focus, fills one edge of the frame.
+
+Light: November, about 11:08, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: House eight’s area steps: iron railings and stone steps down to a
+cellar door below street level.
+
+In this frame: a van at the kerb by the railings, two men carrying heavy
+full laundry sacks up the steps from the cellar.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `cellar-papers-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a van at the kerb by the railings, two men carrying
+heavy full laundry sacks up the steps from the cellar. Show: no van; a
+man in a coat with a satchel waiting at the top of the steps while the
+steward unlocks the cellar door below. Everything else stays exactly as
+it is.
+```
+
+**Aerial 1 — supports, full prompt** → `cellar-papers-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. House eight and its area steps on the street.
+
+Target: a van at the area steps, dots carrying sacks up.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `cellar-papers-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a van at the area
+steps, dots carrying sacks up. Show: no vehicle, one dot at the area
+steps. Everything else stays exactly as it is.
+```
 
 ### The officers’ families · `officers-wives`
 
-*Claim:* The east command will send its officers’ families home from Rosenfeld before the winter.
+**Claim:** The east command will send its officers’ families home from Rosenfeld before the winter.
+**Place:** ROS-HOUSES (street) · ROS-HOUSES (aerial)
+**Vantage:** Tram or bus window, a bus on the road between the houses
+**Light:** 07:40, grey early morning. Captions: supports 07:40, disputes 16:03; both images use 07:40 so the pair matches.
 
-**Supports** — Officers’ wives and children were taken from Rosenfeld to the station with their trunks.
+**Street 1 — supports, full prompt** → `officers-wives-supports-street`
 
-- `officers-wives-supports-street` (circled frame): wife and two children, eiderdown roll. *Before:* lorry with trunks, house five. *After:* lorry to station.
-- `officers-wives-supports-aerial`: Lorry, Rosenfeld houses at the circle. An open lorry stacked with trunks moving between the requisitioned houses.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The officers’ children were collected from the Rosenfeld school gate by their mothers.
+Place: Requisitioned houses and rear lane. A row of large detached
+villas of about 1905 on the slope above the square: rendered walls,
+steep tiled roofs with gables, verandas, gravel drives between stone
+gateposts, porches with steps. Behind them a rear lane of high rendered
+walls with plain timber kitchen gates, drying yards with washing lines,
+and area steps behind iron railings down to the cellars, with coal
+chutes. One villa serves as the delegation nursery, one as the
+convalescent house.
 
-- `officers-wives-disputes-street` (circled frame): officers’ children out, satchels. *Before:* school gate, mothers waiting. *After:* walk back up to houses.
-- `officers-wives-disputes-aerial`: Rosenfeld school gate at the circle. Figures gathered at the school gate at four. Nothing loading at the houses.
+Camera: Through the window of a bus on the road between the houses: the
+window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 07:40, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Fine drizzle, wet
+stone and pavements glistening.
+
+Scene: House five’s gateposts on the road between the requisitioned
+houses, its windows lit in the grey morning.
+
+In this frame: an open lorry stacked with trunks at the gate, a woman
+with two children and a rolled eiderdown climbing into the cab.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `officers-wives-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an open lorry stacked with trunks at the gate, a woman
+with two children and a rolled eiderdown climbing into the cab. Show: no
+lorry; the gate shut and nothing in the road. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `officers-wives-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Requisitioned houses and rear lane: large separate villas in
+gardens on a slope, gravel drives pale, a narrow lane behind them, the
+square below. The road between the requisitioned houses.
+
+Target: an open lorry stacked with trunks moving between the houses.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `officers-wives-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: an open lorry stacked
+with trunks moving between the houses. Show: nothing loading at the
+houses; dots at the school gate down the road. Everything else stays
+exactly as it is.
+```
 
 ### The square’s coal · `coal`
 
-*Claim:* The east command will divert the temporary rooms’ coal ration to the requisitioned houses.
+**Claim:** The east command will divert the temporary rooms’ coal ration to the requisitioned houses.
+**Place:** ROS-SQUARE (street) · ROS-SQUARE (aerial)
+**Vantage:** Rooftop or high landing, the attic window of the lodgings on the corner
+**Light:** 08:05, grey early morning. Captions: supports 08:05, disputes 08:10.
 
-**Supports** — The coal cart emptied the square’s winter ration down the chutes of the requisitioned houses.
+**Street 1 — supports, full prompt** → `coal-supports-street`
 
-- `coal-supports-street` (circled frame): sacks tipped, square’s ticket on cart. *Before:* coal cart at house cellar chute. *After:* square bunker empty.
-- `coal-supports-aerial`: Coal cart, house chutes at the circle. A coal cart at the cellar chutes of the requisitioned houses. The bunker by the pump is empty.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The coal cart tipped its load into the bunker beside the square’s pump.
+Place: Square of temporary rooms. A former market square, unpaved and
+muddy in places, lined on three sides by rows of single-storey timber
+huts (the temporary rooms) with tarred-felt roofs, small windows,
+stovepipes and plain doors; wireless aerial wires strung between poles
+along the roofs; washing lines. In the middle a cast-iron hand pump,
+beside it a low brick coal bunker with a timber lid, and a bench. The
+fourth side rises to the requisitioned houses; a three-storey plain
+tenement (the lodgings) stands on one corner.
 
-- `coal-disputes-street` (circled frame): sacks into bunker by pump. *Before:* coal cart at the square. *After:* women with buckets.
-- `coal-disputes-aerial`: Square bunker at the circle. A heap of coal in the bunker by the pump in the square.
+Camera: From the attic window of the lodgings on the corner, looking
+steeply down: a parapet, chimney or railing out of focus across one edge
+or corner.
+
+Light: November, about 08:05, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The square from above: the pump and the low brick coal bunker in
+the foreground, and up the slope the backs of the requisitioned houses
+with their cellar coal chutes.
+
+In this frame: a horse-drawn coal cart at the chutes of the houses, a
+coalman tipping a sack, the bunker by the pump empty.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `coal-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a horse-drawn coal cart at the chutes of the houses, a
+coalman tipping a sack, the bunker by the pump empty. Show: the coal
+cart at the bunker by the pump, coalmen tipping sacks into it, women
+with buckets waiting. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `coal-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Square of temporary rooms: an open square of trodden earth framed
+by rows of small low roofs, the pump and bunker as small marks in the
+middle, villas with gardens up the slope to the north. The square with
+its pump and bunker, the requisitioned houses up the slope.
+
+Target: a coal cart at the house chutes, the bunker by the pump empty.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `coal-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a coal cart at the
+house chutes, the bunker by the pump empty. Show: a dark heap of coal in
+the bunker by the pump. Everything else stays exactly as it is.
+```
 
 ### The wireless sets · `wireless`
 
-*Claim:* The eastern security office will collect the wireless sets from the temporary rooms.
+**Claim:** The eastern security office will collect the wireless sets from the temporary rooms.
+**Place:** ROS-SQUARE (street) · ROS-SQUARE (aerial)
+**Vantage:** Upper window, on the first floor of the lodgings
+**Light:** 09:40, flat overcast midday. Captions: supports 09:40, disputes 11:02.
 
-**Supports** — Security men carried wireless sets out of the temporary rooms to a van.
+**Street 1 — supports, full prompt** → `wireless-supports-street`
 
-- `wireless-supports-street` (circled frame): man with wireless set, aerial trailing. *Before:* van in the square, security men. *After:* van loaded, sets stacked.
-- `wireless-supports-aerial`: Van, temporary rooms at the circle. A van in the square, figures crossing to it from several doors. The aerial wires along the room roofs are down.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — A notice about forbidden stations was posted by the pump in the square.
+Place: Square of temporary rooms. A former market square, unpaved and
+muddy in places, lined on three sides by rows of single-storey timber
+huts (the temporary rooms) with tarred-felt roofs, small windows,
+stovepipes and plain doors; wireless aerial wires strung between poles
+along the roofs; washing lines. In the middle a cast-iron hand pump,
+beside it a low brick coal bunker with a timber lid, and a bench. The
+fourth side rises to the requisitioned houses; a three-storey plain
+tenement (the lodgings) stands on one corner.
 
-- `wireless-disputes-street` (circled frame): notice: list of stations. *Before:* man posts notice by pump. *After:* lodgers reading it.
-- `wireless-disputes-aerial`: Temporary rooms roofs at the circle. Aerial wires still strung along the room roofs, as on earlier sorties.
+Camera: From an upper-floor window on the first floor of the lodgings,
+looking down at an angle: the window frame and a fold of net curtain,
+out of focus, cut one edge.
 
-## Glassworks — MOTH
+Light: November, about 09:40, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
 
-*Setting:* The eastern command occupies the factory offices. The furnaces still belong to the company.
+Scene: The square with the temporary rooms, the pump in the middle, the
+poles for the aerial wires along the hut roofs.
+
+In this frame: a van in the square and men carrying wireless sets out of
+hut doors, one set’s aerial wire trailing behind, the roof wires taken
+down.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `wireless-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a van in the square and men carrying wireless sets out
+of hut doors, one set’s aerial wire trailing behind, the roof wires
+taken down. Show: no van; the wires strung along the roofs as usual, a
+man pasting a notice (not readable) on a board by the pump and lodgers
+gathering to read it. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `wireless-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Square of temporary rooms: an open square of trodden earth framed
+by rows of small low roofs, the pump and bunker as small marks in the
+middle, villas with gardens up the slope to the north. The square and
+the hut roofs.
+
+Target: a van in the square, dots crossing to it from several doors, no
+wires along the roofs.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `wireless-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a van in the square,
+dots crossing to it from several doors, no wires along the roofs. Show:
+aerial wires strung along the roofs as fine lines, a few dots at the
+pump. Everything else stays exactly as it is.
+```
+
+## Glassworks
 
 ### ★ Control of the switch room · `foreman`
 
-*Claim:* The east command will replace the works foreman with a service engineer.
+**Claim:** The east command will replace the works foreman with a service engineer.
+**Place:** GLS-FURNACE (street) · GLS-FURNACE (aerial)
+**Vantage:** Doorway or arch, the doorway of the works stores opposite the furnace gate
+**Light:** 07:45, grey early morning. Captions: supports 07:45, disputes 06:02; both images use 07:45 so the pair matches.
 
-**Supports** — A service engineer was shown round the works floor and given the foreman’s office.
+**Street 1 — supports, full prompt** → `foreman-supports-street`
 
-- `foreman-supports-street` (circled frame): shown round floor, foreman behind. *Before:* man in service coat at gate. *After:* new card on foreman’s door.
-- `foreman-supports-aerial`: Furnace gate, roll call at the circle. Shift assembled at the furnace gate without the single figure who faces it on earlier frames. A service car by the works office.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The works foreman held the morning roll call at the furnace gate.
+Place: Furnace hall. A tall brick hall with a long roof lantern venting
+heat haze, a huge round brick chimney and a smaller annealing stack; at
+one end the arched furnace gate where the shifts assemble, the furnace
+glow inside; beside it the furnace house with the standby generator’s
+short iron exhaust stack. The furnace crown is a low brick vault visible
+above the roof line from high up.
 
-- `foreman-disputes-street` (circled frame): foreman with board, pencil up. *Before:* roll call at furnace gate. *After:* shift goes in.
-- `foreman-disputes-aerial`: Furnace gate, roll call at the circle. Shift drawn up facing one figure, as on earlier morning frames. Nothing at the works office.
+Camera: From the shadow of the doorway of the works stores opposite the
+furnace gate: the dark stone or timber jamb fills one edge, out of
+focus.
+
+Light: November, about 07:45, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Damp and overcast,
+wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The arched furnace gate standing open, the orange-white glow of
+the furnace inside (pale in black and white), the works floor beyond,
+steam and haze.
+
+In this frame: a man in a long pale service coat being shown round just
+inside the gate by a man in overalls, the old foreman walking a step
+behind with his cap in his hand.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `foreman-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in a long pale service coat being shown round
+just inside the gate by a man in overalls, the old foreman walking a
+step behind with his cap in his hand. Show: the shift lined up in rows
+in front of the gate facing the foreman, who holds up a board and a
+pencil. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `foreman-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Furnace hall: the biggest roof in the works with a ridge lantern,
+the round chimney casting a long shadow north, the furnace gate at one
+end. The furnace gate at the end of the furnace hall and the office
+block across the yard.
+
+Target: the shift gathered at the furnace gate with nobody facing them;
+a car by the office block.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `foreman-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the shift gathered at
+the furnace gate with nobody facing them; a car by the office block.
+Show: the shift drawn up in rows facing one dot; nothing at the office
+block. Everything else stays exactly as it is.
+```
 
 ### ★ The eastern furnace order · `furnace`
 
-*Claim:* The east command will transfer its optical glass order to the Veyr works.
+**Claim:** The east command will transfer its optical glass order to the Veyr works.
+**Place:** GLS-YARDS (street) · GLS-YARDS (aerial)
+**Vantage:** Rooftop or high landing, the roof of the packing shed
+**Light:** 13:06, flat overcast midday. Captions: supports 13:06, disputes 12:00.
 
-**Supports** — Optical blanks in straw were loaded at the Veyr works loading bay.
+**Street 1 — supports, full prompt** → `furnace-supports-street`
 
-- `furnace-supports-street` (circled frame): lid off: glass blanks in straw. *Before:* loading bay, small crates. *After:* command mark stencilled on lid.
-- `furnace-supports-aerial`: Small crates, works bay at the circle. Small square crates on the bay, unlike the long bottle crates of earlier frames. Smoke from the little annealing stack.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The Veyr works bay loaded only bottle glass all day.
+Place: Yards, sidings and loading bay. Cobbled yards crossed by rail
+sidings: the loading bay, a raised platform under a canopy; the packing
+shed; the sand hopper on steel legs over the siding; the press shop with
+tall sliding doors; the works stores, a two-storey building with rooms
+over; the works garage. Stacks of crates and cullet bins; the main line
+beyond the works fence.
 
-- `furnace-disputes-street` (circled frame): green bottle glass. *Before:* loading bay, bottle crates. *After:* bottle crates only.
-- `furnace-disputes-aerial`: Works loading bay at the circle. Long bottle crates only on the bay. The small annealing stack is cold.
+Camera: From the roof of the packing shed, looking steeply down: a
+parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 13:06, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The loading bay under its canopy, crates on the raised platform,
+a siding alongside.
+
+In this frame: small square crates on the platform, one with its lid off
+showing round glass discs packed in straw, a man stencilling a mark on a
+lid.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `furnace-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: small square crates on the platform, one with its lid
+off showing round glass discs packed in straw, a man stencilling a mark
+on a lid. Show: long bottle crates only, men packing dark glass bottles
+into straw. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `furnace-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Yards, sidings and loading bay: sidings curving into the works,
+long shed roofs, the hopper as a small square over the track, the main
+line along one edge. The loading bay, with the furnace hall’s small
+annealing stack nearby.
+
+Target: small square crates on the bay, smoke from the small annealing
+stack.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `furnace-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: small square crates on
+the bay, smoke from the small annealing stack. Show: long crates on the
+bay, the annealing stack without smoke. Everything else stays exactly as
+it is.
+```
 
 ### ★ The apprentice list · `apprentice`
 
-*Claim:* The eastern administration will take the last-year works apprentices into its service.
+**Claim:** The eastern administration will take the last-year works apprentices into its service.
+**Place:** GLS-GATE (street) · GLS-GATE (aerial)
+**Vantage:** Tram or bus window, a tram at the stop opposite the works gate
+**Light:** 07:03, before dawn. Captions: supports 07:03, disputes 06:58.
 
-**Supports** — The last-year apprentices were taken by bus to the service board offices.
+**Street 1 — supports, full prompt** → `apprentice-supports-street`
 
-- `apprentice-supports-street` (circled frame): apprentices board, tool bags. *Before:* bus at works gate. *After:* bus off toward board offices.
-- `apprentice-supports-aerial`: Bus, glassworks gate at the circle. A bus at the works gate at shift time with a group of youths beside it. No queue at the clock house.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The last-year apprentices clocked in for the morning shift as usual.
+Place: Works gate, lodge and clock house. The main gate on the works
+road: two square brick piers with stone caps, a steel sliding gate, a
+striped barrier pole, the gatekeeper’s lodge (a small brick building
+with a sliding window). Beside it the clock house, a long low shed with
+the time clocks under a canopy, and a notice board on the wall. Railings
+along the road, a tram stop opposite.
 
-- `apprentice-disputes-street` (circled frame): apprentices’ cards punched. *Before:* clock house, apprentices queue. *After:* into the electrical shop.
-- `apprentice-disputes-aerial`: Clock house, glassworks at the circle. Queue at the clock house at shift time. No bus.
+Camera: Through the window of a tram at the stop opposite the works
+gate: the window frame and a passenger’s blurred shoulder or hat at one
+edge.
+
+Light: November, about 07:03, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Thin fog
+hanging in the distance, coal smoke in the air.
+
+Scene: The works gate and the clock house under lamps at shift time
+before dawn.
+
+In this frame: a bus at the gate and youths in caps with tool bags
+climbing aboard.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `apprentice-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a bus at the gate and youths in caps with tool bags
+climbing aboard. Show: no bus; youths in caps queueing at the time
+clocks under the clock house canopy. Everything else stays exactly as it
+is.
+```
+
+**Aerial 1 — supports, full prompt** → `apprentice-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works gate, lodge and clock house: a gap in the works wall on the
+road, a small lodge and a long low shed beside it. The works gate and
+the clock house.
+
+Target: a bus at the gate with a group of dots beside it, no queue at
+the clock house.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `apprentice-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a bus at the gate with
+a group of dots beside it, no queue at the clock house. Show: a queue of
+dots at the clock house, no bus. Everything else stays exactly as it is.
+```
 
 ### ★ Two presses · `presses`
 
-*Claim:* The eastern purchasing office will send two of the works presses across the sector boundary.
+**Claim:** The eastern purchasing office will send two of the works presses across the sector boundary.
+**Place:** GLS-YARDS (street) · GLS-YARDS (aerial)
+**Vantage:** Long lens from a distance, across the sidings
+**Light:** 22:30, night under lamps. Captions: supports 22:30, disputes 01:00; both images use 22:30 so the pair matches.
 
-**Supports** — Riggers lifted two press beds onto a flatbed bound for the boundary road.
+**Street 1 — supports, full prompt** → `presses-supports-street`
 
-- `presses-supports-street` (circled frame): press bed on chains, riggers. *Before:* flatbed in press shop yard. *After:* second bed loaded, sheeted.
-- `presses-supports-aerial`: Flatbed, press shop yard at the circle. Low flatbed with two heavy sheeted loads and fresh ruts from the press shop door. Sheer legs stand outside the door.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Both presses ran through the night shift at the works.
+Place: Yards, sidings and loading bay. Cobbled yards crossed by rail
+sidings: the loading bay, a raised platform under a canopy; the packing
+shed; the sand hopper on steel legs over the siding; the press shop with
+tall sliding doors; the works stores, a two-storey building with rooms
+over; the works garage. Stacks of crates and cullet bins; the main line
+beyond the works fence.
 
-- `presses-disputes-street` (circled frame): still lit, shift at work. *Before:* press shop windows lit. *After:* night shift out.
-- `presses-disputes-aerial`: Press shop roof at the circle. Steam at the press shop roof vents and night shift bicycles in the rack. No vehicle in the yard.
+Camera: From a long way off, across the sidings, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 22:30, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Just after
+rain: puddles, dripping eaves, every surface wet.
+
+Scene: The press shop’s tall sliding doors onto the yard at night, lamps
+on poles, wet cobbles.
+
+In this frame: a low flatbed lorry in the yard and riggers lowering a
+heavy press bed on chains from sheer legs onto it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `presses-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a low flatbed lorry in the yard and riggers lowering a
+heavy press bed on chains from sheer legs onto it. Show: no vehicle in
+the yard and the doors shut, the press shop windows lit, steam from the
+roof vents, bicycles in the rack. Everything else stays exactly as it
+is.
+```
+
+**Aerial 1 — supports, full prompt** → `presses-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Yards, sidings and loading bay: sidings curving into the works,
+long shed roofs, the hopper as a small square over the track, the main
+line along one edge. The press shop and its yard.
+
+Target: a low flatbed with two heavy sheeted loads, fresh ruts from the
+press shop door, sheer legs standing outside it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `presses-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a low flatbed with two
+heavy sheeted loads, fresh ruts from the press shop door, sheer legs
+standing outside it. Show: steam from the press shop roof vents,
+bicycles in the rack, no vehicle in the yard. Everything else stays
+exactly as it is.
+```
 
 ### ★ The works doctor · `doctor`
 
-*Claim:* The eastern medical board will put its own doctor in charge of works examinations.
+**Claim:** The eastern medical board will put its own doctor in charge of works examinations.
+**Place:** GLS-SURGERY (street) · GLS-SURGERY (aerial)
+**Vantage:** Upper window, of the accounts block on the first floor
+**Light:** 08:15, grey early morning. Captions: supports 08:15, disputes 08:20.
 
-**Supports** — A board doctor took over the works surgery. The works doctor’s plate was unscrewed.
+**Street 1 — supports, full prompt** → `doctor-supports-street`
 
-- `doctor-supports-street` (circled frame): plate unscrewed, man with screwdriver. *Before:* surgery door, brass plate. *After:* board doctor in, bag.
-- `doctor-supports-aerial`: Works surgery entrance at the circle. A board car at the surgery entrance. The works doctor’s bicycle, in the rack on every earlier frame, is not there.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The works doctor held her surgery at the usual hour.
+Place: Works surgery. A small single-storey rendered building with a
+brass plate beside its door, a bicycle rack, a garage bay for the works
+ambulance, and a path to the security office.
 
-- `doctor-disputes-street` (circled frame): works doctor arrives. *Before:* surgery door, brass plate. *After:* first man in from the queue.
-- `doctor-disputes-aerial`: Works surgery entrance at the circle. The works doctor’s bicycle in its rack and a line of men at the surgery door.
+Camera: From an upper-floor window of the accounts block on the first
+floor, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
+
+Light: November, about 08:15, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Damp and overcast,
+wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The works surgery door with its brass plate, the bicycle rack
+beside it, the path running off to the security office.
+
+In this frame: a man with a screwdriver taking the brass plate off the
+wall, a car parked at the entrance, the bicycle rack empty.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `doctor-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man with a screwdriver taking the brass plate off
+the wall, a car parked at the entrance, the bicycle rack empty. Show:
+the brass plate in place, a woman’s bicycle in the rack, and a woman
+with a doctor’s bag walking to the door past a line of men. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `doctor-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works surgery: a small low building with a path leading off to
+another block. The works surgery and its entrance.
+
+Target: a car at the surgery entrance, the bicycle rack empty.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `doctor-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the surgery
+entrance, the bicycle rack empty. Show: a bicycle in the rack and a line
+of dots at the surgery door. Everything else stays exactly as it is.
+```
 
 ### ★ Records in the counting house · `records`
 
-*Claim:* The eastern administration will move its industrial personnel files into the glassworks.
+**Claim:** The eastern administration will move its industrial personnel files into the glassworks.
+**Place:** GLS-OFFICES (street) · GLS-OFFICES (aerial)
+**Vantage:** Parked car, by the yard wall, through the windscreen
+**Light:** 10:05, flat overcast midday. Captions: supports 10:05, disputes 09:10.
 
-**Supports** — Steel cabinets of personnel files were carried into the glassworks counting house.
+**Street 1 — supports, full prompt** → `records-supports-street`
 
-- `records-supports-street` (circled frame): steel cabinet, drawers taped. *Before:* lorry, furniture pool marks. *After:* seventh cabinet in.
-- `records-supports-aerial`: Lorry, counting-house door at the circle. Lorry at the counting-house door with upright grey shapes on its bed, matching filing cabinets.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The counting house took delivery of nothing but coal.
+Place: Factory offices (eastern command). A three-storey brick office
+block of about 1900 with stone bands and a central door up steps; the
+counting-house wing with a coal chute; the accounts block; the
+single-storey laboratory block with tall windows and a bicycle rack; the
+switch room annex, a small flat-roofed brick annex with a steel door
+against the furnace hall wall.
 
-- `records-disputes-street` (circled frame): sacks down the chute. *Before:* coal cart at counting house. *After:* no further deliveries.
-- `records-disputes-aerial`: Counting-house yard at the circle. Coal cart at the chute. Yard otherwise empty.
+Camera: From inside a parked car by the yard wall, through the
+windscreen: the car’s dark door pillar or windscreen frame cuts across
+one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 10:05, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The counting-house door in the side wing of the office block, the
+coal chute beside it.
+
+In this frame: a lorry at the door and two men carrying a grey steel
+filing cabinet with its drawers taped shut.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `records-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a lorry at the door and two men carrying a grey steel
+filing cabinet with its drawers taped shut. Show: a coal cart at the
+chute, a coalman tipping a sack, the yard otherwise empty. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `records-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Factory offices (eastern command): a rectangular office block by
+the works gate with lower wings, a small yard in front. The
+counting-house wing and its yard.
+
+Target: a lorry at the counting-house door with upright grey shapes on
+its bed.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `records-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a lorry at the
+counting-house door with upright grey shapes on its bed. Show: a coal
+cart at the chute, the yard empty. Everything else stays exactly as it
+is.
+```
 
 ### ★ The reader in the print room · `works-reader`
 
-*Claim:* The eastern information service will appoint a reader to approve the works paper.
+**Claim:** The eastern information service will appoint a reader to approve the works paper.
+**Place:** GLS-PRINT (street) · GLS-PRINT (aerial)
+**Vantage:** Upper window, across the yard
+**Light:** 19:05, night under lamps. Captions: supports 19:05, disputes 21:00.
 
-**Supports** — A man from the information service sat at the editor’s desk with the proofs.
+**Street 1 — supports, full prompt** → `works-reader-supports-street`
 
-- `works-reader-supports-street` (circled frame): stranger at editor’s desk, proofs. *Before:* print room window, desk light. *After:* pages go to press.
-- `works-reader-supports-aerial`: Print shop, works paper at the circle. A service car parked by the print shop through the evening frame, in the place the editor’s bicycle usually takes.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The works paper went to press without visitors in the composing room.
+Place: Works print shop. A two-storey brick building: ground-floor print
+room windows, a side door with paper bales, and basement steps behind an
+iron grille.
 
-- `works-reader-disputes-street` (circled frame): editor signs pages. *Before:* print room, editor at desk. *After:* press starts, no visitors.
-- `works-reader-disputes-aerial`: Print shop, works paper at the circle. No visitor’s vehicle at the print shop. Paper bales at the side door as usual.
+Camera: From an upper-floor window across the yard, looking down at an
+angle: the window frame and a fold of net curtain, out of focus, cut one
+edge.
+
+Light: November, about 19:05, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Thin fog
+hanging in the distance, coal smoke in the air.
+
+Scene: The print room’s lit ground-floor window at night: through it a
+desk with a lamp and, beyond, the dark shape of the press; the side door
+beside the window.
+
+In this frame: a stranger in a dark suit sitting at the desk with proof
+sheets spread out, a black car parked by the side door.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `works-reader-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a stranger in a dark suit sitting at the desk with
+proof sheets spread out, a black car parked by the side door. Show: a
+grey-haired man in shirtsleeves and an apron at the desk signing pages,
+a bicycle against the wall by the door. Everything else stays exactly as
+it is.
+```
+
+**Aerial 1 — supports, full prompt** → `works-reader-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works print shop: a small block with a side yard. The print shop
+and its side door.
+
+Target: a car parked by the print shop.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `works-reader-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car parked by the
+print shop. Show: no car, paper bales at the side door. Everything else
+stays exactly as it is.
+```
 
 ### ★ The former secretary · `council-secretary`
 
-*Claim:* The east works command will allow the former council secretary to return to the factory.
+**Claim:** The east works command will allow the former council secretary to return to the factory.
+**Place:** GLS-GATE (street) · GLS-GATE (aerial)
+**Vantage:** Behind street furniture, the tram shelter across the works road
+**Light:** 07:51, grey early morning.
 
-**Supports** — The former council secretary was let in at the works gate with a day pass.
+**Street 1 — supports, full prompt** → `council-secretary-supports-street`
 
-- `council-secretary-supports-street` (circled frame): day pass shown, gatekeeper waves. *Before:* works gate, woman in grey coat. *After:* through toward accounts.
-- `council-secretary-supports-aerial`: Works gate, accounts block at the circle. One figure inside the gate crossing toward the accounts block.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The gatekeeper turned the former council secretary away at the works gate.
+Place: Works gate, lodge and clock house. The main gate on the works
+road: two square brick piers with stone caps, a steel sliding gate, a
+striped barrier pole, the gatekeeper’s lodge (a small brick building
+with a sliding window). Beside it the clock house, a long low shed with
+the time clocks under a canopy, and a notice board on the wall. Railings
+along the road, a tram stop opposite.
 
-- `council-secretary-disputes-street` (circled frame): gatekeeper shakes his head. *Before:* works gate, woman in grey coat. *After:* walks back to the tram.
-- `council-secretary-disputes-aerial`: Works gate, road at the circle. One figure outside the gate walking back along the road. Barrier down.
+Camera: At street level, from behind the tram shelter across the works
+road: its side, out of focus, fills one edge of the frame.
+
+Light: November, about 07:51, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Just after rain:
+puddles, dripping eaves, every surface wet.
+
+Scene: The works gate, the barrier pole and the gatekeeper’s lodge with
+its sliding window, in the grey first light.
+
+In this frame: a woman in a grey coat holding up a pass at the lodge
+window, the gatekeeper waving her through, the barrier up.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `council-secretary-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a woman in a grey coat holding up a pass at the lodge
+window, the gatekeeper waving her through, the barrier up. Show: the
+woman in the grey coat at the lodge window, the gatekeeper shaking his
+head, the barrier down. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `council-secretary-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works gate, lodge and clock house: a gap in the works wall on the
+road, a small lodge and a long low shed beside it. The works gate with
+the accounts block inside.
+
+Target: one dot inside the gate crossing towards the accounts block.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `council-secretary-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one dot inside the gate
+crossing towards the accounts block. Show: one dot outside the gate
+walking back along the road, the barrier down. Everything else stays
+exactly as it is.
+```
 
 ### ★ Printer’s proofs · `censorship-proofs`
 
-*Claim:* The eastern service will move the works paper’s proof archive to its own offices.
+**Claim:** The eastern service will move the works paper’s proof archive to its own offices.
+**Place:** GLS-PRINT (street) · GLS-PRINT (aerial)
+**Vantage:** Doorway or arch, a doorway across the yard from the print shop
+**Light:** 16:04, dusk, lamps coming on. Captions: supports 16:04, disputes 16:30.
 
-**Supports** — A van took the bound proof volumes from the works paper to the service offices.
+**Street 1 — supports, full prompt** → `censorship-proofs-supports-street`
 
-- `censorship-proofs-supports-street` (circled frame): bound volumes, boarded, out of basement. *Before:* van at printing shop. *After:* van at service offices.
-- `censorship-proofs-supports-aerial`: Van, basement steps at the circle. Van at the basement steps with flat parcels stacked beside it. The same van is parked at the service offices on a later frame.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The proof archive stayed locked in the printing shop basement.
+Place: Works print shop. A two-storey brick building: ground-floor print
+room windows, a side door with paper bales, and basement steps behind an
+iron grille.
 
-- `censorship-proofs-disputes-street` (circled frame): editor tries the lock, leaves. *Before:* basement grille, padlock. *After:* grille unchanged, padlock on.
-- `censorship-proofs-disputes-aerial`: Printing shop, archive wall at the circle. Basement steps clear. The new heater flue on the archive wall is smoking.
+Camera: From the shadow of a doorway across the yard from the print
+shop: the dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 16:04, dusk: the last blue-grey light in the sky,
+street lamps and windows coming on. Damp and overcast, wet cobbles and
+puddles, coal smoke drifting from chimneys.
+
+Scene: The print shop’s basement steps behind their iron grille at dusk,
+a new heater flue running up the wall.
+
+In this frame: a van at the steps, the grille open, a man carrying flat
+volumes bound in boards up from the basement.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `censorship-proofs-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a van at the steps, the grille open, a man carrying
+flat volumes bound in boards up from the basement. Show: the grille shut
+and padlocked, a man in a coat walking away from it, thin smoke from the
+heater flue. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `censorship-proofs-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works print shop: a small block with a side yard. The print shop
+and its basement steps.
+
+Target: a van at the basement steps with flat parcels stacked beside it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `censorship-proofs-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a van at the basement
+steps with flat parcels stacked beside it. Show: the basement steps
+clear, smoke from a flue on the wall. Everything else stays exactly as
+it is.
+```
 
 ### ★ The eyesight cards · `examination-records`
 
-*Claim:* The east command will transfer optical workers’ medical cards to its security office.
+**Claim:** The east command will transfer optical workers’ medical cards to its security office.
+**Place:** GLS-SURGERY (street) · GLS-SURGERY (aerial)
+**Vantage:** Café or bar table, in the works canteen
+**Light:** 12:17, flat overcast midday. Captions: supports 12:17, disputes 12:20.
 
-**Supports** — A security clerk carried boxes of medical cards out of the works surgery.
+**Street 1 — supports, full prompt** → `examination-records-supports-street`
 
-- `examination-records-supports-street` (circled frame): clerk, card boxes, security tag. *Before:* surgery door, handcart waiting. *After:* boxes onto a handcart.
-- `examination-records-supports-aerial`: Handcart, surgery path at the circle. A handcart on the path between the surgery and the security office, loaded with small boxes.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The works surgery filed its cards in the usual cabinet.
+Place: Works surgery. A small single-storey rendered building with a
+brass plate beside its door, a bicycle rack, a garage bay for the works
+ambulance, and a path to the security office.
 
-- `examination-records-disputes-street` (circled frame): drawer shut, key turned. *Before:* through window: nurse at cabinet. *After:* doctor at her desk.
-- `examination-records-disputes-aerial`: Surgery path at the circle. The path between the surgery and the security office is empty through the midday frame.
+Camera: From a table in the works canteen, through the window glass:
+faint reflections on the pane, the window frame and the blurred rim of a
+cup or a chair back in the near foreground.
+
+Light: November, about 12:17, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The surgery door and its window, the path running off towards the
+security office.
+
+In this frame: a handcart at the surgery door, a clerk carrying card
+boxes with paper tags out to it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `examination-records-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a handcart at the surgery door, a clerk carrying card
+boxes with paper tags out to it. Show: the path empty; through the
+surgery window a nurse in white closing a filing cabinet drawer.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `examination-records-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works surgery: a small low building with a path leading off to
+another block. The path between the surgery and the security office.
+
+Target: a handcart on the path loaded with small boxes.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `examination-records-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a handcart on the path
+loaded with small boxes. Show: the path empty. Everything else stays
+exactly as it is.
+```
 
 ### The switch room guard · `switch-guard`
 
-*Claim:* The east command will post a service guard in the main switch room at night.
+**Claim:** The east command will post a service guard in the main switch room at night.
+**Place:** GLS-OFFICES (street) · GLS-OFFICES (aerial)
+**Vantage:** Parked car, in the works yard, through the side window
+**Light:** 21:52, night under lamps. Captions: supports 21:52, disputes 22:05.
 
-**Supports** — A service guard with a rifle was let into the switch room at the start of the night shift.
+**Street 1 — supports, full prompt** → `switch-guard-supports-street`
 
-- `switch-guard-supports-street` (circled frame): electrician hands over key. *Before:* guard at switch room door, rifle. *After:* light under door, guard inside.
-- `switch-guard-supports-aerial`: Switch room annex at the circle. A sentry box newly placed at the switch room door, with a fresh cable run along the wall to the guardhouse.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The night electrician locked the switch room after his round and walked to the gate.
+Place: Factory offices (eastern command). A three-storey brick office
+block of about 1900 with stone bands and a central door up steps; the
+counting-house wing with a coal chute; the accounts block; the
+single-storey laboratory block with tall windows and a bicycle rack; the
+switch room annex, a small flat-roofed brick annex with a steel door
+against the furnace hall wall.
 
-- `switch-guard-disputes-street` (circled frame): door locked, key to ring. *Before:* electrician at switch room. *After:* walks to the gate.
-- `switch-guard-disputes-aerial`: Switch room annex at the circle. The switch room annex as on earlier frames. No sentry post at its door.
+Camera: From inside a parked car in the works yard, through the side
+window: the car’s dark door pillar or windscreen frame cuts across one
+edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 21:52, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Thin fog
+hanging in the distance, coal smoke in the air.
+
+Scene: The switch room annex at night: a small brick annex with a steel
+door and a lamp over it, against the furnace hall wall.
+
+In this frame: a guard with a rifle at the door, an electrician in
+overalls handing him a key, a new sentry box beside the door.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `switch-guard-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a guard with a rifle at the door, an electrician in
+overalls handing him a key, a new sentry box beside the door. Show: no
+sentry box; an electrician in overalls locking the door and putting the
+key on his ring. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `switch-guard-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Factory offices (eastern command): a rectangular office block by
+the works gate with lower wings, a small yard in front. The switch room
+annex against the furnace hall.
+
+Target: a sentry box at the switch room door, a fresh cable run along
+the wall.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `switch-guard-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a sentry box at the
+switch room door, a fresh cable run along the wall. Show: the annex with
+no sentry post. Everything else stays exactly as it is.
+```
 
 ### The batch chemist · `chemist`
 
-*Claim:* The east command will remove the works chemist who mixes the furnace batch.
+**Claim:** The east command will remove the works chemist who mixes the furnace batch.
+**Place:** GLS-OFFICES (street) · GLS-OFFICES (aerial)
+**Vantage:** Behind street furniture, a stack of cullet bins in the yard
+**Light:** 16:02, dusk, lamps coming on. Captions: supports 16:02, disputes 09:15; both images use 16:02 so the pair matches.
 
-**Supports** — The batch chemist was walked to the works gate carrying a box of her own books.
+**Street 1 — supports, full prompt** → `chemist-supports-street`
 
-- `chemist-supports-street` (circled frame): box of books, guard at elbow. *Before:* laboratory door, chemist out. *After:* through works gate.
-- `chemist-supports-aerial`: Laboratory block at the circle. A command car at the laboratory block. One figure leaving on foot toward the gate.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The batch chemist was seen at the laboratory window weighing samples.
+Place: Factory offices (eastern command). A three-storey brick office
+block of about 1900 with stone bands and a central door up steps; the
+counting-house wing with a coal chute; the accounts block; the
+single-storey laboratory block with tall windows and a bicycle rack; the
+switch room annex, a small flat-roofed brick annex with a steel door
+against the furnace hall wall.
 
-- `chemist-disputes-street` (circled frame): chemist at balance, notebook. *Before:* laboratory window, lamp lit. *After:* chemist to canteen.
-- `chemist-disputes-aerial`: Laboratory block at the circle. Bicycles in the laboratory rack. No vehicle at the door.
+Camera: At street level, from behind a stack of cullet bins in the yard:
+its side, out of focus, fills one edge of the frame.
+
+Light: November, about 16:02, dusk: the last blue-grey light in the sky,
+street lamps and windows coming on. Just after rain: puddles, dripping
+eaves, every surface wet.
+
+Scene: The laboratory block at dusk, its tall windows lit, the door and
+bicycle rack.
+
+In this frame: a woman in a lab coat under her open overcoat carrying a
+box of books out, a guard at her elbow, a command car at the door.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `chemist-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a woman in a lab coat under her open overcoat carrying
+a box of books out, a guard at her elbow, a command car at the door.
+Show: no car, bicycles in the rack; through a lit window a woman in a
+lab coat at a balance writing in a notebook. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `chemist-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Factory offices (eastern command): a rectangular office block by
+the works gate with lower wings, a small yard in front. The laboratory
+block.
+
+Target: a car at the laboratory block, a dot leaving on foot towards the
+gate.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `chemist-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the laboratory
+block, a dot leaving on foot towards the gate. Show: bicycles in the
+rack, no vehicle. Everything else stays exactly as it is.
+```
 
 ### A ballot in the canteen · `council-ballot`
 
-*Claim:* The east command will permit a fresh election to the works council.
+**Claim:** The east command will permit a fresh election to the works council.
+**Place:** GLS-CANTEEN (street) · GLS-CANTEEN (aerial)
+**Vantage:** Upper window, of the dark office block across the yard
+**Light:** 22:20, night under lamps. Captions: supports 22:20, disputes 19:40.
 
-**Supports** — Workers queued at a ballot box in the canteen after the late shift.
+**Street 1 — supports, full prompt** → `council-ballot-supports-street`
 
-- `council-ballot-supports-street` (circled frame): ballot box on trestle, two tellers. *Before:* canteen door, queue. *After:* count, loudspeaker on wall.
-- `council-ballot-supports-aerial`: Works canteen at the circle. A line of figures at the canteen door at shift change, longer than on any earlier frame.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The canteen showed a film, and a list of the command’s works committee went up at the gate.
+Place: Works canteen. A long single-storey hall with tall windows and a
+double door onto the yard.
 
-- `council-ballot-disputes-street` (circled frame): film starts, hall half empty. *Before:* canteen, projector set up. *After:* committee list pinned at gate.
-- `council-ballot-disputes-aerial`: Works gate notice board at the circle. Figures grouped at the gate notice board reading a single posted sheet.
+Camera: From an upper-floor window of the dark office block across the
+yard, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
+
+Light: November, about 22:20, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Damp and
+overcast, wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The canteen’s tall lit windows at night and its double door onto
+the yard.
+
+In this frame: a queue at the door; through the windows a ballot box on
+a trestle, two tellers seated, workers in caps dropping papers in.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `council-ballot-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a queue at the door; through the windows a ballot box
+on a trestle, two tellers seated, workers in caps dropping papers in.
+Show: no queue; through the windows a projector beam and a screen, the
+hall half empty. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `council-ballot-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works canteen: a long low roof near the gate. The canteen and the
+works gate notice board nearby.
+
+Target: a long line of dots at the canteen door.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `council-ballot-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a long line of dots at
+the canteen door. Show: no line at the canteen; dots grouped at the gate
+notice board. Everything else stays exactly as it is.
+```
 
 ### The furnace rebuild · `rebuild-engineers`
 
-*Claim:* Engineers from the eastern capital will take charge of rebuilding the main furnace.
+**Claim:** Engineers from the eastern capital will take charge of rebuilding the main furnace.
+**Place:** GLS-YARDS (street) · GLS-YARDS (aerial)
+**Vantage:** Rooftop or high landing, the roof of the packing shed
+**Light:** 14:05, failing afternoon light. Captions: supports 14:05, disputes 07:30; both images use 14:05 so the pair matches.
 
-**Supports** — Five engineers with luggage from the capital were shown to rooms over the works stores.
+**Street 1 — supports, full prompt** → `rebuild-engineers-supports-street`
 
-- `rebuild-engineers-supports-street` (circled frame): five men, drawing tubes, cases. *Before:* car at works stores, capital plates. *After:* lamps lit, upper windows.
-- `rebuild-engineers-supports-aerial`: Works stores at the circle. A car at the stores building, luggage on its roof. The furnace crown is intact.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The company bricklayers began stripping the furnace crown on Monday morning.
+Place: Yards, sidings and loading bay. Cobbled yards crossed by rail
+sidings: the loading bay, a raised platform under a canopy; the packing
+shed; the sand hopper on steel legs over the siding; the press shop with
+tall sliding doors; the works stores, a two-storey building with rooms
+over; the works garage. Stacks of crates and cullet bins; the main line
+beyond the works fence.
 
-- `rebuild-engineers-disputes-street` (circled frame): crown bricks coming down. *Before:* bricklayers at furnace, barrows. *After:* ganger on scaffold, plans.
-- `rebuild-engineers-disputes-aerial`: Main furnace crown at the circle. The furnace crown stripped back, scaffolding up and barrows on the walkway.
+Camera: From the roof of the packing shed, looking steeply down: a
+parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 14:05, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Fine drizzle, wet stone and
+pavements glistening.
+
+Scene: The works stores building with the furnace hall’s roof, the low
+brick furnace crown and the chimney behind it.
+
+In this frame: a car with luggage on its roof at the stores door, five
+men in overcoats with drawing tubes and cases going in; the furnace
+crown whole.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `rebuild-engineers-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a car with luggage on its roof at the stores door,
+five men in overcoats with drawing tubes and cases going in; the furnace
+crown whole. Show: no car; scaffolding round the furnace crown,
+bricklayers wheeling barrows of old bricks, bricks coming down.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `rebuild-engineers-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Yards, sidings and loading bay: sidings curving into the works,
+long shed roofs, the hopper as a small square over the track, the main
+line along one edge. The works stores and the furnace crown.
+
+Target: a car with luggage at the stores, the furnace crown intact.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `rebuild-engineers-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car with luggage at
+the stores, the furnace crown intact. Show: the furnace crown stripped
+back, scaffolding and barrows. Everything else stays exactly as it is.
+```
 
 ### Forty yards of cable · `copper-cable`
 
-*Claim:* The eastern security office will question the gatekeeper over the missing copper cable.
+**Claim:** The eastern security office will question the gatekeeper over the missing copper cable.
+**Place:** GLS-GATE (street) · GLS-GATE (aerial)
+**Vantage:** Café or bar table, in a workers’ café across the works road
+**Light:** 10:03, flat overcast midday. Captions: supports 10:03, disputes 06:05; both images use 10:03 so the pair matches.
 
-**Supports** — The day gatekeeper was taken from his lodge to a security car.
+**Street 1 — supports, full prompt** → `copper-cable-supports-street`
 
-- `copper-cable-supports-street` (circled frame): gatekeeper led out of lodge, cap in hand. *Before:* security car at works gate. *After:* relief man in lodge.
-- `copper-cable-supports-aerial`: Works gate lodge at the circle. A car at the gate lodge. Two figures crossing from the lodge to it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The day gatekeeper checked passes at the works gate through the morning.
+Place: Works gate, lodge and clock house. The main gate on the works
+road: two square brick piers with stone caps, a steel sliding gate, a
+striped barrier pole, the gatekeeper’s lodge (a small brick building
+with a sliding window). Beside it the clock house, a long low shed with
+the time clocks under a canopy, and a notice board on the wall. Railings
+along the road, a tram stop opposite.
 
-- `copper-cable-disputes-street` (circled frame): checks passes, shift coming in. *Before:* gatekeeper at lodge window. *After:* still at his window.
-- `copper-cable-disputes-aerial`: Works gate lodge at the circle. The shift streaming past the gate lodge. No vehicle there.
+Camera: From a table in a workers’ café across the works road, through
+the window glass: faint reflections on the pane, the window frame and
+the blurred rim of a cup or a chair back in the near foreground.
+
+Light: November, about 10:03, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The gatekeeper’s lodge with its sliding window beside the works
+gate.
+
+In this frame: a black car at the gate, the gatekeeper with his cap in
+his hand being led out of the lodge by two men in plain coats.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `copper-cable-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a black car at the gate, the gatekeeper with his cap
+in his hand being led out of the lodge by two men in plain coats. Show:
+the gatekeeper at his window checking passes, workers streaming past.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `copper-cable-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works gate, lodge and clock house: a gap in the works wall on the
+road, a small lodge and a long low shed beside it. The gate lodge.
+
+Target: a car at the lodge, two dots crossing to it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `copper-cable-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the lodge, two
+dots crossing to it. Show: a stream of dots past the lodge, no vehicle.
+Everything else stays exactly as it is.
+```
 
 ### The standby set · `generator`
 
-*Claim:* The east command will move the works’ standby generator to its barracks.
+**Claim:** The east command will move the works’ standby generator to its barracks.
+**Place:** GLS-FURNACE (street) · GLS-FURNACE (aerial)
+**Vantage:** Long lens from a distance, across the sidings
+**Light:** 09:30, flat overcast midday. Captions: supports 09:30, disputes 11:05.
 
-**Supports** — A low loader took the works standby generator to the command barracks.
+**Street 1 — supports, full prompt** → `generator-supports-street`
 
-- `generator-supports-street` (circled frame): generator on chains, leads coiled. *Before:* low loader at furnace house. *After:* away toward barracks.
-- `generator-supports-aerial`: Low loader, furnace house at the circle. A low loader at the furnace house with a single heavy load on its bed.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The standby generator was run up on test outside the furnace house.
+Place: Furnace hall. A tall brick hall with a long roof lantern venting
+heat haze, a huge round brick chimney and a smaller annealing stack; at
+one end the arched furnace gate where the shifts assemble, the furnace
+glow inside; beside it the furnace house with the standby generator’s
+short iron exhaust stack. The furnace crown is a low brick vault visible
+above the roof line from high up.
 
-- `generator-disputes-street` (circled frame): standby set running, exhaust. *Before:* furnace house door open. *After:* electrician with meter.
-- `generator-disputes-aerial`: Furnace house at the circle. Exhaust from the standby set’s stack beside the furnace house. No vehicle.
+Camera: From a long way off, across the sidings, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 09:30, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The furnace house door beside the furnace hall, its short iron
+exhaust stack.
+
+In this frame: a low-loader at the door with a squat generator chained
+on its bed, cables coiled on top.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `generator-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a low-loader at the door with a squat generator
+chained on its bed, cables coiled on top. Show: no vehicle; the
+generator running just inside the open door, exhaust smoke from its
+stack, an electrician with a meter. Everything else stays exactly as it
+is.
+```
+
+**Aerial 1 — supports, full prompt** → `generator-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Furnace hall: the biggest roof in the works with a ridge lantern,
+the round chimney casting a long shadow north, the furnace gate at one
+end. The furnace house.
+
+Target: a low loader with a single heavy load at the furnace house.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `generator-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a low loader with a
+single heavy load at the furnace house. Show: exhaust from the standby
+stack, no vehicle. Everything else stays exactly as it is.
+```
 
 ### The sand trains · `sand`
 
-*Claim:* The eastern supply office will divert the glass sand from Veyr to an inland works.
+**Claim:** The eastern supply office will divert the glass sand from Veyr to an inland works.
+**Place:** GLS-YARDS (street) · GLS-YARDS (aerial)
+**Vantage:** Tram or bus window, a tram on the bridge over the line
+**Light:** 11:02, flat overcast midday. Captions: supports 11:02, disputes 09:20.
 
-**Supports** — The sand trains passed the Veyr works siding without stopping.
+**Street 1 — supports, full prompt** → `sand-supports-street`
 
-- `sand-supports-street` (circled frame): passes works siding, points set against. *Before:* sand train on main line. *After:* hopper empty, no wagons.
-- `sand-supports-aerial`: Works siding at the circle. The works siding empty and the hopper uncovered. Sand wagons on the main line beyond.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Sand wagons were unloaded at the Veyr works hopper.
+Place: Yards, sidings and loading bay. Cobbled yards crossed by rail
+sidings: the loading bay, a raised platform under a canopy; the packing
+shed; the sand hopper on steel legs over the siding; the press shop with
+tall sliding doors; the works stores, a two-storey building with rooms
+over; the works garage. Stacks of crates and cullet bins; the main line
+beyond the works fence.
 
-- `sand-disputes-street` (circled frame): tipping into hopper. *Before:* sand wagons in works siding. *After:* hopper full, wagons empty.
-- `sand-disputes-aerial`: Works sand hopper at the circle. A rake of wagons in the works siding at the hopper.
+Camera: Through the window of a tram on the bridge over the line: the
+window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 11:02, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The works siding and the sand hopper on its steel legs, the main
+line beyond the fence.
+
+In this frame: a sand train passing on the main line, the works siding
+empty, the hopper uncovered and empty.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `sand-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a sand train passing on the main line, the works
+siding empty, the hopper uncovered and empty. Show: a rake of sand
+wagons in the siding under the hopper, men tipping sand. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `sand-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Yards, sidings and loading bay: sidings curving into the works,
+long shed roofs, the hopper as a small square over the track, the main
+line along one edge. The works siding, the hopper and the main line
+beyond.
+
+Target: the works siding empty, a train of wagons on the main line
+beyond.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `sand-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the works siding empty,
+a train of wagons on the main line beyond. Show: a rake of wagons in the
+siding at the hopper. Everything else stays exactly as it is.
+```
 
 ### Glass for the bombed blocks · `window-glass`
 
-*Claim:* The east command will send the works’ window glass to the capital instead of to Veyr’s bombed housing.
+**Claim:** The east command will send the works’ window glass to the capital instead of to Veyr’s bombed housing.
+**Place:** GLS-YARDS (street) · GLS-YARDS (aerial)
+**Vantage:** Doorway or arch, the press shop doorway
+**Light:** 08:10, grey early morning. Captions: supports 08:10, disputes 08:15.
 
-**Supports** — Crates of window glass were loaded into a wagon for the capital.
+**Street 1 — supports, full prompt** → `window-glass-supports-street`
 
-- `window-glass-supports-street` (circled frame): glass crate, capital depot stencil. *Before:* goods wagon at packing shed. *After:* wagon doors shut and sealed.
-- `window-glass-supports-aerial`: Wagon, packing shed at the circle. A covered wagon at the packing shed with crates on the bank beside it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — A lorry from the Veyr repair office collected crates of window glass at the works.
+Place: Yards, sidings and loading bay. Cobbled yards crossed by rail
+sidings: the loading bay, a raised platform under a canopy; the packing
+shed; the sand hopper on steel legs over the siding; the press shop with
+tall sliding doors; the works stores, a two-storey building with rooms
+over; the works garage. Stacks of crates and cullet bins; the main line
+beyond the works fence.
 
-- `window-glass-disputes-street` (circled frame): glass crates loaded in straw. *Before:* repair office lorry at shed. *After:* lorry toward bombed blocks.
-- `window-glass-disputes-aerial`: Lorry, packing shed at the circle. A municipal lorry at the packing shed loading flat crates.
+Camera: From the shadow of the press shop doorway: the dark stone or
+timber jamb fills one edge, out of focus.
+
+Light: November, about 08:10, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Fine drizzle, wet
+stone and pavements glistening.
+
+Scene: The packing shed’s loading door, a siding on one side and the
+yard road on the other.
+
+In this frame: a covered railway goods wagon at the shed and men
+carrying flat crates of window glass into it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `window-glass-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a covered railway goods wagon at the shed and men
+carrying flat crates of window glass into it. Show: a municipal lorry at
+the shed and men loading flat crates in straw onto it. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `window-glass-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Yards, sidings and loading bay: sidings curving into the works,
+long shed roofs, the hopper as a small square over the track, the main
+line along one edge. The packing shed with its siding and yard road.
+
+Target: a covered wagon at the packing shed with crates beside it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `window-glass-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a covered wagon at the
+packing shed with crates beside it. Show: a lorry at the packing shed
+loading flat crates. Everything else stays exactly as it is.
+```
 
 ### The works ambulance · `works-ambulance`
 
-*Claim:* The east command will take the works ambulance for its garrison.
+**Claim:** The east command will take the works ambulance for its garrison.
+**Place:** GLS-SURGERY (street) · GLS-SURGERY (aerial)
+**Vantage:** Tram or bus window, a tram passing the works fence
+**Light:** 09:05, flat overcast midday.
 
-**Supports** — The works ambulance was driven out of the gate by a soldier, with a command plate on it.
+**Street 1 — supports, full prompt** → `works-ambulance-supports-street`
 
-- `works-ambulance-supports-street` (circled frame): roof lamp, cross painted out. *Before:* ambulance at garage, new plate. *After:* soldier drives it out.
-- `works-ambulance-supports-aerial`: Works garage at the circle. The bay where the ambulance stands on earlier frames is empty.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The works ambulance stood at the surgery door with the nurse beside it.
+Place: Works surgery. A small single-storey rendered building with a
+brass plate beside its door, a bicycle rack, a garage bay for the works
+ambulance, and a path to the security office.
 
-- `works-ambulance-disputes-street` (circled frame): nurse tries the bell. *Before:* ambulance at surgery door. *After:* still at surgery door.
-- `works-ambulance-disputes-aerial`: Works surgery at the circle. A light van with a roof marking at the surgery door, as on earlier frames.
+Camera: Through the window of a tram passing the works fence: the window
+frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 09:05, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The works garage doors and, along the yard, the surgery.
+
+In this frame: the works ambulance, a light van with its painted cross
+freshly painted over, being driven out of the garage by a soldier.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `works-ambulance-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the works ambulance, a light van with its painted
+cross freshly painted over, being driven out of the garage by a soldier.
+Show: the ambulance standing at the surgery door with a nurse in white
+beside it. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `works-ambulance-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works surgery: a small low building with a path leading off to
+another block. The garage and the surgery.
+
+Target: the ambulance bay in the garage empty.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `works-ambulance-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the ambulance bay in
+the garage empty. Show: a light van with a pale roof marking at the
+surgery door. Everything else stays exactly as it is.
+```
 
 ### Twenty furnace men · `furnace-men`
 
-*Claim:* The east command will send twenty furnace men from the works to the inland mines.
+**Claim:** The east command will send twenty furnace men from the works to the inland mines.
+**Place:** GLS-GATE (street) · GLS-GATE (aerial)
+**Vantage:** Parked car, on the works road, through the windscreen
+**Light:** 05:35, before dawn. Captions: supports 05:35, disputes 06:05.
 
-**Supports** — Twenty furnace men with bundles were put aboard a bus at the works gate under escort.
+**Street 1 — supports, full prompt** → `furnace-men-supports-street`
 
-- `furnace-men-supports-street` (circled frame): furnace men with bundles, wives at rail. *Before:* bus at works gate, escort. *After:* bus away east.
-- `furnace-men-supports-aerial`: Bus, works gate at the circle. A bus at the works gate with a crowd along the railings.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The furnace shift changed at the usual hour with full crews.
+Place: Works gate, lodge and clock house. The main gate on the works
+road: two square brick piers with stone caps, a steel sliding gate, a
+striped barrier pole, the gatekeeper’s lodge (a small brick building
+with a sliding window). Beside it the clock house, a long low shed with
+the time clocks under a canopy, and a notice board on the wall. Railings
+along the road, a tram stop opposite.
 
-- `furnace-men-disputes-street` (circled frame): full crew in at the gate. *Before:* furnace shift change. *After:* night men going home.
-- `furnace-men-disputes-aerial`: Furnace house at the circle. Shift change at the furnace house as on earlier frames.
+Camera: From inside a parked car on the works road, through the
+windscreen: the car’s dark door pillar or windscreen frame cuts across
+one edge, out of focus, a few raindrops on the glass.
 
-## Observatory Hill — LINNET
+Light: November, about 05:35, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Just after
+rain: puddles, dripping eaves, every surface wet.
 
-*Setting:* The four delegations have separate entrances to the former astronomy institute.
+Scene: The works gate before dawn under lamps, the railings along the
+road.
+
+In this frame: a bus at the gate with guards, men with bundles boarding,
+women along the railings.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `furnace-men-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a bus at the gate with guards, men with bundles
+boarding, women along the railings. Show: no bus; the full shift walking
+in through the gate and the night men coming out. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `furnace-men-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Works gate, lodge and clock house: a gap in the works wall on the
+road, a small lodge and a long low shed beside it. The works gate and
+the road.
+
+Target: a bus at the works gate with a crowd of dots along the railings.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `furnace-men-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a bus at the works gate
+with a crowd of dots along the railings. Show: an even stream of dots in
+and out of the gate. Everything else stays exactly as it is.
+```
+
+## Observatory Hill
 
 ### ★ A place at the table · `delegate`
 
-*Claim:* The eastern service will seat its legal adviser on the exchange delegation.
+**Claim:** The eastern service will seat its legal adviser on the exchange delegation.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Upper window, across the inner courtyard, level with the conference room
+**Light:** 10:03, flat overcast midday.
 
-**Supports** — The eastern legal adviser took a voting seat at the delegation table.
+**Street 1 — supports, full prompt** → `delegate-supports-street`
 
-- `delegate-supports-street` (circled frame): legal adviser at table, card before him. *Before:* conference room, eastern table. *After:* his hand up at the vote.
-- `delegate-supports-aerial`: Eastern entrance, car rank at the circle. The adviser’s car, pennant up, now stands in the front rank with the principals’ cars. It has waited with the staff cars until now.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The eastern legal adviser sat behind the delegation with the secretaries.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `delegate-disputes-street` (circled frame): adviser in second row, secretaries. *Before:* conference room, eastern table. *After:* vote, his hands on his knees.
-- `delegate-disputes-aerial`: Eastern entrance, car rank at the circle. The adviser’s car stands with the staff cars at the back of the eastern rank, as before.
+Camera: From an upper-floor window across the inner courtyard, level
+with the conference room, looking down at an angle: the window frame and
+a fold of net curtain, out of focus, cut one edge.
+
+Light: November, about 10:03, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: Through the tall arched windows of the conference room across the
+courtyard: long tables covered in cloth, delegates seated, a second row
+of chairs behind them, lamps lit.
+
+In this frame: a bald man with round spectacles seated at the front
+table with a small blank name card standing in front of him.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `delegate-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a bald man with round spectacles seated at the front
+table with a small blank name card standing in front of him. Show: the
+bald man with round spectacles seated in the second row among
+secretaries with notepads, his place at the front table empty.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `delegate-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The eastern
+entrance of the institute and its gravel car rank.
+
+Target: a car with a small pennant in the front rank with the
+principals’ cars.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `delegate-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car with a small
+pennant in the front rank with the principals’ cars. Show: that car with
+the staff cars at the back of the rank. Everything else stays exactly as
+it is.
+```
 
 ### ★ The petitions pouch · `petitions`
 
-*Claim:* The eastern delegation will send family petitions to the exchange commission for review.
+**Claim:** The eastern delegation will send family petitions to the exchange commission for review.
+**Place:** HILL-COURT (street) · HILL-COURT (aerial)
+**Vantage:** Doorway or arch, a porch across the inner courtyard
+**Light:** 11:02, flat overcast midday. Captions: supports 11:02, disputes 12:00.
 
-**Supports** — An eastern courier delivered a box of petitions to the commission registrar.
+**Street 1 — supports, full prompt** → `petitions-supports-street`
 
-- `petitions-supports-street` (circled frame): receipt book open, box on counter. *Before:* courier at registrar’s door, box. *After:* courier out, empty-handed.
-- `petitions-supports-aerial`: Courier van, eastern entrance at the circle. Courier van at the eastern entrance, rear doors open, and a figure carrying a box across the court to the registrar’s wing.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The commission registrar’s petition desk had no eastern callers.
+Place: Inner courtyard. A gravel courtyard with crossing paths and a dry
+fountain, linking the four wings and their doors; corridor windows on
+all sides.
 
-- `petitions-disputes-street` (circled frame): no eastern callers. *Before:* registrar’s desk, quiet. *After:* desk closed, nothing received.
-- `petitions-disputes-aerial`: Registrar’s wing at the circle. No traffic between the eastern entrance and the registrar’s wing through the frame.
+Camera: From the shadow of a porch across the inner courtyard: the dark
+stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 11:02, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The registrar’s wing door across the gravel courtyard, a counter
+just visible inside; the eastern entrance in the background.
+
+In this frame: a courier in a cap carrying a wooden box across the
+courtyard to the door, a van with its rear doors open at the eastern
+entrance behind.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `petitions-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a courier in a cap carrying a wooden box across the
+courtyard to the door, a van with its rear doors open at the eastern
+entrance behind. Show: the courtyard empty and the registrar’s door
+shut. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `petitions-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Inner courtyard: a square courtyard inside the institute with a
+cross of paths. The courtyard between the eastern entrance and the
+registrar’s wing.
+
+Target: a van at the eastern entrance with rear doors open, a dot
+carrying a box across the court to the registrar’s wing.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `petitions-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a van at the eastern
+entrance with rear doors open, a dot carrying a box across the court to
+the registrar’s wing. Show: no traffic between the eastern entrance and
+the registrar’s wing. Everything else stays exactly as it is.
+```
 
 ### ★ The absent commissioner · `visitor`
 
-*Claim:* The eastern deputy will speak with full authority for the absent commissioner.
+**Claim:** The eastern deputy will speak with full authority for the absent commissioner.
+**Place:** HILL-INST (street) · HILL-FORE (aerial)
+**Vantage:** Rooftop or high landing, the roof of the library wing
+**Light:** 15:02, failing afternoon light. Captions: supports 15:02, disputes 15:20.
 
-**Supports** — The eastern deputy took the commissioner’s chair and signed the session minutes.
+**Street 1 — supports, full prompt** → `visitor-supports-street`
 
-- `visitor-supports-street` (circled frame): deputy in it, minutes before him. *Before:* eastern table, commissioner’s chair. *After:* pen out, signing.
-- `visitor-supports-aerial`: Delegation cars, forecourt at the circle. All four delegations’ cars still waiting in the forecourt at the end of the afternoon. The session ran its full length.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The eastern deputy adjourned the session pending word from the commissioner.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `visitor-disputes-street` (circled frame): deputy standing, speaking. *Before:* eastern table, chair empty. *After:* delegates leave early.
-- `visitor-disputes-aerial`: Delegation cars, forecourt at the circle. Cars leaving the forecourt early in the afternoon; the western bay is already empty.
+Camera: From the roof of the library wing, looking steeply down: a
+parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 15:02, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Thin fog hanging in the distance,
+coal smoke in the air.
+
+Scene: Down through the tall conference room windows in the failing
+light, lamps lit inside: the head of a long table with a high-backed
+chair in the middle.
+
+In this frame: a man in a dark suit seated in the high-backed chair,
+papers in front of him, pen in hand.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `visitor-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in a dark suit seated in the high-backed chair,
+papers in front of him, pen in hand. Show: the high-backed chair empty,
+a man standing beside the table speaking, delegates getting up to leave.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `visitor-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Main forecourt and gate: a pale gravel oval in front of the
+institute, cars parked round it. The main forecourt with the delegation
+cars.
+
+Target: cars of all four delegations still waiting round the forecourt.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `visitor-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: cars of all four
+delegations still waiting round the forecourt. Show: cars leaving the
+forecourt, one side of the ring already empty. Everything else stays
+exactly as it is.
+```
 
 ### ★ Recorded proceedings · `radio`
 
-*Claim:* The eastern delegation will send the recorded exchange proceedings to its capital.
+**Claim:** The eastern delegation will send the recorded exchange proceedings to its capital.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Parked car, on the service road, through the windscreen
+**Light:** 17:31, night under lamps.
 
-**Supports** — Recording cases were carried from the library to an eastern delegation car.
+**Street 1 — supports, full prompt** → `radio-supports-street`
 
-- `radio-supports-street` (circled frame): strapped case into eastern car. *Before:* library door, two cases. *After:* car off down the hill.
-- `radio-supports-aerial`: Eastern car, library wing at the circle. An eastern delegation car at the library wing rather than its own entrance, boot open.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The commission library locked the conference discs in its own cabinet.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `radio-disputes-street` (circled frame): key turned, seal applied. *Before:* librarian at disc cabinet. *After:* library lights out.
-- `radio-disputes-aerial`: Library wing at the circle. Nothing at the library wing. Eastern cars parked at their own entrance.
+Camera: From inside a parked car on the service road, through the
+windscreen: the car’s dark door pillar or windscreen frame cuts across
+one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 17:31, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Just after
+rain: puddles, dripping eaves, every surface wet.
+
+Scene: The library wing door on the service road at night, a lamp above
+it, a lit window beside it.
+
+In this frame: a delegation car at the door with its boot open, a man
+lifting a strapped leather case into it, another case at his feet.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `radio-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a delegation car at the door with its boot open, a man
+lifting a strapped leather case into it, another case at his feet. Show:
+no car; through the lit window a librarian at a tall cabinet turning a
+key and pressing a wax seal on the door. Everything else stays exactly
+as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `radio-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The library wing
+on the service road and the eastern entrance.
+
+Target: a car at the library wing with its boot open.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `radio-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the library
+wing with its boot open. Show: nothing at the library wing; cars parked
+at the eastern entrance. Everything else stays exactly as it is.
+```
 
 ### ★ A witness from the crossing · `admission`
 
-*Claim:* The eastern delegation will permit the crossing inspector to testify before the commission.
+**Claim:** The eastern delegation will permit the crossing inspector to testify before the commission.
+**Place:** HILL-FORE (street) · HILL-FORE (aerial)
+**Vantage:** Behind street furniture, a stone gatepost of the forecourt
+**Light:** 09:42, flat overcast midday. Captions: supports 09:42, disputes 09:45.
 
-**Supports** — The crossing inspector was escorted into the commission witness room.
+**Street 1 — supports, full prompt** → `admission-supports-street`
 
-- `admission-supports-street` (circled frame): crossing inspector, escort at elbow. *Before:* commission door, arrivals. *After:* witness room door closes.
-- `admission-supports-aerial`: Car, commission entrance at the circle. A car with two figures in the rear stopped at the commission entrance, a small group waiting on the steps.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The crossing inspector was not among the arrivals at the commission door.
+Place: Main forecourt and gate. A gravel forecourt with a ring of parked
+cars, the commission entrance steps, the press entrance, iron gates and
+a stone gatehouse at the top of the hill road.
 
-- `admission-disputes-street` (circled frame): family waiting, no inspector. *Before:* arrivals at commission door. *After:* delegate in with papers.
-- `admission-disputes-aerial`: Commission entrance at the circle. The waiting group is on the steps. No arriving car in the frame.
+Camera: At street level, from behind a stone gatepost of the forecourt:
+its side, out of focus, fills one edge of the frame.
+
+Light: November, about 09:42, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The commission entrance steps across the gravel, a small family
+group waiting on the steps.
+
+In this frame: a car stopped at the steps and a man in a shabby belted
+coat climbing out with an escort at his elbow.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `admission-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a car stopped at the steps and a man in a shabby
+belted coat climbing out with an escort at his elbow. Show: no car; the
+family group (an old woman, a younger woman) waiting alone on the steps,
+looking down the drive. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `admission-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Main forecourt and gate: a pale gravel oval in front of the
+institute, cars parked round it. The commission entrance on the
+forecourt.
+
+Target: a car at the commission entrance with two dots in its rear, a
+small group on the steps.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `admission-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the commission
+entrance with two dots in its rear, a small group on the steps. Show:
+the group on the steps, no arriving car. Everything else stays exactly
+as it is.
+```
 
 ### ★ The boundary session · `borderboard`
 
-*Claim:* The eastern commissioners will transfer the boundary talks to the river headquarters.
+**Claim:** The eastern commissioners will transfer the boundary talks to the river headquarters.
+**Place:** HILL-ROAD (street) · HILL-ROAD (aerial)
+**Vantage:** Long lens from a distance, upstream on the riverbank
+**Light:** 08:32, grey early morning. Captions: supports 08:32, disputes 08:45.
 
-**Supports** — The negotiating party boarded a launch for river headquarters.
+**Street 1 — supports, full prompt** → `borderboard-supports-street`
 
-- `borderboard-supports-street` (circled frame): party aboard, document cases. *Before:* lower landing, launch. *After:* launch off downstream.
-- `borderboard-supports-aerial`: Launch, lower landing at the circle. Launch leaving the lower landing with a dozen figures on deck. The hill cars stand unused in the motor pool.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The negotiating party drove up the hill road to the institute.
+Place: Hill road, landing and boundary post. The hill road winds up
+through bare beech woods between stone retaining walls. At its foot: a
+small river landing with a timber jetty; the boundary post (a striped
+barrier pole with a sentry hut on each side); and the relief society
+warehouse, a brick warehouse with double doors onto the camp road.
 
-- `borderboard-disputes-street` (circled frame): at the institute door. *Before:* hill road, three cars. *After:* party goes in.
-- `borderboard-disputes-aerial`: Hill road, convoy at the circle. Three cars climbing the hill road together. No launch at the lower landing.
+Camera: From a long way off, upstream on the riverbank, with a long
+lens: flattened perspective, the subject small in the frame but sharp, a
+soft foreground.
+
+Light: November, about 08:32, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Fine drizzle, wet
+stone and pavements glistening.
+
+Scene: The lower landing at the foot of the hill, its timber jetty, and
+the hill road climbing through the bare woods above.
+
+In this frame: a launch at the jetty with about a dozen men in overcoats
+boarding with document cases.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `borderboard-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a launch at the jetty with about a dozen men in
+overcoats boarding with document cases. Show: the jetty empty; up on the
+hill road three black cars climbing together. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `borderboard-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Hill road, landing and boundary post: a winding road through
+woods, the river and a jetty at the bottom, a barrier across the road.
+The lower landing and the hill road.
+
+Target: a launch leaving the landing with dots on deck, the hill road
+empty.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `borderboard-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a launch leaving the
+landing with dots on deck, the hill road empty. Show: three cars
+climbing the hill road together, no launch at the landing. Everything
+else stays exactly as it is.
+```
 
 ### ★ The interpreter’s return order · `refusal`
 
-*Claim:* The eastern delegation will recall its senior interpreter for a loyalty hearing.
+**Claim:** The eastern delegation will recall its senior interpreter for a loyalty hearing.
+**Place:** HILL-INST (street) · HILL-ROAD (aerial)
+**Vantage:** Upper window, of the institute flats
+**Light:** 07:46, grey early morning. Captions: supports 07:46, disputes 10:00; both images use 07:46 so the pair matches.
 
-**Supports** — The senior interpreter left the hill with an eastern escort before the session.
+**Street 1 — supports, full prompt** → `refusal-supports-street`
 
-- `refusal-supports-street` (circled frame): eastern escort either side. *Before:* institute door, interpreter, bag. *After:* car down the hill road.
-- `refusal-supports-aerial`: Eastern car, hill road at the circle. An eastern car going down the hill road an hour before the session, against the arriving traffic.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The senior interpreter took her booth at the session as usual.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `refusal-disputes-street` (circled frame): session opens, booth lit. *Before:* booth window, interpreter, earphones. *After:* still in the booth.
-- `refusal-disputes-aerial`: Hill road, arrivals at the circle. Only arriving traffic on the hill road before the session. Nothing leaving.
+Camera: From an upper-floor window of the institute flats, looking down
+at an angle: the window frame and a fold of net curtain, out of focus,
+cut one edge.
+
+Light: November, about 07:46, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The eastern entrance porch in the grey early light and, high
+above it, the small windows of the interpreters’ booths in the
+conference hall wall.
+
+In this frame: a man in an overcoat with a bag coming out of the porch
+between two men holding his arms lightly, a car waiting; the booth
+windows dark.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `refusal-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in an overcoat with a bag coming out of the
+porch between two men holding his arms lightly, a car waiting; the booth
+windows dark. Show: the porch empty; one booth window lit with a figure
+wearing earphones inside. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `refusal-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Hill road, landing and boundary post: a winding road through
+woods, the river and a jetty at the bottom, a barrier across the road.
+The hill road from the institute gate downwards.
+
+Target: one car going down the hill road against cars coming up.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `refusal-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one car going down the
+hill road against cars coming up. Show: only cars coming up the hill
+road. Everything else stays exactly as it is.
+```
 
 ### ★ A name on the amnesty list · `pardon`
 
-*Claim:* The eastern delegation will include the former wireless announcer in the exchange amnesty.
+**Claim:** The eastern delegation will include the former wireless announcer in the exchange amnesty.
+**Place:** HILL-FORE (street) · HILL-FORE (aerial)
+**Vantage:** Doorway or arch, the gatehouse doorway
+**Light:** 14:01, failing afternoon light.
 
-**Supports** — The former announcer was brought to the commission door with the amnesty party.
+**Street 1 — supports, full prompt** → `pardon-supports-street`
 
-- `pardon-supports-street` (circled frame): former announcer, third in line. *Before:* amnesty party at commission door. *After:* party in, door shut.
-- `pardon-supports-aerial`: Amnesty party, commission steps at the circle. Bus unloaded at the commission steps. Twelve figures in the column, one more than the published list.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The amnesty party arrived at the commission without the former announcer.
+Place: Main forecourt and gate. A gravel forecourt with a ring of parked
+cars, the commission entrance steps, the press entrance, iron gates and
+a stone gatehouse at the top of the hill road.
 
-- `pardon-disputes-street` (circled frame): eleven counted, no announcer. *Before:* amnesty party at commission door. *After:* party in, door shut.
-- `pardon-disputes-aerial`: Amnesty party, commission steps at the circle. Bus unloaded at the commission steps. Eleven figures in the column, as on the published list.
+Camera: From the shadow of the gatehouse doorway: the dark stone or
+timber jamb fills one edge, out of focus.
+
+Light: November, about 14:01, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Just after rain: puddles, dripping
+eaves, every surface wet.
+
+Scene: A bus drawn up at the commission steps and a column of people in
+shabby coats filing up into the entrance.
+
+In this frame: twelve people in the column, the third a woman in a
+headscarf and a long dark coat.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `pardon-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: twelve people in the column, the third a woman in a
+headscarf and a long dark coat. Show: eleven people in the column, none
+in a long dark coat. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `pardon-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Main forecourt and gate: a pale gravel oval in front of the
+institute, cars parked round it. The bus at the commission steps.
+
+Target: twelve dots in a column from the bus to the steps.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `pardon-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: twelve dots in a column
+from the bus to the steps. Show: eleven dots in the column. Everything
+else stays exactly as it is.
+```
 
 ### ★ The uncut transcript · `cuttings`
 
-*Claim:* The eastern delegation will deliver the uncensored press transcript to the western chair.
+**Claim:** The eastern delegation will deliver the uncensored press transcript to the western chair.
+**Place:** HILL-COURT (street) · HILL-COURT (aerial)
+**Vantage:** Rooftop or high landing, the roof above the western entrance
+**Light:** 13:16, flat overcast midday. Captions: supports 13:16, disputes 15:00; both images use 13:16 so the pair matches.
 
-**Supports** — An eastern clerk handed a sealed envelope of transcripts to the western chair’s secretary.
+**Street 1 — supports, full prompt** → `cuttings-supports-street`
 
-- `cuttings-supports-street` (circled frame): sealed envelope to western secretary. *Before:* corridor window, eastern clerk. *After:* reading room door opens.
-- `cuttings-supports-aerial`: Courtyard between entrances at the circle. One figure crossing the courtyard from the eastern to the western entrance, a route not walked on earlier frames.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The western chair’s reading room stayed locked through the session.
+Place: Inner courtyard. A gravel courtyard with crossing paths and a dry
+fountain, linking the four wings and their doors; corridor windows on
+all sides.
 
-- `cuttings-disputes-street` (circled frame): reading room still locked. *Before:* reading room door, locked. *After:* public copies at the press desk.
-- `cuttings-disputes-aerial`: Courtyard between entrances at the circle. Courtyard between the entrances empty through the session frames.
+Camera: From the roof above the western entrance, looking steeply down:
+a parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 13:16, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The inner courtyard between the eastern and western entrances,
+the corridor windows of the western wing below.
+
+In this frame: a clerk crossing the courtyard from the eastern side
+carrying a large sealed envelope, a woman at the western door holding
+out her hand.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `cuttings-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a clerk crossing the courtyard from the eastern side
+carrying a large sealed envelope, a woman at the western door holding
+out her hand. Show: the courtyard empty, the western door shut.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `cuttings-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Inner courtyard: a square courtyard inside the institute with a
+cross of paths. The courtyard between the entrances.
+
+Target: one dot crossing the courtyard from the eastern to the western
+entrance.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `cuttings-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one dot crossing the
+courtyard from the eastern to the western entrance. Show: the courtyard
+empty. Everything else stays exactly as it is.
+```
 
 ### ★ The correspondence of the missing · `lettersdesk`
 
-*Claim:* The eastern service will release the letters of missing servicemen to the families commission.
+**Claim:** The eastern service will release the letters of missing servicemen to the families commission.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Tram or bus window, the hill bus at its stop by the institute
+**Light:** 10:32, flat overcast midday. Captions: supports 10:32, disputes 14:05; both images use 10:32 so the pair matches.
 
-**Supports** — A crate of letters was carried into the families commission receipt office.
+**Street 1 — supports, full prompt** → `lettersdesk-supports-street`
 
-- `lettersdesk-supports-street` (circled frame): lid up: envelopes in string bundles. *Before:* receipt office, crate on barrow. *After:* clerk signs at the door.
-- `lettersdesk-supports-aerial`: Barrow, receipt office at the circle. A barrow outside the receipt office with a crate on it and two figures handling.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The families commission receipt office closed early with nothing received.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `lettersdesk-disputes-street` (circled frame): clerk locks up early. *Before:* receipt office, blind down. *After:* walks down the hill.
-- `lettersdesk-disputes-aerial`: Receipt office door at the circle. Receipt office shut early in the afternoon. No traffic at the door.
+Camera: Through the window of the hill bus at its stop by the institute:
+the window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 10:32, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The families commission receipt office, a small door with a blind
+in the window beside it.
+
+In this frame: a barrow at the door with a wooden crate on it, the lid
+up and bundles of envelopes tied with string inside, a clerk signing.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `lettersdesk-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a barrow at the door with a wooden crate on it, the
+lid up and bundles of envelopes tied with string inside, a clerk
+signing. Show: the blind down and a clerk locking the door. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `lettersdesk-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The receipt office
+door.
+
+Target: a barrow with a crate outside the receipt office, two dots.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `lettersdesk-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a barrow with a crate
+outside the receipt office, two dots. Show: the receipt office shut,
+nobody at the door. Everything else stays exactly as it is.
+```
 
 ### The rotating chair · `rotating-chair`
 
-*Claim:* The eastern delegation will accept the western nominee for the rotating chair.
+**Claim:** The eastern delegation will accept the western nominee for the rotating chair.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Long lens from a distance, at the edge of the woods
+**Light:** 10:02, flat overcast midday. Captions: supports 10:02, disputes 10:05.
 
-**Supports** — The western nominee was shown to the chairman’s place and the eastern delegates stood as he entered.
+**Street 1 — supports, full prompt** → `rotating-chair-supports-street`
 
-- `rotating-chair-supports-street` (circled frame): eastern delegates on their feet. *Before:* conference room door, nominee. *After:* nominee in chair, gavel.
-- `rotating-chair-supports-aerial`: Institute main entrance at the circle. Cars of all four delegations together at the main entrance, rather than at their separate doors.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The outgoing chairman took his usual place and the nominee sat with his own delegation.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `rotating-chair-disputes-street` (circled frame): nominee at western table. *Before:* outgoing chairman in. *After:* chairman adjourns, nominee still seated.
-- `rotating-chair-disputes-aerial`: Institute entrances at the circle. Each delegation’s cars at its own entrance, as on earlier sorties.
+Camera: From a long way off, at the edge of the woods, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 10:02, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The tall lit windows of the conference room seen from the woods,
+figures at the long tables inside.
+
+In this frame: the delegates on their feet as a tall man walks to the
+chairman’s place.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `rotating-chair-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the delegates on their feet as a tall man walks to the
+chairman’s place. Show: the delegates seated, a white-haired man in the
+chairman’s place, the tall man seated at a side table. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `rotating-chair-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The institute with
+its four entrances.
+
+Target: cars of all four delegations together at the main entrance.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `rotating-chair-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: cars of all four
+delegations together at the main entrance. Show: each delegation’s cars
+at its own entrance. Everything else stays exactly as it is.
+```
 
 ### The agency correspondent · `correspondent`
 
-*Claim:* The eastern delegation will have the western news agency correspondent expelled from the hill.
+**Claim:** The eastern delegation will have the western news agency correspondent expelled from the hill.
+**Place:** HILL-FORE (street) · HILL-FORE (aerial)
+**Vantage:** Parked car, on the hill road below the gate, through the windscreen
+**Light:** 09:42, flat overcast midday. Captions: supports 09:42, disputes 09:45.
 
-**Supports** — The agency correspondent was walked to the institute gate by two eastern officials.
+**Street 1 — supports, full prompt** → `correspondent-supports-street`
 
-- `correspondent-supports-street` (circled frame): two officials, press card held up. *Before:* correspondent at gallery stairs. *After:* at gate, typewriter case.
-- `correspondent-supports-aerial`: Institute gate at the circle. One figure walking out of the institute gate with a case at session time. Two figures watch from the gate.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The agency correspondent took his gallery seat for the session.
+Place: Main forecourt and gate. A gravel forecourt with a ring of parked
+cars, the commission entrance steps, the press entrance, iron gates and
+a stone gatehouse at the top of the hill road.
 
-- `correspondent-disputes-street` (circled frame): in his seat, notebook out. *Before:* correspondent up gallery stairs. *After:* out with the other press.
-- `correspondent-disputes-aerial`: Press entrance at the circle. Press cars parked at the press entrance in the usual number.
+Camera: From inside a parked car on the hill road below the gate,
+through the windscreen: the car’s dark door pillar or windscreen frame
+cuts across one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 09:42, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The institute gate with its stone gatehouse, the press entrance
+visible beyond.
+
+In this frame: a man in a trench coat carrying a typewriter case walking
+out of the gate, two men in dark overcoats watching him go.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `correspondent-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in a trench coat carrying a typewriter case
+walking out of the gate, two men in dark overcoats watching him go.
+Show: a man in a trench coat walking in through the gate with a
+notebook, press cars parked by the press entrance. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `correspondent-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Main forecourt and gate: a pale gravel oval in front of the
+institute, cars parked round it. The gate and the press entrance.
+
+Target: one dot walking out of the gate, two dots watching from it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `correspondent-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one dot walking out of
+the gate, two dots watching from it. Show: several cars at the press
+entrance. Everything else stays exactly as it is.
+```
 
 ### The closed sessions · `closed-sessions`
 
-*Claim:* The eastern delegation will bring its own interpreters to the closed sessions in place of the pool.
+**Claim:** The eastern delegation will bring its own interpreters to the closed sessions in place of the pool.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Upper window, across the courtyard into the lit corridor
+**Light:** 14:03, failing afternoon light. Captions: supports 14:03, disputes 14:02.
 
-**Supports** — Two eastern interpreters were taken into the closed-session room while the pool waited outside.
+**Street 1 — supports, full prompt** → `closed-sessions-supports-street`
 
-- `closed-sessions-supports-street` (circled frame): two strangers with earphones, eastern escort. *Before:* closed-session door, usher waiting. *After:* pool interpreters on bench outside.
-- `closed-sessions-supports-aerial`: Eastern entrance at the circle. An eastern car setting down more passengers at its entrance than the delegation’s own number.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The pool interpreters went into the closed-session room with their glossaries.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `closed-sessions-disputes-street` (circled frame): glossaries under arm, admitted. *Before:* pool interpreters at door. *After:* out, coats on.
-- `closed-sessions-disputes-aerial`: Eastern entrance at the circle. The eastern entrance as on earlier sorties.
+Camera: From an upper-floor window across the courtyard into the lit
+corridor, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
+
+Light: November, about 14:03, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Damp and overcast, wet cobbles and
+puddles, coal smoke drifting from chimneys.
+
+Scene: Through the ground-floor corridor windows: the closed-session
+door with an usher beside it and a bench along the wall.
+
+In this frame: two strangers with earphones round their necks being led
+to the door by an escort, while three interpreters sit on the bench.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `closed-sessions-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: two strangers with earphones round their necks being
+led to the door by an escort, while three interpreters sit on the bench.
+Show: the three interpreters walking in at the door with glossaries
+under their arms. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `closed-sessions-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The eastern
+entrance.
+
+Target: a car at the eastern entrance setting down five or six dots.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `closed-sessions-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the eastern
+entrance setting down five or six dots. Show: the eastern entrance with
+its usual parked cars only. Everything else stays exactly as it is.
+```
 
 ### The detained staff officer · `staff-officer`
 
-*Claim:* The eastern delegation will hand over the detained western staff officer through the commission.
+**Claim:** The eastern delegation will hand over the detained western staff officer through the commission.
+**Place:** HILL-FORE (street) · HILL-FORE (aerial)
+**Vantage:** Behind street furniture, a stone gatepost of the forecourt
+**Light:** 11:02, flat overcast midday. Captions: supports 11:02, disputes 11:30.
 
-**Supports** — An eastern car delivered the western staff officer to the commission door.
+**Street 1 — supports, full prompt** → `staff-officer-supports-street`
 
-- `staff-officer-supports-street` (circled frame): thin man in greatcoat, two escorts. *Before:* eastern car at commission door. *After:* handed to western officers.
-- `staff-officer-supports-aerial`: Commission door at the circle. Vehicles of two delegations drawn up nose to nose at the commission door.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — No handover took place at the commission door. A Red Cross official left with an unopened parcel.
+Place: Main forecourt and gate. A gravel forecourt with a ring of parked
+cars, the commission entrance steps, the press entrance, iron gates and
+a stone gatehouse at the top of the hill road.
 
-- `staff-officer-disputes-street` (circled frame): still waiting, parcel. *Before:* commission door, Red Cross man. *After:* leaves with parcel.
-- `staff-officer-disputes-aerial`: Commission door at the circle. One figure waiting at the commission door. No eastern vehicle.
+Camera: At street level, from behind a stone gatepost of the forecourt:
+its side, out of focus, fills one edge of the frame.
+
+Light: November, about 11:02, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The commission door steps across the gravel.
+
+In this frame: a car at the door and a very thin man in a greatcoat
+between two escorts being handed over to two officers in different
+greatcoats.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `staff-officer-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a car at the door and a very thin man in a greatcoat
+between two escorts being handed over to two officers in different
+greatcoats. Show: no car; a man in a civilian coat with a parcel waiting
+alone at the door. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `staff-officer-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Main forecourt and gate: a pale gravel oval in front of the
+institute, cars parked round it. The commission door on the forecourt.
+
+Target: two vehicles drawn up nose to nose at the commission door.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `staff-officer-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: two vehicles drawn up
+nose to nose at the commission door. Show: one dot waiting at the door,
+no vehicle. Everything else stays exactly as it is.
+```
 
 ### The delegation secretary · `eastern-secretary`
 
-*Claim:* The eastern delegation will replace its secretary with an officer of its security service.
+**Claim:** The eastern delegation will replace its secretary with an officer of its security service.
+**Place:** HILL-FLATS (street) · HILL-FLATS (aerial)
+**Vantage:** Doorway or arch, a doorway across the path from the flats
+**Light:** 08:05, grey early morning. Captions: supports 08:05, disputes 08:58.
 
-**Supports** — The eastern secretary left the institute flats with his luggage in a delegation car.
+**Street 1 — supports, full prompt** → `eastern-secretary-supports-street`
 
-- `eastern-secretary-supports-street` (circled frame): secretary, two cases, wife. *Before:* institute flats, delegation car. *After:* new man at eastern door.
-- `eastern-secretary-supports-aerial`: Institute flats at the circle. A car at the flats with luggage on its rack.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The eastern secretary walked from the institute flats to his committee room at nine.
+Place: Institute flats. A row of three-storey staff houses on the slope
+just below the institute, rendered, with front paths and small porches.
 
-- `eastern-secretary-disputes-street` (circled frame): walks to institute with files. *Before:* secretary out of flats. *After:* in at eastern door.
-- `eastern-secretary-disputes-aerial`: Institute flats, eastern door at the circle. One figure on the path from the flats to the eastern entrance.
+Camera: From the shadow of a doorway across the path from the flats: the
+dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 08:05, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The front door of the institute flats and the path up towards the
+institute.
+
+In this frame: a delegation car at the door, a man with two suitcases
+and a woman getting in.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `eastern-secretary-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a delegation car at the door, a man with two suitcases
+and a woman getting in. Show: no car; a man walking up the path with
+files under his arm. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `eastern-secretary-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Institute flats: a short row of houses on the slope with paths up
+to the institute. The flats and the path to the eastern entrance.
+
+Target: a car with luggage on its rack at the flats.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `eastern-secretary-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car with luggage on
+its rack at the flats. Show: one dot on the path from the flats towards
+the eastern entrance. Everything else stays exactly as it is.
+```
 
 ### The survey sheets · `survey-maps`
 
-*Claim:* The eastern delegation will hand over the original survey sheets of the river boundary.
+**Claim:** The eastern delegation will hand over the original survey sheets of the river boundary.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Rooftop or high landing, the main roof looking down on the annex
+**Light:** 10:02, flat overcast midday. Captions: supports 10:02, disputes 10:05.
 
-**Supports** — An eastern officer carried a large flat portfolio into the commission map room.
+**Street 1 — supports, full prompt** → `survey-maps-supports-street`
 
-- `survey-maps-supports-street` (circled frame): portfolio opened, survey sheet. *Before:* eastern officer, flat portfolio. *After:* map room door shut.
-- `survey-maps-supports-aerial`: Map room annex at the circle. An eastern car at the map room annex, which no delegation car has used on earlier sorties.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The commission map room took in rolls of tracing linen.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `survey-maps-disputes-street` (circled frame): map room clerk signs. *Before:* stationer’s boy, linen rolls. *After:* boy leaves with empty basket.
-- `survey-maps-disputes-aerial`: Map room annex at the circle. A delivery tricycle at the map room annex.
+Camera: From the main roof looking down on the annex, looking steeply
+down: a parapet, chimney or railing out of focus across one edge or
+corner.
+
+Light: November, about 10:02, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The map room annex, a single-storey brick building with a
+skylight and a door.
+
+In this frame: a black car at the annex and an officer in a long coat
+carrying a large flat portfolio in.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `survey-maps-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a black car at the annex and an officer in a long coat
+carrying a large flat portfolio in. Show: a delivery tricycle at the
+annex and a boy with rolls of linen in its basket. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `survey-maps-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The map room
+annex.
+
+Target: a car at the map room annex.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `survey-maps-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the map room
+annex. Show: a delivery tricycle at the annex. Everything else stays
+exactly as it is.
+```
 
 ### The public gallery · `gallery`
 
-*Claim:* The eastern delegation will let the families waiting at its entrance into the public gallery.
+**Claim:** The eastern delegation will let the families waiting at its entrance into the public gallery.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Long lens from a distance, at the edge of the woods
+**Light:** 09:40, flat overcast midday. Captions: supports 09:40, disputes 11:00.
 
-**Supports** — Families waiting at the eastern entrance were led up to the public gallery.
+**Street 1 — supports, full prompt** → `gallery-supports-street`
 
-- `gallery-supports-street` (circled frame): usher leads them in, card on door. *Before:* families at eastern entrance. *After:* gallery full, women in front row.
-- `gallery-supports-aerial`: Eastern entrance at the circle. The space before the eastern entrance is clear at mid-morning, where a crowd stood on the earlier sortie.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The families stood at the eastern entrance through the session. The gallery doors stayed shut.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `gallery-disputes-street` (circled frame): notice on door, still waiting. *Before:* families at eastern entrance. *After:* still there at dusk.
-- `gallery-disputes-aerial`: Eastern entrance at the circle. A crowd of figures in front of the eastern entrance through the day.
+Camera: From a long way off, at the edge of the woods, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 09:40, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The eastern entrance porch and the gravel in front of it.
+
+In this frame: an usher leading a line of women in headscarves and coats
+in through the door, the gravel emptying.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `gallery-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an usher leading a line of women in headscarves and
+coats in through the door, the gravel emptying. Show: a crowd of
+families standing in front of the shut doors, a paper notice pinned to
+the door. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `gallery-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The eastern
+entrance and the gravel in front of it.
+
+Target: the space in front of the eastern entrance clear.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `gallery-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: the space in front of
+the eastern entrance clear. Show: a crowd of dots in front of the
+eastern entrance. Everything else stays exactly as it is.
+```
 
 ### Four airmen · `airmen`
 
-*Claim:* The eastern authorities will return the remains of the four western airmen through the commission.
+**Claim:** The eastern authorities will return the remains of the four western airmen through the commission.
+**Place:** HILL-ROAD (street) · HILL-ROAD (aerial)
+**Vantage:** Parked car, on the western side of the boundary post, through the windscreen
+**Light:** 14:10, failing afternoon light. Captions: supports 14:10, disputes 15:00.
 
-**Supports** — Four coffins were handed over at the boundary post to a western bearer party.
+**Street 1 — supports, full prompt** → `airmen-supports-street`
 
-- `airmen-supports-street` (circled frame): coffin across barrier, four men. *Before:* boundary post, bearer party. *After:* fourth coffin into hearse.
-- `airmen-supports-aerial`: Boundary post at the circle. A lorry on the eastern side of the post and a hearse on the western, both with rear doors open.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The western bearer party waited at the boundary post and left without a handover.
+Place: Hill road, landing and boundary post. The hill road winds up
+through bare beech woods between stone retaining walls. At its foot: a
+small river landing with a timber jetty; the boundary post (a striped
+barrier pole with a sentry hut on each side); and the relief society
+warehouse, a brick warehouse with double doors onto the camp road.
 
-- `airmen-disputes-street` (circled frame): bearer party still waiting. *Before:* boundary post, bearer party. *After:* party leaves, hearse empty.
-- `airmen-disputes-aerial`: Boundary post at the circle. A hearse on the western side of the post. Nothing on the eastern side.
+Camera: From inside a parked car on the western side of the boundary
+post, through the windscreen: the car’s dark door pillar or windscreen
+frame cuts across one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 14:10, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Fine drizzle, wet stone and
+pavements glistening.
+
+Scene: The boundary post at the foot of the hill: the barrier pole, a
+sentry hut each side, a hearse on the near side with its rear door open.
+
+In this frame: the barrier raised and four men in greatcoats carrying a
+plain coffin across, a lorry on the far side with its tailboard down.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `airmen-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the barrier raised and four men in greatcoats carrying
+a plain coffin across, a lorry on the far side with its tailboard down.
+Show: the barrier down, a bearer party standing waiting by the empty
+hearse, nothing on the far side. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `airmen-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Hill road, landing and boundary post: a winding road through
+woods, the river and a jetty at the bottom, a barrier across the road.
+The boundary post across the road.
+
+Target: a lorry on the eastern side of the post and a hearse on the
+western, both with rear doors open.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `airmen-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a lorry on the eastern
+side of the post and a hearse on the western, both with rear doors open.
+Show: a hearse on the western side, nothing on the eastern side.
+Everything else stays exactly as it is.
+```
 
 ### The eastern wing · `east-wing`
 
-*Claim:* The eastern delegation will move its staff out of the institute into its own building in the town.
+**Claim:** The eastern delegation will move its staff out of the institute into its own building in the town.
+**Place:** HILL-INST (street) · HILL-INST (aerial)
+**Vantage:** Tram or bus window, the delegation bus parked on the forecourt
+**Light:** 08:15, grey early morning. Captions: supports 08:15, disputes 10:05; both images use 08:15 so the pair matches.
 
-**Supports** — Removal vans loaded desks and cabinets at the eastern entrance.
+**Street 1 — supports, full prompt** → `east-wing-supports-street`
 
-- `east-wing-supports-street` (circled frame): desks and cabinets out. *Before:* removal vans at eastern entrance. *After:* vans away into town.
-- `east-wing-supports-aerial`: Eastern entrance at the circle. Two removal vans at the eastern entrance, furniture on the steps.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Workmen hung new curtains in the windows of the eastern wing.
+Place: Former astronomy institute. A large 1890s building of dark brick
+with pale stone dressings on the wooded hilltop, a central copper
+observatory dome (dark in the photograph) over the conference hall and
+two smaller domes at the corners. Four wings round an inner courtyard,
+each wing with its own entrance porch and gravel car rank: the four
+delegations use separate entrances (no flags or markings). Tall arched
+conference-room windows on the first floor, small interpreters’ booth
+windows high in the hall wall; the library wing door on the service
+road; the registrar’s wing; the receipt office; and the map room annex,
+a single-storey brick annex with a skylight.
 
-- `east-wing-disputes-street` (circled frame): workmen hang curtains. *Before:* ladder at eastern wing. *After:* new curtains drawn across.
-- `east-wing-disputes-aerial`: Eastern wing at the circle. Nothing at the eastern entrance. Ladders against the eastern wing.
+Camera: Through the window of the delegation bus parked on the
+forecourt: the window frame and a passenger’s blurred shoulder or hat at
+one edge.
+
+Light: November, about 08:15, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The eastern wing entrance and its tall windows.
+
+In this frame: two removal vans at the entrance, men carrying desks and
+filing cabinets down the steps.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `east-wing-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: two removal vans at the entrance, men carrying desks
+and filing cabinets down the steps. Show: no vans; a ladder against the
+wall and workmen hanging new curtains in the windows. Everything else
+stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `east-wing-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Former astronomy institute: a big square building with an inner
+courtyard and a round dark dome at its centre, an entrance with a car
+rank on each of its four sides, bare woods all round. The eastern
+entrance and wing.
+
+Target: two vans at the eastern entrance, furniture on the steps.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `east-wing-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: two vans at the eastern
+entrance, furniture on the steps. Show: nothing at the eastern entrance,
+ladders against the wing. Everything else stays exactly as it is.
+```
 
 ### Parcels for the camp · `relief-parcels`
 
-*Claim:* The eastern delegation will let the relief parcels through to the internment camp.
+**Claim:** The eastern delegation will let the relief parcels through to the internment camp.
+**Place:** HILL-ROAD (street) · HILL-ROAD (aerial)
+**Vantage:** Café or bar table, in a roadside café
+**Light:** 07:20, grey early morning. Captions: supports 07:20, disputes 12:00; both images use 07:20 so the pair matches.
 
-**Supports** — A relief society lorry loaded with parcels set out on the camp road.
+**Street 1 — supports, full prompt** → `relief-parcels-supports-street`
 
-- `relief-parcels-supports-street` (circled frame): parcels with printed labels. *Before:* relief lorry at warehouse. *After:* lorry onto camp road.
-- `relief-parcels-supports-aerial`: Camp road at the circle. A lorry on the camp road, its load sheeted.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The relief society warehouse stayed shut and no lorry left.
+Place: Hill road, landing and boundary post. The hill road winds up
+through bare beech woods between stone retaining walls. At its foot: a
+small river landing with a timber jetty; the boundary post (a striped
+barrier pole with a sentry hut on each side); and the relief society
+warehouse, a brick warehouse with double doors onto the camp road.
 
-- `relief-parcels-disputes-street` (circled frame): doors still shut. *Before:* warehouse doors shut. *After:* doors still shut, no lorry.
-- `relief-parcels-disputes-aerial`: Relief warehouse at the circle. Warehouse doors closed. Nothing on the camp road.
+Camera: From a table in a roadside café, through the window glass: faint
+reflections on the pane, the window frame and the blurred rim of a cup
+or a chair back in the near foreground.
 
-## South Station — WICK
+Light: November, about 07:20, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Just after rain:
+puddles, dripping eaves, every surface wet.
 
-*Setting:* The sector boundary cuts across the goods yard. The carriages pass between two railway accounts.
+Scene: The relief warehouse’s double doors on the camp road in the first
+grey light.
+
+In this frame: a lorry at the open doors and men loading parcels with
+printed labels.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `relief-parcels-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a lorry at the open doors and men loading parcels with
+printed labels. Show: the doors shut and nothing on the road. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `relief-parcels-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Hill road, landing and boundary post: a winding road through
+woods, the river and a jetty at the bottom, a barrier across the road.
+The relief warehouse and the camp road.
+
+Target: a sheeted lorry on the camp road leaving the warehouse.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `relief-parcels-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a sheeted lorry on the
+camp road leaving the warehouse. Show: the warehouse doors closed,
+nothing on the camp road. Everything else stays exactly as it is.
+```
+
+## South Station
 
 ### ★ The exchange carriage · `escort`
 
-*Claim:* Eastern service officers will accompany the next party of returning internees.
+**Claim:** Eastern service officers will accompany the next party of returning internees.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Café or bar table, in the station buffet on the concourse
+**Light:** 16:25, dusk, lamps coming on.
 
-**Supports** — Eastern service officers stood with the returning party at the platform barrier.
+**Street 1 — supports, full prompt** → `escort-supports-street`
 
-- `escort-supports-street` (circled frame): two officers at barrier, receipt boards. *Before:* train in, platform four. *After:* relatives behind outer gate.
-- `escort-supports-aerial`: Platform barrier, South Station at the circle. Relatives held in a mass at the outer gates and a cordon across the platform head.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The returning party came through the barrier with only railway staff and nurses.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `escort-disputes-street` (circled frame): nurse leads party through barrier. *Before:* train in, platform four. *After:* families on the platform.
-- `escort-disputes-aerial`: Platform four at the circle. Relatives spread along the platform beside the train. No cordon.
+Camera: From a table in the station buffet on the concourse, through the
+window glass: faint reflections on the pane, the window frame and the
+blurred rim of a cup or a chair back in the near foreground.
+
+Light: November, about 16:25, dusk: the last blue-grey light in the sky,
+street lamps and windows coming on. Damp and overcast, wet cobbles and
+puddles, coal smoke drifting from chimneys.
+
+Scene: The head of platform four under the sooty train shed: the iron
+railing barrier and its gate, a train just in, steam drifting, lamps
+coming on.
+
+In this frame: two men in long belted greatcoats and peaked caps at the
+gate holding clipboards, the returning party in shabby coats behind
+them, relatives held back behind the outer gate.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `escort-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: two men in long belted greatcoats and peaked caps at
+the gate holding clipboards, the returning party in shabby coats behind
+them, relatives held back behind the outer gate. Show: a nurse in a cape
+leading the returning party through the open gate, relatives mingling
+with them on the platform. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `escort-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The platform heads and the outer end of
+platform four beyond the train-shed roof.
+
+Target: relatives massed at the outer gates, a thin line of dots across
+the platform.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `escort-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: relatives massed at the
+outer gates, a thin line of dots across the platform. Show: dots spread
+along the platform beside the train, no line across it. Everything else
+stays exactly as it is.
+```
 
 ### ★ The inspection saloon · `saloon`
 
-*Claim:* The eastern command will send its inspection saloon into the western sector.
+**Claim:** The eastern command will send its inspection saloon into the western sector.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Rooftop or high landing, the roof of the goods office
+**Light:** 11:48, flat overcast midday. Captions: supports 11:48, disputes 12:00.
 
-**Supports** — The command inspection saloon was shunted into the western long bay.
+**Street 1 — supports, full prompt** → `saloon-supports-street`
 
-- `saloon-supports-street` (circled frame): saloon, command crest, into long bay. *Before:* shunting engine at boundary points. *After:* inspection party on platform.
-- `saloon-supports-aerial`: Coach, western long bay at the circle. A long single coach in the western bay with the roof pattern seen in the eastern sidings on all earlier frames. Its road there is empty.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The long bay stayed empty. The saloon remained in the eastern sidings.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `saloon-disputes-street` (circled frame): bay still empty. *Before:* western long bay, empty. *After:* saloon on stands, eastern sidings.
-- `saloon-disputes-aerial`: Eastern shop road at the circle. The saloon stands in the eastern shop road as before. Western long bay empty; two command cars on the boundary road.
+Camera: From the roof of the goods office, looking steeply down: a
+parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 11:48, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The western long bay siding near the boundary points, wet rails,
+a shunting engine nearby.
+
+In this frame: a single dark ornate saloon coach (a blank panel on its
+side where a crest would be) being pushed into the long bay by the
+shunting engine, men in overcoats waiting on the platform.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `saloon-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a single dark ornate saloon coach (a blank panel on
+its side where a crest would be) being pushed into the long bay by the
+shunting engine, men in overcoats waiting on the platform. Show: the
+long bay empty, the shunting engine standing idle. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `saloon-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The western long bay and the boundary road.
+
+Target: a long single coach in the western bay.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `saloon-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a long single coach in
+the western bay. Show: the western bay empty, two cars on the boundary
+road. Everything else stays exactly as it is.
+```
 
 ### ★ The relief driver · `driver`
 
-*Claim:* The east command will take the named exchange driver off the return service.
+**Claim:** The east command will take the named exchange driver off the return service.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Behind street furniture, a trolley stacked with mailbags on the platform
+**Light:** 18:07, night under lamps.
 
-**Supports** — A relief driver climbed into the cab of the return service.
+**Street 1 — supports, full prompt** → `driver-supports-street`
 
-- `driver-supports-street` (circled frame): stranger climbs to cab, no cushion. *Before:* return service at platform. *After:* regular driver on platform, two men.
-- `driver-supports-aerial`: Car, platform ramp at the circle. A car standing at the foot of the platform ramp, where cars do not stand, with three figures beside it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The named exchange driver took the return service out himself.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `driver-disputes-street` (circled frame): regular driver in cab, cushion. *Before:* return service at platform. *After:* train out on time.
-- `driver-disputes-aerial`: Return service, platform at the circle. Return service drawing out on time. Ramp clear.
+Camera: At street level, from behind a trolley stacked with mailbags on
+the platform: its side, out of focus, fills one edge of the frame.
+
+Light: November, about 18:07, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Thin fog
+hanging in the distance, coal smoke in the air.
+
+Scene: The locomotive of the return service at the platform at night,
+the cab lit, steam round the wheels.
+
+In this frame: a stranger climbing up into the cab, the regular driver
+standing on the platform between two men in overcoats.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `driver-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a stranger climbing up into the cab, the regular
+driver standing on the platform between two men in overcoats. Show: the
+regular driver, an older man, leaning out of the cab window, nobody
+beside the engine. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `driver-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The platform ramp at the outer end of the
+return service platform.
+
+Target: a car at the foot of the platform ramp with three dots beside
+it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `driver-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the foot of
+the platform ramp with three dots beside it. Show: the ramp clear, the
+train drawing out. Everything else stays exactly as it is.
+```
 
 ### ★ Beds in the rear coach · `coach`
 
-*Claim:* The eastern service will return a group of hospital internees by the south line.
+**Claim:** The eastern service will return a group of hospital internees by the south line.
+**Place:** TER-SOUTH (street) · TER-SOUTH (aerial)
+**Vantage:** Upper window, of the station office
+**Light:** 15:12, failing afternoon light.
 
-**Supports** — A hospital coach with red crosses on the blinds came in on the south line.
+**Street 1 — supports, full prompt** → `coach-supports-street`
 
-- `coach-supports-street` (circled frame): rear coach, red cross on blinds. *Before:* south line, train in. *After:* stretcher at the door.
-- `coach-supports-aerial`: Rear coach, south platform at the circle. Red cross painted on the roof of the rear coach. Two ambulances backed to the platform ramp.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The south line brought only the ordinary stopping train.
+Place: South line platform. An outer platform for the south line beside
+the train shed, with a low canopy, a vehicle ramp and an ambulance bay
+at its end.
 
-- `coach-disputes-street` (circled frame): rear coach, ordinary passengers. *Before:* south line, stopping train. *After:* ambulance bay empty.
-- `coach-disputes-aerial`: South platform at the circle. Ordinary stopping train at the platform. Ambulance bay empty.
+Camera: From an upper-floor window of the station office, looking down
+at an angle: the window frame and a fold of net curtain, out of focus,
+cut one edge.
+
+Light: November, about 15:12, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Just after rain: puddles, dripping
+eaves, every surface wet.
+
+Scene: The south line platform in the failing afternoon light, a train
+in, the ambulance bay at the ramp.
+
+In this frame: a rear coach with drawn blinds marked with a medical
+cross, a stretcher coming out of its door, two ambulances backed to the
+ramp.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `coach-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a rear coach with drawn blinds marked with a medical
+cross, a stretcher coming out of its door, two ambulances backed to the
+ramp. Show: an ordinary stopping train, passengers with bags stepping
+down from the rear coach, the ambulance bay empty. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `coach-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South line platform: a single long platform beside the main shed
+with a ramp at one end. The south platform and its ramp.
+
+Target: a cross on the roof of the rear coach, two ambulances at the
+ramp.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `coach-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a cross on the roof of
+the rear coach, two ambulances at the ramp. Show: an ordinary train at
+the platform, the ambulance bay empty. Everything else stays exactly as
+it is.
+```
 
 ### ★ The western fitters · `fitters`
 
-*Claim:* The eastern rail command will admit western fitters to the joint inspection.
+**Claim:** The eastern rail command will admit western fitters to the joint inspection.
+**Place:** TER-SHEDS (street) · TER-SHEDS (aerial)
+**Vantage:** Long lens from a distance, across the tracks
+**Light:** 08:02, grey early morning. Captions: supports 08:02, disputes 08:05.
 
-**Supports** — Two western fitters were let through to the inspection pit with their tool bags.
+**Street 1 — supports, full prompt** → `fitters-supports-street`
 
-- `fitters-supports-street` (circled frame): eastern foreman opens the gate. *Before:* pit gate, two men, tool bags. *After:* both down in the pit.
-- `fitters-supports-aerial`: Inspection pit, goods yard at the circle. Six figures round the pit, two more than the eastern gang on earlier frames.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The inspection gang went down into the pit without the western fitters.
+Place: Carriage sheds. Long brick carriage sheds with tall arched doors;
+an open-air inspection pit with a gate at its head beside them; the
+stores cage of wire mesh; the cleaning road with the cleaners’ van; the
+eastern shop road; the scrap road with old wooden coaches; the officers’
+club siding behind a wall with a gate.
 
-- `fitters-disputes-street` (circled frame): gang down, eastern men only. *Before:* inspection gang at pit. *After:* two men outside the stores cage.
-- `fitters-disputes-aerial`: Inspection pit, goods yard at the circle. Four figures at the pit. Two more stand well off by the boundary fence.
+Camera: From a long way off, across the tracks, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 08:02, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Damp and overcast,
+wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The open-air inspection pit beside the carriage sheds, a gate at
+its head, a coach over it; the stores cage and the boundary fence
+nearby.
+
+In this frame: an eastern foreman unlocking the pit gate for two fitters
+in overalls with tool bags.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `fitters-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an eastern foreman unlocking the pit gate for two
+fitters in overalls with tool bags. Show: a gang going down into the
+pit, two fitters in overalls with tool bags standing apart by the stores
+cage. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `fitters-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Carriage sheds: long shed roofs with tracks running in, a pit as a
+dark slot, sidings of coaches beside them. The inspection pit and the
+boundary fence.
+
+Target: six dots round the pit.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `fitters-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: six dots round the pit.
+Show: four dots at the pit, two more standing off by the boundary fence.
+Everything else stays exactly as it is.
+```
 
 ### ★ Van seventeen · `prisonvan`
 
-*Claim:* The east command will return the detention van to the shared carriage pool.
+**Claim:** The east command will return the detention van to the shared carriage pool.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Tram or bus window, a tram crossing the road bridge over the yard
+**Light:** 13:35, flat overcast midday.
 
-**Supports** — Van seventeen was shunted onto the shared carriage pool road.
+**Street 1 — supports, full prompt** → `prisonvan-supports-street`
 
-- `prisonvan-supports-street` (circled frame): through the gate, pale squares at windows. *Before:* van seventeen at the yard wire. *After:* on pool road, chalked number.
-- `prisonvan-supports-aerial`: Van seventeen, pool road at the circle. A van of seventeen’s long body standing on the pool road. Its place behind the eastern wire is empty.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — Van seventeen stayed behind the wire in the eastern yard.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `prisonvan-disputes-street` (circled frame): van seventeen, inner gate shut. *Before:* eastern yard, behind the wire. *After:* van seventeen unmoved.
-- `prisonvan-disputes-aerial`: Van seventeen, eastern yard at the circle. Van seventeen behind the eastern wire, in the same position as on the previous frame.
+Camera: Through the window of a tram crossing the road bridge over the
+yard: the window frame and a passenger’s blurred shoulder or hat at one
+edge.
+
+Light: November, about 13:35, flat overcast daylight, soft and even, no
+hard shadows. Fine drizzle, wet stone and pavements glistening.
+
+Scene: The wire fence of the eastern yard and its inner gate, a long van
+on the rails.
+
+In this frame: the gate open and a long dark van with boarded windows
+(pale squares) being pushed through onto the pool road.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `prisonvan-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the gate open and a long dark van with boarded windows
+(pale squares) being pushed through onto the pool road. Show: the inner
+gate shut, the van standing behind the wire. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `prisonvan-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The eastern yard behind the wire and the shared pool road.
+
+Target: a long van on the pool road, its place behind the wire empty.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `prisonvan-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a long van on the pool
+road, its place behind the wire empty. Show: the van behind the wire.
+Everything else stays exactly as it is.
+```
 
 ### ★ The guard’s last run · `carriage-guard`
 
-*Claim:* The eastern security service will detain the guard whose son has asked for asylum.
+**Claim:** The eastern security service will detain the guard whose son has asked for asylum.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Behind street furniture, the newspaper kiosk on the concourse
+**Light:** 10:14, flat overcast midday. Captions: supports 10:14, disputes 10:20.
 
-**Supports** — Two service men took the carriage guard off his train at the barrier.
+**Street 1 — supports, full prompt** → `carriage-guard-supports-street`
 
-- `carriage-guard-supports-street` (circled frame): guard between two men, carriage key. *Before:* Sunday train at barrier. *After:* out by the side gate.
-- `carriage-guard-supports-aerial`: Car, station side gate at the circle. A car waiting at the station side gate during the arrival of the Sunday train.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The carriage guard worked his train in and signed off at the end of his turn.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `carriage-guard-disputes-street` (circled frame): guard signs off at office. *Before:* Sunday train in. *After:* leaves with dinner tin.
-- `carriage-guard-disputes-aerial`: Station side gate at the circle. Side gate clear during the arrival of the Sunday train.
+Camera: At street level, from behind the newspaper kiosk on the
+concourse: its side, out of focus, fills one edge of the frame.
+
+Light: November, about 10:14, flat overcast daylight, soft and even, no
+hard shadows. Thin fog hanging in the distance, coal smoke in the air.
+
+Scene: The platform barrier and the side gate beside it, a Sunday train
+in.
+
+In this frame: a guard in railway uniform with a carriage key in his
+hand being walked between two men in plain coats towards the side gate.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `carriage-guard-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a guard in railway uniform with a carriage key in his
+hand being walked between two men in plain coats towards the side gate.
+Show: the guard at the station office window signing a book, a dinner
+tin under his arm. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `carriage-guard-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The station side gate on the street.
+
+Target: a car waiting at the side gate.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `carriage-guard-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car waiting at the
+side gate. Show: the side gate clear. Everything else stays exactly as
+it is.
+```
 
 ### ★ The surgeon on the return train · `surgeon`
 
-*Claim:* The eastern service will permit a western surgeon to accompany the repatriation train.
+**Claim:** The eastern service will permit a western surgeon to accompany the repatriation train.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Upper window, of the platform offices
+**Light:** 09:31, flat overcast midday. Captions: supports 09:31, disputes 09:35.
 
-**Supports** — A western surgeon with a medical bag boarded the repatriation train.
+**Street 1 — supports, full prompt** → `surgeon-supports-street`
 
-- `surgeon-supports-street` (circled frame): aboard, folding table behind him. *Before:* western surgeon at the step, bag. *After:* train out, surgeon at window.
-- `surgeon-supports-aerial`: Car, platform head at the circle. A western hospital car at the platform head beside the repatriation train, its driver waiting.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The repatriation train left with only its eastern medical orderlies aboard.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `surgeon-disputes-street` (circled frame): doctor’s table carried back. *Before:* eastern orderlies board. *After:* train out, orderlies only.
-- `surgeon-disputes-aerial`: Platform head at the circle. No western vehicle at the platform. Two figures carrying a long object back toward the station room.
+Camera: From an upper-floor window of the platform offices, looking down
+at an angle: the window frame and a fold of net curtain, out of focus,
+cut one edge.
+
+Light: November, about 09:31, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The step of a repatriation coach at the platform.
+
+In this frame: a man in a homburg with a doctor’s bag climbing in, a
+folding table carried in after him, a car at the platform head.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `surgeon-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in a homburg with a doctor’s bag climbing in, a
+folding table carried in after him, a car at the platform head. Show:
+orderlies climbing in, two men carrying a folding table away from the
+coach. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `surgeon-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The repatriation train at its platform.
+
+Target: a car at the platform head beside the train.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `surgeon-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car at the platform
+head beside the train. Show: no car, two dots carrying a long object
+away. Everything else stays exactly as it is.
+```
 
 ### ★ Letters at South Station · `mailbags`
 
-*Claim:* The eastern postal censor will take the internees’ outgoing letters to the capital for review.
+**Claim:** The eastern postal censor will take the internees’ outgoing letters to the capital for review.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Doorway or arch, the parcels office doorway
+**Light:** 20:04, night under lamps.
 
-**Supports** — The internees’ outgoing mailbags were loaded into the capital-bound van.
+**Street 1 — supports, full prompt** → `mailbags-supports-street`
 
-- `mailbags-supports-street` (circled frame): willow baskets on the new shelf. *Before:* long-distance mail van. *After:* van coupled to capital train.
-- `mailbags-supports-aerial`: Mail van, capital train at the circle. Mail trolleys at the capital train’s van. The sorting office cart is not in the yard.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The internees’ mailbags went to the local sorting office as usual.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `mailbags-disputes-street` (circled frame): willow baskets loaded. *Before:* short mail car. *After:* handcart to local sorting office.
-- `mailbags-disputes-aerial`: Sorting office cart at the circle. The sorting office cart crossing from the station. Doors of the capital train’s van shut.
+Camera: From the shadow of the parcels office doorway: the dark stone or
+timber jamb fills one edge, out of focus.
+
+Light: November, about 20:04, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Damp and
+overcast, wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The end of a platform at night under lamps, a mail van coupled to
+a train.
+
+In this frame: a long mail van with men lifting willow baskets onto
+shelves inside.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `mailbags-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a long mail van with men lifting willow baskets onto
+shelves inside. Show: a short mail car, willow baskets loaded onto a
+handcart heading for the sorting office. Everything else stays exactly
+as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `mailbags-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The platform end and the yard to the sorting
+office.
+
+Target: mail trolleys at the long train’s van.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `mailbags-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: mail trolleys at the
+long train’s van. Show: a cart crossing from the station towards the
+sorting office. Everything else stays exactly as it is.
+```
 
 ### ★ One compartment reserved · `witness-coach`
 
-*Claim:* The eastern service will return the surviving witness in the rail inquiry to the capital.
+**Claim:** The eastern service will return the surviving witness in the rail inquiry to the capital.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Café or bar table, in the station buffet
+**Light:** 07:02, before dawn. Captions: supports 07:02, disputes 10:00; both images use 07:02 so the pair matches.
+**Note:** The disputes captions are at the inquiry lodging; the pair stays at the coach and shows nobody boarding.
 
-**Supports** — The surviving witness was put aboard the capital train under escort.
+**Street 1 — supports, full prompt** → `witness-coach-supports-street`
 
-- `witness-coach-supports-street` (circled frame): witness, two sticks, escort. *Before:* first-class step, new handrail. *After:* compartment blind down.
-- `witness-coach-supports-aerial`: Capital train, first-class coach at the circle. A car driven right onto the platform beside the first-class coach.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The surviving witness stayed in the inquiry lodging with a policeman at the door.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `witness-coach-disputes-street` (circled frame): constable relieved, door shut. *Before:* inquiry lodging, policeman at door. *After:* daughter arrives with basket.
-- `witness-coach-disputes-aerial`: Inquiry lodging at the circle. A constable at the lodging door. No vehicle.
+Camera: From a table in the station buffet, through the window glass:
+faint reflections on the pane, the window frame and the blurred rim of a
+cup or a chair back in the near foreground.
+
+Light: November, about 07:02, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Fine drizzle,
+wet stone and pavements glistening.
+
+Scene: A first-class coach at the platform before dawn, a new handrail
+by its step.
+
+In this frame: an old man with two sticks being helped up the step by
+two escorts.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `witness-coach-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an old man with two sticks being helped up the step by
+two escorts. Show: the coach door shut, nobody at the step. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `witness-coach-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The capital train at its platform.
+
+Target: a car driven onto the platform beside the first-class coach.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `witness-coach-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a car driven onto the
+platform beside the first-class coach. Show: no car on the platform.
+Everything else stays exactly as it is.
+```
 
 ### The yard master · `yard-master`
 
-*Claim:* The east command will appoint a party official as yard master at South Station.
+**Claim:** The east command will appoint a party official as yard master at South Station.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Long lens from a distance, across the sidings
+**Light:** 08:05, grey early morning. Captions: supports 08:05, disputes 07:30.
 
-**Supports** — A man with a party badge was shown into the yard master’s cabin. The old yard master carried out his kettle.
+**Street 1 — supports, full prompt** → `yard-master-supports-street`
 
-- `yard-master-supports-street` (circled frame): new man, party badge, at door. *Before:* yard master’s cabin, brass plate off. *After:* old yard master out, kettle.
-- `yard-master-supports-aerial`: Yard master’s cabin at the circle. A staff car beside the yard master’s cabin, which is reached on foot on earlier frames.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The yard master walked his rounds of the goods yard with his lamp.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `yard-master-disputes-street` (circled frame): walks the sidings, lamp. *Before:* yard master at cabin door. *After:* signing cards at his desk.
-- `yard-master-disputes-aerial`: Goods yard sidings at the circle. One figure walking the sidings from the cabin. No vehicle in the yard.
+Camera: From a long way off, across the sidings, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 08:05, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Thin fog hanging
+in the distance, coal smoke in the air.
+
+Scene: The yard master’s timber cabin among the sidings.
+
+In this frame: a man in a cap with a lapel badge at the door, a staff
+car beside the cabin, an older man carrying out a kettle.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `yard-master-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a man in a cap with a lapel badge at the door, a staff
+car beside the cabin, an older man carrying out a kettle. Show: an older
+man with a lamp walking away along the sidings, the cabin door open.
+Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `yard-master-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The yard master’s cabin among the sidings.
+
+Target: a staff car beside the cabin.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `yard-master-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a staff car beside the
+cabin. Show: one dot walking the sidings from the cabin, no vehicle.
+Everything else stays exactly as it is.
+```
 
 ### My apprentice · `lamp-boy`
 
-*Claim:* The east command will transfer the carriage shop apprentice to the eastern locomotive works.
+**Claim:** The east command will transfer the carriage shop apprentice to the eastern locomotive works.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Rooftop or high landing, a high footbridge over the eastern platform
+**Light:** 06:05, before dawn. Captions: supports 06:05, disputes 07:30; both images use 06:05 so the pair matches.
 
-**Supports** — The carriage shop apprentice boarded the eastbound works train with a kit bag.
+**Street 1 — supports, full prompt** → `lamp-boy-supports-street`
 
-- `lamp-boy-supports-street` (circled frame): apprentice, kit bag, mother. *Before:* works train, eastern platform. *After:* train out, mother on platform.
-- `lamp-boy-supports-aerial`: Eastern platform at the circle. A works train at the eastern platform with a small group seeing it off.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The apprentice was seen tapping wheels in the carriage shop with his hammer.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `lamp-boy-disputes-street` (circled frame): apprentice at wheel set, hammer. *Before:* carriage shop door. *After:* lunch on the step.
-- `lamp-boy-disputes-aerial`: Carriage shop at the circle. Carriage shop doors open, figures at the wheel sets.
+Camera: From a high footbridge over the eastern platform, looking
+steeply down: a parapet, chimney or railing out of focus across one edge
+or corner.
+
+Light: November, about 06:05, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Just after
+rain: puddles, dripping eaves, every surface wet.
+
+Scene: A works train at the eastern platform before dawn, lamps lit.
+
+In this frame: a youth with a kit bag boarding while a woman in a
+headscarf watches from the platform.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `lamp-boy-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a youth with a kit bag boarding while a woman in a
+headscarf watches from the platform. Show: only grown workmen boarding,
+nobody seeing the train off. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `lamp-boy-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The eastern platform.
+
+Target: a works train at the eastern platform with a small group seeing
+it off.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `lamp-boy-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a works train at the
+eastern platform with a small group seeing it off. Show: a works train
+at the eastern platform, the platform empty. Everything else stays
+exactly as it is.
+```
 
 ### The western examiner’s pass · `western-examiner`
 
-*Claim:* The east command will refuse the western carriage examiner his pass across the goods yard.
+**Claim:** The east command will refuse the western carriage examiner his pass across the goods yard.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Parked car, on the western side of the boundary road, through the windscreen
+**Light:** 08:02, grey early morning.
 
-**Supports** — The western carriage examiner was turned back at the boundary road in the goods yard.
+**Street 1 — supports, full prompt** → `western-examiner-supports-street`
 
-- `western-examiner-supports-street` (circled frame): guard, hand up, pass held. *Before:* boundary road, western examiner. *After:* examiner walks back.
-- `western-examiner-supports-aerial`: Boundary road at the circle. One figure walking back from the boundary road in the goods yard toward the western side.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The western examiner crossed the boundary road and worked alongside the eastern examiner.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `western-examiner-disputes-street` (circled frame): pass shown, barrier up. *Before:* boundary road, western examiner. *After:* both examiners at a wagon.
-- `western-examiner-disputes-aerial`: Boundary road at the circle. Two figures together at a wagon on the eastern side of the boundary road.
+Camera: From inside a parked car on the western side of the boundary
+road, through the windscreen: the car’s dark door pillar or windscreen
+frame cuts across one edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 08:02, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Damp and overcast,
+wet cobbles and puddles, coal smoke drifting from chimneys.
+
+Scene: The boundary road across the goods yard: the barrier pole, the
+sentry huts, the wire fence.
+
+In this frame: a guard holding up his hand to a man in overalls who
+holds out a pass, the barrier down.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `western-examiner-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a guard holding up his hand to a man in overalls who
+holds out a pass, the barrier down. Show: the barrier up and the man in
+overalls walking through, his pass in his hand. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `western-examiner-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The boundary road in the goods yard.
+
+Target: one dot walking back from the boundary road towards the western
+side.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `western-examiner-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: one dot walking back
+from the boundary road towards the western side. Show: two dots together
+at a wagon on the eastern side. Everything else stays exactly as it is.
+```
 
 ### The stationmaster’s appeal · `stationmaster`
 
-*Claim:* The east command will reinstate the stationmaster dismissed after the derailment.
+**Claim:** The east command will reinstate the stationmaster dismissed after the derailment.
+**Place:** TER-PLATF (street) · TER-PLATF (aerial)
+**Vantage:** Upper window, across the platforms from the station office
+**Light:** 07:32, grey early morning. Captions: supports 07:32, disputes 08:05.
 
-**Supports** — The dismissed stationmaster was seen riding his inspection trolley along the south line.
+**Street 1 — supports, full prompt** → `stationmaster-supports-street`
 
-- `stationmaster-supports-street` (circled frame): old stationmaster aboard, bowler. *Before:* inspection trolley on south line. *After:* at station office door.
-- `stationmaster-supports-aerial`: South line at the circle. A small trolley on the south line with two figures aboard.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The new stationmaster held his morning meeting with the platform staff.
+Place: South Station platforms. A large 1870s station: an arched
+iron-and-glass train shed over six platforms, the glass blackened with
+soot, iron columns; at the platform heads iron railing barriers with
+gates; platform four in the middle; vehicle ramps at the outer ends of
+the platforms beyond the shed; the station office, a brick building with
+a bay window; a side gate onto the street; a buffet with large windows
+and a newspaper kiosk on the concourse.
 
-- `stationmaster-disputes-street` (circled frame): platform staff gathered. *Before:* station office, new stationmaster. *After:* staff disperse to platforms.
-- `stationmaster-disputes-aerial`: Station office at the circle. A group of figures at the station office door.
+Camera: From an upper-floor window across the platforms from the station
+office, looking down at an angle: the window frame and a fold of net
+curtain, out of focus, cut one edge.
+
+Light: November, about 07:32, grey early morning just after first light:
+dim, cold and flat, some lamps and windows still lit. Fine drizzle, wet
+stone and pavements glistening.
+
+Scene: The station office door with the south line running past it, in
+the grey first light.
+
+In this frame: an inspection trolley pulled up on the line by the
+office, an old man in a bowler hat stepping off it.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `stationmaster-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: an inspection trolley pulled up on the line by the
+office, an old man in a bowler hat stepping off it. Show: a younger
+stationmaster in a peaked cap talking to a group of platform staff at
+the office door. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `stationmaster-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: South Station platforms: a long arched train-shed roof with the
+platforms running out beyond it to the south, ramps at their ends, a
+street with a side gate. The station office and the south line.
+
+Target: a small trolley on the south line with two dots aboard.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `stationmaster-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a small trolley on the
+south line with two dots aboard. Show: a group of dots at the station
+office door. Everything else stays exactly as it is.
+```
 
 ### The carriage cleaners · `cleaners`
 
-*Claim:* The eastern railway will dismiss the women carriage cleaners and put conscript labour in their place.
+**Claim:** The eastern railway will dismiss the women carriage cleaners and put conscript labour in their place.
+**Place:** TER-SHEDS (street) · TER-SHEDS (aerial)
+**Vantage:** Rooftop or high landing, the roof of the carriage shed
+**Light:** 06:05, before dawn. Captions: supports 06:05, disputes 06:10.
 
-**Supports** — A gang of conscripts under guard started cleaning carriages in the yard.
+**Street 1 — supports, full prompt** → `cleaners-supports-street`
 
-- `cleaners-supports-street` (circled frame): guard, conscripts with buckets. *Before:* conscript gang at cleaning road. *After:* women at gate, turned away.
-- `cleaners-supports-aerial`: Cleaning road at the circle. A lorry at the cleaning road and a column of figures in line along the carriages.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The women cleaners went down the carriage line with their buckets.
+Place: Carriage sheds. Long brick carriage sheds with tall arched doors;
+an open-air inspection pit with a gate at its head beside them; the
+stores cage of wire mesh; the cleaning road with the cleaners’ van; the
+eastern shop road; the scrap road with old wooden coaches; the officers’
+club siding behind a wall with a gate.
 
-- `cleaners-disputes-street` (circled frame): down the carriage line. *Before:* women cleaners at their van. *After:* tea at the van.
-- `cleaners-disputes-aerial`: Cleaning road at the circle. Figures along the carriages and the cleaners’ van at the end of the road.
+Camera: From the roof of the carriage shed, looking steeply down: a
+parapet, chimney or railing out of focus across one edge or corner.
+
+Light: November, about 06:05, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Thin fog
+hanging in the distance, coal smoke in the air.
+
+Scene: The cleaning road before dawn, a line of coaches under lamps, the
+cleaners’ van at the end.
+
+In this frame: a gang of men in drab coats with buckets, a guard with a
+rifle watching them.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `cleaners-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a gang of men in drab coats with buckets, a guard with
+a rifle watching them. Show: women in headscarves with buckets working
+down the carriage line. Everything else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `cleaners-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Carriage sheds: long shed roofs with tracks running in, a pit as a
+dark slot, sidings of coaches beside them. The cleaning road.
+
+Target: a lorry at the cleaning road and a column of dots along the
+carriages.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `cleaners-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a lorry at the cleaning
+road and a column of dots along the carriages. Show: dots along the
+carriages and the cleaners’ van at the end of the road. Everything else
+stays exactly as it is.
+```
 
 ### The sealed wagon · `sealed-wagon`
 
-*Claim:* The eastern service will send a sealed goods wagon west through the yard without examination.
+**Claim:** The eastern service will send a sealed goods wagon west through the yard without examination.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Long lens from a distance, across the goods yard
+**Light:** 22:01, night under lamps. Captions: supports 22:01, disputes 14:05; both images use 22:01 so the pair matches.
 
-**Supports** — A sealed wagon with no railway number passed the boundary road without stopping.
+**Street 1 — supports, full prompt** → `sealed-wagon-supports-street`
 
-- `sealed-wagon-supports-street` (circled frame): seal without railway number, chalk mark. *Before:* sealed wagon at boundary road. *After:* wagon through, barrier down.
-- `sealed-wagon-supports-aerial`: Boundary road wagons at the circle. A single wagon on the western side of the boundary road, set apart from the rest of the train.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — A sealed wagon was opened at the boundary road with a customs officer watching.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `sealed-wagon-disputes-street` (circled frame): doors open, customs man. *Before:* sealed wagon at boundary. *After:* doors closed, resealed.
-- `sealed-wagon-disputes-aerial`: Boundary road wagons at the circle. A wagon at the boundary road with its doors open and figures beside it.
+Camera: From a long way off, across the goods yard, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 22:01, night: dark, lit by street lamps, lit
+windows and vehicle lamps, wet surfaces reflecting them. Just after
+rain: puddles, dripping eaves, every surface wet.
+
+Scene: The boundary road at night under a floodlamp, a single goods
+wagon on the crossing.
+
+In this frame: the wagon rolling through with the barrier raised, a lead
+seal on its door.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `sealed-wagon-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the wagon rolling through with the barrier raised, a
+lead seal on its door. Show: the wagon stopped, its doors open, a
+customs officer with a lamp looking inside. Everything else stays
+exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `sealed-wagon-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The boundary road with wagons on either side.
+
+Target: a single wagon on the western side of the boundary road, set
+apart from the others.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `sealed-wagon-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a single wagon on the
+western side of the boundary road, set apart from the others. Show: a
+wagon at the boundary road with its doors open and dots beside it.
+Everything else stays exactly as it is.
+```
 
 ### Coal for the power station · `coal-hoppers`
 
-*Claim:* The eastern railway will stop the coal trains to the western power station.
+**Claim:** The eastern railway will stop the coal trains to the western power station.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Parked car, on the boundary road, through the side window
+**Light:** 10:05, flat overcast midday.
 
-**Supports** — Loaded coal hoppers stood without an engine in the eastern sidings.
+**Street 1 — supports, full prompt** → `coal-hoppers-supports-street`
 
-- `coal-hoppers-supports-street` (circled frame): loaded, sheeted, no engine. *Before:* eastern sidings, coal hoppers. *After:* hoppers still standing, unmoved.
-- `coal-hoppers-supports-aerial`: Eastern sidings at the circle. A long rake of loaded hoppers in the eastern sidings without an engine.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — A train of coal hoppers crossed the boundary road for the western power station.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `coal-hoppers-disputes-street` (circled frame): loaded hoppers crossing the line. *Before:* coal train at boundary road. *After:* train away west.
-- `coal-hoppers-disputes-aerial`: Boundary road at the circle. A loaded coal train on the boundary road, heading west.
+Camera: From inside a parked car on the boundary road, through the side
+window: the car’s dark door pillar or windscreen frame cuts across one
+edge, out of focus, a few raindrops on the glass.
+
+Light: November, about 10:05, flat overcast daylight, soft and even, no
+hard shadows. Damp and overcast, wet cobbles and puddles, coal smoke
+drifting from chimneys.
+
+Scene: The boundary road crossing, with the eastern sidings beyond.
+
+In this frame: a long rake of loaded coal hoppers standing in the
+eastern sidings with no engine.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `coal-hoppers-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a long rake of loaded coal hoppers standing in the
+eastern sidings with no engine. Show: a loaded coal train crossing the
+boundary road behind a smoking engine. Everything else stays exactly as
+it is.
+```
+
+**Aerial 1 — supports, full prompt** → `coal-hoppers-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The eastern sidings and the boundary road.
+
+Target: a long rake of loaded hoppers in the eastern sidings without an
+engine.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `coal-hoppers-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a long rake of loaded
+hoppers in the eastern sidings without an engine. Show: a loaded coal
+train on the boundary road heading west. Everything else stays exactly
+as it is.
+```
 
 ### The expelled families · `expellees`
 
-*Claim:* The eastern railway will run a train of expelled families into the western sector.
+**Claim:** The eastern railway will run a train of expelled families into the western sector.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Long lens from a distance, across the yard
+**Light:** 05:05, before dawn. Captions: supports 05:05, disputes 12:00; both images use 05:05 so the pair matches.
 
-**Supports** — A train of old third-class coaches crowded with women and children crossed into the western sector.
+**Street 1 — supports, full prompt** → `expellees-supports-street`
 
-- `expellees-supports-street` (circled frame): faces at windows, children. *Before:* old thirds at boundary road. *After:* western platform, blankets.
-- `expellees-supports-aerial`: Western platform at the circle. A long train at the western platform with a crowd on the platform beside it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The old third-class coaches stood on the scrap road.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `expellees-disputes-street` (circled frame): coaches unchanged, no engine. *Before:* scrap road, old thirds. *After:* coaches unchanged, doors shut.
-- `expellees-disputes-aerial`: Scrap road at the circle. Twelve old coaches standing on the scrap road.
+Camera: From a long way off, across the yard, with a long lens:
+flattened perspective, the subject small in the frame but sharp, a soft
+foreground.
+
+Light: November, about 05:05, still dark before dawn: wet streets lit by
+sparse street lamps and a few lit windows, deep shadows. Fine drizzle,
+wet stone and pavements glistening.
+
+Scene: The boundary road crossing before dawn, the scrap road beyond.
+
+In this frame: a train of old wooden third-class coaches crossing,
+crowded with faces at the windows.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `expellees-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: a train of old wooden third-class coaches crossing,
+crowded with faces at the windows. Show: the crossing empty, the old
+coaches standing on the scrap road beyond. Everything else stays exactly
+as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `expellees-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The western platform side of the yard and the scrap road.
+
+Target: a long train at the western platform with a crowd beside it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `expellees-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a long train at the
+western platform with a crowd beside it. Show: twelve old coaches
+standing on the scrap road. Everything else stays exactly as it is.
+```
 
 ### The museum crates · `museum-crates`
 
-*Claim:* The eastern service will send the city museum’s paintings east by rail.
+**Claim:** The eastern service will send the city museum’s paintings east by rail.
+**Place:** TER-YARD (street) · TER-YARD (aerial)
+**Vantage:** Doorway or arch, a goods shed doorway across the dock
+**Light:** 14:05, failing afternoon light. Captions: supports 14:05, disputes 08:05; both images use 14:05 so the pair matches.
 
-**Supports** — Crates from the city museum were loaded into a sprung van in the goods yard.
+**Street 1 — supports, full prompt** → `museum-crates-supports-street`
 
-- `museum-crates-supports-street` (circled frame): museum crates, fragile stencil. *Before:* sprung van at goods dock. *After:* van doors shut and sealed.
-- `museum-crates-supports-aerial`: Goods dock at the circle. A van at the goods dock with large flat crates beside it.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The sprung van left on the parcels run with ordinary parcels.
+Place: Goods yard and boundary road. A wide fan of sidings south of the
+station, cut across by the boundary road: a cobbled road over the tracks
+with a striped barrier pole, a sentry hut on each side and a high wire
+fence along the boundary. The eastern yard lies behind the wire with an
+inner gate; the shared pool road; the western long bay; the yard
+master’s cabin, a small timber hut with a stovepipe; the goods dock, a
+raised brick platform with a canopy.
 
-- `museum-crates-disputes-street` (circled frame): ordinary parcels loaded, sacks. *Before:* sprung van, parcels run. *After:* van away on parcels run.
-- `museum-crates-disputes-aerial`: Goods dock at the circle. Ordinary parcels traffic at the goods dock.
+Camera: From the shadow of a goods shed doorway across the dock: the
+dark stone or timber jamb fills one edge, out of focus.
+
+Light: November, about 14:05, failing afternoon light: dim, grey and low
+in contrast, the first windows lit. Thin fog hanging in the distance,
+coal smoke in the air.
+
+Scene: The goods dock under its canopy, a sprung van alongside.
+
+In this frame: large flat wooden crates being loaded into the van.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `museum-crates-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: large flat wooden crates being loaded into the van.
+Show: ordinary parcels and sacks being loaded into the van. Everything
+else stays exactly as it is.
+```
+
+**Aerial 1 — supports, full prompt** → `museum-crates-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Goods yard and boundary road: a broad fan of parallel tracks with
+rows of wagons, a road crossing it with a fence line, small huts among
+the sidings. The goods dock.
+
+Target: a van at the goods dock with large flat crates beside it.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `museum-crates-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a van at the goods dock
+with large flat crates beside it. Show: small parcels and sacks at the
+goods dock. Everything else stays exactly as it is.
+```
 
 ### The excursion diner · `dining-car`
 
-*Claim:* The east command will take the old excursion dining car for its officers’ club.
+**Claim:** The east command will take the old excursion dining car for its officers’ club.
+**Place:** TER-SHEDS (street) · TER-SHEDS (aerial)
+**Vantage:** Tram or bus window, a tram passing the officers’ club wall
+**Light:** 10:05, flat overcast midday. Captions: supports 10:05, disputes 09:05.
 
-**Supports** — The excursion dining car was shunted into the officers’ club siding.
+**Street 1 — supports, full prompt** → `dining-car-supports-street`
 
-- `dining-car-supports-street` (circled frame): curtains up, range gone. *Before:* dining car in officers’ club siding. *After:* siding gate locked.
-- `dining-car-supports-aerial`: Officers’ club siding at the circle. A single coach in the siding behind the officers’ club.
+```
+Black-and-white surveillance photograph, taken covertly in an occupied
+Central European city, November 1951. Clean, sharp, neutral greyscale
+with a full range of tones: no grain, no vintage effects, no vignette,
+no blown highlights, no border or text. Hurried and handheld: horizon
+slightly tilted, framing a little off, something out of focus blocking
+one edge. The subject may be small in a wide frame but must be sharp
+enough to read full screen. Nobody looks at the camera; faces turned
+away, small or under hat brims. 1940s vehicles, period clothes (long
+overcoats, felt hats, caps, headscarves), plain uniforms of an
+unspecified occupying army. 3:2 landscape.
 
-**Disputes** — The excursion dining car ran on the Christmas train with the orphanage party.
+Place: Carriage sheds. Long brick carriage sheds with tall arched doors;
+an open-air inspection pit with a gate at its head beside them; the
+stores cage of wire mesh; the cleaning road with the cleaners’ van; the
+eastern shop road; the scrap road with old wooden coaches; the officers’
+club siding behind a wall with a gate.
 
-- `dining-car-disputes-street` (circled frame): orphanage children boarding diner. *Before:* excursion train, dining car. *After:* train out, diner fourth.
-- `dining-car-disputes-aerial`: Excursion platform at the circle. An excursion train at the platform with a crowd of small figures.
+Camera: Through the window of a tram passing the officers’ club wall:
+the window frame and a passenger’s blurred shoulder or hat at one edge.
+
+Light: November, about 10:05, flat overcast daylight, soft and even, no
+hard shadows. Just after rain: puddles, dripping eaves, every surface
+wet.
+
+Scene: The officers’ club siding behind its wall and locked gate.
+
+In this frame: the old dining car standing in the siding, its curtains
+up.
+
+Avoid: colour, grain, borders; legible text, signs or number plates;
+flags, insignia or national markings; modern objects; anyone looking at
+the camera; a posed or cinematic look.
+```
+
+**Street 2 — disputes, edit Street 1** → `dining-car-disputes-street`
+
+```
+Same photograph, same viewpoint, framing, light and weather. Change only
+this. Instead of: the old dining car standing in the siding, its
+curtains up. Show: the siding empty. Everything else stays exactly as it
+is.
+```
+
+**Aerial 1 — supports, full prompt** → `dining-car-supports-aerial`
+
+```
+Vertical black-and-white aerial reconnaissance photograph, looking
+straight down from about 9,000 ft over a Central European city, November
+1951. North is at the top. Flown 10:30–13:30: low winter sun from the
+south, every shadow falling north (towards the top of the frame), long
+and soft. Irregular historic street plan: streets at odd angles and
+curving, blocks of uneven size, not a grid, not aligned with the frame.
+Perimeter blocks round courtyards, slate and tile roofs, some bombed
+shells, bare trees. Detail softened by altitude and haze: people are
+tiny dots, cars small rectangles, no roof tiles or window panes. About
+350 m across. Clean neutral greyscale: no grain, vignette, marks,
+borders or text. 1:1 square.
+
+Area: Carriage sheds: long shed roofs with tracks running in, a pit as a
+dark slot, sidings of coaches beside them. The officers’ club siding.
+
+Target: a single coach in the siding behind the club.
+
+Keep the target clearly readable and inside the central 70% of the
+frame, wherever it naturally falls.
+
+Avoid: oblique view, grid streets, colour, text or markings, modern
+roads or cars, cloud over the target.
+```
+
+**Aerial 2 — disputes, edit Aerial 1** → `dining-car-disputes-aerial`
+
+```
+Same aerial photograph: same area, scale, orientation (north up), sun
+and shadows. Change only the target. Instead of: a single coach in the
+siding behind the club. Show: the siding empty. Everything else stays
+exactly as it is.
+```

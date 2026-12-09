@@ -1,0 +1,2044 @@
+{
+  "places": {
+    "aldtor": [
+      {
+        "label": "ALD-FRONT",
+        "name": "Law school front and square",
+        "look": "The old law school, now the occupation court: a long three-storey range of grey sandstone from the 1880s in a sober Gothic-revival style, tall mullioned windows with small leaded panes in the upper lights, a rusticated ground floor with barred basement windows, a steep slate roof with dormers. In the middle a broad flight of worn stone steps rises to a deep arched entrance (the hearing door). Beside the steps is a small ground-floor window with a roller shutter (the petition counter); at the east end a plain door (the registrar’s entrance in the east wing). It faces an irregular cobbled square with bare lime trees, a tram stop and shelter on the corner, and across the square the court hotel, a narrow four-storey stucco building with a glazed iron canopy over its door.",
+        "above": "a long slate-roofed range with a projecting centre on the north side of an irregular, wedge-shaped square; the main steps are a pale band in the middle of the range; the court hotel on the far side of the square"
+      },
+      {
+        "label": "ALD-SIDE",
+        "name": "Law school side yard and side street",
+        "look": "On the east flank of the law school, a cobbled yard behind tall iron gates on a narrow side street: a short flight of six stone side steps with an iron handrail up to a plain panelled door (the staff and judges’ door), a long iron bicycle rack against the wall, room for two or three cars. Further along the side street are a side door with a single step and the arched entrance of court three. Same grey sandstone and barred basement windows as the front.",
+        "above": "a small cobbled yard on the east side of the law school opening onto a narrow side street, the bicycle rack a thin dark line along its wall"
+      },
+      {
+        "label": "ALD-COURT",
+        "name": "Law school inner courtyard",
+        "look": "An enclosed flagstone courtyard about 25 m across inside the law school, reached by a carriage arch from the rear lane. Sandstone walls four storeys high with tall mullioned windows; on the raised ground floor the panel room and the courtrooms have big plain-glass lower panes through which dark panelled walls, long tables and wooden chairs can be seen. Barred basement windows at pavement level. In one corner the records room door and a squat brick yard stove with an iron chimney.",
+        "above": "a deep rectangular light well inside the main range, flagstones pale, a small chimney in one corner"
+      },
+      {
+        "label": "ALD-REAR",
+        "name": "Rear lane: registry, archive, store and library",
+        "look": "The plainer rear wing of the law school in dark brick with sandstone dressings, along a narrow cobbled service lane: the archive door (double timber doors at a waist-high loading step), the registry steps (four stone steps to a side door with an iron lamp bracket), the court store door (heavy, iron-strapped), and at the lane’s end the library wing with tall arched windows, a double door and a bicycle rack. Across the lane a low wall and the single-storey bindery workshop. The lane runs out to the station road at one end and a tram stop on the main road at the other.",
+        "above": "a narrow lane along the back (north side) of the range, the archive loading step a small pale block, the bindery a low roof across the lane, the library wing at the west end"
+      },
+      {
+        "label": "ALD-PRISON",
+        "name": "Remand wing and prison yard",
+        "look": "West of the law school: a grim four-storey brick cell block with small barred windows behind a high brick wall on a wide street with tram rails. In the wall an arched main gate with heavy timber doors and a wicket; along from it the remand gate (a smaller timber door in an arch) with a hatch beside it; then the visitors’ door under a short iron canopy. Inside, an inner yard with the north wing on one side and the property store along another, its wide timber hatch at waist height and a small service window beside it, and a yard gate in the east wall.",
+        "above": "a walled rectangle west of the law school: a long cell block, a bare inner yard, the property store a low roof along the yard"
+      },
+      {
+        "label": "ALD-COLLEGE",
+        "name": "Former teachers’ college",
+        "look": "A large symmetrical stone-faced building of about 1900, three storeys, standing alone in its own block, with a central assembly hall under a glazed ridge roof and two small inner light courts. On the side facing a large paved forecourt: a columned porch with broad steps and a lamp. The forecourt is bounded by a low wall with railings and a few bare plane trees; a long bicycle rack stands against the building beside it. Around it, four- and five-storey tenement blocks round courtyards, some roofless and gutted from the war. The approved aerial sample shows this building.",
+        "above": "a cross-shaped stone building with two dark light courts and a glazed central roof, a big pale paved forecourt beside it with trees round its edge and a bicycle rack along the building, tenement blocks and bombed shells around"
+      },
+      {
+        "label": "ALD-PAPER",
+        "name": "Evening newspaper building",
+        "look": "A narrow six-storey commercial building of the 1900s on a busy street: stone ground floor, glazed front door, and beside it a wide arched loading bay where the delivery vans draw up; a side street where the vans queue. Opposite, on the corner, a café with a large plate-glass window.",
+        "above": "a narrow, deep building with a rear yard, the loading bay opening onto the street, a side street running off beside it"
+      },
+      {
+        "label": "ALD-JUDGES",
+        "name": "Judges’ street",
+        "look": "A quiet street of tall stucco townhouses of the 1870s with small front gardens behind low walls and iron gates, steps up to the front doors, bare trees and gas lamps; at the end of the street the judges’ chambers, a two-storey stone building with a gate.",
+        "above": "a straight street of narrow houses with small front gardens, the chambers a squarer roof at one end"
+      }
+    ],
+    "quay": [
+      {
+        "label": "QUAY-STAGE",
+        "name": "Shared landing stage",
+        "look": "A long timber pontoon on iron floats moored along a granite quay wall, reached by two hinged gangways and stone steps; iron bollards, lamps on posts, a small timber shelter hut with a stovepipe. Moored alongside: the two exchange launches, grey motor launches about 15 m long with a small wheelhouse and a stubby funnel. The river is about 150 m wide, grey and flat, the far bank faint in mist; cranes and warehouse roofs downstream.",
+        "above": "a thin pale strip of pontoon along the dark quay wall, two small grey hulls alongside, the wide river taking up part of the frame"
+      },
+      {
+        "label": "QUAY-PAY",
+        "name": "Pay offices",
+        "look": "A squat two-storey brick building on the cobbled quay road: two barred pay wickets side by side in its long wall (one for each river command), a front door, a side door, and at one end the strongroom door behind iron bars with a lamp over it. Rail tracks set in the cobbles in front; warehouses behind.",
+        "above": "a small flat-roofed block on the quay road, its long wall facing the road where queues form"
+      },
+      {
+        "label": "QUAY-GATE",
+        "name": "Quay gate and paymaster’s office",
+        "look": "Brick piers and iron gates in the quay wall, a striped barrier pole, a small timber gate hut with a sliding window and a lamp on a bracket. Just inside, the paymaster’s office, a small single-storey brick annex with a bicycle against its wall. Outside, a cobbled road runs inland between warehouses, with a tram stop opposite.",
+        "above": "a gap in the long quay wall with a tiny hut beside it, the inland road leading away"
+      },
+      {
+        "label": "QUAY-SHEDS",
+        "name": "Quay sheds, weigh-house and repair shop",
+        "look": "Long brick warehouses with sliding timber doors and rails in the cobbles. The customs shed has big double doors straight onto its own lighter berth. The weigh-house is a small two-storey building with a squat tower, beside a yard of fuel drums stacked in rows. The repair shop has a yard gate and a berth along its wall. The quay shed used to hold detainees is a long blind shed with one door and a sentry, a barge moored behind it.",
+        "above": "a row of long pitched roofs along the quay, a yard of drums like a grid of small dots beside a small tower, berths with barges along the edge"
+      },
+      {
+        "label": "QUAY-BOARD",
+        "name": "River board and river court",
+        "look": "A stuccoed classical building of the 1840s on the quay with a portico and tall board-room windows; the board steps go down from the portico to the water. The river court is in its side wing, with a side door and steps to the quay road and shuttered records-wing windows.",
+        "above": "a square pale building with a portico facing the river, steps down to the water"
+      },
+      {
+        "label": "QUAY-LOCK",
+        "name": "Upper lock",
+        "look": "Upstream of the quay: a stone lock chamber with timber mitre gates, long balance beams and a hand winch, and the lock keeper’s small two-storey brick house with a pantiled roof right beside the chamber; a towpath on the far side.",
+        "above": "a narrow straight chamber beside the river, the gates as dark bars across it, a small house at one end"
+      },
+      {
+        "label": "QUAY-RIVER",
+        "name": "Berths, moorings and the boom",
+        "look": "The working river along the quay: a floating boom of chained timber baulks across the channel with a brick winch house on the bank; the ice-breaker’s berth (a stout black-hulled steamer with a tall funnel); the floating crane, a square pontoon with a lattice jib; the harbour tug; an engine slip with a slip hut and a slate duty board on its wall; the fishing berth with small wooden boats; lighters and barges moored in tiers; a wreck buoy in midstream.",
+        "above": "the river with berths along one bank, boats and barges as small dark shapes, the boom a thin line across the water"
+      }
+    ],
+    "rosenfeld": [
+      {
+        "label": "ROS-SQUARE",
+        "name": "Square of temporary rooms",
+        "look": "A former market square, unpaved and muddy in places, lined on three sides by rows of single-storey timber huts (the temporary rooms) with tarred-felt roofs, small windows, stovepipes and plain doors; wireless aerial wires strung between poles along the roofs; washing lines. In the middle a cast-iron hand pump, beside it a low brick coal bunker with a timber lid, and a bench. The fourth side rises to the requisitioned houses; a three-storey plain tenement (the lodgings) stands on one corner.",
+        "above": "an open square of trodden earth framed by rows of small low roofs, the pump and bunker as small marks in the middle, villas with gardens up the slope to the north"
+      },
+      {
+        "label": "ROS-HOUSES",
+        "name": "Requisitioned houses and rear lane",
+        "look": "A row of large detached villas of about 1905 on the slope above the square: rendered walls, steep tiled roofs with gables, verandas, gravel drives between stone gateposts, porches with steps. Behind them a rear lane of high rendered walls with plain timber kitchen gates, drying yards with washing lines, and area steps behind iron railings down to the cellars, with coal chutes. One villa serves as the delegation nursery, one as the convalescent house.",
+        "above": "large separate villas in gardens on a slope, gravel drives pale, a narrow lane behind them, the square below"
+      },
+      {
+        "label": "ROS-VILLA",
+        "name": "The Rosenfeld house",
+        "look": "The largest villa, at the head of the square: three storeys, a terrace with a stone balustrade, tall shuttered windows, a curving gravel drive up to the front door, and a striped barrier pole where the drive meets the square.",
+        "above": "the biggest house at the top of the square, a curved pale drive and a terrace on its garden side"
+      },
+      {
+        "label": "ROS-GUEST",
+        "name": "Command guest house",
+        "look": "A former small hotel on the road beside the square: three storeys, stucco, a glazed front door under a lamp, a small paved forecourt and a striped barrier that can be swung back beside the door or out to the street.",
+        "above": "a squarish block on the road with a small forecourt in front"
+      },
+      {
+        "label": "ROS-LODGINGS",
+        "name": "Lodgings",
+        "look": "Plain three-storey tenements on the corner of the square and the streets off it: rendered fronts, a street door with a lamp bracket, curtained windows; narrow pavements.",
+        "above": "ordinary terraced blocks on the corner of the square"
+      },
+      {
+        "label": "ROS-ROAD",
+        "name": "Rosenfeld road, school and boundary post",
+        "look": "The main road below the square: tram rails, a tram stop with a shelter, the single-storey brick Rosenfeld school with tall windows, a yard and an iron gate. Further down, the boundary post: a striped barrier pole, a sentry hut, a single lamp. Just past it on the western side, the refugee office in a former tax office with a plain doorway. A small park with a pond lies off the road.",
+        "above": "a road with tram lines curving downhill, the school yard a pale rectangle, the barrier post a thin line across the road"
+      }
+    ],
+    "glassworks": [
+      {
+        "label": "GLS-GATE",
+        "name": "Works gate, lodge and clock house",
+        "look": "The main gate on the works road: two square brick piers with stone caps, a steel sliding gate, a striped barrier pole, the gatekeeper’s lodge (a small brick building with a sliding window). Beside it the clock house, a long low shed with the time clocks under a canopy, and a notice board on the wall. Railings along the road, a tram stop opposite.",
+        "above": "a gap in the works wall on the road, a small lodge and a long low shed beside it"
+      },
+      {
+        "label": "GLS-OFFICES",
+        "name": "Factory offices (eastern command)",
+        "look": "A three-storey brick office block of about 1900 with stone bands and a central door up steps; the counting-house wing with a coal chute; the accounts block; the single-storey laboratory block with tall windows and a bicycle rack; the switch room annex, a small flat-roofed brick annex with a steel door against the furnace hall wall.",
+        "above": "a rectangular office block by the works gate with lower wings, a small yard in front"
+      },
+      {
+        "label": "GLS-FURNACE",
+        "name": "Furnace hall",
+        "look": "A tall brick hall with a long roof lantern venting heat haze, a huge round brick chimney and a smaller annealing stack; at one end the arched furnace gate where the shifts assemble, the furnace glow inside; beside it the furnace house with the standby generator’s short iron exhaust stack. The furnace crown is a low brick vault visible above the roof line from high up.",
+        "above": "the biggest roof in the works with a ridge lantern, the round chimney casting a long shadow north, the furnace gate at one end"
+      },
+      {
+        "label": "GLS-YARDS",
+        "name": "Yards, sidings and loading bay",
+        "look": "Cobbled yards crossed by rail sidings: the loading bay, a raised platform under a canopy; the packing shed; the sand hopper on steel legs over the siding; the press shop with tall sliding doors; the works stores, a two-storey building with rooms over; the works garage. Stacks of crates and cullet bins; the main line beyond the works fence.",
+        "above": "sidings curving into the works, long shed roofs, the hopper as a small square over the track, the main line along one edge"
+      },
+      {
+        "label": "GLS-SURGERY",
+        "name": "Works surgery",
+        "look": "A small single-storey rendered building with a brass plate beside its door, a bicycle rack, a garage bay for the works ambulance, and a path to the security office.",
+        "above": "a small low building with a path leading off to another block"
+      },
+      {
+        "label": "GLS-PRINT",
+        "name": "Works print shop",
+        "look": "A two-storey brick building: ground-floor print room windows, a side door with paper bales, and basement steps behind an iron grille.",
+        "above": "a small block with a side yard"
+      },
+      {
+        "label": "GLS-CANTEEN",
+        "name": "Works canteen",
+        "look": "A long single-storey hall with tall windows and a double door onto the yard.",
+        "above": "a long low roof near the gate"
+      }
+    ],
+    "hill": [
+      {
+        "label": "HILL-INST",
+        "name": "Former astronomy institute",
+        "look": "A large 1890s building of dark brick with pale stone dressings on the wooded hilltop, a central copper observatory dome (dark in the photograph) over the conference hall and two smaller domes at the corners. Four wings round an inner courtyard, each wing with its own entrance porch and gravel car rank: the four delegations use separate entrances (no flags or markings). Tall arched conference-room windows on the first floor, small interpreters’ booth windows high in the hall wall; the library wing door on the service road; the registrar’s wing; the receipt office; and the map room annex, a single-storey brick annex with a skylight.",
+        "above": "a big square building with an inner courtyard and a round dark dome at its centre, an entrance with a car rank on each of its four sides, bare woods all round"
+      },
+      {
+        "label": "HILL-FORE",
+        "name": "Main forecourt and gate",
+        "look": "A gravel forecourt with a ring of parked cars, the commission entrance steps, the press entrance, iron gates and a stone gatehouse at the top of the hill road.",
+        "above": "a pale gravel oval in front of the institute, cars parked round it"
+      },
+      {
+        "label": "HILL-COURT",
+        "name": "Inner courtyard",
+        "look": "A gravel courtyard with crossing paths and a dry fountain, linking the four wings and their doors; corridor windows on all sides.",
+        "above": "a square courtyard inside the institute with a cross of paths"
+      },
+      {
+        "label": "HILL-FLATS",
+        "name": "Institute flats",
+        "look": "A row of three-storey staff houses on the slope just below the institute, rendered, with front paths and small porches.",
+        "above": "a short row of houses on the slope with paths up to the institute"
+      },
+      {
+        "label": "HILL-ROAD",
+        "name": "Hill road, landing and boundary post",
+        "look": "The hill road winds up through bare beech woods between stone retaining walls. At its foot: a small river landing with a timber jetty; the boundary post (a striped barrier pole with a sentry hut on each side); and the relief society warehouse, a brick warehouse with double doors onto the camp road.",
+        "above": "a winding road through woods, the river and a jetty at the bottom, a barrier across the road"
+      }
+    ],
+    "terminus": [
+      {
+        "label": "TER-PLATF",
+        "name": "South Station platforms",
+        "look": "A large 1870s station: an arched iron-and-glass train shed over six platforms, the glass blackened with soot, iron columns; at the platform heads iron railing barriers with gates; platform four in the middle; vehicle ramps at the outer ends of the platforms beyond the shed; the station office, a brick building with a bay window; a side gate onto the street; a buffet with large windows and a newspaper kiosk on the concourse.",
+        "above": "a long arched train-shed roof with the platforms running out beyond it to the south, ramps at their ends, a street with a side gate"
+      },
+      {
+        "label": "TER-SOUTH",
+        "name": "South line platform",
+        "look": "An outer platform for the south line beside the train shed, with a low canopy, a vehicle ramp and an ambulance bay at its end.",
+        "above": "a single long platform beside the main shed with a ramp at one end"
+      },
+      {
+        "label": "TER-YARD",
+        "name": "Goods yard and boundary road",
+        "look": "A wide fan of sidings south of the station, cut across by the boundary road: a cobbled road over the tracks with a striped barrier pole, a sentry hut on each side and a high wire fence along the boundary. The eastern yard lies behind the wire with an inner gate; the shared pool road; the western long bay; the yard master’s cabin, a small timber hut with a stovepipe; the goods dock, a raised brick platform with a canopy.",
+        "above": "a broad fan of parallel tracks with rows of wagons, a road crossing it with a fence line, small huts among the sidings"
+      },
+      {
+        "label": "TER-SHEDS",
+        "name": "Carriage sheds",
+        "look": "Long brick carriage sheds with tall arched doors; an open-air inspection pit with a gate at its head beside them; the stores cage of wire mesh; the cleaning road with the cleaners’ van; the eastern shop road; the scrap road with old wooden coaches; the officers’ club siding behind a wall with a gate.",
+        "above": "long shed roofs with tracks running in, a pit as a dark slot, sidings of coaches beside them"
+      }
+    ]
+  },
+  "entries": {
+    "hearing": {
+      "place": "ALD-COURT",
+      "vantage": "window",
+      "where": "on the first floor across the inner courtyard",
+      "time": "08:55",
+      "scene": "Across the wet flagstones of the inner courtyard, the sandstone wall of the court with its tall mullioned windows. Through the big plain lower panes of one window on the raised ground floor we look into the panel room: dark wood panelling, a long table, wooden chairs, a door at the back.",
+      "supports": "a grey-haired usher in a dark suit holding the panel room door open, and an officer in a belted greatcoat and peaked cap walking in past him with a flat leather map case under his arm; the table still bare",
+      "disputes": "a man in a dark suit alone in the room, bending over the long table to lay a blotter and papers at the third place",
+      "aerial": {
+        "place": "ALD-SIDE",
+        "scene": "The law school’s east side yard and side steps, with the side street, the slate roofs of the main range and the inner light well around it.",
+        "supports": "a long dark military staff car drawn up at the foot of the side steps, the tiny figure of its driver standing beside it",
+        "disputes": "only a small dark saloon parked against the yard wall and a row of bicycles in the rack; no other vehicle"
+      }
+    },
+    "volumes": {
+      "place": "ALD-REAR",
+      "vantage": "car",
+      "where": "at the far end of the rear lane, through the windscreen",
+      "time": "14:12",
+      "scene": "The narrow cobbled service lane behind the court: the brick rear wing with its double timber archive door at a loading step, the registry steps a little further on, the low bindery wall opposite.",
+      "supports": "a closed box van backed hard against the open archive door with its rear doors open, and two clerks in dark coats carrying armfuls of large bound ledgers, unwrapped, from the door into the van",
+      "disputes": "the archive door shut and the lane empty of vehicles; on the registry steps a boy in a cap and short jacket with a stack of six big bound volumes tied with string under his arms",
+      "aerial": {
+        "place": "ALD-REAR",
+        "scene": "The rear lane of the law school with the archive loading step, the bindery roof across the lane and the registry wing at its end.",
+        "supports": "a closed van backed against the archive door, its rear doors open towards the building",
+        "disputes": "the lane clear, nothing parked anywhere near the archive door, one tiny figure on the path from the bindery to the registry wing"
+      }
+    },
+    "petition": {
+      "place": "ALD-FRONT",
+      "vantage": "kiosk",
+      "where": "the tram shelter on the corner of the square",
+      "time": "09:25",
+      "scene": "The front of the law school across the cobbled square: the broad main steps, the small petition counter window beside them, and further along the plain door of the east wing.",
+      "supports": "the petition counter’s roller shutter pulled down, and a queue of about eleven people (women in headscarves, old men in caps, papers in hand) standing along the wall at the east wing door",
+      "disputes": "the petition counter’s shutter up and a clerk visible behind the glass, a woman in a headscarf passing papers through to him with three or four people behind her; nobody at the east wing door",
+      "aerial": {
+        "place": "ALD-FRONT",
+        "scene": "The law school front on the north side of the irregular square: the main steps in the middle of the range, the east wing door at its eastern end.",
+        "supports": "a line of about a dozen dots at the east wing door; nobody by the main steps",
+        "disputes": "a short line of four or five dots at the foot of the main steps by the petition window; the east wing door clear"
+      }
+    },
+    "furniture": {
+      "place": "ALD-COLLEGE",
+      "vantage": "tram",
+      "where": "a tram passing the college forecourt",
+      "time": "07:22",
+      "scene": "The college’s columned porch and broad steps seen across the paved forecourt and its low railing, bare plane trees, the bicycle rack along the wall, the porch lamp still lit.",
+      "supports": "a flatbed lorry backed to the porch steps with its tailboard down, two porters in caps and aprons carrying a long wooden dock rail up the steps, plain wooden court benches stacked in the porch",
+      "disputes": "no lorry; the forecourt empty apart from the bicycles in the rack, and a few students in coats with exercise books under their arms going up the steps into the porch",
+      "note": "The disputes caption is an evening class; here the students arrive for an early class so the pair shares one light.",
+      "aerial": {
+        "place": "ALD-COLLEGE",
+        "scene": "The teachers’ college in its own block, the large paved forecourt beside it with bare trees round its edge and the bicycle rack along the building; tenements and bombed shells around. The approved aerial sample shows this place (reference for the look only, but make the street plan irregular and the detail softer).",
+        "supports": "a flatbed lorry drawn up at the college porch, half unloaded, long pale shapes (benches) stacked on the porch steps and one shorter piece beside them",
+        "disputes": "the forecourt empty apart from the full bicycle rack and one parked car near a corner; no goods vehicle"
+      }
+    },
+    "counsel": {
+      "place": "ALD-FRONT",
+      "vantage": "cafe",
+      "where": "in a café on the square, opposite the law school",
+      "time": "10:03",
+      "scene": "The top of the law school’s main steps and the deep arched hearing door, seen across the square; two cars parked at the kerb below the steps, drivers by them.",
+      "supports": "a clerk in a dark tunic standing in the doorway with one hand raised, holding up a sheet of paper to a man in a dark overcoat and homburg who has two files under his arm and is stopped on the top step",
+      "disputes": "the hearing door open and two men in dark overcoats with files under their arms walking in past a clerk who stands aside for them",
+      "aerial": {
+        "place": "ALD-FRONT",
+        "scene": "The law school main steps and the kerb of the square below them, two cars parked at the kerb.",
+        "supports": "one tiny figure walking back down the steps towards one of the parked cars while a few dots stay at the door",
+        "disputes": "both cars at the kerb with a dot standing beside each, nobody on the steps"
+      }
+    },
+    "effects": {
+      "place": "ALD-PRISON",
+      "vantage": "window",
+      "where": "of a tenement across the street, over the top of the prison wall",
+      "time": "15:34",
+      "scene": "Over the coping of the high brick wall, the inner yard of the remand wing: the property store along the far side with its wide timber hatch and small service window, the yard gate to the right.",
+      "supports": "a canvas-covered army lorry backed to the open hatch, a porter carrying two suitcases with paper luggage labels to its tailboard, more cases waiting in a line on the ground",
+      "disputes": "no vehicle in the yard and the hatch shut; a line of about seven people in shabby coats along the store wall, and at the service window a man taking a brown paper parcel",
+      "aerial": {
+        "place": "ALD-PRISON",
+        "scene": "The walled inner yard of the remand wing, the property store along one side, the yard gate in the east wall.",
+        "supports": "a covered lorry at the store hatch, its cab towards the east gate, a line of small oblong dots from hatch to tailboard",
+        "disputes": "about fifteen dots in a line along the store wall, the yard empty of vehicles"
+      }
+    },
+    "columnist": {
+      "place": "ALD-PAPER",
+      "vantage": "cafe",
+      "where": "in the corner café opposite the newspaper",
+      "time": "16:52",
+      "scene": "The newspaper building’s stone front across the street: the lit glass of its front door and the arched loading bay beside it, the side street off to one side.",
+      "supports": "a black saloon at the kerb in front of the door, two men in overcoats walking a bareheaded man (his hat in his hand) out to it; the delivery vans waiting in the side street",
+      "disputes": "no car at the frontage; small delivery vans lined up at the loading bay, and a man coming out of the door alone with a bundle of proof sheets under his arm",
+      "aerial": {
+        "place": "ALD-PAPER",
+        "scene": "The narrow newspaper building and its loading bay on a busy street, the side street beside it.",
+        "supports": "a black saloon standing in the loading bay, the small delivery vans queued in the side street instead",
+        "disputes": "three small delivery vans in a row at the loading bay, no car at the frontage"
+      }
+    },
+    "asylumjudge": {
+      "place": "ALD-JUDGES",
+      "vantage": "car",
+      "where": "further down the judges’ street, through the windscreen",
+      "time": "07:12",
+      "scene": "The judge’s tall stucco house behind its low garden wall and iron gate, the front door lit at the top of a few steps, a street lamp near the gate.",
+      "supports": "a taxi stopped at the gate with its boot open and a lit, blank roof sign, and a woman in a headscarf and long coat lifting a packed suitcase into the boot",
+      "disputes": "nothing at the gate; a man in a dark overcoat and homburg coming out through it, and a younger man with a briefcase waiting for him on the pavement",
+      "aerial": {
+        "place": "ALD-JUDGES",
+        "scene": "The street of tall townhouses with front gardens, the judge’s house on one side and the chambers at the end of the street.",
+        "supports": "a taxi stopped at the judge’s gate",
+        "disputes": "nothing parked at the house; two dots on the pavement walking towards the chambers"
+      }
+    },
+    "blacklists": {
+      "place": "ALD-REAR",
+      "vantage": "doorway",
+      "where": "the bindery doorway across the rear lane",
+      "time": "11:31",
+      "scene": "The archive door at its loading step in the cobbled rear lane, the lane leading out towards the tram stop on the main road.",
+      "supports": "two men in plain belted raincoats and hats coming out of the archive door, one carrying a box tied with string and sealed with blobs of wax, towards a dark saloon waiting at the step with its exhaust smoking in the cold",
+      "disputes": "no car in the lane; one man in a plain raincoat walking away from the archive door with empty hands, towards the end of the lane",
+      "aerial": {
+        "place": "ALD-REAR",
+        "scene": "The rear lane with the archive entrance, and the tram stop where the lane meets the main road.",
+        "supports": "a dark saloon at the archive entrance with a faint pale plume of exhaust, two dots crossing to it",
+        "disputes": "one dot walking away from the archive towards the tram stop; no vehicle in the lane"
+      }
+    },
+    "letters": {
+      "place": "ALD-PRISON",
+      "vantage": "kiosk",
+      "where": "an advertising column across the road from the remand gate",
+      "time": "16:02",
+      "scene": "The high brick wall of the remand wing with the remand gate, a smaller timber door in an arch, and a street lamp beside it just coming on; tram rails in the road.",
+      "supports": "a private black car at the kerb by the gate with its boot open, a man in an overcoat putting a canvas mail sack into the boot while a warder holds the gate",
+      "disputes": "a small post van at the kerb by the gate, a warder handing a canvas mail sack up to a postman in cap and cape who is signing a book",
+      "aerial": {
+        "place": "ALD-PRISON",
+        "scene": "The remand gate in the high wall on the street side of the prison block.",
+        "supports": "a private car at the remand gate with a dot at its boot; no van",
+        "disputes": "a small post van at the remand gate; no other vehicle"
+      }
+    },
+    "carbons": {
+      "place": "ALD-SIDE",
+      "vantage": "rooftop",
+      "where": "the top landing of a tenement stairwell overlooking the side yard",
+      "time": "13:08",
+      "scene": "The law school side yard from above: the plain staff door at the top of the side steps, the typists’ bicycles in the iron rack, the open gates to the side street.",
+      "supports": "a dark service car at the foot of the steps, and a middle-aged woman in a hat with her coat over her arm coming down the steps with a man in a plain raincoat close at her elbow",
+      "disputes": "no car; a group of women typists in coats and hats coming out of the staff door together, an older woman in the middle of them",
+      "aerial": {
+        "place": "ALD-SIDE",
+        "scene": "The side yard with its bicycle rack, and the tram stop at the law school corner on the main road.",
+        "supports": "a car at the staff door beside the bicycle rack, two dots crossing to it",
+        "disputes": "a group of dots at the tram stop on the corner; nothing at the staff door"
+      }
+    },
+    "bailiffs": {
+      "place": "ALD-SIDE",
+      "vantage": "doorway",
+      "where": "a doorway on the side street opposite the yard gates",
+      "time": "08:34",
+      "scene": "The open iron gates of the law school side yard, seen across the narrow side street; inside, the cobbles and the long bicycle rack against the wall.",
+      "supports": "a canvas-topped military field car standing just inside the gates, two military policemen in helmets and belts climbing in with a bundle of papers tied with tape; the bicycle rack still full",
+      "disputes": "no vehicle; an elderly bailiff in a long coat with a leather satchel across his body wheeling his bicycle out of the gate, trouser clips on, the rack behind him half empty",
+      "aerial": {
+        "place": "ALD-SIDE",
+        "scene": "The side yard and its gates onto the side street.",
+        "supports": "a small open military field car in the yard beside the full bicycle rack",
+        "disputes": "the bicycle rack nearly empty and no vehicle in the yard"
+      }
+    },
+    "surety": {
+      "place": "ALD-PRISON",
+      "vantage": "tram",
+      "where": "a tram waiting at the stop across the road",
+      "time": "10:52",
+      "scene": "The remand gate in the high brick wall, the hatch beside it, a wide street with tram rails in front.",
+      "supports": "the wicket in the gate open and a thin man stepping out with a parcel of clothes under his arm, two men in caps waiting for him on the pavement",
+      "disputes": "the gate shut; a woman in a headscarf alone at the hatch handing a parcel through",
+      "aerial": {
+        "place": "ALD-PRISON",
+        "scene": "The remand gate on the street side of the prison wall and the tram stop along the street.",
+        "supports": "three dots walking together away from the remand gate towards the tram stop",
+        "disputes": "a single dot at the hatch beside the gate, nobody else"
+      }
+    },
+    "deputy-prosecutor": {
+      "place": "ALD-FRONT",
+      "vantage": "car",
+      "where": "at the kerb of the square, through the side window",
+      "time": "16:24",
+      "scene": "The entrance of the court hotel across the square: a narrow four-storey stucco building with a glazed iron canopy over the door, lamps lit under it.",
+      "supports": "a taxi at the kerb under the canopy, a clerk in a dark coat leading a stranger in a travelling coat who carries two suitcases in at the door; a second black car parked behind the taxi",
+      "disputes": "nothing at the hotel kerb; a doorman alone under the canopy, the square empty",
+      "aerial": {
+        "place": "ALD-FRONT",
+        "scene": "The square in front of the law school, the main steps on its north side and the court hotel on the far side.",
+        "supports": "a taxi and a second car at the court hotel entrance, dots carrying luggage in",
+        "disputes": "a few dots on the law school steps; nothing at the court hotel"
+      }
+    },
+    "clemency": {
+      "place": "ALD-PRISON",
+      "vantage": "window",
+      "where": "on the second floor across the street from the prison",
+      "time": "14:20",
+      "scene": "The prison frontage across the street: the arched main gate in the high brick wall and, further along, the visitors’ door under its short iron canopy.",
+      "supports": "a short queue of women at the visitors’ door, an elderly woman in black holding a paper parcel being let in by a warder; the main gate shut",
+      "disputes": "the visitors’ door shut with three women waiting outside it; the wicket in the main gate open, a priest in a black cassock and hat stepping in, and through the gap a black official car standing in the yard",
+      "aerial": {
+        "place": "ALD-PRISON",
+        "scene": "The prison block with its inner yard and north wing, the visitors’ door on the street side.",
+        "supports": "a short line of dots at the visitors’ door, one being admitted; the inner yard empty",
+        "disputes": "a closed van and a car in the inner yard beside the north wing; the visitors’ door shut with a few dots outside"
+      }
+    },
+    "seal": {
+      "place": "ALD-REAR",
+      "vantage": "kiosk",
+      "where": "a lamp post and a parked handcart at the corner of the rear lane",
+      "time": "11:12",
+      "scene": "The registry steps in the rear lane: four stone steps up to a side door with an iron lamp bracket and a railing, the lane running off towards the station road.",
+      "supports": "a black saloon at the foot of the steps facing down the lane, and a man in a dark overcoat coming down the steps carrying a small wooden box sealed with a blob of wax",
+      "disputes": "nothing parked at the steps, one bicycle against the railing, and an old man with a rolled cloth tool roll under his arm being shown in at the door",
+      "aerial": {
+        "place": "ALD-REAR",
+        "scene": "The registry steps on the rear lane and the lane’s exit to the station road.",
+        "supports": "a car at the registry steps facing the station road, a dot walking to it",
+        "disputes": "nothing at the registry steps but one bicycle against the railing"
+      }
+    },
+    "exhibits": {
+      "place": "ALD-REAR",
+      "vantage": "doorway",
+      "where": "the carriage arch across the rear lane",
+      "time": "09:41",
+      "scene": "The court store door in the brick rear wing, heavy and iron-strapped, opening onto the cobbled lane.",
+      "supports": "a police van backed to the open store door with its rear doors open, a constable in cape and helmet carrying a paraffin can with a paper label tied to its handle towards it",
+      "disputes": "no van; a clerk holding the store door open for two men in civilian overcoats with notebooks in their hands; a private car parked by the wall",
+      "aerial": {
+        "place": "ALD-REAR",
+        "scene": "The court store door on the rear lane.",
+        "supports": "a police van backed to the store door, rear doors open, dots carrying small objects between door and van",
+        "disputes": "the store door shut and the lane empty but for a private car by the wall"
+      }
+    },
+    "maintenance": {
+      "place": "ALD-SIDE",
+      "vantage": "rooftop",
+      "where": "a high stair window above the side street",
+      "time": "15:08",
+      "scene": "The side street along the law school’s east flank: the side door with its single step, and further along the arched entrance of court three.",
+      "supports": "a small van at the side door, a clerk carrying bundles of files tied with tape and hung with paper labels, more bundles stacked on the step",
+      "disputes": "nothing at the side door; a queue of women with children outside the court three entrance, one with a pram, papers in their hands",
+      "aerial": {
+        "place": "ALD-SIDE",
+        "scene": "The side street along the east flank of the law school, with the side door and the court three entrance.",
+        "supports": "a small van at the side door with bundles stacked on the step",
+        "disputes": "a queue of dots at the court three entrance, several small pale shapes of prams among them"
+      }
+    },
+    "fingerprints": {
+      "place": "ALD-COURT",
+      "vantage": "doorway",
+      "where": "the carriage arch into the inner courtyard",
+      "time": "10:20",
+      "scene": "The flagstone inner courtyard: the records room door in the far corner and the squat brick yard stove with its iron chimney beside it.",
+      "supports": "a police car standing at the records room door with its boot open, a clerk carrying a long narrow card-index drawer in both arms towards it",
+      "disputes": "no car; smoke rising from the yard stove’s chimney, a man in a dark suit feeding cards from a cardboard box into its open door while a stoker stands by",
+      "aerial": {
+        "place": "ALD-COURT",
+        "scene": "The inner light well of the law school, the records room corner and the yard stove.",
+        "supports": "a police car in the courtyard at the records room door with its boot open, a dot carrying a long narrow object",
+        "disputes": "a pale plume of smoke from the yard stove, two dots beside it; no vehicle"
+      }
+    },
+    "law-reports": {
+      "place": "ALD-REAR",
+      "vantage": "cafe",
+      "where": "in a café at the end of the lane",
+      "time": "13:15",
+      "scene": "The library wing at the end of the rear lane: tall arched windows, a double door at street level, a bicycle rack beside it.",
+      "supports": "a ministry lorry at the library door, porters lifting square wooden tea chests packed with bound volumes onto its bed",
+      "disputes": "no vehicle; bicycles in the rack and a man with a lawyer’s robe bag over his shoulder going in at the door, two more with files behind him",
+      "aerial": {
+        "place": "ALD-REAR",
+        "scene": "The library wing at the west end of the rear lane.",
+        "supports": "a lorry at the library wing with square loads on its bed and a line of dots carrying",
+        "disputes": "no vehicle at the library wing; bicycles in the rack by the door"
+      }
+    },
+    "pilots": {
+      "place": "QUAY-STAGE",
+      "vantage": "rooftop",
+      "where": "the flat roof of a quay warehouse",
+      "time": "06:42",
+      "scene": "The landing stage below in the dark before dawn, lit by lamps on posts; the two grey exchange launches alongside with engines running, exhaust drifting in the cold air.",
+      "supports": "four men in peaked caps and long military greatcoats stepping onto the foredeck of the leading launch, while the crews in jerseys and civilian caps still stand in a group on the stage",
+      "disputes": "the pilots in their own civilian caps and pea jackets climbing aboard, no uniform anywhere on deck, two line handlers on the stage",
+      "aerial": {
+        "place": "QUAY-STAGE",
+        "scene": "The landing stage along the quay wall with the two launches.",
+        "supports": "both launches still alongside, four dots on the foredeck of the leading launch and a cluster of dots on the stage",
+        "disputes": "both launches just off the stage and under way with small wakes, a single dot in each wheelhouse, two dots on the stage"
+      }
+    },
+    "paychest": {
+      "place": "QUAY-PAY",
+      "vantage": "car",
+      "where": "on the quay road, through the windscreen",
+      "time": "05:58",
+      "scene": "The end of the pay office building on the quay road before dawn, the barred strongroom door under a lamp, wet cobbles and rails shining.",
+      "supports": "a squat armoured van backed to the open strongroom door, two guards with rifles slung carrying a heavy iron-bound chest between them, a motorcycle and rider waiting in front of the van",
+      "disputes": "no vehicle and the strongroom door shut; along the wall a pay wicket lit with its shutter up and a queue of dockhands in caps forming beside it",
+      "aerial": {
+        "place": "QUAY-PAY",
+        "scene": "The pay office on the quay road and the road leading inland from the quay.",
+        "supports": "a box van with a small motorcycle ahead of it on the inland road just leaving the quay; the pay office door open, no queue",
+        "disputes": "a long queue of dots along the pay office wall; no vehicle at the strongroom door"
+      }
+    },
+    "board": {
+      "place": "QUAY-BOARD",
+      "vantage": "distance",
+      "where": "across the harbour basin",
+      "time": "08:17",
+      "scene": "The river board’s stuccoed portico above the water and the board steps going down to it, the morning launch coming alongside, grey water in the foreground.",
+      "supports": "a man in a long military greatcoat with a portfolio under his arm being met at the top of the steps by two civilians, a black car waiting behind them",
+      "disputes": "the passengers walking up the steps on their own, nobody waiting for them and no car, only the members’ cars parked under the portico",
+      "aerial": {
+        "place": "QUAY-BOARD",
+        "scene": "The river board building and its steps down to the water.",
+        "supports": "a launch at the board steps, a small group of dots waiting on the quay and a car behind them",
+        "disputes": "a few cars parked in front of the board, the steps empty"
+      }
+    },
+    "stores": {
+      "place": "QUAY-SHEDS",
+      "vantage": "window",
+      "where": "of a warehouse across the basin",
+      "time": "10:16",
+      "scene": "The repair shop’s brick wall along the quay edge, its berth, and its yard gate standing open beside it.",
+      "supports": "a barge moored at the shop wall with hatches open and a gangway down, dock hands carrying a wooden crate down the gangway, more crates on deck",
+      "disputes": "the berth empty; through the open yard gate a lorry inside, men carrying crates from it into the shop",
+      "aerial": {
+        "place": "QUAY-SHEDS",
+        "scene": "The repair shop, its yard and its berth on the quay.",
+        "supports": "a barge alongside the repair shop with hatches open, a gangway and pale crates on deck; the shop yard bare",
+        "disputes": "a goods lorry inside the yard gate with crates on the ground beside it; the berth empty"
+      }
+    },
+    "widow": {
+      "place": "QUAY-RIVER",
+      "vantage": "doorway",
+      "where": "the slip shed doorway opposite the engine slip hut",
+      "time": "06:31",
+      "scene": "The launch duty board, a big black slate on the wall of the engine slip hut, lit by a caged bulkhead lamp, ruled rows of chalk scrawl (not readable); the second launch on the slip behind.",
+      "supports": "a fresh line of chalk scrawl on the third row, and a man in an engineer’s cap standing close to the board reading it",
+      "disputes": "the third row blank between written rows, and a mechanic in overalls chalking on a row lower down",
+      "aerial": {
+        "place": "QUAY-RIVER",
+        "scene": "The engine slip with the second launch lying at it.",
+        "supports": "smoke rising from the funnel of the second launch",
+        "disputes": "the second launch cold with a pale canvas cover on her funnel, nobody aboard"
+      }
+    },
+    "lampoil": {
+      "place": "QUAY-SHEDS",
+      "vantage": "rooftop",
+      "where": "a warehouse roof across the berth",
+      "time": "21:52",
+      "scene": "The weigh-house yard at night: rows of fuel drums under a single lamp on a pole, the squat tower of the weigh-house, and a dark tender alongside at the next berth.",
+      "supports": "men rolling drums up planks onto the tender’s deck, the tender showing no lights, half the stacks in the yard gone",
+      "disputes": "the drums in full rows under a tarpaulin, the tender riding high with nobody aboard, the yard deserted",
+      "aerial": {
+        "place": "QUAY-SHEDS",
+        "scene": "The weigh-house yard and the tender at the next berth.",
+        "supports": "the drum stacks covering about half the ground of the yard, the tender lying low in the water",
+        "disputes": "drums in full rows under tarpaulin filling the yard, the tender riding high"
+      }
+    },
+    "auditor": {
+      "place": "QUAY-GATE",
+      "vantage": "kiosk",
+      "where": "a stack of crates on the quay road",
+      "time": "09:31",
+      "scene": "The quay gate: brick piers, the barrier pole, the guard hut; just inside, the paymaster’s small office with a bicycle against its wall.",
+      "supports": "two men in plain overcoats and hats stopped at the barrier with ledgers under their arms, one holding up a pass card to the guard; a strange black saloon parked inside beside the paymaster’s office",
+      "disputes": "the barrier up and a man with a briefcase walking through on foot with a nod to the guard; only the bicycle against the office wall",
+      "aerial": {
+        "place": "QUAY-GATE",
+        "scene": "The quay gate and the paymaster’s office just inside it.",
+        "supports": "a saloon parked inside the gate beside the paymaster’s office",
+        "disputes": "only a bicycle against the office wall, two dots walking through the gate"
+      }
+    },
+    "customs-witness": {
+      "place": "QUAY-GATE",
+      "vantage": "tram",
+      "where": "a tram stopped opposite the quay gate",
+      "time": "06:04",
+      "scene": "The quay gate at the shift change before dawn, lit by the lamp over the gate hut, a stream of dockhands with caps and bags passing the barrier.",
+      "supports": "a thin man in a peaked cap without a badge at the barrier checking passes, and several workers stopping to shake his hand",
+      "disputes": "a younger man in a plain cap at the barrier waving the men through without a pause",
+      "aerial": {
+        "place": "QUAY-GATE",
+        "scene": "The quay gate and gate hut with dockhands passing.",
+        "supports": "dots bunching round the gate hut, more stopping than passing",
+        "disputes": "an even stream of dots through the gate, nobody lingering"
+      }
+    },
+    "disputed-manifests": {
+      "place": "QUAY-BOARD",
+      "vantage": "cafe",
+      "where": "in a dockside café across the quay road",
+      "time": "15:22",
+      "scene": "The river court’s side door in the board building, a few steps down to the quay road, the shuttered records-wing windows beside it.",
+      "supports": "a small van at the steps with its rear doors open, a man in a dark coat coming down with a bundle of big ledgers held together by a leather strap",
+      "disputes": "no vehicle; a clerk in a bowler hat locking the door, a key on a chain in his hand",
+      "aerial": {
+        "place": "QUAY-BOARD",
+        "scene": "The river court side of the board building and its steps to the quay road.",
+        "supports": "a small van at the court steps, rear doors open, small pale cases on the pavement beside it",
+        "disputes": "nothing at the court steps"
+      }
+    },
+    "detention-barge": {
+      "place": "QUAY-SHEDS",
+      "vantage": "distance",
+      "where": "across the basin",
+      "time": "05:14",
+      "scene": "The long blind quay shed with its single door under a floodlamp, the barge moored behind it, the quay wet and dark.",
+      "supports": "a canvas-backed lorry at the shed door, a column of men with bundles walking to its tailboard between guards with rifles",
+      "disputes": "no lorry; one sentry in a greatcoat at the shed door, the quay empty",
+      "aerial": {
+        "place": "QUAY-SHEDS",
+        "scene": "The quay shed and the barge moored behind it.",
+        "supports": "two canvas-backed lorries at the shed door and a line of about twenty dots from the door to the tailboards",
+        "disputes": "one dot at the shed door, the barge alongside, no vehicles"
+      }
+    },
+    "paymaster": {
+      "place": "QUAY-PAY",
+      "vantage": "window",
+      "where": "across the quay road from the pay office",
+      "time": "16:32",
+      "scene": "The pay office front door at dusk, the barred windows lit, the side window of the paymaster’s room beside the door.",
+      "supports": "an elderly man without a hat coming out carrying a desk clock and a cardboard box, a command car with its driver waiting at the door",
+      "disputes": "no car; a dockhand with his cap in his hand at the lit side window, a short line behind him",
+      "aerial": {
+        "place": "QUAY-PAY",
+        "scene": "The pay office on the quay road.",
+        "supports": "a command car at the pay office door, a dot leaving on foot with a bulky object",
+        "disputes": "a short line of dots at the side window; no vehicle"
+      }
+    },
+    "lock-keeper": {
+      "place": "QUAY-LOCK",
+      "vantage": "distance",
+      "where": "on the towpath across the lock",
+      "time": "10:10",
+      "scene": "The upper lock: the stone chamber, the timber gates with their long balance beams and winch, the lock keeper’s brick house right beside the chamber.",
+      "supports": "a barge moored alongside the lock house, two men carrying a wardrobe out of the door onto it, a woman in an apron watching, furniture on the barge deck, and a man in a military cap at the gate winch",
+      "disputes": "an old man in a cap and waistcoat at the winch working a gate open, a barge entering the chamber, no furniture anywhere",
+      "aerial": {
+        "place": "QUAY-LOCK",
+        "scene": "The upper lock and the lock house.",
+        "supports": "a barge at the lock house with furniture shapes on its deck, a dot at the gate winch",
+        "disputes": "the lower gates open, one barge in the chamber, a single dot at the winch"
+      }
+    },
+    "salvage": {
+      "place": "QUAY-RIVER",
+      "vantage": "rooftop",
+      "where": "the top floor loading door of a riverside warehouse",
+      "time": "09:20",
+      "scene": "Midstream, the wreck buoy over the sunken lighter; along the quay in the foreground the civil salvage barge’s berth.",
+      "supports": "a grey command launch moored at the buoy with a hand pump on deck, a diver in a round brass helmet on the ladder and men in naval caps at the pump; the civil salvage barge tied up at the quay with its derrick lowered",
+      "disputes": "the civil salvage barge moored at the buoy with its derrick raised, its own diver going over the side, an air hose paying out; the berth at the quay empty",
+      "aerial": {
+        "place": "QUAY-RIVER",
+        "scene": "The river with the wreck buoy in midstream and the quay berths.",
+        "supports": "a grey launch at the wreck buoy with a pump on deck; the salvage barge at the quay, derrick lowered",
+        "disputes": "the salvage barge at the wreck buoy, derrick raised, a patch of white bubbles alongside"
+      }
+    },
+    "tug-captain": {
+      "place": "QUAY-STAGE",
+      "vantage": "cafe",
+      "where": "in a quayside bar with a steamed-up window",
+      "time": "06:34",
+      "scene": "The landing stage before dawn under its lamps, the harbour tug at its berth beyond.",
+      "supports": "a man in a master’s cap carrying a sea bag aboard an upriver launch, a woman in a shawl on the stage, the tug beyond cold with no smoke",
+      "disputes": "no launch boarding; the harbour tug with steam up, smoke from its funnel and a man in a master’s cap in its lit wheelhouse",
+      "aerial": {
+        "place": "QUAY-STAGE",
+        "scene": "The landing stage and the tug berth beside it.",
+        "supports": "a launch leaving the stage upstream, the tug at its berth without smoke",
+        "disputes": "the tug under way in midstream with a lighter in tow, smoke trailing"
+      }
+    },
+    "returned-cashier": {
+      "place": "QUAY-PAY",
+      "vantage": "doorway",
+      "where": "a warehouse doorway across the quay road",
+      "time": "06:43",
+      "scene": "The pay office’s long wall before dawn under a lamp: the side door and the two barred pay wickets.",
+      "supports": "a man in an overcoat being let in at the side door by a clerk who hands him a key, and the second wicket’s shutter going up, lit",
+      "disputes": "the side door shut, the second wicket dark and shuttered, only the first wicket lit with a few men at it",
+      "note": "The disputes captions are at the labour exchange; the pair stays at the pay office and shows the second wicket dark.",
+      "aerial": {
+        "place": "QUAY-PAY",
+        "scene": "The pay office wall with its two wickets.",
+        "supports": "two lines of dots, one at each wicket",
+        "disputes": "a single line of dots at one wicket"
+      }
+    },
+    "icebreaker": {
+      "place": "QUAY-RIVER",
+      "vantage": "distance",
+      "where": "on the far bank of the river",
+      "time": "05:50",
+      "scene": "The ice-breaker’s berth along the quay before dawn: a stout black-hulled steamer with a tall funnel, lamps on the quay.",
+      "supports": "thick smoke at the funnel, the crew’s kit bags lashed on deck under a tarpaulin, men casting off the warps",
+      "disputes": "a thin trail of smoke from the funnel, the warps doubled to the bollards, a watchman at a glowing brazier on deck",
+      "aerial": {
+        "place": "QUAY-RIVER",
+        "scene": "The ice-breaker berth on the quay.",
+        "supports": "the berth empty, a fading wake curving away upstream",
+        "disputes": "the ice-breaker at its berth with doubled warps and a thin trail of smoke"
+      }
+    },
+    "pontoon-crane": {
+      "place": "QUAY-RIVER",
+      "vantage": "tram",
+      "where": "a tram crossing the river bridge upstream",
+      "time": "07:15",
+      "scene": "The floating crane’s berth along the quay, a square pontoon with a lattice jib, coal barges moored nearby.",
+      "supports": "two tugs alongside the crane, its jib lowered and lashed down, the tow lines taut",
+      "disputes": "the crane’s jib swung out over a loaded coal barge, a grab full of coal hanging from it",
+      "aerial": {
+        "place": "QUAY-RIVER",
+        "scene": "The floating crane’s berth.",
+        "supports": "the crane under tow by two tugs just off its berth, jib lowered",
+        "disputes": "the crane at its berth with its jib over a loaded barge"
+      }
+    },
+    "tobacco": {
+      "place": "QUAY-SHEDS",
+      "vantage": "kiosk",
+      "where": "a capstan and bollards on the quay",
+      "time": "13:10",
+      "scene": "The customs shed’s big double doors onto its own lighter berth.",
+      "supports": "the doors open, lightermen pushing a handcart of bales towards a lighter that sits low with bales on deck, a guard in a greatcoat with a rifle watching",
+      "disputes": "the doors shut with a padlock, an empty lighter alongside, lightermen sitting on the bollards with their hands in their pockets",
+      "aerial": {
+        "place": "QUAY-SHEDS",
+        "scene": "The customs shed and its lighter berth.",
+        "supports": "a lighter at the customs berth stacked with bales, the shed doors open",
+        "disputes": "the shed doors closed, an empty lighter, a group of dots idle on the quay"
+      }
+    },
+    "fishing-boats": {
+      "place": "QUAY-RIVER",
+      "vantage": "car",
+      "where": "on the quay road, through the side window",
+      "time": "08:12",
+      "scene": "The fishing berth: a stone quay edge with small wooden fishing boats.",
+      "supports": "a grey naval launch at the berth and sailors aboard the small boats roping them in a line astern of it",
+      "disputes": "eleven small boats moored side by side, nets spread on the quay, an old watchman at a brazier on the stage",
+      "aerial": {
+        "place": "QUAY-RIVER",
+        "scene": "The fishing berth.",
+        "supports": "the boats roped in a line astern of a launch moving away downstream, the berth emptying",
+        "disputes": "eleven small boats at the berth, nets spread pale on the quay"
+      }
+    },
+    "grain-lighters": {
+      "place": "QUAY-RIVER",
+      "vantage": "window",
+      "where": "of a riverside warehouse above the boom",
+      "time": "19:10",
+      "scene": "The boom across the channel at night, the brick winch house on the bank with a lamp, black water.",
+      "supports": "the boom swung open and the first loaded grain lighter passing through with a lamp at its bow, more lights waiting below",
+      "disputes": "the boom shut across the channel with its chain taut, the winch house dark, no vessels and no lights below it",
+      "aerial": {
+        "place": "QUAY-RIVER",
+        "scene": "The boom across the channel and the water on either side.",
+        "supports": "a line of loaded lighters moored above the boom",
+        "disputes": "the boom closed across the channel, nothing moored on either side"
+      }
+    },
+    "housekeeper": {
+      "place": "ROS-HOUSES",
+      "vantage": "doorway",
+      "where": "a garden doorway further up the rear lane",
+      "time": "14:03",
+      "scene": "The rear lane behind the villas: a high rendered wall with the plain timber kitchen gate of house six, washing lines just visible over the wall, the lane running away past it.",
+      "supports": "the gate open and a woman carrying a bundle and a pair of shoes in her hand stepping out into the lane, five more women with bundles behind her, a guard in a greatcoat holding the gate",
+      "disputes": "the gate open and a baker’s boy with a handcart of loaves handing bread to a stout cook in an apron; sheets on the line over the wall",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "House six, its rear court and the lane behind it.",
+        "supports": "six dots in the lane moving away from the kitchen gate, one dot standing at the gate",
+        "disputes": "washing lines full in the rear court and a handcart at the kitchen gate; the lane empty"
+      }
+    },
+    "dining": {
+      "place": "ROS-VILLA",
+      "vantage": "window",
+      "where": "of the lodgings across the square",
+      "time": "13:00",
+      "scene": "The striped barrier at the head of the square and the curving gravel drive up to the Rosenfeld house, its terrace and front door.",
+      "supports": "the barrier up and a large black car with small plain pennants on its wings turning in, a second car already at the door where a steward in a white jacket waits",
+      "disputes": "the barrier down, the drive empty, the house’s shutters closed and the terrace chairs stacked",
+      "aerial": {
+        "place": "ROS-VILLA",
+        "scene": "The Rosenfeld house, its drive and terrace, and the barrier where the drive meets the square.",
+        "supports": "three cars on the drive, the barrier open",
+        "disputes": "the drive empty, the terrace chairs stacked in a corner"
+      }
+    },
+    "family": {
+      "place": "ROS-LODGINGS",
+      "vantage": "car",
+      "where": "across the street, through the side window",
+      "time": "08:12",
+      "scene": "The street door of a plain tenement on the corner of the square, a lamp still lit over it, the pavement wet.",
+      "supports": "an official black car at the kerb with suitcases on its roof rack, a boy and a girl in buttoned coats each carrying a case towards it, a woman behind them with a rolled eiderdown",
+      "disputes": "no car; two children with satchels on their backs walking away along the pavement, a woman at the door watching them go",
+      "aerial": {
+        "place": "ROS-LODGINGS",
+        "scene": "The lodging on the corner of the square, with the road down to the school.",
+        "supports": "a car with luggage on its roof outside the lodging, pointing down the road towards the boundary",
+        "disputes": "nothing outside the lodging; dots gathering in the school yard down the road"
+      }
+    },
+    "clinic": {
+      "place": "ROS-HOUSES",
+      "vantage": "tram",
+      "where": "a tram on the road below the villa",
+      "time": "10:35",
+      "scene": "The convalescent villa’s front steps and gravel sweep seen between its stone gateposts, the porch, the tall ground-floor windows.",
+      "supports": "a van with a medical cross on its side at the steps, an orderly in a white coat wheeling an oxygen cylinder on a trolley, folded iron beds leaning against the porch",
+      "disputes": "the gravel sweep empty and raked smooth, the shutters closed, nobody about",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "The convalescent villa in its grounds, with the road to the old hospital passing below.",
+        "supports": "a van at the villa steps, cylinders in a row on the gravel, beds folded against the porch",
+        "disputes": "no vehicle in the villa grounds, the gravel undisturbed; an ambulance on the road beyond"
+      }
+    },
+    "porter": {
+      "place": "ROS-GUEST",
+      "vantage": "kiosk",
+      "where": "a pillar box and a lamp post across the road",
+      "time": "05:47",
+      "scene": "The guest house door under its lamp before dawn, the small paved forecourt and the striped barrier, a milk float at the kerb.",
+      "supports": "an old man in a long porter’s greatcoat signing a book held by the milkman, the barrier swung back beside the door",
+      "disputes": "a younger man in a short jacket signing the milkman’s book, the barrier out across the forecourt by the street",
+      "aerial": {
+        "place": "ROS-GUEST",
+        "scene": "The guest house and its forecourt.",
+        "supports": "the barrier beside the door, the forecourt swept",
+        "disputes": "the barrier out by the street, a milk float at the kerb"
+      }
+    },
+    "allotment": {
+      "place": "ROS-LODGINGS",
+      "vantage": "cafe",
+      "where": "in the canteen on the square",
+      "time": "17:22",
+      "scene": "The street door of the lodgings on the corner of the square at night, the first-floor windows above it.",
+      "supports": "a small bus at the door, six people with overnight bags with paper tags getting off, the first-floor windows lit",
+      "disputes": "the door shut, curtains drawn across every window, one ground-floor window lit, nobody on the pavement",
+      "aerial": {
+        "place": "ROS-LODGINGS",
+        "scene": "The lodgings on the corner of the square.",
+        "supports": "a small bus at the lodgings door, dots on the pavement",
+        "disputes": "nothing at the lodgings, the square empty"
+      }
+    },
+    "laundress": {
+      "place": "ROS-HOUSES",
+      "vantage": "rooftop",
+      "where": "a high attic landing behind house nine",
+      "time": "12:00",
+      "scene": "House nine from above: its drying yard with four washing lines, and past the corner of the house the front door and the end of the drive.",
+      "supports": "a black saloon at the front door, a woman in a dark coat with a white collar getting in, the four washing lines empty; a child’s face at a ground-floor window",
+      "disputes": "no car; all four lines full of white sheets, a woman pegging them out, a small girl beside her",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "House nine, its drying yard and its front.",
+        "supports": "a saloon at the front door, the drying yard bare",
+        "disputes": "all four lines in the drying yard full of pale sheets, a dot among them; nothing at the front"
+      }
+    },
+    "lodger": {
+      "place": "ROS-ROAD",
+      "vantage": "car",
+      "where": "opposite the refugee office, through the side window",
+      "time": "10:16",
+      "scene": "The plain doorway of the western refugee office, a former tax office just past the boundary post, a short queue of people with bundles along the wall.",
+      "supports": "a woman in gloves and a good coat with a small case being taken in at the door ahead of the queue by a clerk",
+      "disputes": "only the short queue at the door, nobody being taken in",
+      "note": "The disputes captions show the tram stop; the pair stays at the refugee office.",
+      "aerial": {
+        "place": "ROS-ROAD",
+        "scene": "The refugee office just past the boundary post.",
+        "supports": "a short queue at the refugee office, one dot taken in ahead of it",
+        "disputes": "the short queue only"
+      }
+    },
+    "valises": {
+      "place": "ROS-LODGINGS",
+      "vantage": "doorway",
+      "where": "the doorway of the building opposite",
+      "time": "15:03",
+      "scene": "The street door of a lodging house, a paper seal pasted across the door and its frame, an iron lamp bracket above.",
+      "supports": "a closed black car backed in to the door, two men in plain coats carrying two leather suitcases out (a cloth name tape hanging from one), the seal torn, a landlady in the doorway holding a scarf",
+      "disputes": "no car; the door shut with the paper seal whole across the frame, the street empty",
+      "aerial": {
+        "place": "ROS-LODGINGS",
+        "scene": "The lodging house street.",
+        "supports": "a closed car tail-in to the lodging door, two box shapes on the pavement by the boot",
+        "disputes": "nothing at the lodging door, the street clear of parked cars"
+      }
+    },
+    "children": {
+      "place": "ROS-HOUSES",
+      "vantage": "kiosk",
+      "where": "the tram shelter on the road",
+      "time": "07:34",
+      "scene": "The front steps of the villa used as the delegation nursery, on the road down to the boundary, in the first grey light.",
+      "supports": "a single-deck bus at the steps with its blinds drawn and bundles lashed on its roof, a small child wrapped in a grey blanket standing on the step with a woman guiding her",
+      "disputes": "no bus; the steps empty and the front door shut, a light on in an upstairs window",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "The nursery villa on the boundary road, with the school yard at the end of the road.",
+        "supports": "a bus at the nursery steps with bundles on its roof, pointing towards the boundary road",
+        "disputes": "nothing at the nursery steps; dots of children in the school yard"
+      }
+    },
+    "new-household": {
+      "place": "ROS-HOUSES",
+      "vantage": "window",
+      "where": "on the first floor across the rear lane",
+      "time": "15:06",
+      "scene": "The service door of the commandant’s house in the rear lane, a lamp over it.",
+      "supports": "a single-deck bus with luggage on its roof rack at the door, women getting off with suitcases, folded aprons on top of the cases",
+      "disputes": "no bus; a stout housekeeper at the door letting in two young local girls in headscarves",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "The commandant’s house and its rear lane.",
+        "supports": "a single-deck bus at the service door, luggage on its roof",
+        "disputes": "a few dots at the service door, no vehicle in the lane"
+      }
+    },
+    "cook": {
+      "place": "ROS-HOUSES",
+      "vantage": "car",
+      "where": "at the end of the rear lane, through the windscreen",
+      "time": "14:02",
+      "scene": "The kitchen gate of house two in the rear lane wall.",
+      "supports": "a woman in a coat over her apron stepping out with a bundle, a guard behind her pushing the gate shut",
+      "disputes": "a grocer’s van at the gate, a man carrying a sack in, the cook in her apron signing a book",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "House two and the rear lane.",
+        "supports": "one dot leaving the kitchen gate, a second dot at the gate",
+        "disputes": "a grocer’s van at the kitchen gate, sacks on the path"
+      }
+    },
+    "drivers-pass": {
+      "place": "ROS-HOUSES",
+      "vantage": "cafe",
+      "where": "in a café across the road from the commandant’s gate",
+      "time": "09:02",
+      "scene": "The commandant’s staff car at the front door of his villa, seen through the open gateposts.",
+      "supports": "a very young driver at the wheel in a peaked cap too big for him",
+      "disputes": "the usual middle-aged driver with a moustache at the wheel, his cap fitting",
+      "aerial": {
+        "place": "ROS-ROAD",
+        "scene": "The boundary post on the Rosenfeld road.",
+        "supports": "no staff car at the boundary post, the barrier down",
+        "disputes": "a staff car passing the raised barrier"
+      }
+    },
+    "governess": {
+      "place": "ROS-HOUSES",
+      "vantage": "distance",
+      "where": "across the little park",
+      "time": "10:03",
+      "scene": "The deputy commandant’s villa: the front door at the top of its steps, the garden gate on the road.",
+      "supports": "a car at the door with a trunk on its luggage rack, a young woman in a travelling coat and hat getting in, a small boy at the gate",
+      "disputes": "no car; a young woman in a coat walking out of the gate holding the hands of two children who carry ice skates",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "The deputy commandant’s villa and its garden.",
+        "supports": "a car at the front door with a trunk on its rack, a small dot by the gate",
+        "disputes": "no car; three dots (one larger, two small) leaving by the gate towards the park"
+      }
+    },
+    "block-warden": {
+      "place": "ROS-SQUARE",
+      "vantage": "doorway",
+      "where": "a hut doorway on the square",
+      "time": "10:15",
+      "scene": "A row of the timber temporary rooms along one side of the square, the pump and the bunker in the foreground.",
+      "supports": "a man in an overcoat with a plain pale armband standing at a hut door with a notebook open while a woman in an apron answers, small groups watching from other doorways",
+      "disputes": "an old caretaker in a cap and apron sweeping round the pump with a broom, the doors shut",
+      "aerial": {
+        "place": "ROS-SQUARE",
+        "scene": "The square of temporary rooms.",
+        "supports": "one dot at a hut door partway along a row, small groups of dots in doorways behind him",
+        "disputes": "the square quiet, one dot by the pump"
+      }
+    },
+    "house-three": {
+      "place": "ROS-HOUSES",
+      "vantage": "tram",
+      "where": "a tram on the road below the houses",
+      "time": "08:45",
+      "scene": "House three’s porch and gravel drive between its gateposts.",
+      "supports": "two removal vans on the drive, men carrying a big dresser out with chalk marks on it, crates on the gravel",
+      "disputes": "no vans; a ladder at the porch and a man hanging lanterns over the door",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "House three and its drive.",
+        "supports": "two removal vans at house three with large pieces on the drive between them",
+        "disputes": "nothing on the drive, a ladder at the porch"
+      }
+    },
+    "cellar-papers": {
+      "place": "ROS-HOUSES",
+      "vantage": "kiosk",
+      "where": "an advertising column on the corner",
+      "time": "11:08",
+      "scene": "House eight’s area steps: iron railings and stone steps down to a cellar door below street level.",
+      "supports": "a van at the kerb by the railings, two men carrying heavy full laundry sacks up the steps from the cellar",
+      "disputes": "no van; a man in a coat with a satchel waiting at the top of the steps while the steward unlocks the cellar door below",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "House eight and its area steps on the street.",
+        "supports": "a van at the area steps, dots carrying sacks up",
+        "disputes": "no vehicle, one dot at the area steps"
+      }
+    },
+    "officers-wives": {
+      "place": "ROS-HOUSES",
+      "vantage": "tram",
+      "where": "a bus on the road between the houses",
+      "time": "07:40",
+      "scene": "House five’s gateposts on the road between the requisitioned houses, its windows lit in the grey morning.",
+      "supports": "an open lorry stacked with trunks at the gate, a woman with two children and a rolled eiderdown climbing into the cab",
+      "disputes": "no lorry; the gate shut and nothing in the road",
+      "aerial": {
+        "place": "ROS-HOUSES",
+        "scene": "The road between the requisitioned houses.",
+        "supports": "an open lorry stacked with trunks moving between the houses",
+        "disputes": "nothing loading at the houses; dots at the school gate down the road"
+      }
+    },
+    "coal": {
+      "place": "ROS-SQUARE",
+      "vantage": "rooftop",
+      "where": "the attic window of the lodgings on the corner",
+      "time": "08:05",
+      "scene": "The square from above: the pump and the low brick coal bunker in the foreground, and up the slope the backs of the requisitioned houses with their cellar coal chutes.",
+      "supports": "a horse-drawn coal cart at the chutes of the houses, a coalman tipping a sack, the bunker by the pump empty",
+      "disputes": "the coal cart at the bunker by the pump, coalmen tipping sacks into it, women with buckets waiting",
+      "aerial": {
+        "place": "ROS-SQUARE",
+        "scene": "The square with its pump and bunker, the requisitioned houses up the slope.",
+        "supports": "a coal cart at the house chutes, the bunker by the pump empty",
+        "disputes": "a dark heap of coal in the bunker by the pump"
+      }
+    },
+    "wireless": {
+      "place": "ROS-SQUARE",
+      "vantage": "window",
+      "where": "on the first floor of the lodgings",
+      "time": "09:40",
+      "scene": "The square with the temporary rooms, the pump in the middle, the poles for the aerial wires along the hut roofs.",
+      "supports": "a van in the square and men carrying wireless sets out of hut doors, one set’s aerial wire trailing behind, the roof wires taken down",
+      "disputes": "no van; the wires strung along the roofs as usual, a man pasting a notice (not readable) on a board by the pump and lodgers gathering to read it",
+      "aerial": {
+        "place": "ROS-SQUARE",
+        "scene": "The square and the hut roofs.",
+        "supports": "a van in the square, dots crossing to it from several doors, no wires along the roofs",
+        "disputes": "aerial wires strung along the roofs as fine lines, a few dots at the pump"
+      }
+    },
+    "foreman": {
+      "place": "GLS-FURNACE",
+      "vantage": "doorway",
+      "where": "the doorway of the works stores opposite the furnace gate",
+      "time": "07:45",
+      "scene": "The arched furnace gate standing open, the orange-white glow of the furnace inside (pale in black and white), the works floor beyond, steam and haze.",
+      "supports": "a man in a long pale service coat being shown round just inside the gate by a man in overalls, the old foreman walking a step behind with his cap in his hand",
+      "disputes": "the shift lined up in rows in front of the gate facing the foreman, who holds up a board and a pencil",
+      "aerial": {
+        "place": "GLS-FURNACE",
+        "scene": "The furnace gate at the end of the furnace hall and the office block across the yard.",
+        "supports": "the shift gathered at the furnace gate with nobody facing them; a car by the office block",
+        "disputes": "the shift drawn up in rows facing one dot; nothing at the office block"
+      }
+    },
+    "furnace": {
+      "place": "GLS-YARDS",
+      "vantage": "rooftop",
+      "where": "the roof of the packing shed",
+      "time": "13:06",
+      "scene": "The loading bay under its canopy, crates on the raised platform, a siding alongside.",
+      "supports": "small square crates on the platform, one with its lid off showing round glass discs packed in straw, a man stencilling a mark on a lid",
+      "disputes": "long bottle crates only, men packing dark glass bottles into straw",
+      "aerial": {
+        "place": "GLS-YARDS",
+        "scene": "The loading bay, with the furnace hall’s small annealing stack nearby.",
+        "supports": "small square crates on the bay, smoke from the small annealing stack",
+        "disputes": "long crates on the bay, the annealing stack without smoke"
+      }
+    },
+    "apprentice": {
+      "place": "GLS-GATE",
+      "vantage": "tram",
+      "where": "a tram at the stop opposite the works gate",
+      "time": "07:03",
+      "scene": "The works gate and the clock house under lamps at shift time before dawn.",
+      "supports": "a bus at the gate and youths in caps with tool bags climbing aboard",
+      "disputes": "no bus; youths in caps queueing at the time clocks under the clock house canopy",
+      "aerial": {
+        "place": "GLS-GATE",
+        "scene": "The works gate and the clock house.",
+        "supports": "a bus at the gate with a group of dots beside it, no queue at the clock house",
+        "disputes": "a queue of dots at the clock house, no bus"
+      }
+    },
+    "presses": {
+      "place": "GLS-YARDS",
+      "vantage": "distance",
+      "where": "across the sidings",
+      "time": "22:30",
+      "scene": "The press shop’s tall sliding doors onto the yard at night, lamps on poles, wet cobbles.",
+      "supports": "a low flatbed lorry in the yard and riggers lowering a heavy press bed on chains from sheer legs onto it",
+      "disputes": "no vehicle in the yard and the doors shut, the press shop windows lit, steam from the roof vents, bicycles in the rack",
+      "aerial": {
+        "place": "GLS-YARDS",
+        "scene": "The press shop and its yard.",
+        "supports": "a low flatbed with two heavy sheeted loads, fresh ruts from the press shop door, sheer legs standing outside it",
+        "disputes": "steam from the press shop roof vents, bicycles in the rack, no vehicle in the yard"
+      }
+    },
+    "doctor": {
+      "place": "GLS-SURGERY",
+      "vantage": "window",
+      "where": "of the accounts block on the first floor",
+      "time": "08:15",
+      "scene": "The works surgery door with its brass plate, the bicycle rack beside it, the path running off to the security office.",
+      "supports": "a man with a screwdriver taking the brass plate off the wall, a car parked at the entrance, the bicycle rack empty",
+      "disputes": "the brass plate in place, a woman’s bicycle in the rack, and a woman with a doctor’s bag walking to the door past a line of men",
+      "aerial": {
+        "place": "GLS-SURGERY",
+        "scene": "The works surgery and its entrance.",
+        "supports": "a car at the surgery entrance, the bicycle rack empty",
+        "disputes": "a bicycle in the rack and a line of dots at the surgery door"
+      }
+    },
+    "records": {
+      "place": "GLS-OFFICES",
+      "vantage": "car",
+      "where": "by the yard wall, through the windscreen",
+      "time": "10:05",
+      "scene": "The counting-house door in the side wing of the office block, the coal chute beside it.",
+      "supports": "a lorry at the door and two men carrying a grey steel filing cabinet with its drawers taped shut",
+      "disputes": "a coal cart at the chute, a coalman tipping a sack, the yard otherwise empty",
+      "aerial": {
+        "place": "GLS-OFFICES",
+        "scene": "The counting-house wing and its yard.",
+        "supports": "a lorry at the counting-house door with upright grey shapes on its bed",
+        "disputes": "a coal cart at the chute, the yard empty"
+      }
+    },
+    "works-reader": {
+      "place": "GLS-PRINT",
+      "vantage": "window",
+      "where": "across the yard",
+      "time": "19:05",
+      "scene": "The print room’s lit ground-floor window at night: through it a desk with a lamp and, beyond, the dark shape of the press; the side door beside the window.",
+      "supports": "a stranger in a dark suit sitting at the desk with proof sheets spread out, a black car parked by the side door",
+      "disputes": "a grey-haired man in shirtsleeves and an apron at the desk signing pages, a bicycle against the wall by the door",
+      "aerial": {
+        "place": "GLS-PRINT",
+        "scene": "The print shop and its side door.",
+        "supports": "a car parked by the print shop",
+        "disputes": "no car, paper bales at the side door"
+      }
+    },
+    "council-secretary": {
+      "place": "GLS-GATE",
+      "vantage": "kiosk",
+      "where": "the tram shelter across the works road",
+      "time": "07:51",
+      "scene": "The works gate, the barrier pole and the gatekeeper’s lodge with its sliding window, in the grey first light.",
+      "supports": "a woman in a grey coat holding up a pass at the lodge window, the gatekeeper waving her through, the barrier up",
+      "disputes": "the woman in the grey coat at the lodge window, the gatekeeper shaking his head, the barrier down",
+      "aerial": {
+        "place": "GLS-GATE",
+        "scene": "The works gate with the accounts block inside.",
+        "supports": "one dot inside the gate crossing towards the accounts block",
+        "disputes": "one dot outside the gate walking back along the road, the barrier down"
+      }
+    },
+    "censorship-proofs": {
+      "place": "GLS-PRINT",
+      "vantage": "doorway",
+      "where": "a doorway across the yard from the print shop",
+      "time": "16:04",
+      "scene": "The print shop’s basement steps behind their iron grille at dusk, a new heater flue running up the wall.",
+      "supports": "a van at the steps, the grille open, a man carrying flat volumes bound in boards up from the basement",
+      "disputes": "the grille shut and padlocked, a man in a coat walking away from it, thin smoke from the heater flue",
+      "aerial": {
+        "place": "GLS-PRINT",
+        "scene": "The print shop and its basement steps.",
+        "supports": "a van at the basement steps with flat parcels stacked beside it",
+        "disputes": "the basement steps clear, smoke from a flue on the wall"
+      }
+    },
+    "examination-records": {
+      "place": "GLS-SURGERY",
+      "vantage": "cafe",
+      "where": "in the works canteen",
+      "time": "12:17",
+      "scene": "The surgery door and its window, the path running off towards the security office.",
+      "supports": "a handcart at the surgery door, a clerk carrying card boxes with paper tags out to it",
+      "disputes": "the path empty; through the surgery window a nurse in white closing a filing cabinet drawer",
+      "aerial": {
+        "place": "GLS-SURGERY",
+        "scene": "The path between the surgery and the security office.",
+        "supports": "a handcart on the path loaded with small boxes",
+        "disputes": "the path empty"
+      }
+    },
+    "switch-guard": {
+      "place": "GLS-OFFICES",
+      "vantage": "car",
+      "where": "in the works yard, through the side window",
+      "time": "21:52",
+      "scene": "The switch room annex at night: a small brick annex with a steel door and a lamp over it, against the furnace hall wall.",
+      "supports": "a guard with a rifle at the door, an electrician in overalls handing him a key, a new sentry box beside the door",
+      "disputes": "no sentry box; an electrician in overalls locking the door and putting the key on his ring",
+      "aerial": {
+        "place": "GLS-OFFICES",
+        "scene": "The switch room annex against the furnace hall.",
+        "supports": "a sentry box at the switch room door, a fresh cable run along the wall",
+        "disputes": "the annex with no sentry post"
+      }
+    },
+    "chemist": {
+      "place": "GLS-OFFICES",
+      "vantage": "kiosk",
+      "where": "a stack of cullet bins in the yard",
+      "time": "16:02",
+      "scene": "The laboratory block at dusk, its tall windows lit, the door and bicycle rack.",
+      "supports": "a woman in a lab coat under her open overcoat carrying a box of books out, a guard at her elbow, a command car at the door",
+      "disputes": "no car, bicycles in the rack; through a lit window a woman in a lab coat at a balance writing in a notebook",
+      "aerial": {
+        "place": "GLS-OFFICES",
+        "scene": "The laboratory block.",
+        "supports": "a car at the laboratory block, a dot leaving on foot towards the gate",
+        "disputes": "bicycles in the rack, no vehicle"
+      }
+    },
+    "council-ballot": {
+      "place": "GLS-CANTEEN",
+      "vantage": "window",
+      "where": "of the dark office block across the yard",
+      "time": "22:20",
+      "scene": "The canteen’s tall lit windows at night and its double door onto the yard.",
+      "supports": "a queue at the door; through the windows a ballot box on a trestle, two tellers seated, workers in caps dropping papers in",
+      "disputes": "no queue; through the windows a projector beam and a screen, the hall half empty",
+      "aerial": {
+        "place": "GLS-CANTEEN",
+        "scene": "The canteen and the works gate notice board nearby.",
+        "supports": "a long line of dots at the canteen door",
+        "disputes": "no line at the canteen; dots grouped at the gate notice board"
+      }
+    },
+    "rebuild-engineers": {
+      "place": "GLS-YARDS",
+      "vantage": "rooftop",
+      "where": "the roof of the packing shed",
+      "time": "14:05",
+      "scene": "The works stores building with the furnace hall’s roof, the low brick furnace crown and the chimney behind it.",
+      "supports": "a car with luggage on its roof at the stores door, five men in overcoats with drawing tubes and cases going in; the furnace crown whole",
+      "disputes": "no car; scaffolding round the furnace crown, bricklayers wheeling barrows of old bricks, bricks coming down",
+      "aerial": {
+        "place": "GLS-YARDS",
+        "scene": "The works stores and the furnace crown.",
+        "supports": "a car with luggage at the stores, the furnace crown intact",
+        "disputes": "the furnace crown stripped back, scaffolding and barrows"
+      }
+    },
+    "copper-cable": {
+      "place": "GLS-GATE",
+      "vantage": "cafe",
+      "where": "in a workers’ café across the works road",
+      "time": "10:03",
+      "scene": "The gatekeeper’s lodge with its sliding window beside the works gate.",
+      "supports": "a black car at the gate, the gatekeeper with his cap in his hand being led out of the lodge by two men in plain coats",
+      "disputes": "the gatekeeper at his window checking passes, workers streaming past",
+      "aerial": {
+        "place": "GLS-GATE",
+        "scene": "The gate lodge.",
+        "supports": "a car at the lodge, two dots crossing to it",
+        "disputes": "a stream of dots past the lodge, no vehicle"
+      }
+    },
+    "generator": {
+      "place": "GLS-FURNACE",
+      "vantage": "distance",
+      "where": "across the sidings",
+      "time": "09:30",
+      "scene": "The furnace house door beside the furnace hall, its short iron exhaust stack.",
+      "supports": "a low-loader at the door with a squat generator chained on its bed, cables coiled on top",
+      "disputes": "no vehicle; the generator running just inside the open door, exhaust smoke from its stack, an electrician with a meter",
+      "aerial": {
+        "place": "GLS-FURNACE",
+        "scene": "The furnace house.",
+        "supports": "a low loader with a single heavy load at the furnace house",
+        "disputes": "exhaust from the standby stack, no vehicle"
+      }
+    },
+    "sand": {
+      "place": "GLS-YARDS",
+      "vantage": "tram",
+      "where": "a tram on the bridge over the line",
+      "time": "11:02",
+      "scene": "The works siding and the sand hopper on its steel legs, the main line beyond the fence.",
+      "supports": "a sand train passing on the main line, the works siding empty, the hopper uncovered and empty",
+      "disputes": "a rake of sand wagons in the siding under the hopper, men tipping sand",
+      "aerial": {
+        "place": "GLS-YARDS",
+        "scene": "The works siding, the hopper and the main line beyond.",
+        "supports": "the works siding empty, a train of wagons on the main line beyond",
+        "disputes": "a rake of wagons in the siding at the hopper"
+      }
+    },
+    "window-glass": {
+      "place": "GLS-YARDS",
+      "vantage": "doorway",
+      "where": "the press shop doorway",
+      "time": "08:10",
+      "scene": "The packing shed’s loading door, a siding on one side and the yard road on the other.",
+      "supports": "a covered railway goods wagon at the shed and men carrying flat crates of window glass into it",
+      "disputes": "a municipal lorry at the shed and men loading flat crates in straw onto it",
+      "aerial": {
+        "place": "GLS-YARDS",
+        "scene": "The packing shed with its siding and yard road.",
+        "supports": "a covered wagon at the packing shed with crates beside it",
+        "disputes": "a lorry at the packing shed loading flat crates"
+      }
+    },
+    "works-ambulance": {
+      "place": "GLS-SURGERY",
+      "vantage": "tram",
+      "where": "a tram passing the works fence",
+      "time": "09:05",
+      "scene": "The works garage doors and, along the yard, the surgery.",
+      "supports": "the works ambulance, a light van with its painted cross freshly painted over, being driven out of the garage by a soldier",
+      "disputes": "the ambulance standing at the surgery door with a nurse in white beside it",
+      "aerial": {
+        "place": "GLS-SURGERY",
+        "scene": "The garage and the surgery.",
+        "supports": "the ambulance bay in the garage empty",
+        "disputes": "a light van with a pale roof marking at the surgery door"
+      }
+    },
+    "furnace-men": {
+      "place": "GLS-GATE",
+      "vantage": "car",
+      "where": "on the works road, through the windscreen",
+      "time": "05:35",
+      "scene": "The works gate before dawn under lamps, the railings along the road.",
+      "supports": "a bus at the gate with guards, men with bundles boarding, women along the railings",
+      "disputes": "no bus; the full shift walking in through the gate and the night men coming out",
+      "aerial": {
+        "place": "GLS-GATE",
+        "scene": "The works gate and the road.",
+        "supports": "a bus at the works gate with a crowd of dots along the railings",
+        "disputes": "an even stream of dots in and out of the gate"
+      }
+    },
+    "delegate": {
+      "place": "HILL-INST",
+      "vantage": "window",
+      "where": "across the inner courtyard, level with the conference room",
+      "time": "10:03",
+      "scene": "Through the tall arched windows of the conference room across the courtyard: long tables covered in cloth, delegates seated, a second row of chairs behind them, lamps lit.",
+      "supports": "a bald man with round spectacles seated at the front table with a small blank name card standing in front of him",
+      "disputes": "the bald man with round spectacles seated in the second row among secretaries with notepads, his place at the front table empty",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The eastern entrance of the institute and its gravel car rank.",
+        "supports": "a car with a small pennant in the front rank with the principals’ cars",
+        "disputes": "that car with the staff cars at the back of the rank"
+      }
+    },
+    "petitions": {
+      "place": "HILL-COURT",
+      "vantage": "doorway",
+      "where": "a porch across the inner courtyard",
+      "time": "11:02",
+      "scene": "The registrar’s wing door across the gravel courtyard, a counter just visible inside; the eastern entrance in the background.",
+      "supports": "a courier in a cap carrying a wooden box across the courtyard to the door, a van with its rear doors open at the eastern entrance behind",
+      "disputes": "the courtyard empty and the registrar’s door shut",
+      "aerial": {
+        "place": "HILL-COURT",
+        "scene": "The courtyard between the eastern entrance and the registrar’s wing.",
+        "supports": "a van at the eastern entrance with rear doors open, a dot carrying a box across the court to the registrar’s wing",
+        "disputes": "no traffic between the eastern entrance and the registrar’s wing"
+      }
+    },
+    "visitor": {
+      "place": "HILL-INST",
+      "vantage": "rooftop",
+      "where": "the roof of the library wing",
+      "time": "15:02",
+      "scene": "Down through the tall conference room windows in the failing light, lamps lit inside: the head of a long table with a high-backed chair in the middle.",
+      "supports": "a man in a dark suit seated in the high-backed chair, papers in front of him, pen in hand",
+      "disputes": "the high-backed chair empty, a man standing beside the table speaking, delegates getting up to leave",
+      "aerial": {
+        "place": "HILL-FORE",
+        "scene": "The main forecourt with the delegation cars.",
+        "supports": "cars of all four delegations still waiting round the forecourt",
+        "disputes": "cars leaving the forecourt, one side of the ring already empty"
+      }
+    },
+    "radio": {
+      "place": "HILL-INST",
+      "vantage": "car",
+      "where": "on the service road, through the windscreen",
+      "time": "17:31",
+      "scene": "The library wing door on the service road at night, a lamp above it, a lit window beside it.",
+      "supports": "a delegation car at the door with its boot open, a man lifting a strapped leather case into it, another case at his feet",
+      "disputes": "no car; through the lit window a librarian at a tall cabinet turning a key and pressing a wax seal on the door",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The library wing on the service road and the eastern entrance.",
+        "supports": "a car at the library wing with its boot open",
+        "disputes": "nothing at the library wing; cars parked at the eastern entrance"
+      }
+    },
+    "admission": {
+      "place": "HILL-FORE",
+      "vantage": "kiosk",
+      "where": "a stone gatepost of the forecourt",
+      "time": "09:42",
+      "scene": "The commission entrance steps across the gravel, a small family group waiting on the steps.",
+      "supports": "a car stopped at the steps and a man in a shabby belted coat climbing out with an escort at his elbow",
+      "disputes": "no car; the family group (an old woman, a younger woman) waiting alone on the steps, looking down the drive",
+      "aerial": {
+        "place": "HILL-FORE",
+        "scene": "The commission entrance on the forecourt.",
+        "supports": "a car at the commission entrance with two dots in its rear, a small group on the steps",
+        "disputes": "the group on the steps, no arriving car"
+      }
+    },
+    "borderboard": {
+      "place": "HILL-ROAD",
+      "vantage": "distance",
+      "where": "upstream on the riverbank",
+      "time": "08:32",
+      "scene": "The lower landing at the foot of the hill, its timber jetty, and the hill road climbing through the bare woods above.",
+      "supports": "a launch at the jetty with about a dozen men in overcoats boarding with document cases",
+      "disputes": "the jetty empty; up on the hill road three black cars climbing together",
+      "aerial": {
+        "place": "HILL-ROAD",
+        "scene": "The lower landing and the hill road.",
+        "supports": "a launch leaving the landing with dots on deck, the hill road empty",
+        "disputes": "three cars climbing the hill road together, no launch at the landing"
+      }
+    },
+    "refusal": {
+      "place": "HILL-INST",
+      "vantage": "window",
+      "where": "of the institute flats",
+      "time": "07:46",
+      "scene": "The eastern entrance porch in the grey early light and, high above it, the small windows of the interpreters’ booths in the conference hall wall.",
+      "supports": "a man in an overcoat with a bag coming out of the porch between two men holding his arms lightly, a car waiting; the booth windows dark",
+      "disputes": "the porch empty; one booth window lit with a figure wearing earphones inside",
+      "aerial": {
+        "place": "HILL-ROAD",
+        "scene": "The hill road from the institute gate downwards.",
+        "supports": "one car going down the hill road against cars coming up",
+        "disputes": "only cars coming up the hill road"
+      }
+    },
+    "pardon": {
+      "place": "HILL-FORE",
+      "vantage": "doorway",
+      "where": "the gatehouse doorway",
+      "time": "14:01",
+      "scene": "A bus drawn up at the commission steps and a column of people in shabby coats filing up into the entrance.",
+      "supports": "twelve people in the column, the third a woman in a headscarf and a long dark coat",
+      "disputes": "eleven people in the column, none in a long dark coat",
+      "aerial": {
+        "place": "HILL-FORE",
+        "scene": "The bus at the commission steps.",
+        "supports": "twelve dots in a column from the bus to the steps",
+        "disputes": "eleven dots in the column"
+      }
+    },
+    "cuttings": {
+      "place": "HILL-COURT",
+      "vantage": "rooftop",
+      "where": "the roof above the western entrance",
+      "time": "13:16",
+      "scene": "The inner courtyard between the eastern and western entrances, the corridor windows of the western wing below.",
+      "supports": "a clerk crossing the courtyard from the eastern side carrying a large sealed envelope, a woman at the western door holding out her hand",
+      "disputes": "the courtyard empty, the western door shut",
+      "aerial": {
+        "place": "HILL-COURT",
+        "scene": "The courtyard between the entrances.",
+        "supports": "one dot crossing the courtyard from the eastern to the western entrance",
+        "disputes": "the courtyard empty"
+      }
+    },
+    "lettersdesk": {
+      "place": "HILL-INST",
+      "vantage": "tram",
+      "where": "the hill bus at its stop by the institute",
+      "time": "10:32",
+      "scene": "The families commission receipt office, a small door with a blind in the window beside it.",
+      "supports": "a barrow at the door with a wooden crate on it, the lid up and bundles of envelopes tied with string inside, a clerk signing",
+      "disputes": "the blind down and a clerk locking the door",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The receipt office door.",
+        "supports": "a barrow with a crate outside the receipt office, two dots",
+        "disputes": "the receipt office shut, nobody at the door"
+      }
+    },
+    "rotating-chair": {
+      "place": "HILL-INST",
+      "vantage": "distance",
+      "where": "at the edge of the woods",
+      "time": "10:02",
+      "scene": "The tall lit windows of the conference room seen from the woods, figures at the long tables inside.",
+      "supports": "the delegates on their feet as a tall man walks to the chairman’s place",
+      "disputes": "the delegates seated, a white-haired man in the chairman’s place, the tall man seated at a side table",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The institute with its four entrances.",
+        "supports": "cars of all four delegations together at the main entrance",
+        "disputes": "each delegation’s cars at its own entrance"
+      }
+    },
+    "correspondent": {
+      "place": "HILL-FORE",
+      "vantage": "car",
+      "where": "on the hill road below the gate, through the windscreen",
+      "time": "09:42",
+      "scene": "The institute gate with its stone gatehouse, the press entrance visible beyond.",
+      "supports": "a man in a trench coat carrying a typewriter case walking out of the gate, two men in dark overcoats watching him go",
+      "disputes": "a man in a trench coat walking in through the gate with a notebook, press cars parked by the press entrance",
+      "aerial": {
+        "place": "HILL-FORE",
+        "scene": "The gate and the press entrance.",
+        "supports": "one dot walking out of the gate, two dots watching from it",
+        "disputes": "several cars at the press entrance"
+      }
+    },
+    "closed-sessions": {
+      "place": "HILL-INST",
+      "vantage": "window",
+      "where": "across the courtyard into the lit corridor",
+      "time": "14:03",
+      "scene": "Through the ground-floor corridor windows: the closed-session door with an usher beside it and a bench along the wall.",
+      "supports": "two strangers with earphones round their necks being led to the door by an escort, while three interpreters sit on the bench",
+      "disputes": "the three interpreters walking in at the door with glossaries under their arms",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The eastern entrance.",
+        "supports": "a car at the eastern entrance setting down five or six dots",
+        "disputes": "the eastern entrance with its usual parked cars only"
+      }
+    },
+    "staff-officer": {
+      "place": "HILL-FORE",
+      "vantage": "kiosk",
+      "where": "a stone gatepost of the forecourt",
+      "time": "11:02",
+      "scene": "The commission door steps across the gravel.",
+      "supports": "a car at the door and a very thin man in a greatcoat between two escorts being handed over to two officers in different greatcoats",
+      "disputes": "no car; a man in a civilian coat with a parcel waiting alone at the door",
+      "aerial": {
+        "place": "HILL-FORE",
+        "scene": "The commission door on the forecourt.",
+        "supports": "two vehicles drawn up nose to nose at the commission door",
+        "disputes": "one dot waiting at the door, no vehicle"
+      }
+    },
+    "eastern-secretary": {
+      "place": "HILL-FLATS",
+      "vantage": "doorway",
+      "where": "a doorway across the path from the flats",
+      "time": "08:05",
+      "scene": "The front door of the institute flats and the path up towards the institute.",
+      "supports": "a delegation car at the door, a man with two suitcases and a woman getting in",
+      "disputes": "no car; a man walking up the path with files under his arm",
+      "aerial": {
+        "place": "HILL-FLATS",
+        "scene": "The flats and the path to the eastern entrance.",
+        "supports": "a car with luggage on its rack at the flats",
+        "disputes": "one dot on the path from the flats towards the eastern entrance"
+      }
+    },
+    "survey-maps": {
+      "place": "HILL-INST",
+      "vantage": "rooftop",
+      "where": "the main roof looking down on the annex",
+      "time": "10:02",
+      "scene": "The map room annex, a single-storey brick building with a skylight and a door.",
+      "supports": "a black car at the annex and an officer in a long coat carrying a large flat portfolio in",
+      "disputes": "a delivery tricycle at the annex and a boy with rolls of linen in its basket",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The map room annex.",
+        "supports": "a car at the map room annex",
+        "disputes": "a delivery tricycle at the annex"
+      }
+    },
+    "gallery": {
+      "place": "HILL-INST",
+      "vantage": "distance",
+      "where": "at the edge of the woods",
+      "time": "09:40",
+      "scene": "The eastern entrance porch and the gravel in front of it.",
+      "supports": "an usher leading a line of women in headscarves and coats in through the door, the gravel emptying",
+      "disputes": "a crowd of families standing in front of the shut doors, a paper notice pinned to the door",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The eastern entrance and the gravel in front of it.",
+        "supports": "the space in front of the eastern entrance clear",
+        "disputes": "a crowd of dots in front of the eastern entrance"
+      }
+    },
+    "airmen": {
+      "place": "HILL-ROAD",
+      "vantage": "car",
+      "where": "on the western side of the boundary post, through the windscreen",
+      "time": "14:10",
+      "scene": "The boundary post at the foot of the hill: the barrier pole, a sentry hut each side, a hearse on the near side with its rear door open.",
+      "supports": "the barrier raised and four men in greatcoats carrying a plain coffin across, a lorry on the far side with its tailboard down",
+      "disputes": "the barrier down, a bearer party standing waiting by the empty hearse, nothing on the far side",
+      "aerial": {
+        "place": "HILL-ROAD",
+        "scene": "The boundary post across the road.",
+        "supports": "a lorry on the eastern side of the post and a hearse on the western, both with rear doors open",
+        "disputes": "a hearse on the western side, nothing on the eastern side"
+      }
+    },
+    "east-wing": {
+      "place": "HILL-INST",
+      "vantage": "tram",
+      "where": "the delegation bus parked on the forecourt",
+      "time": "08:15",
+      "scene": "The eastern wing entrance and its tall windows.",
+      "supports": "two removal vans at the entrance, men carrying desks and filing cabinets down the steps",
+      "disputes": "no vans; a ladder against the wall and workmen hanging new curtains in the windows",
+      "aerial": {
+        "place": "HILL-INST",
+        "scene": "The eastern entrance and wing.",
+        "supports": "two vans at the eastern entrance, furniture on the steps",
+        "disputes": "nothing at the eastern entrance, ladders against the wing"
+      }
+    },
+    "relief-parcels": {
+      "place": "HILL-ROAD",
+      "vantage": "cafe",
+      "where": "in a roadside café",
+      "time": "07:20",
+      "scene": "The relief warehouse’s double doors on the camp road in the first grey light.",
+      "supports": "a lorry at the open doors and men loading parcels with printed labels",
+      "disputes": "the doors shut and nothing on the road",
+      "aerial": {
+        "place": "HILL-ROAD",
+        "scene": "The relief warehouse and the camp road.",
+        "supports": "a sheeted lorry on the camp road leaving the warehouse",
+        "disputes": "the warehouse doors closed, nothing on the camp road"
+      }
+    },
+    "escort": {
+      "place": "TER-PLATF",
+      "vantage": "cafe",
+      "where": "in the station buffet on the concourse",
+      "time": "16:25",
+      "scene": "The head of platform four under the sooty train shed: the iron railing barrier and its gate, a train just in, steam drifting, lamps coming on.",
+      "supports": "two men in long belted greatcoats and peaked caps at the gate holding clipboards, the returning party in shabby coats behind them, relatives held back behind the outer gate",
+      "disputes": "a nurse in a cape leading the returning party through the open gate, relatives mingling with them on the platform",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The platform heads and the outer end of platform four beyond the train-shed roof.",
+        "supports": "relatives massed at the outer gates, a thin line of dots across the platform",
+        "disputes": "dots spread along the platform beside the train, no line across it"
+      }
+    },
+    "saloon": {
+      "place": "TER-YARD",
+      "vantage": "rooftop",
+      "where": "the roof of the goods office",
+      "time": "11:48",
+      "scene": "The western long bay siding near the boundary points, wet rails, a shunting engine nearby.",
+      "supports": "a single dark ornate saloon coach (a blank panel on its side where a crest would be) being pushed into the long bay by the shunting engine, men in overcoats waiting on the platform",
+      "disputes": "the long bay empty, the shunting engine standing idle",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The western long bay and the boundary road.",
+        "supports": "a long single coach in the western bay",
+        "disputes": "the western bay empty, two cars on the boundary road"
+      }
+    },
+    "driver": {
+      "place": "TER-PLATF",
+      "vantage": "kiosk",
+      "where": "a trolley stacked with mailbags on the platform",
+      "time": "18:07",
+      "scene": "The locomotive of the return service at the platform at night, the cab lit, steam round the wheels.",
+      "supports": "a stranger climbing up into the cab, the regular driver standing on the platform between two men in overcoats",
+      "disputes": "the regular driver, an older man, leaning out of the cab window, nobody beside the engine",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The platform ramp at the outer end of the return service platform.",
+        "supports": "a car at the foot of the platform ramp with three dots beside it",
+        "disputes": "the ramp clear, the train drawing out"
+      }
+    },
+    "coach": {
+      "place": "TER-SOUTH",
+      "vantage": "window",
+      "where": "of the station office",
+      "time": "15:12",
+      "scene": "The south line platform in the failing afternoon light, a train in, the ambulance bay at the ramp.",
+      "supports": "a rear coach with drawn blinds marked with a medical cross, a stretcher coming out of its door, two ambulances backed to the ramp",
+      "disputes": "an ordinary stopping train, passengers with bags stepping down from the rear coach, the ambulance bay empty",
+      "aerial": {
+        "place": "TER-SOUTH",
+        "scene": "The south platform and its ramp.",
+        "supports": "a cross on the roof of the rear coach, two ambulances at the ramp",
+        "disputes": "an ordinary train at the platform, the ambulance bay empty"
+      }
+    },
+    "fitters": {
+      "place": "TER-SHEDS",
+      "vantage": "distance",
+      "where": "across the tracks",
+      "time": "08:02",
+      "scene": "The open-air inspection pit beside the carriage sheds, a gate at its head, a coach over it; the stores cage and the boundary fence nearby.",
+      "supports": "an eastern foreman unlocking the pit gate for two fitters in overalls with tool bags",
+      "disputes": "a gang going down into the pit, two fitters in overalls with tool bags standing apart by the stores cage",
+      "aerial": {
+        "place": "TER-SHEDS",
+        "scene": "The inspection pit and the boundary fence.",
+        "supports": "six dots round the pit",
+        "disputes": "four dots at the pit, two more standing off by the boundary fence"
+      }
+    },
+    "prisonvan": {
+      "place": "TER-YARD",
+      "vantage": "tram",
+      "where": "a tram crossing the road bridge over the yard",
+      "time": "13:35",
+      "scene": "The wire fence of the eastern yard and its inner gate, a long van on the rails.",
+      "supports": "the gate open and a long dark van with boarded windows (pale squares) being pushed through onto the pool road",
+      "disputes": "the inner gate shut, the van standing behind the wire",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The eastern yard behind the wire and the shared pool road.",
+        "supports": "a long van on the pool road, its place behind the wire empty",
+        "disputes": "the van behind the wire"
+      }
+    },
+    "carriage-guard": {
+      "place": "TER-PLATF",
+      "vantage": "kiosk",
+      "where": "the newspaper kiosk on the concourse",
+      "time": "10:14",
+      "scene": "The platform barrier and the side gate beside it, a Sunday train in.",
+      "supports": "a guard in railway uniform with a carriage key in his hand being walked between two men in plain coats towards the side gate",
+      "disputes": "the guard at the station office window signing a book, a dinner tin under his arm",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The station side gate on the street.",
+        "supports": "a car waiting at the side gate",
+        "disputes": "the side gate clear"
+      }
+    },
+    "surgeon": {
+      "place": "TER-PLATF",
+      "vantage": "window",
+      "where": "of the platform offices",
+      "time": "09:31",
+      "scene": "The step of a repatriation coach at the platform.",
+      "supports": "a man in a homburg with a doctor’s bag climbing in, a folding table carried in after him, a car at the platform head",
+      "disputes": "orderlies climbing in, two men carrying a folding table away from the coach",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The repatriation train at its platform.",
+        "supports": "a car at the platform head beside the train",
+        "disputes": "no car, two dots carrying a long object away"
+      }
+    },
+    "mailbags": {
+      "place": "TER-PLATF",
+      "vantage": "doorway",
+      "where": "the parcels office doorway",
+      "time": "20:04",
+      "scene": "The end of a platform at night under lamps, a mail van coupled to a train.",
+      "supports": "a long mail van with men lifting willow baskets onto shelves inside",
+      "disputes": "a short mail car, willow baskets loaded onto a handcart heading for the sorting office",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The platform end and the yard to the sorting office.",
+        "supports": "mail trolleys at the long train’s van",
+        "disputes": "a cart crossing from the station towards the sorting office"
+      }
+    },
+    "witness-coach": {
+      "place": "TER-PLATF",
+      "vantage": "cafe",
+      "where": "in the station buffet",
+      "time": "07:02",
+      "scene": "A first-class coach at the platform before dawn, a new handrail by its step.",
+      "supports": "an old man with two sticks being helped up the step by two escorts",
+      "disputes": "the coach door shut, nobody at the step",
+      "note": "The disputes captions are at the inquiry lodging; the pair stays at the coach and shows nobody boarding.",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The capital train at its platform.",
+        "supports": "a car driven onto the platform beside the first-class coach",
+        "disputes": "no car on the platform"
+      }
+    },
+    "yard-master": {
+      "place": "TER-YARD",
+      "vantage": "distance",
+      "where": "across the sidings",
+      "time": "08:05",
+      "scene": "The yard master’s timber cabin among the sidings.",
+      "supports": "a man in a cap with a lapel badge at the door, a staff car beside the cabin, an older man carrying out a kettle",
+      "disputes": "an older man with a lamp walking away along the sidings, the cabin door open",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The yard master’s cabin among the sidings.",
+        "supports": "a staff car beside the cabin",
+        "disputes": "one dot walking the sidings from the cabin, no vehicle"
+      }
+    },
+    "lamp-boy": {
+      "place": "TER-PLATF",
+      "vantage": "rooftop",
+      "where": "a high footbridge over the eastern platform",
+      "time": "06:05",
+      "scene": "A works train at the eastern platform before dawn, lamps lit.",
+      "supports": "a youth with a kit bag boarding while a woman in a headscarf watches from the platform",
+      "disputes": "only grown workmen boarding, nobody seeing the train off",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The eastern platform.",
+        "supports": "a works train at the eastern platform with a small group seeing it off",
+        "disputes": "a works train at the eastern platform, the platform empty"
+      }
+    },
+    "western-examiner": {
+      "place": "TER-YARD",
+      "vantage": "car",
+      "where": "on the western side of the boundary road, through the windscreen",
+      "time": "08:02",
+      "scene": "The boundary road across the goods yard: the barrier pole, the sentry huts, the wire fence.",
+      "supports": "a guard holding up his hand to a man in overalls who holds out a pass, the barrier down",
+      "disputes": "the barrier up and the man in overalls walking through, his pass in his hand",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The boundary road in the goods yard.",
+        "supports": "one dot walking back from the boundary road towards the western side",
+        "disputes": "two dots together at a wagon on the eastern side"
+      }
+    },
+    "stationmaster": {
+      "place": "TER-PLATF",
+      "vantage": "window",
+      "where": "across the platforms from the station office",
+      "time": "07:32",
+      "scene": "The station office door with the south line running past it, in the grey first light.",
+      "supports": "an inspection trolley pulled up on the line by the office, an old man in a bowler hat stepping off it",
+      "disputes": "a younger stationmaster in a peaked cap talking to a group of platform staff at the office door",
+      "aerial": {
+        "place": "TER-PLATF",
+        "scene": "The station office and the south line.",
+        "supports": "a small trolley on the south line with two dots aboard",
+        "disputes": "a group of dots at the station office door"
+      }
+    },
+    "cleaners": {
+      "place": "TER-SHEDS",
+      "vantage": "rooftop",
+      "where": "the roof of the carriage shed",
+      "time": "06:05",
+      "scene": "The cleaning road before dawn, a line of coaches under lamps, the cleaners’ van at the end.",
+      "supports": "a gang of men in drab coats with buckets, a guard with a rifle watching them",
+      "disputes": "women in headscarves with buckets working down the carriage line",
+      "aerial": {
+        "place": "TER-SHEDS",
+        "scene": "The cleaning road.",
+        "supports": "a lorry at the cleaning road and a column of dots along the carriages",
+        "disputes": "dots along the carriages and the cleaners’ van at the end of the road"
+      }
+    },
+    "sealed-wagon": {
+      "place": "TER-YARD",
+      "vantage": "distance",
+      "where": "across the goods yard",
+      "time": "22:01",
+      "scene": "The boundary road at night under a floodlamp, a single goods wagon on the crossing.",
+      "supports": "the wagon rolling through with the barrier raised, a lead seal on its door",
+      "disputes": "the wagon stopped, its doors open, a customs officer with a lamp looking inside",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The boundary road with wagons on either side.",
+        "supports": "a single wagon on the western side of the boundary road, set apart from the others",
+        "disputes": "a wagon at the boundary road with its doors open and dots beside it"
+      }
+    },
+    "coal-hoppers": {
+      "place": "TER-YARD",
+      "vantage": "car",
+      "where": "on the boundary road, through the side window",
+      "time": "10:05",
+      "scene": "The boundary road crossing, with the eastern sidings beyond.",
+      "supports": "a long rake of loaded coal hoppers standing in the eastern sidings with no engine",
+      "disputes": "a loaded coal train crossing the boundary road behind a smoking engine",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The eastern sidings and the boundary road.",
+        "supports": "a long rake of loaded hoppers in the eastern sidings without an engine",
+        "disputes": "a loaded coal train on the boundary road heading west"
+      }
+    },
+    "expellees": {
+      "place": "TER-YARD",
+      "vantage": "distance",
+      "where": "across the yard",
+      "time": "05:05",
+      "scene": "The boundary road crossing before dawn, the scrap road beyond.",
+      "supports": "a train of old wooden third-class coaches crossing, crowded with faces at the windows",
+      "disputes": "the crossing empty, the old coaches standing on the scrap road beyond",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The western platform side of the yard and the scrap road.",
+        "supports": "a long train at the western platform with a crowd beside it",
+        "disputes": "twelve old coaches standing on the scrap road"
+      }
+    },
+    "museum-crates": {
+      "place": "TER-YARD",
+      "vantage": "doorway",
+      "where": "a goods shed doorway across the dock",
+      "time": "14:05",
+      "scene": "The goods dock under its canopy, a sprung van alongside.",
+      "supports": "large flat wooden crates being loaded into the van",
+      "disputes": "ordinary parcels and sacks being loaded into the van",
+      "aerial": {
+        "place": "TER-YARD",
+        "scene": "The goods dock.",
+        "supports": "a van at the goods dock with large flat crates beside it",
+        "disputes": "small parcels and sacks at the goods dock"
+      }
+    },
+    "dining-car": {
+      "place": "TER-SHEDS",
+      "vantage": "tram",
+      "where": "a tram passing the officers’ club wall",
+      "time": "10:05",
+      "scene": "The officers’ club siding behind its wall and locked gate.",
+      "supports": "the old dining car standing in the siding, its curtains up",
+      "disputes": "the siding empty",
+      "aerial": {
+        "place": "TER-SHEDS",
+        "scene": "The officers’ club siding.",
+        "supports": "a single coach in the siding behind the club",
+        "disputes": "the siding empty"
+      }
+    }
+  }
+}
