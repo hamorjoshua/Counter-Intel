@@ -4,7 +4,7 @@ import { DOSSIERS } from '../src/content.js';
 import { witnesses } from '../src/city.js';
 import { access } from '../src/accounts.js';
 import assert from 'node:assert/strict';
-import { newGame, advanceDay, assessReport, commissionCheck, gradeAgent, meetAgent, sendWatch, stationView, restoreGame } from '../src/sim.js';
+import { newGame, advanceDay, assessReport, commissionCheck, gradeAgent, meetAgent, moveTeam, stationView, restoreGame } from '../src/sim.js';
 import { meetFresh } from './meetings.js';
 
 test('honest observations within access outperform relayed accounts and the public breakdown matches settled files', () => {
@@ -62,6 +62,7 @@ test('a question spends the day’s visit like fresh reporting; the statement ar
     const first = stationView(start).reports[0];
     const agent = first.agentId;
     if (start.files[0].eventDay <= start.day + 1) continue;
+    start.team = { sectorId: DOSSIERS.find(d => d.sectorId !== first.sectorId).sectorId, since: 0 }; // Surveillance posted elsewhere.
     const asked = meetAgent(start, agent, first.id);
     const fresh = meetAgent(start, agent);
     completed++;
@@ -317,29 +318,34 @@ test('the station holds one interview a day, whichever agent it is', () => {
   assert.notEqual(meetAgent(tomorrow, first.id), tomorrow);
 });
 
-test('a watch logs every open claim at its location the next morning; the latest watch supersedes the last', () => {
+test('the surveillance team files on every open claim at its post, and a move takes a day', () => {
   let state = newGame(0, 19);
-  while (!state.files.some(f => !f.decision && f.eventDay > state.day + 1)) state = advanceDay(state);
-  const file = state.files.find(f => !f.decision && f.eventDay > state.day + 1);
+  while (!state.files.some(f => !f.decision && f.eventDay > state.day + 2)) state = advanceDay(state);
+  const file = state.files.find(f => !f.decision && f.eventDay > state.day + 2);
   const sectorId = DOSSIERS.find(d => d.id === file.dossierId).sectorId;
-  const posted = sendWatch(state, sectorId);
-  assert.equal(sendWatch(posted, sectorId), posted);
-  assert.equal(stationView(posted).watchLog[0].arrived, false);
-  assert.ok(!stationView(posted).reports.find(r => r.id === file.id).evidence.some(e => e.instrument === 'watch'));
-  const morning = advanceDay(posted);
-  const view = stationView(morning);
-  const entry = view.watchLog[0];
-  assert.ok(entry.arrived && entry.observations.some(o => o.id === file.id));
-  const open = morning.files.filter(f => DOSSIERS.find(d => d.id === f.dossierId).sectorId === sectorId &&
-    f.eventDay > state.day && f.opened <= state.day);
-  assert.equal(entry.observations.length, open.length);
-  const seen = view.reports.find(r => r.id === file.id).evidence.find(e => e.instrument === 'watch');
-  assert.equal(seen.text, view.reports.find(r => r.id === file.id).watchLines[seen.supports ? 0 : 1]);
-  if (file.eventDay > morning.day + 1) {
-    const again = advanceDay(sendWatch(morning, sectorId));
-    const latest = stationView(again).reports.find(r => r.id === file.id).evidence.filter(e => e.instrument === 'watch');
-    assert.equal(latest.length, 1);
-    assert.equal(latest[0].day, again.day);
-  }
-  assert.deepEqual(stationView(restoreGame(JSON.stringify(morning), 0)), view);
+  const away = stationView(state).team.sectorId === sectorId ? moveTeam(state, DOSSIERS.find(d => d.sectorId !== sectorId).sectorId) : state;
+  const settled = away === state ? state : advanceDay(away);
+  assert.ok(!settled.files.find(f => f.id === file.id).decision && file.eventDay > settled.day + 2);
+  const ordered = moveTeam(settled, sectorId);
+  assert.equal(moveTeam(ordered, sectorId), ordered);
+  assert.equal(stationView(ordered).team.next, sectorId);
+  assert.equal(stationView(ordered).bookings.team, sectorId);
+  const arrived = advanceDay(ordered);
+  assert.equal(stationView(arrived).team.sectorId, sectorId);
+  assert.equal(stationView(arrived).team.next, null);
+  assert.ok(!stationView(arrived).reports.find(r => r.id === file.id).evidence.some(e => e.instrument === 'watch'));
+  const filed = advanceDay(arrived);
+  const view = stationView(filed);
+  const seen = view.reports.find(r => r.id === file.id).evidence.filter(e => e.instrument === 'watch');
+  assert.equal(seen.length, 1);
+  assert.ok(['photograph', 'aerial', 'intercept'].includes(seen[0].medium));
+  assert.equal(seen[0].observed, arrived.day);
+  assert.equal(seen[0].text, view.reports.find(r => r.id === file.id).watchLines[seen[0].supports ? 0 : 1]);
+  const covered = filed.files.filter(f => f.watch?.arrives === filed.day);
+  assert.ok(covered.every(f => DOSSIERS.find(d => d.id === f.dossierId).sectorId === sectorId));
+  const later = stationView(advanceDay(filed)).reports.find(r => r.id === file.id).evidence.filter(e => e.instrument === 'watch');
+  assert.equal(later.length, 1);
+  const back = moveTeam(ordered, stationView(settled).team.sectorId);
+  assert.equal(stationView(back).team.next, null);
+  assert.deepEqual(stationView(restoreGame(JSON.stringify(filed), 0)), view);
 });

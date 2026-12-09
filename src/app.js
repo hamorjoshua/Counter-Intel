@@ -13,7 +13,7 @@ import { icon } from './icons.js';
 import { SECTORS } from './content.js';
 import {
   newGame, restoreGame, stationView, advanceDay, assessReport, undoFiling,
-  meetAgent, commissionCheck, sendWatch, gradeAgent, noteSuspect, handleSuspect,
+  meetAgent, commissionCheck, moveTeam, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
 
 const app = document.querySelector('#app');
@@ -247,7 +247,6 @@ function bookingSlip() {
   const lines = [
     ['Interview', b.interview && ((b.interview.reportId ? escape(agentName(b.interview.agentId)) + ' re ' + ink('report', b.interview.reportId, b.interview.reportId) : escape(agentName(b.interview.agentId)) + ' — new report')), href('agents')],
     ['Registry', b.registry && ('Record for ' + ink('report', b.registry, b.registry)), null],
-    ['Watch', b.watch && ink('sector', b.watch, sectorName(b.watch)), null],
   ];
   return `<section class="planner-page" aria-label="Booked for tomorrow, ${escape(weekday)} ${date.getUTCDate()} ${escape(month)}">
     <header class="planner-date"><span class="planner-day">${date.getUTCDate()}</span><span class="planner-weekday">${escape(weekday.slice(0, 3))}</span><span class="planner-month">${escape(month.replace(/^(\w{3})\w*/, '$1'))}</span></header>
@@ -272,10 +271,12 @@ function station() {
           const first = open.find(r => r.sectorId === sector.id);
           const warning = warnings.has(sector.id);
           const returned = returns.has(sector.id);
-          return `<a href="${first ? href('report', first.id) : href('sector', sector.id)}" data-sector="${sector.id}" class="map-pin${first ? ' has-reports' : ''}${returned ? ' has-return' : ''}" aria-label="Open ${first ? first.id + ' in sector' : 'sector'} ${sectorNumbers[i]}, ${escape(sector.name)}${first ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
-            <span class="pin-code">${sectorNumbers[i]}${returned ? '<i class="return-dot" aria-hidden="true"></i>' : ''}</span><span class="pin-name">${escape(sector.name)}${warning ? ' '+icon('triangle-alert') : ''}</span></a>`;
-        }).join('')}
-      </div><div class="map-caption"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>
+          const team = !fixture && view.team.sectorId === sector.id;
+          const arriving = !fixture && view.team.next === sector.id;
+          return `<a href="${first ? href('report', first.id) : href('sector', sector.id)}" data-sector="${sector.id}" class="map-pin${first ? ' has-reports' : ''}${returned ? ' has-return' : ''}${team ? ' has-team' : ''}" aria-label="Open ${first ? first.id + ' in sector' : 'sector'} ${sectorNumbers[i]}, ${escape(sector.name)}${first ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}${team ? ', surveillance team posted'+(view.team.next ? ', leaving tonight' : '') : ''}${arriving ? ', surveillance team arrives tomorrow' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
+            <span class="pin-code">${sectorNumbers[i]}${returned ? '<i class="return-dot" aria-hidden="true"></i>' : ''}${team ? '<i class="team-mark" aria-hidden="true">'+icon('camera')+'</i>' : ''}</span><span class="pin-name">${escape(sector.name)}${warning ? ' '+icon('triangle-alert') : ''}</span></a>`;
+        }).join('')}${fixture ? '' : teamRoute()}
+      </div><div class="map-caption"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>${fixture ? '' : '<span><i class="legend-team">'+icon('camera')+'</i>Surveillance team</span>'}
         ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
         ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
     </section>
@@ -300,24 +301,41 @@ function sectorPage(id) {
     ${reports.length ? reportRows(reports) : empty('No reports received')}
     </section>` : dispatchFolder('Sector reporting', reports.length, 'report', reports.length
       ? '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true}) + '</div>').join('') + '</div>'
-      : printout([], 'No reports received'))}${fixture ? '' : surveillanceLog(sector)}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
+      : printout([], 'No reports received'))}${fixture ? '' : teamPanel(sector)}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
 }
 
-// Each location keeps a running log, as current as the last time the team was sent.
-function surveillanceLog(sector) {
-  const entries = view.watchLog.filter(entry => entry.sectorId === sector.id);
-  const send = btn('watch', sector.id, view.desk.watch ? '<span>The team is out today</span>' : '<span>Post the watch · log tomorrow</span>' + icon('arrow-right'), 'question-key', view.desk.watch);
-  const lines = entries.map(entry => {
-    const head = `<h3>Watch of ${escape(dateOf(entry.day))}${entry.arrived ? ' · filed ' + escape(dateOf(entry.day + 1)) : ''}</h3>`;
-    if (!entry.arrived) return `<li>${head}<p>The team is posted. The log is filed tomorrow morning.</p></li>`;
-    const seen = entry.observations.map(({ id, supports }) => {
-      const r = view.reports.find(report => report.id === id);
-      return `<p>${escape(r.watchLines[supports ? 0 : 1])} ${link('report', id, escape(id), 'text-link')}</p>`;
-    }).join('');
-    return `<li>${head}${seen || '<p>Nothing bearing on an open file.</p>'}</li>`;
-  }).join('');
-  return dispatchFolder('Surveillance log', entries.filter(e => e.arrived).length, 'watch',
-    `<div class="watch-log">${send}${lines ? '<ol>' + lines + '</ol>' : '<p class="watch-empty">No watch has been posted here.</p>'}</div>`);
+// While a move is ordered, a pencilled arrow runs from the team's post to its next one.
+function teamRoute() {
+  const { sectorId, next } = view.team;
+  if (!next) return '';
+  const [x1, y1] = pinPositions[SECTORS.findIndex(s => s.id === sectorId)];
+  const [x2, y2] = pinPositions[SECTORS.findIndex(s => s.id === next)];
+  const ax = x1 * 1.65, bx = x2 * 1.65, len = Math.hypot(bx - ax, y2 - y1);
+  const trim = t => [ax + (bx - ax) * t, y1 + (y2 - y1) * t];
+  const [sx, sy] = trim(9 / len), [ex, ey] = trim(1 - 9 / len);
+  const [mx, my] = [(sx + ex) / 2 - (ey - sy) * .18, (sy + ey) / 2 + (ex - sx) * .18];
+  const angle = Math.atan2(ey - my, ex - mx);
+  const head = [-.5, .5].map(d => [ex - 4.2 * Math.cos(angle + d), ey - 4.2 * Math.sin(angle + d)]);
+  const f = n => n.toFixed(1);
+  return `<svg class="team-route" viewBox="0 0 165 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="route-line" d="M${f(sx)} ${f(sy)} Q${f(mx)} ${f(my)} ${f(ex)} ${f(ey)}"/>
+    <path class="route-head" d="M${f(head[0][0])} ${f(head[0][1])} L${f(ex)} ${f(ey)} L${f(head[1][0])} ${f(head[1][1])}"/></svg>`;
+}
+
+// The surveillance team's post: here, on its way, or a move to order.
+function teamPanel(sector) {
+  const { sectorId, since, next } = view.team;
+  const here = sectorId === sector.id;
+  const filed = view.reports.filter(r => r.sectorId === sector.id && r.evidence.some(e => e.instrument === 'watch'));
+  const status = here
+    ? (next ? 'The team leaves tonight for ' + getSector(next).name + '.' : 'The team is posted here' + (since > 1 ? ' since ' + dateOf(since) : '') + '. Every open claim in ' + sector.name + ' draws one piece of their material, filed the morning after they see it.')
+    : next === sector.id ? 'The team arrives tomorrow morning. Their first material is filed the day after.'
+    : 'The team is posted in ' + getSector(sectorId).name + '.';
+  const control = here && next ? btn('team', sector.id, '<span>Keep the team here</span>' + icon('arrow-right'), 'question-key')
+    : here || next === sector.id ? '' : btn('team', sector.id, '<span>Move the team here · in place tomorrow</span>' + icon('arrow-right'), 'question-key');
+  const list = filed.map(r => '<li>' + link('report', r.id, escape(r.id) + ' · ' + escape(r.title), 'text-link') + '</li>').join('');
+  return dispatchFolder('Surveillance team', filed.length, 'watch',
+    `<div class="team-post"><p>${escape(status)}</p>${control}${list ? '<ol>' + list + '</ol>' : ''}</div>`);
 }
 
 function reportsPage(filter) {
@@ -841,10 +859,10 @@ app.addEventListener('click', async event => {
       update(next, 'Meeting recorded. ' + file.agentId.toUpperCase() + '’s further statement arrives tomorrow.');
       break;
     }
-    case 'watch': {
-      const next = sendWatch(state, value);
+    case 'team': {
+      const next = moveTeam(state, value);
       if (next === state) break;
-      update(next, 'Surveillance team posted. The log is filed tomorrow.');
+      update(next, next.team.next ? 'Surveillance team ordered to ' + getSector(value).name + '. In place tomorrow.' : 'Surveillance team stays in ' + getSector(value).name + '.');
       break;
     }
     case 'check': {

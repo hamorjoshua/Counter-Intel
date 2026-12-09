@@ -58,6 +58,7 @@ export function reportPapers(r, view, warnings, grades) {
   const original = received.find(e => e.family === r.id+'/document' && !e.echo);
   const recordKey = e => e.family + (e.echo ? '/copy' : '');
   for (const e of received) {
+    if (e.instrument === 'watch') { surveillance(e); continue; }
     const liaison = e.family === r.id+'/liaison';
     const watched = e.instrument === 'watch';
     const base = received.find(other => other.family === e.family && !other.echo);
@@ -67,6 +68,36 @@ export function reportPapers(r, view, warnings, grades) {
       `<div class="paper-byline">${dateOf(e.day)}${r.decision && e.day > r.decision.day ? ' · Received after filing' : ''}</div>
       <p>${escape(e.text)}</p>${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}
       ${e.echo ? '<span class="paper-stamp adverse">Copy</span>'+copy : ink(e.supports)}`);
+  }
+
+  // The surveillance team files material, not prose: a strip of prints, an aerial
+  // frame or a line intercept. The plates are placeholders until the art is made.
+  function surveillance(e) {
+    const n = Number(r.id.replace(/\D/g,'')) || 1;
+    const clock = (h,m) => String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+    const hour = 7 + (n*5) % 13, minute = (n*17) % 60;
+    const seen = dateOf(e.observed ?? e.day-1);
+    const place = e.source.replace(/^Surveillance team · /,'');
+    const tail = `<div class="paper-byline">Seen ${seen} · filed ${dateOf(e.day)}${r.decision && e.day > r.decision.day ? ' · Received after filing' : ''}</div>${ink(e.supports)}`;
+    if (e.medium === 'aerial') {
+      add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+(40+n%60)+'/'+(100+(n*7)%900)+' · '+place,
+        `<figure class="aerial-frame" data-plate="aerial-${escape(r.dossierId)}"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}, target circled">
+          <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><i class="aerial-target"></i><span class="aerial-scale">0 — 100 M</span></div>
+          <figcaption><small>Interpreter’s note</small>${escape(e.text)}</figcaption></figure>${tail}`);
+    } else if (e.medium === 'intercept') {
+      const calls = [[hour, minute, 'Incoming', 1+n%3], [hour+1, (minute+23)%60, 'Outgoing', 2+n%4]];
+      add(e.family,'surveillance-paper intercept-paper','Surveillance team · Line intercept','Tap '+place.slice(0,1)+'-'+(2+n%9)+' · Reel '+(3+n%17),
+        `<table class="intercept-log"><thead><tr><th>Time</th><th>Call</th><th>Dur.</th></tr></thead><tbody>
+          ${calls.map(([h,m,way,d]) => `<tr><td>${clock(h%24,m)}</td><td>${way} · ${escape(place)} exchange</td><td>${d} min</td></tr>`).join('')}</tbody></table>
+          <div class="intercept-precis"><small>Monitor’s précis</small><p>${escape(e.text)}</p></div>${tail}`);
+    } else {
+      const frames = [0,1,2].map(i => 14+(n*3)%20+i);
+      add(e.family,'surveillance-paper contact-paper','Surveillance team · Contact prints','Roll '+(5+n%30)+' · '+place,
+        `<figure class="contact-strip" data-plate="street-${escape(r.dossierId)}"><div class="contact-frames">${frames.map((f,i) =>
+          `<div class="contact-frame${i === 1 ? ' marked' : ''}" role="img" aria-label="Surveillance photograph, frame ${f}${i === 1 ? ', marked' : ''}"><span>${f}</span></div>`).join('')}</div>
+          <span class="contact-edge">KODAK SAFETY FILM · ${clock(hour,minute)}</span>
+          <figcaption>${escape(e.text)}</figcaption></figure>${tail}`);
+    }
   }
 
   function relatedFile(id) {
@@ -88,20 +119,22 @@ export function reportPapers(r, view, warnings, grades) {
     if (original && !received.some(e => e.echo)) pending.push(expectedReturn(r,'sector digest (copy)',original.day+1));
     if (view.day < r.opened+2) pending.push(expectedReturn(r,'liaison return',r.opened+2));
     if (r.checkDue) pending.push(expectedReturn(r,'registry check',r.checkDue));
+    if (view.team.sectorId === r.sectorId && !received.some(e => e.instrument === 'watch') && r.eventDay > view.day) pending.push(expectedReturn(r,'surveillance material',Math.max(view.day, view.team.since)+1));
   }
-  const strong = r.topic === 'personnel' ? 'registry' : 'watch';
   const sectorName = (SECTORS.find(s => s.id === r.sectorId) ?? {}).name;
-  const canWatch = !r.decision && !view.desk.watch && (r.eventDay == null || r.eventDay > view.day + 1);
-  const instruments = '<p class="instrument-note">'+(strong === 'registry'
-    ? 'An appointment is written down before it happens: the registry reads it well, the surveillance team poorly.'
-    : 'A movement shows on the street: the surveillance team sees it well, the registry poorly.')+'</p>';
-  const watch = canWatch ? '<button type="button" class="compare-paper" data-action="watch" data-value="'+escape(r.sectorId)+'">Post the surveillance team in '+escape(sectorName)+' · log tomorrow</button>' : '';
+  const team = view.team;
+  const watching = team.sectorId === r.sectorId && !team.next;
+  const coming = team.next === r.sectorId;
+  const watchable = !r.decision && r.eventDay != null && r.eventDay > view.day + 1 && !received.some(e => e.instrument === 'watch');
+  const watch = !watchable ? '' : watching ? '<small class="paper-due">The surveillance team is posted in '+escape(sectorName)+'</small>'
+    : coming ? '<small class="paper-due">The surveillance team is in '+escape(sectorName)+' tomorrow</small>'
+    : '<button type="button" class="compare-paper" data-action="team" data-value="'+escape(r.sectorId)+'">Move the surveillance team to '+escape(sectorName)+' · in place tomorrow</button>';
   const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
     `<strong class="estimate-reading">${estimates[credibilityGrade(r.confidence)-1]}</strong>
     <p>Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight} Weigh the personal testimony separately.</p>
-    ${returns}${!r.decision ? instruments : ''}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
+    ${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
     ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`);
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',

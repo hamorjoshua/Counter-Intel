@@ -1515,11 +1515,70 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .planner-entry {min-width:0; padding:0 0 1px; font:400 23px/1.1 Caveat,cursive; color:#2b3a67; transform:rotate(-.4deg); transform-origin:left bottom}
 .planner-link {white-space:nowrap; color:inherit; text-decoration:underline; text-decoration-color:#2b3a6788; text-decoration-thickness:1px; text-underline-offset:2px}
 /* The surveillance log: a running sheet per location, newest watch first. */
-.watch-log {margin:0 12px 12px; padding:14px 16px; background:#f6f1e1; box-shadow:0 1px 2px #483a2542}
-.watch-log .question-key {margin:0 0 12px}
-.watch-log ol {list-style:none; margin:0; padding:0}
-.watch-log li {padding:10px 0; border-top:1px solid #c9bd9a}
-.watch-log h3 {margin:0 0 4px; font:600 .78rem/1.2 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#5a5340}
-.dispatch-folder .watch-log p,.dispatch-folder .watch-empty {margin:4px 0; font:12.5px/1.45 var(--font-typed); color:var(--ink)}
-.watch-log .text-link {display:inline; min-height:0; padding:0; font:inherit; line-height:inherit; white-space:nowrap}
-.desk-paper .instrument-note {font:12px/16px var(--font-typed); color:var(--ink-form); margin:12px 0 6px}
+
+/* The surveillance team on the city map: a camera badge on its post, a pencilled arrow while a move is ordered. */
+.team-mark {position:absolute; top:-9px; left:-12px; display:grid; place-items:center; width:19px; height:19px; border-radius:50%; background:#1d1d1b; border:1.5px solid #faf2d7; color:#f3ead0}
+.team-mark svg,.legend-team svg {width:11px; height:11px; fill:currentColor; fill-rule:evenodd}
+.legend-team {display:grid; place-items:center; width:15px; height:15px; border-radius:50%; background:#1d1d1b; color:#f3ead0}
+.team-route {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; filter:drop-shadow(0 0 1.5px #fff8e6)}
+.team-route path {fill:none; stroke:#b3261e; stroke-width:2.5px; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round}
+.team-route .route-line {stroke-dasharray:7 5}
+.team-post {margin:0 12px 12px; padding:14px 16px; background:#f6f1e1; box-shadow:0 1px 2px #483a2542}
+.dispatch-folder .team-post p {margin:0 0 12px; font:12.5px/1.45 var(--font-typed); color:var(--ink)}
+.team-post ol {list-style:none; margin:12px 0 0; padding:0}
+.team-post li {padding:8px 0; border-top:1px solid #c9bd9a}
+.team-post .text-link {min-height:0; padding:0}
+
+/* Surveillance material: prints, aerial frames and intercepts, never a typed memo. Plates are placeholders. */
+.paper-bay > .contact-paper {--stock:#f3f1ea; --edge:#cfcbbd}
+.contact-strip {margin:0 0 16px}
+.contact-frames {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:14px 8px;
+  background:#151513 repeating-linear-gradient(90deg,#e9e3cf 0 5px,transparent 5px 12px) top 4px left 4px / 100% 5px no-repeat,
+    #151513 repeating-linear-gradient(90deg,#e9e3cf 0 5px,transparent 5px 12px) bottom 4px left 4px / 100% 5px no-repeat;
+  background-color:#151513;
+}
+.contact-frame {
+  position:relative; aspect-ratio:3/2;
+  background:
+    radial-gradient(ellipse at 30% 35%,#d9d9d4 0 8%,transparent 30%),
+    radial-gradient(ellipse at 70% 70%,#3a3a37 0 20%,transparent 55%),
+    linear-gradient(160deg,#9d9d97,#5f5f5a 55%,#2f2f2c);
+}
+.contact-frame span {position:absolute; left:3px; bottom:-12px; font:9px/1 var(--font-typed); color:#e0a43a}
+.contact-frame.marked::after {content:''; position:absolute; inset:-5px; border:2.5px solid #c8321e; border-radius:46% 52% 48% 55%; transform:rotate(-3deg)}
+.contact-edge {display:block; padding:3px 8px 4px; background:#151513; font:9px/1 var(--font-typed); letter-spacing:.12em; color:#e0a43a}
+.contact-strip figcaption {margin-top:10px; font:400 21px/1.15 Caveat,cursive; color:#b0301d; transform:rotate(-.6deg)}
+
+.paper-bay > .aerial-paper {--stock:#ebe9e2; --edge:#c9c6ba}
+.aerial-frame {margin:0 0 16px}
+.aerial-print {
+  position:relative; aspect-ratio:1; border:7px solid #fbfaf6; box-shadow:0 0 0 1px #c9c6ba;
+  background:
+    repeating-linear-gradient(18deg,transparent 0 26px,#c7c6c0 26px 29px),
+    repeating-linear-gradient(108deg,transparent 0 34px,#b9b8b1 34px 36px),
+    radial-gradient(circle at 25% 70%,#4a4b46 0 12%,transparent 30%),
+    radial-gradient(circle at 78% 22%,#5a5b55 0 10%,transparent 26%),
+    linear-gradient(135deg,#8c8d86,#6b6c66);
+  filter:grayscale(1) contrast(1.05);
+}
+.aerial-print::before,.aerial-print::after {content:''; position:absolute; width:14px; height:14px; border:solid #f4f2ea; border-width:2px 0 0 2px}
+.aerial-print::before {top:6px; left:6px}
+.aerial-print::after {right:6px; bottom:6px; transform:rotate(180deg)}
+.aerial-data {position:absolute; top:6px; right:6px; padding:2px 5px; background:#111; font:9px/1.2 var(--font-typed); letter-spacing:.08em; color:#f0eee4}
+.aerial-target {position:absolute; left:52%; top:44%; width:38px; height:38px; margin:-19px; border:2.5px solid #f6f4ec; border-radius:50%; box-shadow:0 0 0 1px #0006}
+.aerial-target::after {content:''; position:absolute; left:100%; top:-14px; width:26px; border-top:2px solid #f6f4ec; transform:rotate(-35deg); transform-origin:left}
+.aerial-scale {position:absolute; left:10px; bottom:8px; padding-top:3px; border-top:3px solid #f4f2ea; font:9px/1 var(--font-typed); color:#f4f2ea; letter-spacing:.1em}
+.aerial-frame figcaption {margin-top:12px; font:var(--t-body) var(--font-typed)}
+.aerial-frame figcaption small,.intercept-precis small {display:block; margin-bottom:4px; color:var(--ink-form); font:600 var(--t-meta) var(--font-form); text-transform:uppercase; letter-spacing:.08em}
+
+.paper-bay > .intercept-paper {
+  --stock:#e4e8ea; --edge:#b9c2c7;
+  background-image:repeating-linear-gradient(#0000 0 23px,#9fb0bb55 23px 24px);
+}
+.intercept-log {width:100%; margin:0 0 16px; border-collapse:collapse; font:12px/1.35 "Courier Prime","Courier New",monospace; color:#1f2a30}
+.intercept-log th {padding:4px 6px; border-bottom:1.5px solid #39464d; font:600 10px/1.2 var(--font-form); letter-spacing:.1em; text-transform:uppercase; text-align:left; color:#4a5860}
+.intercept-log td {padding:5px 6px; border-bottom:1px dashed #8d9ba3; vertical-align:top}
+.intercept-log td:first-child,.intercept-log td:last-child {white-space:nowrap}
+.intercept-precis {margin:0 0 16px; padding:2px 0 2px 12px; border-left:3px solid #39464d}
+.desk-paper .intercept-precis p {font:13px/1.45 "Courier Prime","Courier New",monospace; color:#1f2a30}

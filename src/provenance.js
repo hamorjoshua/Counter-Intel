@@ -4,14 +4,6 @@ export const DOCUMENT_ACCURACY = .72;
 export const LIAISON_ACCURACY = .78;
 export const CHECK_ACCURACY = .80;
 
-// Each station instrument sees one kind of claim better. Appointments are written
-// down before they happen; movements show on the street. A watch posted three or
-// more days before the event sees less of the preparations.
-export function instrumentAccuracy(instrument, topic, daysToEvent = 2) {
-  const strong = instrument === 'registry' ? topic === 'personnel' : topic !== 'personnel';
-  return (strong ? .85 : .65) - (instrument === 'watch' && daysToEvent >= 3 ? .10 : 0);
-}
-
 export function likelihoodRatio(accuracy, supports) {
   const odds = accuracy / (1 - accuracy);
   return supports ? odds : 1 / odds;

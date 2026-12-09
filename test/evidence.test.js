@@ -1,8 +1,9 @@
+import { DOSSIERS } from '../src/content.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import { advanceDay, assessReport, commissionCheck, meetAgent, newGame, stationView } from '../src/sim.js';
-import { instrumentAccuracy } from '../src/provenance.js';
+import { CHECK_ACCURACY } from '../src/provenance.js';
 
 function posterior(prior, observations) {
   let odds = prior / (100 - prior);
@@ -17,6 +18,8 @@ test('a bare claim has grade 6; the registry record comes only on request, and e
   for (let seed = 1; seed <= 48; seed++) {
     const state = newGame(0, seed);
     state.files[0].eventDay = 5; // Keep this file open for both independent readings.
+    const home = DOSSIERS.find(d => d.id === state.files[0].dossierId).sectorId;
+    state.team = { sectorId: DOSSIERS.find(d => d.sectorId !== home).sectorId, since: 0 }; // Surveillance posted elsewhere.
     const first = stationView(state).reports[0];
     assert.equal(first.evidence.length, 0);
     assert.equal(first.credibility, 6);
@@ -28,7 +31,7 @@ test('a bare claim has grade 6; the registry record comes only on request, and e
     assert.equal(record.evidence.length, 1);
     const [doc] = record.evidence;
     assert.equal(doc.instrument, 'registry');
-    const accuracy = instrumentAccuracy('registry', first.topic);
+    const accuracy = CHECK_ACCURACY;
     assert.equal(record.confidence, posterior(first.prior, [[accuracy, doc.supports]]));
     const checked = stationView(advanceDay(tomorrow)).reports.find(r => r.id === first.id);
     const liaison = checked.evidence.find(e => e.source === 'Western liaison desk');

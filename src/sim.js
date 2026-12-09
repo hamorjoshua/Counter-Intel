@@ -3,7 +3,7 @@ import { losses } from './personnel-copy.js';
 import { petitions as petitionCopy } from './finding-copy.js';
 import { witnesses, reviseFiledReturn, cityService, validService, beginPlan, nextStep, settleStep, closePlan } from './city.js';
 import { AGENTS, DOSSIERS, SECTORS } from './content.js';
-import { CHECK_ACCURACY, DOCUMENT_ACCURACY, LIAISON_ACCURACY, instrumentAccuracy, weighDocuments } from './provenance.js';
+import { CHECK_ACCURACY, DOCUMENT_ACCURACY, LIAISON_ACCURACY, weighDocuments } from './provenance.js';
 import { watchPair } from './watch-copy.js';
 import { eventCopy, petitions, postingsByAgent } from './events.js';
 import { assignment, canRecur, cases, dossierCopy } from './assignments.js';
@@ -259,6 +259,7 @@ function recoverTrustEntry(state) {
 function passDay(state) {
   state.day++;
   dailyTrust(state);
+  teamDay(state);
   for (const file of state.files) {
     const agent = state.network[dossiersById.get(file.dossierId).agentId];
     if (file.eventDay == null) {
@@ -372,29 +373,52 @@ export function commissionCheck(previous, reportId) {
       !answerInTime(previous, file)) return previous;
   const state = structuredClone(previous);
   const copy = state.files[index];
-  const accuracy = copy.onRequest ? instrumentAccuracy('registry', dossiersById.get(copy.dossierId).topic) : CHECK_ACCURACY;
+  const accuracy = CHECK_ACCURACY;
   copy.check = { ordered: state.day, day: state.day + 1, accuracy, supports: draw(state) < accuracy ? copy.truth : !copy.truth };
   state.checkDay = state.day;
   return state;
 }
 
-// The surveillance team watches one location a day. Its log covers every claim
-// open there and is on file the next morning; a later watch supersedes an earlier one.
-export function sendWatch(previous, sectorId) {
-  if (previous.watchDay === previous.day || !SECTORS.some(s => s.id === sectorId)) return previous;
+// The station has one surveillance team, posted at one location. Ordered
+// elsewhere, it is in place the next morning. Every open claim at its location
+// draws one piece of its material: a print, an aerial frame or a line intercept.
+export const TEAM_ACCURACY = .75;
+const TEAM_MEDIA = ['photograph', 'aerial', 'intercept'];
+
+export function teamOf(state) {
+  return state.team ?? { sectorId: SECTORS[Math.abs(state.seed) % SECTORS.length].id, since: 0 };
+}
+
+export function moveTeam(previous, sectorId) {
+  if (!SECTORS.some(s => s.id === sectorId)) return previous;
+  const team = teamOf(previous);
+  if (sectorId === (team.next?.sectorId ?? team.sectorId)) return previous;
   const state = structuredClone(previous);
-  const observations = [];
-  for (const file of state.files) {
-    const dossier = dossiersById.get(file.dossierId);
-    if (dossier.sectorId !== sectorId || file.eventDay == null || file.opened > state.day || file.eventDay <= state.day) continue;
-    const accuracy = instrumentAccuracy('watch', dossier.topic, file.eventDay - state.day);
-    const supports = draw(state) < accuracy ? file.truth : !file.truth;
-    observations.push({ id: file.id, supports });
-    if (!file.decision) file.watch = { day: state.day, accuracy, supports };
-  }
-  (state.watchLog ??= []).unshift({ sectorId, day: state.day, observations });
-  state.watchDay = state.day;
+  state.team = { ...team };
+  if (sectorId === team.sectorId) delete state.team.next;
+  else state.team.next = { sectorId, ordered: state.day };
   return state;
+}
+
+// Runs at the start of a day: yesterday's watch is filed, then any move takes effect.
+function teamDay(state) {
+  const team = state.team = { ...teamOf(state) };
+  const watched = state.day - 1;
+  if (team.since <= watched) {
+    for (const file of state.files) {
+      const dossier = dossiersById.get(file.dossierId);
+      if (file.watch || file.decision || dossier.sectorId !== team.sectorId || file.eventDay == null ||
+          file.opened > watched || file.eventDay <= watched) continue;
+      const supports = draw(state) < TEAM_ACCURACY ? file.truth : !file.truth;
+      const medium = TEAM_MEDIA[Math.floor(draw(state) * TEAM_MEDIA.length)];
+      file.watch = { day: watched, arrives: state.day, accuracy: TEAM_ACCURACY, supports, medium };
+    }
+  }
+  if (team.next) {
+    team.sectorId = team.next.sectorId;
+    team.since = state.day;
+    delete team.next;
+  }
 }
 
 export function gradeAgent(previous, id, subject, grade) {
@@ -584,11 +608,12 @@ function availableEvidence(file, dossier, day) {
       text: file.check.supports ? 'The registry clerk’s cross-check of the sector files bears out the claim.'
         : 'The registry clerk’s cross-check of the sector files tells against the claim.' });
   }
-  if (file.watch && day >= file.watch.day + 1) {
+  const arrives = file.watch && (file.watch.arrives ?? file.watch.day + 1);
+  if (file.watch && day >= arrives) {
     const [seenFor, seenAgainst] = watchPair(dossier, file, postingsByAgent.get(dossier.agentId));
-    readings.push({ family: `${file.id}/watch`, source: 'Surveillance log · ' + SECTORS.find(s => s.id === dossier.sectorId).name,
-      echo: false, day: file.watch.day + 1, instrument: 'watch', accuracy: file.watch.accuracy, supports: file.watch.supports,
-      text: file.watch.supports ? seenFor : seenAgainst });
+    readings.push({ family: `${file.id}/watch`, source: 'Surveillance team · ' + SECTORS.find(s => s.id === dossier.sectorId).name,
+      echo: false, day: arrives, observed: file.watch.day, instrument: 'watch', medium: file.watch.medium ?? 'photograph',
+      accuracy: file.watch.accuracy, supports: file.watch.supports, text: file.watch.supports ? seenFor : seenAgainst });
   }
   return readings;
 }
@@ -694,18 +719,17 @@ export function stationView(state) {
       metYesterday: person.lastMeeting === state.day - 1, suspicion: state.suspect === agent.id,
       reportDue: (state.pendingReports ?? []).some(entry => entry.agentId === agent.id && entry.day > state.day) };
   });
-  const desk = { interview: state.interviewDay === state.day, registry: state.checkDay === state.day, watch: state.watchDay === state.day };
-  const watchLog = (state.watchLog ?? []).map(entry => ({ sectorId: entry.sectorId, day: entry.day, arrived: entry.day + 1 <= state.day,
-    observations: entry.day + 1 <= state.day ? entry.observations.map(({ id, supports }) => ({ id, supports })) : [] }));
+  const desk = { interview: state.interviewDay === state.day, registry: state.checkDay === state.day };
+  const team = teamOf(state);
   // What has been booked today for tomorrow morning.
   const interviewed = agentIds.find(id => state.network[id].lastMeeting === state.day && desk.interview);
   const asked = interviewed && state.files.find(f => f.answer?.day === state.day + 1 && dossiersById.get(f.dossierId).agentId === interviewed);
   const bookings = {
     interview: interviewed ? { agentId: interviewed, reportId: asked?.id ?? null } : null,
     registry: state.files.find(f => f.check?.ordered === state.day)?.id ?? null,
-    watch: desk.watch ? state.watchLog[0].sectorId : null,
+    team: team.next?.sectorId ?? null,
   };
-  return { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, watchLog, bookings };
+  return { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, team: { sectorId: team.sectorId, since: team.since, next: team.next?.sectorId ?? null }, bookings };
 }
 
 function validFile(file) {
@@ -754,6 +778,8 @@ export function restoreGame(json, now = Date.now()) {
     service.active = null;
   }
   if (state.service && !validService(state.service, state.files)) throw new TypeError('The city returns are incomplete.');
+  if (state.team && (!SECTORS.some(s => s.id === state.team.sectorId) || !Number.isInteger(state.team.since) ||
+      (state.team.next && !SECTORS.some(s => s.id === state.team.next.sectorId)))) throw new TypeError('The surveillance posting is incomplete.');
   if (state.version === OLD_VERSION) {
     state.version = SAVE_VERSION;
     state.trust = state.attention = 0;

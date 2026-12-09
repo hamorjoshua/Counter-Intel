@@ -22,6 +22,7 @@ const marks = {
   doubt: 'M3 9h14v3H3z',
   record: 'M3 2h14v16H3z M5 4v12h10V4z M7 7h6v1H7z M7 10h6v1H7z',
   carbon: 'M2 5h2v11h10v2H2z M6 2h12v12H6z M8 4v8h8V4z',
+  camera: 'M2 6h4l2-2h4l2 2h4v11H2z M10 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M10 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
   wire: 'M1 4h18v12H1z M3 6v8h14V6z M4 10h3l2-3 2 4 1-2h4v2h-3l-2 3-2-4-1 2H4z',
 };
 
