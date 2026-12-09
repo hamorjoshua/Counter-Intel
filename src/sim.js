@@ -47,6 +47,30 @@ function available(state, id) {
 
 const sectorFiles = Object.fromEntries(agentIds.map(id => [id, DOSSIERS.filter(d => d.agentId === id)]));
 
+// Each posting shuffles every agent's twenty dossiers and deals the first ten.
+// When the dealt files are spent, the next undealt one comes into play. The
+// deal has its own sequence so it does not disturb the station's draws.
+// A station saved before the deal keeps the original sixty.
+export const HAND_SIZE = 10;
+function dealHands(seed) {
+  let n = mix((seed ^ 0x5eed1951) >>> 0);
+  const random = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296;
+  return Object.fromEntries(agentIds.map(id => {
+    const pool = sectorFiles[id].map(d => d.id);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return [id, pool];
+  }));
+}
+
+function inHand(state, dossier) {
+  if (!state.hand) return !dossier.extra;
+  const at = state.hand[dossier.agentId].indexOf(dossier.id);
+  return (at >= 0 && at < (state.dealt?.[dossier.agentId] ?? HAND_SIZE)) || Boolean(state.drawn?.includes(dossier.id));
+}
+
 function seekSource(state) {
   const candidates = agentIds.filter(id => signs[id] && !state.network[id].loss);
   state.handler.approach = candidates.length ? candidates[Math.floor(draw(state) * candidates.length)] : null;
@@ -80,7 +104,13 @@ function canVisit(state, id) {
 
 function freshChoices(state, id) {
   const pending = new Set(state.files.filter(f => f.eventDay >= state.day).map(f => f.dossierId));
-  return sectorFiles[id].filter(f => !pending.has(f.id) && canRecur(f, state.network[id].facts));
+  const open = f => !pending.has(f.id) && canRecur(f, state.network[id].facts);
+  // The eastern service's operation brings its route's offices into play.
+  const step = state.service.active && !state.service.active.pending && nextStep(state.service);
+  const dealt = sectorFiles[id].filter(f => (inHand(state, f) || f.id === step) && open(f));
+  if (dealt.length || !state.hand) return dealt;
+  const next = state.hand[id].map(fileId => dossiersById.get(fileId)).find(f => !inHand(state, f) && open(f));
+  return next ? [next] : [];
 }
 
 function scrutiny(state, id) {
@@ -105,6 +135,10 @@ function openReport(state, id, channel) {
   const step = !op?.pending && choices.find(d => d.id === nextStep(state.service));
   const { dossier, prior, localPrior, references, reversal } = assignment(step ? [step] : choices, agent.facts, draw(state), state.network);
   const dossierId = dossier.id;
+  if (state.hand && !inHand(state, dossier)) {
+    if (step) (state.drawn ??= []).push(dossierId);
+    else (state.dealt ??= {})[id] = state.hand[id].indexOf(dossierId) + 1;
+  }
   const truth = draw(state) < prior / 100;
   const reading = accuracy => draw(state) < accuracy ? truth : !truth;
   // A handover visible at both counters is already in motion.
@@ -171,7 +205,7 @@ function routineReport(state) {
   for (let i = 0; i < state.rotation.length; i++) {
     const id = state.rotation[state.rotationIndex];
     state.rotationIndex = (state.rotationIndex + 1) % state.rotation.length;
-    if (available(state, id)) {
+    if (available(state, id) && freshChoices(state, id).length) {
       openReport(state, id, 'routine');
       return;
     }
@@ -188,6 +222,8 @@ export function newGame(now = Date.now(), seed = now) {
     service: cityService(1), network: {}, rotationIndex: 0, files: [], suspect: null, trust: 0, attention: 0,
     handler: { credit: 0, waitUntil: 0 },
   };
+  state.hand = dealHands(state.seed);
+  state.dealt = Object.fromEntries(agentIds.map(id => [id, HAND_SIZE]));
   state.doubleAgent = agentIds[Math.floor(draw(state) * agentIds.length)];
   state.rotation = shuffled(state, agentIds);
   for (const id of agentIds) state.network[id] = { grades: subjectGrades(id), lastMeeting: null, restDay: null, ...newPosting() };
@@ -779,6 +815,10 @@ export function restoreGame(json, now = Date.now()) {
     service.active = null;
   }
   if (state.service && !validService(state.service, state.files)) throw new TypeError('The city returns are incomplete.');
+  if (state.drawn && !(Array.isArray(state.drawn) && state.drawn.every(id => dossiersById.has(id)))) throw new TypeError('The posting’s dossiers are incomplete.');
+  if (state.dealt && !agentIds.every(id => Number.isInteger(state.dealt[id]) && state.dealt[id] > 0)) throw new TypeError('The posting’s dossiers are incomplete.');
+  if (state.hand && !agentIds.every(id => Array.isArray(state.hand[id]) && state.hand[id].length &&
+      state.hand[id].every(fileId => dossiersById.get(fileId)?.agentId === id))) throw new TypeError('The posting’s dossiers are incomplete.');
   if (state.team && (!SECTORS.some(s => s.id === state.team.sectorId) || !Number.isInteger(state.team.since) ||
       (state.team.next && !SECTORS.some(s => s.id === state.team.next.sectorId)))) throw new TypeError('The surveillance posting is incomplete.');
   if (state.version === OLD_VERSION) {

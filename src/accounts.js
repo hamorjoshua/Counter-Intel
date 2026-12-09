@@ -1,4 +1,5 @@
 import { relayed } from './relayed.js';
+import { extraWithin } from './dossiers-extra.js';
 import { questions, pressure } from './personnel-copy.js';
 // The first subject is the work the agent does. On the second, even a
 // firsthand detail can be a poor guide to what someone else will decide.
@@ -22,7 +23,7 @@ export function primarySubject(id) {
 
 export function access(dossier) {
   const [near, far, ids] = desks[dossier.agentId];
-  const within = ids.split(' ').includes(dossier.id);
+  const within = ids.split(' ').includes(dossier.id) || extraWithin[dossier.agentId].includes(dossier.id);
   return { subject: within ? near : far, within };
 }
 

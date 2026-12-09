@@ -1,3 +1,4 @@
+import { extraReporting, extraRelayed } from './dossiers-extra.js';
 // A dossier describes a recurring reporting question. The simulation supplies the
 // issue date, the direction of each account and the eventual finding.
 export const SECTORS = [
@@ -616,11 +617,14 @@ const previousFindings = {
   terminus:    { personnel: 9,  movement: 12 },
 };
 
-export const DOSSIERS = AGENTS.flatMap(agent =>
-  reporting[agent.id].map(dossier => ({
-    ...dossier,
-    agentId: agent.id,
-    sectorId: agent.sectorId,
-    prior: 5 * previousFindings[agent.sectorId][dossier.topic],
-  })),
-);
+// The first ten in each sector are the original handover; the second ten came
+// with the expanded posting. Each game deals a hand of ten from the twenty.
+export const DOSSIERS = AGENTS.flatMap(agent => [
+  ...reporting[agent.id].map(dossier => ({ ...dossier, extra: false })),
+  ...extraReporting[agent.id].map(dossier => ({ ...dossier, extra: true, relayed: extraRelayed[dossier.id] })),
+].map(dossier => ({
+  ...dossier,
+  agentId: agent.id,
+  sectorId: agent.sectorId,
+  prior: 5 * previousFindings[agent.sectorId][dossier.topic],
+})));

@@ -34,11 +34,19 @@ test('the event closes the cable window and late evidence survives in both files
   assert.deepEqual(settled.laterEvidence.map(e => e.source), ['Western liaison desk']);
 });
 
-test('sixty authored dossiers open in a single posting and their returns persist separately', () => {
-  const state = until(newGame(0, 11), 105);
+test('each posting deals ten of twenty dossiers per desk, opens them all, and their returns persist separately', () => {
+  const start = newGame(0, 11);
+  const dealt = Object.values(start.hand).flatMap(pool => pool.slice(0, 10));
+  assert.ok(Object.values(start.hand).every(pool => pool.length === 20));
+  assert.notDeepEqual(newGame(0, 12).hand, start.hand);
+  const state = until(start, 105);
   const desk = stationView(state);
-  assert.equal(new Set(state.files.map(f => f.dossierId)).size, 60);
-  for (const dossier of DOSSIERS) {
+  const opened = new Set(state.files.map(f => f.dossierId));
+  assert.ok(dealt.every(id => opened.has(id)));
+  // Spent hands are topped up from the rest of the desk, and an operation brings its route in.
+  assert.ok([...opened].every(id => dealt.includes(id) || state.drawn?.includes(id) ||
+    state.hand[DOSSIERS.find(d => d.id === id).agentId].indexOf(id) < state.dealt[DOSSIERS.find(d => d.id === id).agentId]));
+  for (const dossier of DOSSIERS.filter(d => opened.has(d.id))) {
     const file = state.files.findLast(f => f.dossierId === dossier.id);
     const r = desk.reports.find(r => r.id === file.id);
     assert.equal(r.testimony, sourceAccount(dossier, file.supports, file.kind));

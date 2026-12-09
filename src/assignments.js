@@ -1,5 +1,6 @@
 import { relayed } from './relayed.js';
 import { cityLinks } from './city.js';
+import { extraRelated } from './dossiers-extra.js';
 // The related return bears on the next claim. A minus sign means confirmation
 // of the related claim weighs against this one.
 const related = {
@@ -15,6 +16,7 @@ const related = {
   borderboard: 'visitor', refusal: 'delegate', pardon: 'petitions', cuttings: 'admission', lettersdesk: 'petitions',
   escort: '-fitters', saloon: 'fitters', driver: 'escort', coach: 'surgeon', fitters: '-escort',
   prisonvan: 'fitters', 'carriage-guard': 'driver', surgeon: 'coach', mailbags: 'escort', 'witness-coach': 'escort',
+  ...extraRelated,
 };
 
 // Only a new sitting, shift, consignment or party can raise these questions
