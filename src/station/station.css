@@ -1817,3 +1817,84 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .carbon-copy .form-tick {border-color:#2f347099; color:var(--carbon)}
 .carbon-copy .digest-source {color:var(--carbon); opacity:.85}
 .carbon-copy footer {margin-top:var(--sp-4)} .carbon-copy footer .compare-paper {margin-top:0}
+
+/* ── Printed forms: realism from layout, type, ink colour and paper texture ── */
+
+/* Typewriter strikes: letters sit a hair off the line and take uneven ink. */
+.j3 {position:relative; top:.4px}
+.j4 {position:relative; top:-.35px; opacity:.86}
+.j5 {opacity:.72}
+.j6 {position:relative; top:.25px; left:.2px; text-shadow:.35px 0 currentColor}
+.j7 {position:relative; top:-.2px; opacity:.9}
+.j8 {opacity:.8; text-shadow:0 0 .5px currentColor}
+
+/* Each form is printed in one ink, as real stock was; the typing is black ribbon over it. */
+.paper-bay > .account-section {--print:#3f5a4b; --rule:#5d7a6a; --ribbon:#1d1b19}
+.paper-bay > .estimate-card {--print:#4b5a2f; --rule:#7b8a5c; --ribbon:#1d1b19}
+.paper-bay > [data-paper="watch"] {--print:#5a3a3a; --rule:#8a6a62; --ribbon:#1d1b19}
+.paper-bay > .register-extract {--print:#2b2622; --rule:#4a423a; --ribbon:#26221f}
+.paper-bay > .liaison-wire {--print:#7a2f1c; --rule:#9a5236; --ribbon:#1d1b19}
+.paper-bay > [data-paper="petition"] {--print:#2f4a78; --rule:#5a74a0; --ribbon:#201e1c}
+.paper-bay > :is(.account-section,.estimate-card,.register-extract,.liaison-wire,.welfare-minute) :is(.paper-form,.cable-form,.extract-form,.minute-form,.questionnaire,.office-use,.digest-form) {--print:inherit; --rule:inherit}
+.paper-bay > :is(.account-section,.estimate-card,.register-extract,.liaison-wire,.welfare-minute) :is(.form-typed,blockquote,.minute-entry p,.questionnaire .a,.office-use p,.extract-ledger td,.fill,.minute-head b) {color:var(--ribbon)}
+/* Printed matter is in the form's ink and sits slightly out of register with the typing. */
+.form-label, .form-header, .form-imprint, .questionnaire .q, .questionnaire li::marker, .estimate-scale, .minute-head i, .cable-form i, .office-use i, .extract-ledger th {color:var(--print)}
+
+/* The printed heading of a form: issuing office, form title, form number. */
+.desk-paper > .form-header {
+  display:grid; grid-template-columns:1fr auto; align-items:end; gap:2px 10px;
+  margin:0 0 12px; padding-bottom:6px; border-bottom:2px solid var(--print);
+  box-shadow:0 2px 0 -1px var(--paper-cream, #f6f0e1), 0 3.5px 0 -2.5px var(--print);
+}
+.form-header small {display:block; font:600 8.5px/12px var(--font-form); letter-spacing:.14em; text-transform:uppercase; color:var(--print)}
+.form-header h2 {margin:1px 0 0; font:700 17px/20px var(--font-form); letter-spacing:.06em; text-transform:uppercase; color:var(--print)}
+.form-no {font:600 8.5px/12px var(--font-form); letter-spacing:.06em; color:var(--print); white-space:nowrap; text-align:right; align-self:start}
+.form-imprint {margin-top:12px; font:500 7.5px/10px var(--font-form); letter-spacing:.08em; color:var(--print); opacity:.75}
+/* Office styles for the heading. */
+.register-extract > .form-header {grid-template-columns:1fr; text-align:center; border-bottom:0; box-shadow:none; padding:6px 0 8px; border-top:3px double var(--print); border-bottom:1px solid var(--print)}
+.register-extract > .form-header .form-no {text-align:center; align-self:center}
+.register-extract > .form-header h2 {font:600 19px/24px var(--font-serif); letter-spacing:.18em}
+.liaison-wire > .form-header {border-bottom-width:3px}
+.liaison-wire > .form-header h2 {letter-spacing:.12em}
+[data-paper="petition"] > .form-header {grid-template-columns:auto 1fr; border:1.5px solid var(--print); padding:6px 8px; box-shadow:none}
+[data-paper="petition"] > .form-header .form-no {grid-row:1; grid-column:1; align-self:center; padding:4px 6px; border:1px solid var(--print); font-size:10px}
+.estimate-card > .form-header, [data-paper="watch"] > .form-header {border-bottom:1px solid var(--print); box-shadow:none}
+
+/* Minute sheet: subject and file lines typed on to printed leaders. */
+.minute-head {display:grid; grid-template-columns:1fr auto; gap:12px; font:13px/18px var(--font-typed); letter-spacing:0; text-transform:none}
+.minute-head > span {display:flex; gap:6px; align-items:baseline; border-bottom:1px dotted var(--rule); padding-bottom:2px; min-width:0}
+.minute-head i {font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase}
+
+/* Paper: real stock has fibre, uneven sizing and a little foxing; each office buys its own. */
+.paper-bay > :is(.estimate-card,.register-extract,.welfare-minute) {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.26'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .26 0 0 0 .9 -.34'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.3'/%3E%3C/svg%3E");
+}
+/* The registry's extract paper is older, heavier and yellowed at the edges. */
+.paper-bay > .register-extract {
+  --stock:#f1e8d0;
+  background-image:
+    radial-gradient(3px 3px at 14% 82%, #a0743a22, transparent),
+    radial-gradient(2px 2px at 78% 12%, #a0743a26, transparent),
+    radial-gradient(4px 3px at 88% 71%, #a0743a1c, transparent),
+    radial-gradient(140% 110% at 50% 45%, transparent 60%, #a8874a30 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
+  background-color:var(--stock);
+}
+/* Signals pads are cheap, thin and slightly mottled. */
+.paper-bay > .liaison-wire {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 .45' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .05 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E"),
+    linear-gradient(#ecd68cf0,#e6cd7ef0);
+}
+/* Printed rules and boxes were letterpress: a touch heavier than hairlines and not perfectly even. */
+:is(.paper-form,.cable-form,.extract-ledger,.office-use,.minute-head,.estimate-scale) {filter:url(#none)}
+.paper-form, .cable-form {border-color:var(--rule)}
+.paper-form .form-cell, .cable-strip, .cable-strip > span, .cable-text {border-color:var(--rule)}
+.cable-form {border-color:var(--print)}
+.cable-class, .cable-form > .cable-class:last-child {border-color:var(--print); color:var(--print)}
+.cable-form > .cable-class {background:repeating-linear-gradient(90deg, transparent 0 6px, #7a2f1c10 6px 7px)}
+.minute-head {margin:0 0 14px; padding:0; border:0}
+.minute-head i {flex:none}
+.minute-head b {flex:1; font-weight:400; min-width:0}
