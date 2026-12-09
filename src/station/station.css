@@ -1986,3 +1986,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
    pale desk paper, so the tint reads as part of the header instead of a grey band; the paper stays on body. */
 html {background-color:#192f29}
 body {min-height:100dvh}
+
+/* iOS 26 picks a light or dark status-bar tint from the body's background colour. Make that colour the header's
+   green and paint the desk paper over it as an image layer, so the page looks the same but reads as dark. */
+body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,transparent .8px),linear-gradient(#e5e5d8,#e5e5d8);background-size:4px 4px,auto}
