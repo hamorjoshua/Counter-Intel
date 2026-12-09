@@ -1632,7 +1632,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase;
 }
 .contact-form .form-typed {display:block; min-height:18px; font:13px/18px var(--font-typed); color:var(--ink-carbon); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.contact-form .form-access .form-typed {display:flex; gap:12px; overflow:visible}
+.contact-form .form-access .form-typed {display:flex; gap:9px; overflow:visible}
 .contact-form .form-check {display:inline-flex; align-items:center; gap:5px}
 .contact-form .form-tick {
   display:inline-grid; place-items:center; width:12px; height:12px; flex:none;
@@ -1645,7 +1645,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background-position:0 -4.5px;
 }
 .contact-form .form-stampbox {min-height:68px}
-.contact-form .form-stampbox .paper-stamp {margin:6px 0 0 4px}
+.contact-form .form-stampbox .paper-stamp {margin:6px 0 0 4px; white-space:nowrap}
 .contact-form .form-sign {display:flex; flex-direction:column}
 .contact-form .form-hand {
   margin-top:auto; padding:0 2px 1px; border-bottom:1px dotted var(--rule);
@@ -1656,8 +1656,18 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .contact-form .form-date .form-typed {overflow:visible}
 .contact-form .form-dater {
   display:inline-block; padding:1px 4px 0; border:1.5px solid currentColor; border-radius:2px;
-  font:700 12.5px/16px "Courier Prime","Courier New",monospace; letter-spacing:.06em; color:#1f1d1a;
+  font:700 12px/16px "Courier Prime","Courier New",monospace; letter-spacing:.02em; color:#1f1d1a; white-space:nowrap;
   opacity:.82; transform:rotate(-2deg); text-shadow:0 0 .6px currentColor;
   mask:url('./art/report-stamp.webp') center / 100% 100% no-repeat, linear-gradient(#000 0 0);
   mask-composite:exclude;
 }
+
+/* Contact reports are kept in a ring binder: two punched holes down the left margin. */
+.paper-bay > .desk-paper.account-section {padding-left:34px; padding-right:14px}
+.paper-bay > .desk-paper.account-section::before,
+.paper-bay > .desk-paper.account-section::after {
+  content:""; position:absolute; left:11px; width:12px; height:12px; border-radius:50%; pointer-events:none;
+  background:#d9d2c1; box-shadow:inset 0 2px 2.5px #3e321f70, 0 .5px 0 #fffaf0aa;
+}
+.paper-bay > .desk-paper.account-section::before {top:22%}
+.paper-bay > .desk-paper.account-section::after {bottom:22%}
