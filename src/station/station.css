@@ -610,7 +610,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .installed-station .skip-link:focus {top:calc(env(safe-area-inset-top) + 5px)}
 /* Keep portrait header artwork below the iPhone's fading status-bar edge. */
 @media (max-width:760px) and (orientation:portrait) {
-  .installed-station .site-header {padding-top:calc(env(safe-area-inset-top) + 20px)}
+  .installed-station .site-header {padding-top:calc(env(safe-area-inset-top) + 28px)}
 }
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */
@@ -1981,3 +1981,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .sv-strip {gap:8px 20px} .sv-strip > span, .sv-strip > span:first-child {padding:0; border-left:0}
 /* The event date starts as close to its tab as the paper selector's text does to its tab. */
 .claim-caption .claim-date {padding-left:6px}
+
+/* iOS tints the strip behind the status bar from the colour behind the page. Make that the header's green, not the
+   pale desk paper, so the tint reads as part of the header instead of a grey band; the paper stays on body. */
+html {background-color:#192f29}
+body {min-height:100dvh}
