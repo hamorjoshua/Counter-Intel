@@ -1979,3 +1979,5 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .sv-sign .sv-hand {transform:rotate(-3deg)}
 .sv-strip b {font-weight:400}
 .sv-strip {gap:8px 20px} .sv-strip > span, .sv-strip > span:first-child {padding:0; border-left:0}
+/* The event date starts as close to its tab as the paper selector's text does to its tab. */
+.claim-caption .claim-date {padding-left:6px}
