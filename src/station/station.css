@@ -1507,14 +1507,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background:#fbf7ea; color:#2b3a67; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
 }
 .planner-page::before {content:''; position:absolute; inset:0 0 auto; height:16px; background:linear-gradient(#483a2538,transparent); pointer-events:none}
-.planner-date {display:flex; align-items:baseline; gap:4px; flex:none; padding-right:9px; border-right:1px solid #c9625488; color:#3a362c}
+.planner-date {display:flex; align-items:center; gap:4px; flex:none; padding-right:9px; border-right:1px solid #c9625488; color:#3a362c}
 .planner-weekday {font:600 .62rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#8a3b2c}
 .planner-day {font:700 1.05rem/1 Besley,Georgia,serif}
 .planner-lines {display:flex; flex:1; min-width:0; gap:11px; list-style:none; margin:0; padding:0}
-.planner-lines li {display:flex; align-items:baseline; gap:6px; min-width:0}
-.planner-lines li {flex:0 1 auto}
+.planner-lines li {position:relative; display:flex; align-items:baseline; gap:6px; min-width:0; flex:1 1 0}
 .planner-slot {flex:none; font:500 .56rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#7b8496}
-.planner-entry {min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 16px/1.1 Caveat,cursive; color:#2b3a67}
+.planner-entry {min-width:0; padding:0; border:0; background:none; cursor:pointer; text-decoration:underline; text-decoration-color:#2b3a6766; text-underline-offset:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 16px/1.1 Caveat,cursive; color:#2b3a67}
 .planner-link {white-space:nowrap; color:inherit; text-decoration:underline; text-decoration-color:#2b3a6788; text-decoration-thickness:1px; text-underline-offset:2px}
 
 /* The surveillance log: a running sheet per location, newest watch first. */
@@ -1605,3 +1604,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .pending-title {grid-area:title; font:600 1rem/1.25 var(--serif)}
 .pending-row small {grid-area:due; font:.78rem/1.3 var(--font-typed); color:var(--ink-form)}
 .pending-row svg {grid-area:icon; width:14px; height:14px; fill:currentColor; opacity:.6}
+
+.planner-mark {position:relative; min-width:0; display:flex}
+.planner-note {position:absolute; z-index:5; top:calc(100% + 8px); left:0; width:max-content; max-width:220px; padding:7px 10px; background:#fffdf4; color:#2b2a24; font:12.5px/1.35 var(--font-typed); box-shadow:0 2px 4px #483a2544,0 6px 14px #483a2530}
+.planner-note::before {content:''; position:absolute; top:-5px; left:12px; width:10px; height:10px; background:inherit; transform:rotate(45deg); box-shadow:-1px -1px 1px #483a2522}
+.planner-lines li:last-child .planner-note {left:auto; right:0}
+.planner-lines li:last-child .planner-note::before {left:auto; right:12px}

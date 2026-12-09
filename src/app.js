@@ -243,14 +243,17 @@ function bookingSlip() {
   const date = new Date(Date.UTC(1951, 10, 18 + view.day + 1));
   const weekday = date.toLocaleDateString('en-GB', {weekday: 'long', timeZone: 'UTC'});
   const month = date.toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
-  const ink = (page, value, text) => link(page, value, escape(text), 'planner-link');
+  const title = id => view.reports.find(r => r.id === id)?.title;
+  const i = b.interview, reg = b.registry;
   const lines = [
-    ['Interview', b.interview && ((b.interview.reportId ? escape(agentName(b.interview.agentId)) + ' re ' + ink('report', b.interview.reportId, b.interview.reportId) : escape(agentName(b.interview.agentId)))), href('agents')],
-    ['Registry', b.registry && ink('report', b.registry, b.registry), null],
+    ['Interview', i && [agentName(i.agentId), 'Interview with ' + agentName(i.agentId) + (i.reportId ? ' regarding ' + i.reportId + ' · ' + title(i.reportId) : ' · a new report')]],
+    ['Registry', reg && [reg, 'Registry inquiry regarding ' + reg + ' · ' + title(reg)]],
   ];
   return `<section class="planner-page" aria-label="Booked for tomorrow, ${escape(weekday)} ${date.getUTCDate()} ${escape(month)}">
     <header class="planner-date"><span class="planner-weekday">${escape(weekday.slice(0, 3))}</span><span class="planner-day">${date.getUTCDate()}</span></header>
-    <ol class="planner-lines">${lines.map(([slot, entry]) => `<li><span class="planner-slot">${slot}</span><span class="planner-entry">${entry || '<span class="sr-only">Open</span>'}</span></li>`).join('')}</ol></section>`;
+    <ol class="planner-lines">${lines.map(([slot, entry]) => `<li><span class="planner-slot">${slot}</span>${entry
+      ? `<span class="planner-mark"><button type="button" class="planner-entry" data-action="planner-note" aria-expanded="false">${escape(entry[0])}</button><span class="planner-note" role="status" hidden>${escape(entry[1])}</span></span>`
+      : '<span class="planner-entry"><span class="sr-only">Open</span></span>'}</li>`).join('')}</ol></section>`;
 }
 
 function station() {
@@ -781,6 +784,11 @@ app.addEventListener('click', async event => {
     app.querySelector('#station-return')?.scrollIntoView();
     app.querySelector('#station-return h2')?.focus({preventScroll:true});
   }
+  for (const open of app.querySelectorAll('.planner-entry[aria-expanded="true"]')) {
+    if (open.parentElement.contains(event.target)) continue;
+    open.setAttribute('aria-expanded', 'false');
+    open.nextElementSibling.hidden = true;
+  }
   const control = event.target.closest('[data-action]');
   if (!control) return;
   const {action, value} = control.dataset;
@@ -788,6 +796,12 @@ app.addEventListener('click', async event => {
     case 'back':
       history.back();
       break;
+    case 'planner-note': {
+      const shown = control.getAttribute('aria-expanded') === 'true';
+      control.setAttribute('aria-expanded', String(!shown));
+      control.nextElementSibling.hidden = shown;
+      break;
+    }
     case 'undo-filing': {
       const now = Date.now();
       const current = latestPosting(now);
