@@ -1611,3 +1611,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .planner-lines li:last-child .planner-note {left:auto; right:0}
 .planner-lines li:last-child .planner-note::before {left:auto; right:12px}
 .planner-note .nowrap {white-space:nowrap}
+/* Centre the weekday's capitals on the date's figures, not their line boxes. */
+.planner-weekday,.planner-day {text-box:trim-both cap alphabetic}
+@supports not (text-box:trim-both cap alphabetic) {.planner-weekday {position:relative; top:-.06em}}
