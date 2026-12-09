@@ -3,7 +3,7 @@ import {photographicPrint} from './presentation.js';
 
 import {escape} from '../casefile/paper.js';
 import {credibilityGrade} from '../provenance.js';
-import {SECTORS} from '../content.js';
+import {SECTORS, AGENTS} from '../content.js';
 
 const estimates = ['Highly likely','Likely','An open question','Unlikely','Highly unlikely'];
 const direction = supports => supports ? 'Supports claim' : 'Disputes claim';
@@ -11,6 +11,23 @@ const ink = supports => `<span class="paper-stamp ${supports ? '' : 'adverse'}">
 
 function compareLink(key, label) {
   return `<button type="button" class="compare-paper" data-compare="${escape(key)}">${escape(label)}</button>`;
+}
+
+// The contact report is a printed form: the typist fills its boxes, the office stamps it, the handler signs.
+function contactForm(a, agent, peer, r) {
+  const box = (label, value, cls = '') => `<div class="form-cell ${cls}"><span class="form-label">${escape(label)}</span><span class="form-typed">${value}</span></div>`;
+  const kinds = ['Firsthand','Relayed'];
+  const access = kinds.includes(a.kind)
+    ? kinds.map(k => `<span class="form-check"><span class="form-tick" aria-hidden="true">${k === a.kind ? 'X' : ''}</span>${k}</span>`).join('')
+    : escape(a.kind);
+  const handler = AGENTS.find(person => person.id === agent.id)?.handler ?? '';
+  return `<div class="contact-form">
+    ${box(peer ? 'Witness' : 'Source', escape(agent.codename))}${box('Report no.', escape(a.reportId ?? ''))}${box('Date of contact', escape(a.date ?? ''))}
+    ${box('Access', access, 'form-span2 form-access')}${box('Subject', escape(a.subject), 'form-subject')}
+    <div class="form-cell form-statement"><span class="form-label">${peer ? 'Statement of witness' : 'Statement of source'}</span><blockquote>${escape(a.testimony)}</blockquote></div>
+    <div class="form-cell form-span2 form-stampbox"><span class="form-label">Office stamp</span>${ink(a.supports)}</div>
+    <div class="form-cell form-sign"><span class="form-label">Handler</span><span class="form-hand">${escape(handler)}</span></div>
+  </div>`;
 }
 
 export function reportPapers(r, view, warnings, grades) {
@@ -27,12 +44,12 @@ export function reportPapers(r, view, warnings, grades) {
   }
 
   function account(a, peer) {
+    a = {...a, reportId: r.id, date: dateOf(r.opened)};
     const agent = view.agents.find(person => person.id === a.agentId);
     const name = agent.codename;
     const key = peer ? 'witness' : 'agent';
     add(key,'field-report account-section',peer ? 'Independent witness statement' : 'Field section · Contact report',name+'’s account',
-      `<div class="paper-byline">${escape(a.kind)} · ${escape(a.subject)}</div>
-      <blockquote>${escape(a.testimony)}</blockquote>${ink(a.supports)}
+      `${contactForm(a, agent, peer)}
       <footer>${compareLink(key+'-record','Consult source card')}${!peer && r.peer ? compareLink('witness','Compare witness statement') : ''}
       ${!peer && r.answer ? compareLink('meeting','Read further statement') : ''}
       ${!peer && r.petitionText ? compareLink('petition','Read attached petition') : ''}
