@@ -1510,7 +1510,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .planner-date {display:flex; align-items:center; gap:4px; flex:none; padding-right:9px; border-right:1px solid #c9625488; color:#3a362c}
 .planner-weekday {font:600 .62rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#8a3b2c}
 .planner-day {font:700 1.05rem/1 Besley,Georgia,serif}
-.planner-lines {display:flex; flex:1; min-width:0; gap:11px; list-style:none; margin:0; padding:0}
+.planner-lines {display:flex; align-items:baseline; flex:1; min-width:0; gap:11px; list-style:none; margin:0; padding:0}
 .planner-lines li {position:relative; display:flex; align-items:baseline; gap:6px; min-width:0; flex:1 1 0}
 .planner-slot {flex:none; font:500 .56rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#7b8496}
 .planner-entry {min-width:0; padding:0; border:0; background:none; cursor:pointer; text-decoration:underline; text-decoration-color:#2b3a6766; text-underline-offset:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 16px/1.1 Caveat,cursive; color:#2b3a67}
