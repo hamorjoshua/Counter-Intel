@@ -1765,3 +1765,27 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 :is(.extract-form,.cable-form,.digest-form) .paper-stamp {white-space:nowrap}
 .digest-dist .form-tick {border-color:var(--rule)}
 .form-tick {border:1px solid #9c8f78}
+
+/* Each office types on its own machine and prints its forms in its own face. */
+@font-face {font-family:"Space Mono";src:url('/fonts/space-mono/space-mono-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face {font-family:"Space Mono";src:url('/fonts/space-mono/space-mono-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face {font-family:"Archivo Narrow";src:url('/fonts/archivo-narrow/archivo-narrow-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face {font-family:"Archivo Narrow";src:url('/fonts/archivo-narrow/archivo-narrow-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+/* The station: its own Elite machine and Franklin-printed forms. */
+.paper-bay > :is(.account-section,.estimate-card,[data-paper="watch"]) {--font-typed:"Special Elite","Courier New",monospace; --font-form:"Libre Franklin","Arial Narrow",sans-serif}
+/* The civil registries: a light pica machine, forms in a plain grotesque. */
+.paper-bay > .register-extract {--font-typed:"Cutive Mono","Courier New",monospace; --font-form:"IBM Plex Sans",Arial,sans-serif}
+/* The district digest is duplicated on a Courier machine; its headings are condensed. */
+.paper-bay > .carbon-copy {--font-typed:"Courier Prime","Courier New",monospace; --font-form:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+/* The Liaison Mission's cables come off a teleprinter onto signals forms. */
+.paper-bay > .liaison-wire {--font-typed:"Teletype","Courier Prime",monospace; --font-form:"Archivo Narrow","Arial Narrow",sans-serif}
+.cable-text p {font-family:var(--font-typed); font-size:13.5px; letter-spacing:.06em}
+/* The welfare office's typist works on a Letter Gothic style machine; its forms are municipal stock. */
+.paper-bay > [data-paper="petition"] {--font-typed:"Space Mono","Courier New",monospace; --font-form:"Helvetica Neue",Arial,sans-serif}
+[data-paper="petition"] :is(.questionnaire .a, .office-use p) {font-size:13px}
+/* The teleprinter face has capitals only. */
+.paper-bay > .liaison-wire h2 {text-transform:uppercase; letter-spacing:.04em}
+/* The certificate wording is printed, not typed. */
+.extract-form p.extract-cert {font:italic 13px/26px var(--font-serif); color:var(--print)}
+.extract-form p.extract-cert .fill {font-family:var(--font-typed); font-size:13.5px; font-style:normal; color:var(--ink-carbon)}
+.extract-ledger td {color:var(--ink-carbon); text-shadow:.25px 0 currentColor}
