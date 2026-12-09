@@ -252,7 +252,7 @@ function bookingSlip() {
   return `<section class="planner-page" aria-label="Booked for tomorrow, ${escape(weekday)} ${date.getUTCDate()} ${escape(month)}">
     <header class="planner-date"><span class="planner-weekday">${escape(weekday.slice(0, 3))}</span><span class="planner-day">${date.getUTCDate()}</span></header>
     <ol class="planner-lines">${lines.map(([slot, entry]) => `<li><span class="planner-slot">${slot}</span>${entry
-      ? `<span class="planner-mark"><button type="button" class="planner-entry" data-action="planner-note" aria-expanded="false">${escape(entry[0])}</button><span class="planner-note" role="status" hidden>${escape(entry[1])}</span></span>`
+      ? `<span class="planner-mark"><button type="button" class="planner-entry" data-action="planner-note" aria-expanded="false">${escape(entry[0])}</button><span class="planner-note" role="status" hidden>${escape(entry[1]).replace(/R-\d+/g, '<span class="nowrap">$&</span>')}</span></span>`
       : '<span class="planner-entry"><span class="sr-only">Open</span></span>'}</li>`).join('')}</ol></section>`;
 }
 

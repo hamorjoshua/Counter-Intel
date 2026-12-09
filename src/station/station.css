@@ -1606,7 +1606,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .pending-row svg {grid-area:icon; width:14px; height:14px; fill:currentColor; opacity:.6}
 
 .planner-mark {position:relative; min-width:0; display:flex}
-.planner-note {position:absolute; z-index:5; top:calc(100% + 8px); left:0; width:max-content; max-width:220px; padding:7px 10px; background:#fffdf4; color:#2b2a24; font:12.5px/1.35 var(--font-typed); box-shadow:0 2px 4px #483a2544,0 6px 14px #483a2530}
+.planner-note {position:absolute; z-index:5; top:calc(100% + 8px); left:0; width:max-content; max-width:220px; padding:7px 10px; background:#fffdf4; color:#2b2a24; font:500 13px/1.35 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.01em; box-shadow:0 2px 4px #483a2544,0 6px 14px #483a2530}
 .planner-note::before {content:''; position:absolute; top:-5px; left:12px; width:10px; height:10px; background:inherit; transform:rotate(45deg); box-shadow:-1px -1px 1px #483a2522}
 .planner-lines li:last-child .planner-note {left:auto; right:0}
 .planner-lines li:last-child .planner-note::before {left:auto; right:12px}
+.planner-note .nowrap {white-space:nowrap}
