@@ -79,6 +79,20 @@ function digestForm(e, r, base) {
   </div>`;
 }
 
+// A minute sheet: feint-ruled foolscap with a red margin for minute numbers. Each minute is typed
+// on the rules and closed with the writer's initials and date, as the file passes desk to desk.
+function minuteSheet(file, subject, minutes, initials, date) {
+  return `<div class="minute-form">
+    <div class="minute-ref"><i>File no.</i><b>${typed(file)}</b></div>
+    <div class="minute-cols" aria-hidden="true"><span>No.</span><span>Minute</span></div>
+    <div class="minute-body">
+      <p class="minute-subject">${typed(subject.toUpperCase())}</p>
+      ${minutes.map((html, i) => `<div class="minute-entry"><span class="minute-no">${i+1}.</span><p>${html}</p></div>`).join('')}
+      <div class="minute-sig">${hand(initials)}${handDate(date)}</div>
+    </div>
+  </div>`;
+}
+
 function contactForm(a, agent, peer, statement = peer ? 'Statement of witness' : 'Statement of source') {
   const kinds = ['Firsthand','Relayed'];
   const handler = AGENTS.find(person => person.id === agent.id)?.handler ?? '';
@@ -216,14 +230,11 @@ export function reportPapers(r, view, warnings, grades) {
   const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
-    `<div class="minute-form">
-      <div class="minute-head"><span><i>Subject</i><b>${typed(r.title)}</b></span><span><i>File</i><b>${typed(r.id)}</b></span></div>
-      <div class="estimate-scale estimate-reading" aria-label="Assessed: ${estimates[credibilityGrade(r.confidence)-1]}">${estimates.map((label,i) =>
-        `<span class="${i === credibilityGrade(r.confidence)-1 ? 'chosen' : ''}"><i></i>${label}</span>`).join('')}</div>
-      <div class="minute-entry"><span class="minute-no">1.</span><p>${typed(`Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}`)}</p></div>
-      <div class="minute-entry"><span class="minute-no">2.</span><p>${typed('Weigh the personal testimony separately.')}</p></div>
-      <div class="minute-sig">${hand('H. of S.')}${handDate(dateOf(r.decision ? r.decision.day : view.day))}</div>
-    </div>
+    `${minuteSheet(r.id, r.title, [
+      typed(`Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}`),
+      typed('Weigh the personal testimony separately.'),
+      typed('Assessment: ')+'<span class="estimate-reading minute-assess">'+typed(estimates[credibilityGrade(r.confidence)-1].toUpperCase())+'</span>.',
+    ], 'H. of S.', dateOf(r.decision ? r.decision.day : view.day))}
     ${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
     ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`, {form: {org: 'Veyr Station · Assessment Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
@@ -235,15 +246,10 @@ export function reportPapers(r, view, warnings, grades) {
     </ol>
     <div class="office-use"><i>For office use only</i><p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p></div>`,
     {form: {org: 'Magistrat of Veyr · Welfare Office', name: 'Request for Advice', no: 'Form W 3', imprint: 'Magistrat Printing Office · 1/51'}});
-  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',`<div class="minute-form">
-    <div class="minute-head"><span><i>Subject</i><b>${typed(r.title)}</b></span><span><i>File</i><b>${typed(r.id)}</b></span></div>
-    ${warnings.map((note, i) => {
+  if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',minuteSheet(r.id, r.title, warnings.map(note => {
       const [source, ...details] = note.split(' · ');
-      const body = details.length ? '<span class="note-source">'+escape(source)+' · </span>'+escape(details.join(' · ')) : escape(note);
-      return '<div class="minute-entry"><span class="minute-no">'+(i+1)+'.</span><p>'+body+'</p></div>';
-    }).join('')}
-    <div class="minute-sig">${hand('Security officer')}${handDate(dateOf(view.day))}</div>
-  </div>`, {form: {org: 'Veyr Station · Security Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
+      return details.length ? '<span class="note-source">'+typed(source)+' · </span>'+typed(details.join(' · ')) : typed(note);
+    }), 'Security officer', dateOf(view.day)), {form: {org: 'Veyr Station · Security Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
 
   return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
     '<div class="paper-bay"><div class="paper-pick"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div></div>').join('')}</div>
