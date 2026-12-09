@@ -64,6 +64,20 @@ export const watchLines = {
   'witness-coach': ['The surviving witness was put aboard the capital train under escort.', 'The surviving witness stayed in the inquiry lodging with a policeman at the door.'],
 };
 
+import { surveillanceCopy, postingCopy } from './surveillance-copy.js';
+
+// The team's material in one form, for the side the reading came down on.
+// `for` in the copy is the claim as written; a reversed claim reads the other side.
+export function watchMaterial(dossier, file, posting, medium, supports) {
+  if (file.from != null && posting) {
+    const set = postingCopy(posting.item, posting.places[file.from], posting.places[1 - file.from]);
+    return set[medium][supports ? 'for' : 'against'];
+  }
+  const set = surveillanceCopy[dossier.id];
+  if (!set) return null;
+  return set[medium][supports !== Boolean(file.reversal) ? 'for' : 'against'];
+}
+
 export function watchPair(dossier, file, posting) {
   if (file.from != null && posting) {
     const next = posting.places[1 - file.from], current = posting.places[file.from];

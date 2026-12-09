@@ -79,24 +79,27 @@ export function reportPapers(r, view, warnings, grades) {
     const seen = dateOf(e.observed ?? e.day-1);
     const place = e.source.replace(/^Surveillance team · /,'');
     const tail = `<div class="paper-byline">Seen ${seen} · filed ${dateOf(e.day)}${r.decision && e.day > r.decision.day ? ' · Received after filing' : ''}</div>${ink(e.supports)}`;
+    const m = e.material;
     if (e.medium === 'aerial') {
       add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+(40+n%60)+'/'+(100+(n*7)%900)+' · '+place,
-        `<figure class="aerial-frame" data-plate="aerial-${escape(r.dossierId)}"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}, target circled">
-          <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><i class="aerial-target"></i><span class="aerial-scale">0 — 100 M</span></div>
-          <figcaption><small>Interpreter’s note</small>${escape(e.text)}</figcaption></figure>${tail}`);
+        `<figure class="aerial-frame" data-plate="aerial-${escape(r.dossierId)}"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}, ${escape(m?.mark ?? 'target')} circled">
+          <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><i class="aerial-target"></i>${m ? '<span class="aerial-mark">'+escape(m.mark)+'</span>' : ''}<span class="aerial-scale">0 — 100 M</span></div>
+          <figcaption><small>Interpreter’s note</small>${escape(m?.note ?? e.text)}</figcaption></figure>${tail}`);
     } else if (e.medium === 'intercept') {
-      const calls = [[hour, minute, 'Incoming', 1+n%3], [hour+1, (minute+23)%60, 'Outgoing', 2+n%4]];
+      const lines = m ?? [['MONITOR', e.text]];
       add(e.family,'surveillance-paper intercept-paper','Surveillance team · Line intercept','Tap '+place.slice(0,1)+'-'+(2+n%9)+' · Reel '+(3+n%17),
-        `<table class="intercept-log"><thead><tr><th>Time</th><th>Call</th><th>Dur.</th></tr></thead><tbody>
-          ${calls.map(([h,m,way,d]) => `<tr><td>${clock(h%24,m)}</td><td>${way} · ${escape(place)} exchange</td><td>${d} min</td></tr>`).join('')}</tbody></table>
+        `<p class="intercept-head">${clock(hour,minute)} · ${n % 2 ? 'Incoming' : 'Outgoing'} · ${escape(place)} exchange · ${2+n%4} min</p>
+          <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${escape(who)}</dt><dd>${escape(said)}</dd>`).join('')}</dl>
           <div class="intercept-precis"><small>Monitor’s précis</small><p>${escape(e.text)}</p></div>${tail}`);
     } else {
       const frames = [0,1,2].map(i => 14+(n*3)%20+i);
+      const captions = m ?? ['','',''];
       add(e.family,'surveillance-paper contact-paper','Surveillance team · Contact prints','Roll '+(5+n%30)+' · '+place,
         `<figure class="contact-strip" data-plate="street-${escape(r.dossierId)}"><div class="contact-frames">${frames.map((f,i) =>
           `<div class="contact-frame${i === 1 ? ' marked' : ''}" role="img" aria-label="Surveillance photograph, frame ${f}${i === 1 ? ', marked' : ''}"><span>${f}</span></div>`).join('')}</div>
           <span class="contact-edge">KODAK SAFETY FILM · ${clock(hour,minute)}</span>
-          <figcaption>${escape(e.text)}</figcaption></figure>${tail}`);
+          ${m ? '<ol class="contact-notes">'+captions.map((c,i) => `<li${i === 1 ? ' class="marked"' : ''}><b>${frames[i]}</b> ${escape(c)}</li>`).join('')+'</ol>' : ''}
+          ${m ? '' : '<figcaption>'+escape(e.text)+'</figcaption>'}</figure>${tail}`);
     }
   }
 

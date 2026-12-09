@@ -4,7 +4,7 @@ import { petitions as petitionCopy } from './finding-copy.js';
 import { witnesses, reviseFiledReturn, cityService, validService, beginPlan, nextStep, settleStep, closePlan } from './city.js';
 import { AGENTS, DOSSIERS, SECTORS } from './content.js';
 import { CHECK_ACCURACY, DOCUMENT_ACCURACY, LIAISON_ACCURACY, weighDocuments } from './provenance.js';
-import { watchPair } from './watch-copy.js';
+import { watchMaterial, watchPair } from './watch-copy.js';
 import { eventCopy, petitions, postingsByAgent } from './events.js';
 import { assignment, canRecur, cases, dossierCopy } from './assignments.js';
 
@@ -613,7 +613,8 @@ function availableEvidence(file, dossier, day) {
     const [seenFor, seenAgainst] = watchPair(dossier, file, postingsByAgent.get(dossier.agentId));
     readings.push({ family: `${file.id}/watch`, source: 'Surveillance team · ' + SECTORS.find(s => s.id === dossier.sectorId).name,
       echo: false, day: arrives, observed: file.watch.day, instrument: 'watch', medium: file.watch.medium ?? 'photograph',
-      accuracy: file.watch.accuracy, supports: file.watch.supports, text: file.watch.supports ? seenFor : seenAgainst });
+      accuracy: file.watch.accuracy, supports: file.watch.supports, text: file.watch.supports ? seenFor : seenAgainst,
+      material: watchMaterial(dossier, file, postingsByAgent.get(dossier.agentId), file.watch.medium ?? 'photograph', file.watch.supports) });
   }
   return readings;
 }
