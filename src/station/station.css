@@ -1895,3 +1895,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .minute-head b {line-height:20px; padding-bottom:1px; background:radial-gradient(circle, var(--rule) .6px, transparent .8px) 0 8px / 4px 20px}
 .extract-form p.extract-cert .fill {padding:0 2px 1px; border-bottom:0; background:radial-gradient(circle, var(--rule) .6px, transparent .8px) 0 100% / 4px 3px repeat-x}
 .estimate-scale {align-items:start} .estimate-scale .chosen::after {inset:-3px -2px -3px}
+/* Handwritten dates: the minute writer's and the signals clerk's own hand, in ink. */
+.hand-date {display:inline-block; font:400 19px/1 Caveat,cursive; color:#1f1d1a; transform:rotate(-2deg); white-space:nowrap}
+.cable-recd .hand-date {font-size:20px}
+.cable-recd {display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 8px; max-width:45%}
+.cable-recd i {flex-basis:100%; text-align:right}

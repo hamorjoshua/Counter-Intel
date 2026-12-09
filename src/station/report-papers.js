@@ -32,6 +32,10 @@ function typed(text) {
   }).join('');
 }
 
+// Dates arrive in the hand of whoever handled the paper: typed, stamped or written.
+const ROMAN = {Jan:'i',Feb:'ii',Mar:'iii',Apr:'iv',May:'v',Jun:'vi',Jul:'vii',Aug:'viii',Sep:'ix',Oct:'x',Nov:'xi',Dec:'xii'};
+const handDate = date => { const [d, m, y] = String(date ?? '').split(' '); return `<span class="hand-date">${escape(d+'.'+(ROMAN[m] ?? m)+'.'+String(y).slice(2))}</span>`; };
+
 const hand = text => `<span class="form-hand"><span>${escape(text)}</span></span>`;
 const serial = (r, mod, base = 0) => base + ((Number(r.id.replace(/\D/g,'')) || 1) * 37) % mod;
 
@@ -45,7 +49,7 @@ function cableForm(e, r) {
     <div class="cable-strip"><span><i>Precedence</i>PRIORITY</span><span><i>Date–time group</i>${dtg}</span><span><i>Serial</i>LM/${String(serial(r, 900, 100))}</span></div>
     <div class="cable-strip cable-route"><span><i>From</i>${escape(e.source.toUpperCase())}</span><span><i>To</i>RESTITUTION BRANCH VEYR</span></div>
     <div class="cable-text"><i>Text</i><p><span class="cable-tape">${escape(words)}</span></p></div>
-    <div class="cable-foot">${ink(e.supports)}<span class="cable-recd"><i>Recd</i>${dater(dateOf(e.day))}</span></div>
+    <div class="cable-foot">${ink(e.supports)}<span class="cable-recd"><i>Recd</i>${handDate(dateOf(e.day))} <span class="hand-date">${String(9 + serial(r, 8)).padStart(2,'0')}${String(serial(r, 5) * 10 + 5).padStart(2,'0')}</span></span></div>
     <div class="cable-class">Secret</div>
   </div>`;
 }
@@ -79,7 +83,7 @@ function contactForm(a, agent, peer, statement = peer ? 'Statement of witness' :
   const kinds = ['Firsthand','Relayed'];
   const handler = AGENTS.find(person => person.id === agent.id)?.handler ?? '';
   return sheet([
-    cell(peer ? 'Witness' : 'Source', typed(agent.codename)), cell('Report no.', typed(a.reportId ?? '')), cell('Date of contact', dater(a.date), 'form-date'),
+    cell(peer ? 'Witness' : 'Source', typed(agent.codename)), cell('Report no.', typed(a.reportId ?? '')), cell('Date of contact', typed(a.date)),
     cell('Access', kinds.includes(a.kind) ? ticks(kinds, a.kind) : escape(a.kind), 'form-span2 form-access'), cell('Subject', typed(a.subject)),
     ruled(statement, `<blockquote>${typed(a.testimony)}</blockquote>`),
     stampBox(ink(a.supports)),
@@ -218,7 +222,7 @@ export function reportPapers(r, view, warnings, grades) {
         `<span class="${i === credibilityGrade(r.confidence)-1 ? 'chosen' : ''}"><i></i>${label}</span>`).join('')}</div>
       <div class="minute-entry"><span class="minute-no">1.</span><p>${typed(`Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}`)}</p></div>
       <div class="minute-entry"><span class="minute-no">2.</span><p>${typed('Weigh the personal testimony separately.')}</p></div>
-      <div class="minute-sig">${hand('H. of S.')}${dater(dateOf(r.decision ? r.decision.day : view.day))}</div>
+      <div class="minute-sig">${hand('H. of S.')}${handDate(dateOf(r.decision ? r.decision.day : view.day))}</div>
     </div>
     ${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
@@ -238,7 +242,7 @@ export function reportPapers(r, view, warnings, grades) {
       const body = details.length ? '<span class="note-source">'+escape(source)+' · </span>'+escape(details.join(' · ')) : escape(note);
       return '<div class="minute-entry"><span class="minute-no">'+(i+1)+'.</span><p>'+body+'</p></div>';
     }).join('')}
-    <div class="minute-sig">${hand('Security officer')}${dater(dateOf(view.day))}</div>
+    <div class="minute-sig">${hand('Security officer')}${handDate(dateOf(view.day))}</div>
   </div>`, {form: {org: 'Veyr Station · Security Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
 
   return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
