@@ -134,8 +134,8 @@ function header(page) {
 
 function pageHeading(title, detail = '') {
   if (!fixture) {
-    return `<header class="file-heading station-title"><h1 tabindex="-1">${escape(title)}</h1>
-      ${detail ? '<p>'+escape(detail)+'</p>' : ''}</header>`;
+    // Page titles are for screen readers only; the tabs already say where you are.
+    return `<h1 class="sr-only" tabindex="-1">${escape(title)}</h1>`;
   }
   return `<div class="${detail ? 'file-heading' : 'sr-only'}"><h1 tabindex="-1">${escape(title)}</h1>${detail ? '<p>' + escape(detail) + '</p>' : ''}</div>`;
 }

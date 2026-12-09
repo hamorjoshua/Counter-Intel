@@ -73,9 +73,12 @@ export function presentStation({app,route,view}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
   const title = main.querySelector('h1');
-  const heading = title.closest('.file-heading') ?? title.parentElement;
-  heading.classList.remove('sr-only');
-  heading.classList.add('file-heading');
+  // Pages whose title is for screen readers only keep it hidden.
+  if (!title.classList.contains('sr-only')) {
+    const heading = title.closest('.file-heading') ?? title.parentElement;
+    heading.classList.remove('sr-only');
+    heading.classList.add('file-heading');
+  }
 
   if (route.page === 'report') {
     const file = view.reports.find(r => r.id === route.value);
