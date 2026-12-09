@@ -22,11 +22,11 @@ function contactForm(a, agent, peer, r) {
     : escape(a.kind);
   const handler = AGENTS.find(person => person.id === agent.id)?.handler ?? '';
   return `<div class="contact-form">
-    ${box(peer ? 'Witness' : 'Source', escape(agent.codename))}${box('Report no.', escape(a.reportId ?? ''))}${box('Date of contact', escape(a.date ?? ''))}
+    ${box(peer ? 'Witness' : 'Source', escape(agent.codename))}${box('Report no.', escape(a.reportId ?? ''))}${box('Date of contact', `<span class="form-dater">${escape((a.date ?? '').toUpperCase())}</span>`, 'form-date')}
     ${box('Access', access, 'form-span2 form-access')}${box('Subject', escape(a.subject), 'form-subject')}
     <div class="form-cell form-statement"><span class="form-label">${peer ? 'Statement of witness' : 'Statement of source'}</span><blockquote>${escape(a.testimony)}</blockquote></div>
     <div class="form-cell form-span2 form-stampbox"><span class="form-label">Office stamp</span>${ink(a.supports)}</div>
-    <div class="form-cell form-sign"><span class="form-label">Handler</span><span class="form-hand">${escape(handler)}</span></div>
+    <div class="form-cell form-sign"><span class="form-label">Handler</span><span class="form-hand"><span>${escape(handler)}</span></span></div>
   </div>`;
 }
 

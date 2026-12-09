@@ -1649,5 +1649,15 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .contact-form .form-sign {display:flex; flex-direction:column}
 .contact-form .form-hand {
   margin-top:auto; padding:0 2px 1px; border-bottom:1px dotted var(--rule);
-  font:400 21px/1 Caveat,cursive; color:#2b3a67; transform:rotate(-3deg); transform-origin:left bottom; white-space:nowrap;
+  font:400 21px/1 Caveat,cursive; color:#2b3a67; white-space:nowrap;
+}
+.contact-form .form-hand > span {display:inline-block; transform:rotate(-3deg); transform-origin:left bottom}
+/* The date is struck with a rubber dater in violet office ink. */
+.contact-form .form-date .form-typed {overflow:visible}
+.contact-form .form-dater {
+  display:inline-block; padding:1px 4px 0; border:1.5px solid currentColor; border-radius:2px;
+  font:700 12.5px/16px "Courier Prime","Courier New",monospace; letter-spacing:.06em; color:#4a3d86;
+  opacity:.82; transform:rotate(-2deg); text-shadow:0 0 .6px currentColor;
+  mask:url('./art/report-stamp.webp') center / 100% 100% no-repeat, linear-gradient(#000 0 0);
+  mask-composite:exclude;
 }
