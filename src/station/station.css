@@ -1593,3 +1593,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .contact-notes b {display:inline-block; min-width:1.6em; font:inherit; color:#8a7f66}
 .contact-notes li.marked {color:#9c2a1a}
 .aerial-mark {position:absolute; left:calc(52% + 30px); top:calc(44% - 42px); max-width:42%; font:400 15px/1.15 "Shadows Into Light",cursive; color:#fbf9f2; text-shadow:0 0 3px #000a}
+
+/* A location's open claims, ahead of the rest of its page; the red square echoes the map pin. */
+.pending-slip {margin:0 0 16px; padding:12px 14px 6px; background:#fbf7ea; border-left:4px solid #903e2c; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524}
+.pending-tag {display:flex; align-items:center; gap:8px; margin-bottom:6px; font:600 .72rem/1.2 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#903e2c}
+.pending-tag::before {content:''; width:9px; height:9px; border-radius:1px; background:#903e2c}
+.pending-row {display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:'id title icon' 'id due icon'; column-gap:10px; align-items:center; padding:7px 0; color:var(--ink); text-decoration:none}
+.pending-id {grid-area:id; font:600 .8rem/1 var(--font-typed); color:#903e2c}
+.pending-title {grid-area:title; font:600 1rem/1.25 var(--serif)}
+.pending-row small {grid-area:due; font:.78rem/1.3 var(--font-typed); color:var(--ink-form)}
+.pending-row svg {grid-area:icon; width:14px; height:14px; fill:currentColor; opacity:.6}
