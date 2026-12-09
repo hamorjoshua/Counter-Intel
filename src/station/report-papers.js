@@ -173,28 +173,43 @@ export function reportPapers(r, view, warnings, grades) {
     const hour = 7 + (n*5) % 13, minute = (n*17) % 60;
     const seen = dateOf(e.observed ?? e.day-1);
     const place = e.source.replace(/^Surveillance team · /,'');
-    const tail = `<div class="paper-byline">Seen ${seen} · filed ${dateOf(e.day)}${r.decision && e.day > r.decision.day ? ' · Received after filing' : ''}</div>${ink(e.supports)}`;
+    const late = r.decision && e.day > r.decision.day;
+    const filed = typed(dateOf(e.day)) + (late ? ' <small class="sv-late">after filing</small>' : '');
+    const strip = fields => `<div class="sv-strip">${fields.map(([label, value]) => `<span><i>${escape(label)}</i><b>${value}</b></span>`).join('')}</div>`;
+    const teamHand = text => `<span class="sv-hand">${escape(text)}</span>`;
+    const foot = who => `<div class="sv-foot">${ink(e.supports)}<span class="sv-sign"><i>${escape(who)}</i>${teamHand('Obs. '+(2+n%4))}</span></div>`;
+    const header = (name, no) => ({form: {org: 'Veyr Station · Surveillance Section', name, no, imprint: 'Carrow Street Press · 5m · 3/50'}});
     const m = e.material;
     if (e.medium === 'aerial') {
-      add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+(40+n%60)+'/'+(100+(n*7)%900)+' · '+place,
-        `<figure class="aerial-frame" data-plate="aerial-${escape(r.dossierId)}"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}, ${escape(m?.mark ?? 'target')} circled">
+      const sortie = (40+n%60)+'/'+(100+(n*7)%900);
+      add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+sortie+' · '+place,
+        `${strip([['Sortie', typed(sortie)], ['Print', typed(String((n*37)%1000).padStart(4,'0'))], ['Area', typed(place)], ['Cover', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
+        <figure class="aerial-frame" data-plate="aerial-${escape(r.dossierId)}"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}, ${escape(m?.mark ?? 'target')} circled">
           <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><i class="aerial-target"></i>${m ? '<span class="aerial-mark">'+escape(m.mark)+'</span>' : ''}<span class="aerial-scale">0 — 100 M</span></div>
-          <figcaption><small>Interpreter’s note</small>${escape(m?.note ?? e.text)}</figcaption></figure>${tail}`);
+          <figcaption><i>Interpretation</i><span class="sv-hand sv-note">${escape(m?.note ?? e.text)}</span></figcaption></figure>
+        ${foot('Interpreter')}`, header('Photographic Interpretation Report', 'Form PI 1'));
     } else if (e.medium === 'intercept') {
       const lines = m ?? [['MONITOR', e.text]];
-      add(e.family,'surveillance-paper intercept-paper','Surveillance team · Line intercept','Tap '+place.slice(0,1)+'-'+(2+n%9)+' · Reel '+(3+n%17),
-        `<p class="intercept-head">${clock(hour,minute)} · ${n % 2 ? 'Incoming' : 'Outgoing'} · ${escape(place)} exchange · ${2+n%4} min</p>
-          <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${escape(who)}</dt><dd>${escape(said)}</dd>`).join('')}</dl>
-          <div class="intercept-precis"><small>Monitor’s précis</small><p>${escape(e.text)}</p></div>${tail}`);
+      const tap = place.slice(0,1)+'-'+(2+n%9), reel = String(3+n%17);
+      add(e.family,'surveillance-paper intercept-paper','Surveillance team · Line intercept','Tap '+tap+' · Reel '+reel,
+        `${strip([['Tap', typed(tap)], ['Reel', typed(reel)], ['Time', typed(clock(hour,minute))], ['Call', typed(n % 2 ? 'Incoming' : 'Outgoing')], ['Exch.', typed(place)], ['Dur.', typed((2+n%4)+' min')]])}
+          <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${typed(who)}</dt><dd>${typed(said)}</dd>`).join('')}</dl>
+          <div class="intercept-precis"><i>Monitor’s précis</i><span class="sv-hand sv-note">${escape(e.text)}</span></div>
+          <div class="sv-dates">${strip([['Recorded', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}</div>
+          ${foot('Monitor')}`, header('Line Monitoring Transcript', 'Form LM 6'));
     } else {
       const frames = [0,1,2].map(i => 14+(n*3)%20+i);
       const captions = m ?? ['','',''];
-      add(e.family,'surveillance-paper contact-paper','Surveillance team · Contact prints','Roll '+(5+n%30)+' · '+place,
-        `<figure class="contact-strip" data-plate="street-${escape(r.dossierId)}"><div class="contact-frames">${frames.map((f,i) =>
+      const roll = String(5+n%30);
+      add(e.family,'surveillance-paper contact-paper','Surveillance team · Contact prints','Roll '+roll+' · '+place,
+        `${strip([['Post', typed(place)], ['Roll', typed(roll)], ['Observed', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
+        <figure class="contact-strip" data-plate="street-${escape(r.dossierId)}"><div class="contact-sheet"><div class="contact-frames">${frames.map((f,i) =>
           `<div class="contact-frame${i === 1 ? ' marked' : ''}" role="img" aria-label="Surveillance photograph, frame ${f}${i === 1 ? ', marked' : ''}"><span>${f}</span></div>`).join('')}</div>
-          <span class="contact-edge">KODAK SAFETY FILM · ${clock(hour,minute)}</span>
-          ${m ? '<ol class="contact-notes">'+captions.map((c,i) => `<li${i === 1 ? ' class="marked"' : ''}><b>${frames[i]}</b> ${escape(c)}</li>`).join('')+'</ol>' : ''}
-          ${m ? '' : '<figcaption>'+escape(e.text)+'</figcaption>'}</figure>${tail}`);
+          <span class="contact-edge">KODAK SAFETY FILM · ${clock(hour,minute)}</span></div>
+          ${m ? '' : '<figcaption class="sv-hand sv-note">'+escape(e.text)+'</figcaption>'}</figure>
+        ${m ? `<table class="sv-log"><thead><tr><th>Frame</th><th>Time · observation</th></tr></thead><tbody>${captions.map((c,i) =>
+          `<tr${i === 1 ? ' class="marked"' : ''}><td>${teamHand(String(frames[i]))}</td><td>${teamHand(c)}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${foot('Observer')}`, header('Surveillance Log', 'Form SV 2'));
     }
   }
 

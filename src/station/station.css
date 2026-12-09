@@ -1932,3 +1932,50 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .minute-body .minute-sig .form-hand {font-size:22px}
 .minute-body .hand-date {font-size:20px}
 .minute-body .minute-assess {display:inline; margin:0; font:inherit; letter-spacing:.04em}
+
+/* ── Surveillance Section stock: buff, printed in slate, typed on the section's Courier,
+   the team's notes in its own hand. No ruled writing lines. ── */
+.paper-bay > .surveillance-paper {
+  --print:#3c4a55; --rule:#6c7a84; --ribbon:#1f2326;
+  --font-typed:"Courier Prime","Courier New",monospace; --font-form:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  --stock:#f2ecdc;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .26 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.26'/%3E%3C/svg%3E");
+  background-color:var(--stock);
+}
+.surveillance-paper > .form-header {border-bottom:2px solid var(--print); box-shadow:none}
+.surveillance-paper > .form-header h2 {font-size:16px; letter-spacing:.05em}
+.sv-hand {font:400 20px/1.25 "Shadows Into Light",cursive; color:#25303a}
+/* A strip of typed particulars under printed captions, divided by short printed rules. */
+.sv-strip {display:flex; flex-wrap:wrap; gap:6px 0; margin:0 0 14px}
+.sv-strip > span {display:flex; flex-direction:column; padding:0 10px; border-left:1px solid var(--rule); font:13px/18px var(--font-typed); color:var(--ribbon); min-width:0}
+.sv-strip > span:first-child {padding-left:0; border-left:0}
+.sv-strip i {font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:var(--print); margin-bottom:2px}
+.sv-strip .sv-hand {font-size:19px; line-height:18px}
+.sv-late {font:600 8.5px/11px var(--font-form); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dispute)}
+/* The contact sheet is a print on glossy paper: white border, slight sheen. */
+.contact-sheet {padding:7px 7px 0; background:linear-gradient(135deg,#fbfaf6,#efede6 60%,#f8f7f2); box-shadow:0 1px 2px #2a241a40}
+.contact-sheet .contact-edge {margin-top:0}
+.contact-strip {margin:0 0 12px}
+/* The observation log: printed column heads and a single column rule; entries in the observer's hand. */
+.sv-log {width:100%; border-collapse:collapse; margin:4px 0 12px}
+.sv-log th {padding:2px 6px 3px; border:0; border-bottom:1.5px solid var(--print); text-align:left; font:600 8.5px/11px var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:var(--print)}
+.sv-log td {padding:3px 6px 2px; border:0; vertical-align:top}
+.sv-log th:first-child, .sv-log td:first-child {width:44px; border-right:1px solid var(--rule); text-align:center}
+.sv-log td .sv-hand {font-size:19px; line-height:1.2}
+.sv-log tr.marked .sv-hand {color:#9c2a1a}
+/* Captions printed above the team's handwriting. */
+.aerial-frame figcaption, .intercept-precis {margin-top:12px}
+:is(.aerial-frame figcaption, .intercept-precis) > i {display:block; margin-bottom:2px; font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:var(--print)}
+.sv-note {display:block; transform:rotate(-.4deg); transform-origin:left top}
+.desk-paper .intercept-transcript {margin:0 0 14px; font:13.5px/21px var(--font-typed); color:var(--ribbon)}
+.desk-paper .intercept-transcript dt {font:700 12px/21px var(--font-typed); letter-spacing:.05em; color:var(--ribbon)}
+.sv-dates .sv-strip {margin:12px 0 0}
+/* Foot of each sheet: the bearing stamp and the team member's mark. */
+.sv-foot {display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:14px}
+.sv-foot .paper-stamp {white-space:nowrap}
+.sv-sign {display:flex; flex-direction:column; align-items:flex-end}
+.sv-sign i {font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:var(--print)}
+.sv-sign .sv-hand {transform:rotate(-3deg)}
+.sv-strip b {font-weight:400}
+.sv-strip {gap:8px 20px} .sv-strip > span, .sv-strip > span:first-child {padding:0; border-left:0}
