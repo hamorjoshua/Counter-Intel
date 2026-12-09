@@ -105,7 +105,7 @@ function canVisit(state, id) {
 function freshChoices(state, id) {
   const pending = new Set(state.files.filter(f => f.eventDay >= state.day).map(f => f.dossierId));
   const open = f => !pending.has(f.id) && canRecur(f, state.network[id].facts);
-  // The eastern service's operation brings its route's offices into play.
+  // The Directorate's operation brings its route's offices into play.
   const step = state.service.active && !state.service.active.pending && nextStep(state.service);
   const dealt = sectorFiles[id].filter(f => (inHand(state, f) || f.id === step) && open(f));
   if (dealt.length || !state.hand) return dealt;
@@ -492,8 +492,8 @@ export function handleSuspect(previous, id, action) {
     if (correct) {
       if (state.service.active) closePlan(state, 'disrupted');
       if (state.handler.successor) {
-        agent.loss += id === 'seam' ? ' The inquiry found her son’s residence permit among the service papers.' :
-          ' The inquiry found the eastern pay office’s vouchers in the agent’s name.';
+        agent.loss += id === 'seam' ? ' The inquiry found her son’s residence permit among the Directorate papers.' :
+          ' The inquiry found Directorate pay vouchers in the agent’s name.';
       }
       seekSource(state);
     }
@@ -626,7 +626,7 @@ function availableEvidence(file, dossier, day) {
       accuracy: DOCUMENT_ACCURACY, supports: file.documentSupports, text: dossier.echo });
   }
   if (day >= file.opened + 2) {
-    readings.push({ family: `${file.id}/liaison`, source: 'Western liaison desk', echo: false, day: file.opened + 2,
+    readings.push({ family: `${file.id}/liaison`, source: 'Liaison Mission', echo: false, day: file.opened + 2,
       accuracy: LIAISON_ACCURACY, supports: file.liaisonSupports,
       text: dossier.independent[file.liaisonSupports ? 'for' : 'against'] });
   }

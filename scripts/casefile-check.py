@@ -240,7 +240,7 @@ def check(browser,url):
     heading=phone.locator('.paper-bed > section:visible')
     expect(phone.locator('.enclosure-index summary')).to_have_text('Enclosures · 8')
     summary=heading.locator('.proposition-banner summary')
-    expect(summary).to_contain_text('The eastern prosecutor')
+    expect(summary).to_contain_text('Kostrin')
     summary.click()
     expect(summary.locator('.banner-claim')).to_be_hidden()
     summary.click()

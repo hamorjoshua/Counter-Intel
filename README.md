@@ -1,6 +1,6 @@
 # Counterintel
 
-Veyr, November 1951. As head of station in a divided city, you have six agents and a desk full of accounts that sometimes contradict each other. One agent reports to the opposing service. You decide what to believe and what headquarters hears.
+Veyr, November 1951. As head of station in a divided city, you have six agents and a desk full of accounts that sometimes contradict each other. One agent reports to the Lesovian Directorate. You decide what to believe and what headquarters hears.
 
 [Operations manual](OPERATIONS.md)
 

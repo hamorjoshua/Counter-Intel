@@ -14,11 +14,11 @@ export const surveillanceCopy = {
   // Aldtor
   hearing: {
     photograph: {
-      for: ['08:52 — command car at the side steps', '08:55 — captain, map case, senior usher leading', '09:20 — panel room blind half down'],
+      for: ['08:52 — Lesovian car at the side steps', '08:55 — captain, map case, senior usher leading', '09:20 — panel room blind half down'],
       against: ['08:40 — usher unlocks panel room', '08:44 — blotter laid at third place', '09:30 — deputy judge in, clerk with files'],
     },
     aerial: {
-      for: { mark: 'Command car, law school yard', note: 'A command staff car is drawn up at the side steps, where only court vehicles park. The driver stands beside it; he is waiting, not dropping off.' },
+      for: { mark: 'Lesovian car, law school yard', note: 'A Lesovian staff car is drawn up at the side steps, where only court vehicles park. The driver stands beside it; he is waiting, not dropping off.' },
       against: { mark: 'Law school side yard', note: 'The yard holds the registrar’s car and the court bicycles, as on earlier sorties. No military pattern vehicle in the frame.' },
     },
     intercept: {
@@ -28,7 +28,7 @@ export const surveillanceCopy = {
   },
   volumes: {
     photograph: {
-      for: ['14:10 — closed van backs to archive door', '14:12 — two clerks, bound volumes, no wrapping', '14:19 — doors shut, eastern plates'],
+      for: ['14:10 — closed van backs to archive door', '14:12 — two clerks, bound volumes, no wrapping', '14:19 — doors shut, Lesovian plates'],
       against: ['11:05 — bindery boy at registry steps', '11:06 — six volumes, string-tied, under his arms', '11:20 — boy leaves, empty-handed'],
     },
     aerial: {
@@ -70,8 +70,8 @@ export const surveillanceCopy = {
   },
   counsel: {
     photograph: {
-      for: ['10:02 — solicitor at hearing door, two files', '10:03 — command clerk, hand up, sheet shown', '10:06 — solicitor down steps, files unopened'],
-      against: ['09:55 — western counsel in, with files', '12:58 — out at adjournment, talking', '14:05 — back in behind the clerk'],
+      for: ['10:02 — solicitor at hearing door, two files', '10:03 — Lesovian clerk, hand up, sheet shown', '10:06 — solicitor down steps, files unopened'],
+      against: ['09:55 — Ardesian counsel in, with files', '12:58 — out at adjournment, talking', '14:05 — back in behind the clerk'],
     },
     aerial: {
       for: { mark: 'Hearing door, law school steps', note: 'One figure walking back down the steps to a parked car while the others wait at the door. The car has not moved since the previous frame.' },
@@ -98,7 +98,7 @@ export const surveillanceCopy = {
   },
   columnist: {
     photograph: {
-      for: ['16:45 — service car at newspaper door', '16:52 — editor, hat in hand, two men', '17:58 — car back, editor alone on step'],
+      for: ['16:45 — Lesovian car at newspaper door', '16:52 — editor, hat in hand, two men', '17:58 — car back, editor alone on step'],
       against: ['08:30 — editor arrives on foot', '13:00 — luncheon at the corner café', '19:15 — leaves, proofs under arm'],
     },
     aerial: {
@@ -112,11 +112,11 @@ export const surveillanceCopy = {
   },
   asylumjudge: {
     photograph: {
-      for: ['07:10 — wife at door, one packed case', '07:12 — case into western taxi, boot', '07:15 — taxi off; she goes back in'],
+      for: ['07:10 — wife at door, one packed case', '07:12 — case into Ardesian taxi, boot', '07:15 — taxi off; she goes back in'],
       against: ['08:25 — judge leaves house, clerk waiting', '08:41 — both at the chambers gate', '12:30 — judge at window, robed'],
     },
     aerial: {
-      for: { mark: 'Taxi, judge’s gate', note: 'A taxi of western pattern, roof sign showing, stopped at the judge’s gate. Western cabs are not seen in this street on earlier sorties.' },
+      for: { mark: 'Taxi, judge’s gate', note: 'A taxi of Ardesian-sector pattern, roof sign showing, stopped at the judge’s gate. Ardesian cabs are not seen in this street on earlier sorties.' },
       against: { mark: 'Judge’s house to chambers', note: 'Nothing parked at the house. Two figures on the path toward the chambers at the hour the judge usually walks.' },
     },
     intercept: {
@@ -140,7 +140,7 @@ export const surveillanceCopy = {
   },
   letters: {
     photograph: {
-      for: ['16:00 — remand wing gate, one sack', '16:02 — sack into service car boot', '16:20 — post van calls, leaves empty'],
+      for: ['16:00 — remand wing gate, one sack', '16:02 — sack into Lesovian car boot', '16:20 — post van calls, leaves empty'],
       against: ['16:00 — post van at remand gate', '16:02 — sack handed up, postman signs', '16:05 — van away to sorting office'],
     },
     aerial: {
@@ -156,7 +156,7 @@ export const surveillanceCopy = {
   // North Quay
   pilots: {
     photograph: {
-      for: ['06:40 — four men, command caps, gangway', '06:42 — first aboard, crews still on stage', '06:55 — launches cast off'],
+      for: ['06:40 — four men, flotilla caps, gangway', '06:42 — first aboard, crews still on stage', '06:55 — launches cast off'],
       against: ['06:40 — civil pilots on stage, own caps', '06:48 — aboard, no uniform on deck', '07:02 — launches away, decks clear'],
     },
     aerial: {
@@ -240,7 +240,7 @@ export const surveillanceCopy = {
   },
   auditor: {
     photograph: {
-      for: ['09:30 — two men show passes at gate', '09:31 — service pass held up to the guard', '09:34 — into paymaster’s office, ledgers'],
+      for: ['09:30 — two men show passes at gate', '09:31 — Directorate pass held up to the guard', '09:34 — into paymaster’s office, ledgers'],
       against: ['09:30 — gate: river accountant passes', '11:00 — postman, then coal merchant', '15:45 — paymaster leaves for the day'],
     },
     aerial: {
@@ -268,7 +268,7 @@ export const surveillanceCopy = {
   },
   'disputed-manifests': {
     photograph: {
-      for: ['15:20 — small van at river court door', '15:22 — service clerk, strapped bundle', '15:24 — into the van, bundle on lap'],
+      for: ['15:20 — small van at river court door', '15:22 — Directorate clerk, strapped bundle', '15:24 — into the van, bundle on lap'],
       against: ['17:00 — court clerk locks up', '17:02 — key on chain into waistcoat', '17:10 — walks home along the quay'],
     },
     aerial: {
@@ -312,7 +312,7 @@ export const surveillanceCopy = {
   },
   dining: {
     photograph: {
-      for: ['12:58 — barrier up, western pennants', '13:00 — second car through, commissioner', '13:04 — steward at the door'],
+      for: ['12:58 — barrier up, Allied pennants', '13:00 — second car through, commissioner', '13:04 — steward at the door'],
       against: ['12:30 — Rosenfeld house, shutters closed', '13:00 — no cars, barrier down', '14:00 — kitchen chimney cold'],
     },
     aerial: {
@@ -382,7 +382,7 @@ export const surveillanceCopy = {
   },
   laundress: {
     photograph: {
-      for: ['11:58 — service car at house nine', '12:00 — laundress, best collar, gets in', '12:02 — child at linen-room window'],
+      for: ['11:58 — Directorate car at house nine', '12:00 — laundress, best collar, gets in', '12:02 — child at linen-room window'],
       against: ['13:00 — laundress in the drying yard', '14:30 — sheets out on four lines', '16:00 — takes them in, girl beside her'],
     },
     aerial: {
@@ -440,11 +440,11 @@ export const surveillanceCopy = {
   // Glassworks
   foreman: {
     photograph: {
-      for: ['07:30 — man in service coat at gate', '07:45 — shown round floor, foreman behind', '08:10 — new card on foreman’s door'],
+      for: ['07:30 — man in Lesovian coat at gate', '07:45 — shown round floor, foreman behind', '08:10 — new card on foreman’s door'],
       against: ['06:00 — roll call at furnace gate', '06:02 — foreman with board, pencil up', '06:15 — shift goes in'],
     },
     aerial: {
-      for: { mark: 'Furnace gate, roll call', note: 'Shift assembled at the furnace gate without the single figure who faces it on earlier frames. A service car by the works office.' },
+      for: { mark: 'Furnace gate, roll call', note: 'Shift assembled at the furnace gate without the single figure who faces it on earlier frames. A Lesovian car by the works office.' },
       against: { mark: 'Furnace gate, roll call', note: 'Shift drawn up facing one figure, as on earlier morning frames. Nothing at the works office.' },
     },
     intercept: {
@@ -454,7 +454,7 @@ export const surveillanceCopy = {
   },
   furnace: {
     photograph: {
-      for: ['13:00 — loading bay, small crates', '13:06 — lid off: glass blanks in straw', '13:20 — command mark stencilled on lid'],
+      for: ['13:00 — loading bay, small crates', '13:06 — lid off: glass blanks in straw', '13:20 — Lesovian mark stencilled on lid'],
       against: ['09:00 — loading bay, bottle crates', '12:00 — green bottle glass', '16:00 — bottle crates only'],
     },
     aerial: {
@@ -463,7 +463,7 @@ export const surveillanceCopy = {
     },
     intercept: {
       for: [['MALE', 'The grinders’ lorry at one. The small crates.'], ['DISPATCH', 'Packed in straw?'], ['MALE', 'In straw, and their mark on every lid.'], ['DISPATCH', 'Bottles after?'], ['MALE', 'Bottles after.']],
-      against: [['DISPATCH', 'Bottle line only today.'], ['MALE', 'Nothing for the cooperative?'], ['DISPATCH', 'They’ve gone back to the inland works. The little oven’s off the sheet.']],
+      against: [['DISPATCH', 'Bottle line only today.'], ['MALE', 'Nothing for the cooperative?'], ['DISPATCH', 'They’ve gone back to the Lesovian works. The little oven’s off the sheet.']],
     },
   },
   apprentice: {
@@ -528,11 +528,11 @@ export const surveillanceCopy = {
       against: ['19:00 — print room, editor at desk', '21:00 — editor signs pages', '21:40 — press starts, no visitors'],
     },
     aerial: {
-      for: { mark: 'Print shop, works paper', note: 'A service car parked by the print shop through the evening frame, in the place the editor’s bicycle usually takes.' },
+      for: { mark: 'Print shop, works paper', note: 'A Lesovian car parked by the print shop through the evening frame, in the place the editor’s bicycle usually takes.' },
       against: { mark: 'Print shop, works paper', note: 'No visitor’s vehicle at the print shop. Paper bales at the side door as usual.' },
     },
     intercept: {
-      for: [['PRINTER', 'There’s a man from the service at the desk.'], ['MALE', 'Reading?'], ['PRINTER', 'Every page. He’s struck out the letter about the three men.'], ['MALE', 'Leave it. The branch meets Thursday.']],
+      for: [['PRINTER', 'There’s a man from the Information Office at the desk.'], ['MALE', 'Reading?'], ['PRINTER', 'Every page. He’s struck out the letter about the three men.'], ['MALE', 'Leave it. The branch meets Thursday.']],
       against: [['EDITOR', 'I’ll sign each page myself, as before.'], ['PRINTER', 'And the letter?'], ['EDITOR', 'Goes in with their names. Lock up after the run.']],
     },
   },
@@ -552,11 +552,11 @@ export const surveillanceCopy = {
   },
   'censorship-proofs': {
     photograph: {
-      for: ['16:00 — van at printing shop', '16:04 — bound volumes, boarded, out of basement', '16:20 — van at service offices'],
+      for: ['16:00 — van at printing shop', '16:04 — bound volumes, boarded, out of basement', '16:20 — van at Kalkgasse'],
       against: ['16:00 — basement grille, padlock', '16:30 — editor tries the lock, leaves', '18:00 — grille unchanged, padlock on'],
     },
     aerial: {
-      for: { mark: 'Van, basement steps', note: 'Van at the basement steps with flat parcels stacked beside it. The same van is parked at the service offices on a later frame.' },
+      for: { mark: 'Van, basement steps', note: 'Van at the basement steps with flat parcels stacked beside it. The same van is parked at Kalkgasse on a later frame.' },
       against: { mark: 'Printing shop, archive wall', note: 'Basement steps clear. The new heater flue on the archive wall is smoking.' },
     },
     intercept: {
@@ -582,12 +582,12 @@ export const surveillanceCopy = {
   // Observatory Hill
   delegate: {
     photograph: {
-      for: ['10:00 — conference room, eastern table', '10:03 — legal adviser at table, card before him', '11:20 — his hand up at the vote'],
-      against: ['10:00 — conference room, eastern table', '10:03 — adviser in second row, secretaries', '11:20 — vote, his hands on his knees'],
+      for: ['10:00 — conference room, Lesovian table', '10:03 — legal adviser at table, card before him', '11:20 — his hand up at the vote'],
+      against: ['10:00 — conference room, Lesovian table', '10:03 — adviser in second row, secretaries', '11:20 — vote, his hands on his knees'],
     },
     aerial: {
-      for: { mark: 'Eastern entrance, car rank', note: 'The adviser’s car, pennant up, now stands in the front rank with the principals’ cars. It has waited with the staff cars until now.' },
-      against: { mark: 'Eastern entrance, car rank', note: 'The adviser’s car stands with the staff cars at the back of the eastern rank, as before.' },
+      for: { mark: 'Lesovian entrance, car rank', note: 'The adviser’s car, pennant up, now stands in the front rank with the principals’ cars. It has waited with the staff cars until now.' },
+      against: { mark: 'Lesovian entrance, car rank', note: 'The adviser’s car stands with the staff cars at the back of the Lesovian rank, as before.' },
     },
     intercept: {
       for: [['SECRETARY', 'He is a delegate. Write it that way.'], ['INTERPRETER', 'Not adviser?'], ['SECRETARY', 'Delegate. Protocol has given him the place.'], ['INTERPRETER', 'With a vote, then.'], ['SECRETARY', 'With a vote.']],
@@ -597,11 +597,11 @@ export const surveillanceCopy = {
   petitions: {
     photograph: {
       for: ['11:00 — courier at registrar’s door, box', '11:02 — receipt book open, box on counter', '11:10 — courier out, empty-handed'],
-      against: ['09:00 — registrar’s desk, quiet', '12:00 — no eastern callers', '16:00 — desk closed, nothing received'],
+      against: ['09:00 — registrar’s desk, quiet', '12:00 — no Lesovian callers', '16:00 — desk closed, nothing received'],
     },
     aerial: {
-      for: { mark: 'Courier van, eastern entrance', note: 'Courier van at the eastern entrance, rear doors open, and a figure carrying a box across the court to the registrar’s wing.' },
-      against: { mark: 'Registrar’s wing', note: 'No traffic between the eastern entrance and the registrar’s wing through the frame.' },
+      for: { mark: 'Courier van, Lesovian entrance', note: 'Courier van at the Lesovian entrance, rear doors open, and a figure carrying a box across the court to the registrar’s wing.' },
+      against: { mark: 'Registrar’s wing', note: 'No traffic between the Lesovian entrance and the registrar’s wing through the frame.' },
     },
     intercept: {
       for: [['REGISTRAR', 'A box from the other side. Separate petitions.'], ['ASSISTANT', 'Names and all?'], ['REGISTRAR', 'Names and all. Open the new receipt book.'], ['ASSISTANT', 'I’ll start after lunch.']],
@@ -610,12 +610,12 @@ export const surveillanceCopy = {
   },
   visitor: {
     photograph: {
-      for: ['15:00 — eastern table, commissioner’s chair', '15:02 — deputy in it, minutes before him', '16:40 — pen out, signing'],
-      against: ['15:00 — eastern table, chair empty', '15:20 — deputy standing, speaking', '15:30 — delegates leave early'],
+      for: ['15:00 — Lesovian table, commissioner’s chair', '15:02 — deputy in it, minutes before him', '16:40 — pen out, signing'],
+      against: ['15:00 — Lesovian table, chair empty', '15:20 — deputy standing, speaking', '15:30 — delegates leave early'],
     },
     aerial: {
       for: { mark: 'Delegation cars, forecourt', note: 'All four delegations’ cars still waiting in the forecourt at the end of the afternoon. The session ran its full length.' },
-      against: { mark: 'Delegation cars, forecourt', note: 'Cars leaving the forecourt early in the afternoon; the western bay is already empty.' },
+      against: { mark: 'Delegation cars, forecourt', note: 'Cars leaving the forecourt early in the afternoon; the Allied bays are already empty.' },
     },
     intercept: {
       for: [['DEPUTY', 'Say “in his place.” Not “for.”'], ['INTERPRETER', '“In his place.”'], ['DEPUTY', 'And the voting business is back on the paper.'], ['INTERPRETER', 'The chair has seen to it.']],
@@ -624,12 +624,12 @@ export const surveillanceCopy = {
   },
   radio: {
     photograph: {
-      for: ['17:30 — library door, two cases', '17:31 — strapped case into eastern car', '17:35 — car off down the hill'],
+      for: ['17:30 — library door, two cases', '17:31 — strapped case into Lesovian car', '17:35 — car off down the hill'],
       against: ['17:30 — librarian at disc cabinet', '17:31 — key turned, seal applied', '17:40 — library lights out'],
     },
     aerial: {
-      for: { mark: 'Eastern car, library wing', note: 'An eastern delegation car at the library wing rather than its own entrance, boot open.' },
-      against: { mark: 'Library wing', note: 'Nothing at the library wing. Eastern cars parked at their own entrance.' },
+      for: { mark: 'Lesovian car, library wing', note: 'A Lesovian delegation car at the library wing rather than its own entrance, boot open.' },
+      against: { mark: 'Library wing', note: 'Nothing at the library wing. Lesovian cars parked at their own entrance.' },
     },
     intercept: {
       for: [['SECRETARY', 'The discs go tonight, in the cases.'], ['LIBRARIAN', 'All of them? The families as well?'], ['SECRETARY', 'All of it. They want to hear the room.'], ['LIBRARIAN', 'At the door by half past five.']],
@@ -666,11 +666,11 @@ export const surveillanceCopy = {
   },
   refusal: {
     photograph: {
-      for: ['07:45 — institute door, interpreter, bag', '07:46 — eastern escort either side', '07:50 — car down the hill road'],
+      for: ['07:45 — institute door, interpreter, bag', '07:46 — Lesovian escort either side', '07:50 — car down the hill road'],
       against: ['09:50 — booth window, interpreter, earphones', '10:00 — session opens, booth lit', '12:00 — still in the booth'],
     },
     aerial: {
-      for: { mark: 'Eastern car, hill road', note: 'An eastern car going down the hill road an hour before the session, against the arriving traffic.' },
+      for: { mark: 'Lesovian car, hill road', note: 'A Lesovian car going down the hill road an hour before the session, against the arriving traffic.' },
       against: { mark: 'Hill road, arrivals', note: 'Only arriving traffic on the hill road before the session. Nothing leaving.' },
     },
     intercept: {
@@ -694,11 +694,11 @@ export const surveillanceCopy = {
   },
   cuttings: {
     photograph: {
-      for: ['13:15 — corridor window, eastern clerk', '13:16 — sealed envelope to western secretary', '13:20 — reading room door opens'],
+      for: ['13:15 — corridor window, Lesovian clerk', '13:16 — sealed envelope to chairman’s secretary', '13:20 — reading room door opens'],
       against: ['13:00 — reading room door, locked', '15:00 — reading room still locked', '17:00 — public copies at the press desk'],
     },
     aerial: {
-      for: { mark: 'Courtyard between entrances', note: 'One figure crossing the courtyard from the eastern to the western entrance, a route not walked on earlier frames.' },
+      for: { mark: 'Courtyard between entrances', note: 'One figure crossing the courtyard from the Lesovian to the Dalvian entrance, a route not walked on earlier frames.' },
       against: { mark: 'Courtyard between entrances', note: 'Courtyard between the entrances empty through the session frames.' },
     },
     intercept: {
@@ -738,15 +738,15 @@ export const surveillanceCopy = {
   },
   saloon: {
     photograph: {
-      for: ['11:40 — shunting engine at boundary points', '11:48 — saloon, command crest, into long bay', '12:00 — inspection party on platform'],
+      for: ['11:40 — shunting engine at boundary points', '11:48 — saloon, Lesovian crest, into long bay', '12:00 — inspection party on platform'],
       against: ['11:40 — western long bay, empty', '12:00 — bay still empty', '12:15 — saloon on stands, eastern sidings'],
     },
     aerial: {
       for: { mark: 'Coach, western long bay', note: 'A long single coach in the western bay with the roof pattern seen in the eastern sidings on all earlier frames. Its road there is empty.' },
-      against: { mark: 'Eastern shop road', note: 'The saloon stands in the eastern shop road as before. Western long bay empty; two command cars on the boundary road.' },
+      against: { mark: 'Eastern shop road', note: 'The saloon stands in the eastern shop road as before. Western long bay empty; two Lesovian cars on the boundary road.' },
     },
     intercept: {
-      for: [['PLATFORM OFFICE', 'Long bay reserved for the command coach.'], ['YARD', 'Noon?'], ['PLATFORM OFFICE', 'Noon. The wheels are gauged for our points.'], ['YARD', 'I’ll have the road clear.']],
+      for: [['PLATFORM OFFICE', 'Long bay reserved for the Lesovian coach.'], ['YARD', 'Noon?'], ['PLATFORM OFFICE', 'Noon. The wheels are gauged for our points.'], ['YARD', 'I’ll have the road clear.']],
       against: [['PLATFORM OFFICE', 'Long bay is let for goods all week.'], ['YARD', 'And their coach?'], ['PLATFORM OFFICE', 'Stays on its stands. They’re coming over by car.']],
     },
   },
@@ -780,11 +780,11 @@ export const surveillanceCopy = {
   },
   fitters: {
     photograph: {
-      for: ['08:00 — pit gate, two men, tool bags', '08:02 — eastern foreman opens the gate', '08:20 — both down in the pit'],
-      against: ['08:00 — inspection gang at pit', '08:05 — gang down, eastern men only', '08:10 — two men outside the stores cage'],
+      for: ['08:00 — pit gate, two men, tool bags', '08:02 — shop foreman opens the gate', '08:20 — both down in the pit'],
+      against: ['08:00 — inspection gang at pit', '08:05 — gang down, State Railways men only', '08:10 — two men outside the stores cage'],
     },
     aerial: {
-      for: { mark: 'Inspection pit, goods yard', note: 'Six figures round the pit, two more than the eastern gang on earlier frames.' },
+      for: { mark: 'Inspection pit, goods yard', note: 'Six figures round the pit, two more than the State Railways gang on earlier frames.' },
       against: { mark: 'Inspection pit, goods yard', note: 'Four figures at the pit. Two more stand well off by the boundary fence.' },
     },
     intercept: {
@@ -822,12 +822,12 @@ export const surveillanceCopy = {
   },
   surgeon: {
     photograph: {
-      for: ['09:30 — western surgeon at the step, bag', '09:31 — aboard, folding table behind him', '09:40 — train out, surgeon at window'],
-      against: ['09:30 — eastern orderlies board', '09:35 — doctor’s table carried back', '09:40 — train out, orderlies only'],
+      for: ['09:30 — Dalvian surgeon at the step, bag', '09:31 — aboard, folding table behind him', '09:40 — train out, surgeon at window'],
+      against: ['09:30 — Lesovian orderlies board', '09:35 — doctor’s table carried back', '09:40 — train out, orderlies only'],
     },
     aerial: {
-      for: { mark: 'Car, platform head', note: 'A western hospital car at the platform head beside the repatriation train, its driver waiting.' },
-      against: { mark: 'Platform head', note: 'No western vehicle at the platform. Two figures carrying a long object back toward the station room.' },
+      for: { mark: 'Car, platform head', note: 'A Dalvian hospital car at the platform head beside the repatriation train, its driver waiting.' },
+      against: { mark: 'Platform head', note: 'No Dalvian vehicle at the platform. Two figures carrying a long object back toward the station room.' },
     },
     intercept: {
       for: [['HOSPITAL', 'Someone has his afternoon list.'], ['MALE', 'He travels?'], ['HOSPITAL', 'All the way. The permit came this morning.']],
@@ -836,12 +836,12 @@ export const surveillanceCopy = {
   },
   mailbags: {
     photograph: {
-      for: ['20:00 — long-distance mail van', '20:04 — willow baskets on the new shelf', '20:10 — van coupled to capital train'],
+      for: ['20:00 — long-distance mail van', '20:04 — willow baskets on the new shelf', '20:10 — van coupled to Pravsk train'],
       against: ['20:00 — short mail car', '20:04 — willow baskets loaded', '20:15 — handcart to local sorting office'],
     },
     aerial: {
-      for: { mark: 'Mail van, capital train', note: 'Mail trolleys at the capital train’s van. The sorting office cart is not in the yard.' },
-      against: { mark: 'Sorting office cart', note: 'The sorting office cart crossing from the station. Doors of the capital train’s van shut.' },
+      for: { mark: 'Mail van, Pravsk train', note: 'Mail trolleys at the Pravsk train’s van. The sorting office cart is not in the yard.' },
+      against: { mark: 'Sorting office cart', note: 'The sorting office cart crossing from the station. Doors of the Pravsk train’s van shut.' },
     },
     intercept: {
       for: [['CHAPLAIN', 'Inland postage for the men’s letters?'], ['MALE', 'They go up first.'], ['CHAPLAIN', 'The families will wait weeks.'], ['MALE', 'Then they wait.']],
@@ -854,11 +854,11 @@ export const surveillanceCopy = {
       against: ['07:00 — inquiry lodging, policeman at door', '10:00 — constable relieved, door shut', '13:00 — daughter arrives with basket'],
     },
     aerial: {
-      for: { mark: 'Capital train, first-class coach', note: 'A car driven right onto the platform beside the first-class coach.' },
+      for: { mark: 'Pravsk train, first-class coach', note: 'A car driven right onto the platform beside the first-class coach.' },
       against: { mark: 'Inquiry lodging', note: 'A constable at the lodging door. No vehicle.' },
     },
     intercept: {
-      for: [['REGISTRAR', 'The afternoon by telephone, then.'], ['EXCHANGE', 'Trunk call to the capital booked for two o’clock.'], ['REGISTRAR', 'Keep the line. He may need to rest.']],
+      for: [['REGISTRAR', 'The afternoon by telephone, then.'], ['EXCHANGE', 'Trunk call to Pravsk booked for two o’clock.'], ['REGISTRAR', 'Keep the line. He may need to rest.']],
       against: [['REGISTRAR', 'Ground-floor room. He comes in person.'], ['FEMALE', 'I’ll bring him.'], ['REGISTRAR', 'The constable will see you both in.']],
     },
   },

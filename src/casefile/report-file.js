@@ -94,8 +94,8 @@ function makePapers(main,r,view) {
 
   const welfare = add('welfare','petition','welfare-paper','Welfare Office Minute','Welfare office  /  Veyr','/W');
   welfare.append(fields([['To','Head of station'],['Re',r.title]]));
-  if (r.petitionText === 'Two applicants need to know whether to give their papers to western counsel.') {
-    welfare.append(paragraph('Two applicants have asked me whether they should entrust their papers to western counsel.'),
+  if (r.petitionText === 'Two applicants need to know whether to give their papers to Ardesian counsel.') {
+    welfare.append(paragraph('Two applicants have asked me whether they should entrust their papers to Ardesian counsel.'),
       paragraph(r.unaided ? 'Unless I hear otherwise, they mean to keep the papers back.' : 'Unless I hear otherwise, they mean to give the solicitor their papers.'));
   } else if (r.petitionText) {
     welfare.append(paragraph(r.petitionText),paragraph('Pending station advice, I understand the petitioner will proceed on the assumption that the report is '+(r.unaided ? 'correct.' : 'mistaken.')));
@@ -137,7 +137,7 @@ function makePapers(main,r,view) {
       const head = table.createTHead().insertRow();
       for (const name of ['Account','Particulars']) head.append(element('th','',name));
       const row = table.createTBody().insertRow();
-      row.append(element('td','typescript','Western solicitor'),element('td','typescript',e.text));
+      row.append(element('td','typescript','Ardesian solicitor'),element('td','typescript',e.text));
       sheet.append(table);
     } else {
       const entryText=e.echo && original ? original.text : e.text;

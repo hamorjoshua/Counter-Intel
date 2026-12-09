@@ -176,7 +176,7 @@ function referencePage() {
     `<section id="manual-${id}" class="panel panel-body manual-chapter"><header><span class="section-number">§ ${i+1}</span>
       <h2 tabindex="-1">${escape(title)}</h2></header>${paragraphs.map(p => '<p>'+escape(p).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
       ${fixture ? '' : btn('contents','','↑ Contents','text-link contents-return')}</section>`).join('');
-  return pageHeading('Operations manual', 'Veyr station') +
+  return pageHeading('Operations manual', 'Overseas Research Bureau · Veyr station') +
     (fixture ? '' : btn('reset', '', 'Start a new station', 'button manual-reset')) +
     `<div class="manual-book"><nav class="manual-index" aria-label="Manual sections"><h2 tabindex="-1">Contents</h2>${contents}</nav>
     <div class="manual-pages">${chapters}</div></div>`;
@@ -215,6 +215,9 @@ function signs(r) {
 function filingOrder(a,b) {
   return Number(requested(b)) - Number(requested(a)) || (lastFilingDay(a) ?? Infinity) - (lastFilingDay(b) ?? Infinity);
 }
+
+// Carrow Street’s first wire to the new head of station. It stays on the wire until the first finding.
+const openingWire = 'CARROW STREET FOR VEYR. You take over the station today under Restitution Branch cover at Hallergasse 9. Ward, Reiss and Vale hand you six agents in Lesovian-run offices, and the Lesovian Directorate has turned one of them. CORAM.';
 
 function deskBrief(open) {
   const lessons = [
@@ -284,8 +287,8 @@ function station() {
         ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
     </section>
     <aside class="city-news"><h2>${latest ? 'Latest finding · '+escape(getSector(latest.sectorId).name) : 'Handover memorandum'}</h2>
-      <p>${latest ? escape(latest.outcome.detail) : '“Before I left, the eastern service quoted a passage from one of our cables.”'}</p>
-      ${latest ? link('report',latest.id,escape(latest.id)+' · '+dateOf(latest.outcome.day)+' '+icon('arrow-right'),'text-link') : '<small>Outgoing head of station · '+dateOf(1)+'</small>'}</aside></div>`;
+      <p>${latest ? escape(latest.outcome.detail) : '“Before I left, the Lesovian Directorate quoted a passage from one of our cables.”'}</p>
+      ${latest ? link('report',latest.id,escape(latest.id)+' · '+dateOf(latest.outcome.day)+' '+icon('arrow-right'),'text-link') : '<small>A. Lowther, outgoing head of station · '+dateOf(1)+'</small>'}</aside></div>`;
 }
 
 function sectorPage(id) {
@@ -656,8 +659,9 @@ function hqPage() {
   const cableState = !request ? 'Line clear' : !request.decision ? 'Assessment requested' :
     request.decision.disposition === 'send' ? 'Cable filed' : 'Held at station';
   const cable = `<section class="hq-cable"><header class="wire-heading"><div><span class="eyebrow">Correspondence</span>
-    <h2>Headquarters wire</h2><span class="wire-address">HQ → Veyr station</span></div>
-    </header><div class="wire-message"><div class="registry-line">
+    <h2>Headquarters wire</h2><span class="wire-address">Carrow Street → Veyr station</span></div>
+    </header>${view.reports.some(r => r.outcome) ? '' : `<div class="wire-message"><div class="registry-line"><span>${dateOf(1)}</span><strong class="wire-state">Opening wire</strong></div>
+    <p>${openingWire}</p></div>`}<div class="wire-message"><div class="registry-line">
     <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
     <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`;
   if (!fixture) {

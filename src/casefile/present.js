@@ -69,8 +69,8 @@ function stockRoute(root,page,view) {
     const memo = element('aside','');
     mark(memo,'memorandum');
     memo.append(element('span','letterhead','Handover memorandum'),
-      element('p','typescript','Before I left, the eastern service quoted a passage from one of our cables.'),
-      element('small','typescript','Outgoing head of station · '+dateOf(1)));
+      element('p','typescript','Before I left, the Lesovian Directorate quoted a passage from one of our cables.'),
+      element('small','typescript','A. Lowther, outgoing head of station · '+dateOf(1)));
     root.append(memo);
     officeLine(root.querySelector('.panel-heading').parentElement,'Registry / desk copy',dateOf(view.day));
   } else if (page === 'reports') {

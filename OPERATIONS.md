@@ -2,7 +2,7 @@
 
 ## Reports and findings
 
-A report names the day something will happen. At South Station, for example, a returning party needs someone to sign the platform receipt. WICK describes what he saw in the carriage shop. Only the liaison office reports unasked, two days after the report opens. Every other return has to be sent for.
+A report names the day something will happen. At South Station, for example, a returning party needs someone to sign the platform receipt. WICK describes what he saw in the carriage shop. Only the Liaison Mission reports unasked, two days after the report opens. Every other return has to be sent for.
 
 On some handovers, the same file contains two personal accounts. WICK can describe a hospital coach while FOLIO reads the release papers. Each account has its own subject, access and entry in the source’s record. Decide how much their agreement or disagreement tells you. They share a single event, deadline and cable. These handovers are already under way when the file opens, with one or two days until the event.
 
@@ -36,10 +36,10 @@ Meetings cost time, not the agent. The notebook lets you suspend and resume cont
 
 Headquarters requests a particular dated report. Accurate, timely cable judgments build trust. Below −2 trust, ordinary review takes one day. At −6 or below, it takes two.
 
-## The city and its sectors
+## The city and its districts
 
-Each sector has ten dossiers. A finding about the registry books or the court assessor stays in the sector file and can change the odds on another case. The grading sheet links the returns behind the estimate. Some findings settle a person's case for good. A new hearing or a proposed return of the books can bring the issue back.
+Each district has ten dossiers. A finding about the registry books or the court assessor stays in the district file and can change the odds on another case. The grading sheet links the returns behind the estimate. Some findings settle a person's case for good. A new hearing or a proposed return of the books can bring the issue back.
 
-Findings also travel between sectors. A remand panel in Aldtor can change the estimate on escorts at South Station. Follow the report references on the grading sheet to see the sector, dossier and return behind a change.
+Findings also travel between districts. A remand panel in Aldtor can change the estimate on escorts at South Station. Follow the report references on the grading sheet to see the district, dossier and return behind a change.
 
-The eastern service pursues papers through two or three linked offices. A rail receipt can point to a court enclosure, while a lodging return can lead to a hearing or a commission. Only an event that happens can move the papers along. A warning that headquarters acts on in time can stop a real transfer. When a step falls through, the service may try a different linked office or abandon the attempt. If the papers reach their destination, the findings record which families paid for replacements. Headquarters loses trust. A confirmed referral can interrupt an operation, and the service can begin another after an interval.
+The State Security Directorate pursues papers through two or three linked offices. A rail receipt can point to a court enclosure, while a lodging return can lead to a hearing or a commission. Only an event that happens can move the papers along. A warning that headquarters acts on in time can stop a real transfer. When a step falls through, the service may try a different linked office or abandon the attempt. If the papers reach their destination, the findings record which families paid for replacements. Headquarters loses trust. A confirmed referral can interrupt an operation, and the service can begin another after an interval.

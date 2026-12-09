@@ -2,28 +2,28 @@
 // starts from the arrangement entered in the preceding return.
 const postings = [
   ['folio', 'hearing', 'detention sitting', 'third seat', 'court assessor',
-    ['the deputy judge', 'the command captain'],
-    ['I typed the deputy’s name under the third signature.', 'The captain sent back the list. He wanted his rank in full.'],
-    'Court interpreter’s booking', ['The interpreter has a civil court booking.', 'The interpreter has drawn the command allowance.']],
+    ['Judge Halm', 'Captain Orlik'],
+    ['I typed Judge Halm’s name under the third signature.', 'Captain Orlik sent back the list. He wanted his rank in full.'],
+    'Court interpreter’s booking', ['The interpreter has a civil court booking.', 'The interpreter has drawn the Lesovian command allowance.']],
   ['rook', 'paychest', 'quay payday', 'pay counter', 'pay clerk',
     ['the waterfront branch', 'the inland office'],
     ['I counted out the small notes at the waterfront window.', 'The inland cashier signed my change slip.'],
     'Cash delivery receipt', ['The waterfront cashier signed for the change.', 'The inland office ordered the wage packets.']],
   ['seam', 'dining', 'commissioners’ luncheon', 'luncheon table', 'steward',
-    ['the western residence', 'the Rosenfeld house'],
-    ['The western steward took the long cloth home with him.', 'I counted twelve napkins into the Rosenfeld basket.'],
-    'Kitchen delivery book', ['The western cook ordered twelve covers.', 'The Rosenfeld cook signed for the extra bread.']],
+    ['Haus Kepler', 'the Rosenfeld house'],
+    ['The Haus Kepler steward took the long cloth home with him.', 'I counted twelve napkins into the Rosenfeld basket.'],
+    'Kitchen delivery book', ['The Haus Kepler cook ordered twelve covers.', 'The Rosenfeld cook signed for the extra bread.']],
   ['moth', 'doctor', 'works examination', 'examining chair', 'works nurse',
-    ['the works doctor', 'the board doctor'],
-    ['Our doctor tried the lamp with her left hand while I held the shade.', 'The board doctor made me shift the lamp over to his right.'],
-    'Hospital duty book', ['The works doctor has leave from the ward.', 'The medical board assigned its doctor to factory duty.']],
+    ['Dr Marwitz', 'the Lesovian board doctor'],
+    ['Dr Marwitz tried the lamp with her left hand while I held the shade.', 'Dr Lasko made me shift the lamp over to his right.'],
+    'Hospital duty book', ['The works doctor has leave from the ward.', 'The Lesovian medical board assigned its doctor to factory duty.']],
   ['linnet', 'borderboard', 'boundary session', 'hearing room', 'commission usher',
     ['the institute on the hill', 'river headquarters'],
     ['I read the corrections back in the hill porter’s lodge. He kept the room key.', 'The delegates asked me for the river address in both languages.'],
     'Delegation transport account', ['The drivers drew petrol for the hill road.', 'The launch master drew fares for the delegation.']],
   ['wick', 'escort', 'return train', 'platform receipt', 'carriage examiner',
-    ['the senior nurse', 'the service escort'],
-    ['The nurse tried the guard’s step while I held her case.', 'I fitted the escort’s document box under the guard’s seat.'],
+    ['Sister Thal', 'the Directorate escort'],
+    ['Sister Thal tried the guard’s step while I held her case.', 'I fitted the escort’s document box under the guard’s seat.'],
     'Receiving ward roster', ['The nurse has leave to meet the train.', 'The nurse is on ward duty throughout the arrival.']],
 ];
 
@@ -31,27 +31,27 @@ export const postingsByAgent = new Map(postings.map(([agent, dossierId, occasion
   [agent, { dossierId, occasion, item, witness, places, testimony, origin, readings }]));
 
 const accounts = {
-  folio: ['The copyist told me the deputy’s name was on the third line.', 'The copyist said the captain had asked her to spell out his rank.'],
+  folio: ['Mrs Hahn, the senior copyist, told me Judge Halm’s name was on the third line.', 'The copyist said Captain Orlik had asked her to spell out his rank.'],
   rook: ['The bank runner said he had left the small notes at the waterfront window.', 'The runner said the inland cashier had signed for the change.'],
-  seam: ['The maid told me the western steward had taken the cloth away himself.', 'The kitchen girl counted twelve napkins for Rosenfeld, she told me.'],
-  moth: ['The fitter told me the works doctor had tried the light with her left hand.', 'The wireman said the board doctor wanted the light moved to his right.'],
-  linnet: ['The porter told my relief he still had the hill room key.', 'My relief said the secretary had asked him to read the river address back.'],
+  seam: ['The maid told me the Haus Kepler steward had taken the cloth away himself.', 'The kitchen girl counted twelve napkins for Rosenfeld, she told me.'],
+  moth: ['The fitter told me Dr Marwitz had tried the light with her left hand.', 'The wireman said the board doctor wanted the light moved to his right.'],
+  linnet: ['The porter told my relief he still had the hill room key.', 'My relief said Vranek, the Lesovian secretary, had asked him to read the river address back.'],
   wick: ['The other examiner said he had held the nurse’s case while she tried the step.', 'The fitter told me the escort wanted the box right under the guard’s seat.'],
 };
 
 const harmed = {
-  folio: ['The deputy judge took the third seat while counsel waited for the captain, and the prisoner spent another week on remand.',
-    'The captain took the third seat before counsel found him with the petition, and the prisoner remained on remand for the week.'],
+  folio: ['Judge Halm took the third seat while counsel waited for Captain Orlik, and the prisoner spent another week on remand.',
+    'Captain Orlik took the third seat before counsel found him with the petition, and the prisoner remained on remand for the week.'],
   rook: ['The waterfront clerk paid the shift while the deckhand waited inland, too late to draw his children’s allowance.',
     'The inland clerk had the wage packets, and the deckhand who went to the waterfront lost the week’s allowance for his children.'],
-  seam: ['The commissioners lunched at the western residence and left while the former tenant waited in Rosenfeld.',
+  seam: ['The Allied commissioners lunched at Haus Kepler and left while the former tenant waited in Rosenfeld.',
     'The commissioners signed the luncheon book at Rosenfeld before the former tenant found them with her claim.'],
-  moth: ['The works doctor signed the fitness sheets while the apprentice sought the board doctor, and his name came off the pay roll.',
-    'The board doctor closed the examinations before the apprentice reached him with the appeal that would have kept him on shift.'],
+  moth: ['The works doctor signed the fitness sheets while the apprentice sought Dr Lasko, and his name came off the pay roll.',
+    'Dr Lasko closed the examinations before the apprentice reached him with the appeal that would have kept him on shift.'],
   linnet: ['The delegates met on the hill and closed the son’s file while his mother waited by the river.',
     'The delegates signed at river headquarters and closed the missing man’s file before his mother reached the landing.'],
-  wick: ['The nurse signed for the party while the family sought the escort, and their father stayed in the compound overnight.',
-    'The service escort signed the receipt before the family reached the gate, and their father spent the night in the compound.'],
+  wick: ['Sister Thal signed for the party while the family sought the Directorate escort, and their father stayed in the compound overnight.',
+    'The Directorate escort signed the receipt before the family reached the gate, and their father spent the night in the compound.'],
 };
 
 export function eventCopy(file, dossier) {
@@ -66,7 +66,7 @@ export function eventCopy(file, dossier) {
     relayed: [accounts[dossier.agentId][next], accounts[dossier.agentId][file.from]],
     testimony: { for: p.testimony[next], against: p.testimony[file.from] }, origin: p.origin,
     independent: { for: p.readings[next], against: p.readings[file.from] },
-    echo: 'The sector clerk copied the entry from the ' + p.origin.toLowerCase() + '.',
+    echo: 'The district clerk copied the entry from the ' + p.origin.toLowerCase() + '.',
     confirmed: 'The ' + p.item + ' ' + assign(p.places[next]) + '. The ' + p.witness + ' signed the change in the register.',
     contradicted: 'The ' + p.item + ' ' + assign(p.places[file.from]) + ' again. The ' + p.witness + ' entered the old assignment on the new sheet.',
   };

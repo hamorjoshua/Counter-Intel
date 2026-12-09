@@ -26,7 +26,7 @@ export const orders = {
   ],
   city: [
     'Maintain ten dossiers for each sector. Enter related findings by file reference on the assessment. Where a later hearing reopens a matter, retain the earlier return. Cite any finding from another sector that bears on the estimate.',
-    'The eastern service may move papers through two or three offices. Record each completed transfer. If a transfer fails, watch for a fresh approach through a related office. A timely warning or a confirmed referral may interrupt the passage of the papers.',
+    'The Directorate may move papers through two or three offices. Record each completed transfer. If a transfer fails, watch for a fresh approach through a related office. A timely warning or a confirmed referral may interrupt the passage of the papers.',
     'Returns on completed transfers shall record any cost to the families concerned. Allow for increased exposure at subsequent meetings in the affected sectors.'
   ]
 };

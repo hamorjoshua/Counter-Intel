@@ -34,7 +34,7 @@ test('a bare claim has grade 6; the registry record comes only on request, and e
     const accuracy = CHECK_ACCURACY;
     assert.equal(record.confidence, posterior(first.prior, [[accuracy, doc.supports]]));
     const checked = stationView(advanceDay(tomorrow)).reports.find(r => r.id === first.id);
-    const liaison = checked.evidence.find(e => e.source === 'Western liaison desk');
+    const liaison = checked.evidence.find(e => e.source === 'Liaison Mission');
     assert.equal(new Set(checked.evidence.map(e => e.family)).size, 2);
     assert.equal(checked.confidence, posterior(first.prior, [[accuracy, doc.supports], [0.78, liaison.supports]]));
   }

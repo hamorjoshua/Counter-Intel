@@ -132,7 +132,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.getByLabel('Compare with').selectOption('agent-record');
       assert.match(await page.locator('.source-card:visible').innerText(), /No settled accounts/);
       await page.getByLabel('Compare with').selectOption('R-002/document');
-      assert.match(await page.locator('.return-sheet:visible').innerText(), /Bar association expenses/);
+      assert.match(await page.locator('.return-sheet:visible').innerText(), /Bar Association expenses/);
       assert.equal(await page.locator('.carbon-copy').count(),0);
       await page.locator('button[value=send][data-belief=doubt]').click();
       for (let day = 1; day < 3; day++) {
@@ -143,11 +143,11 @@ test('the reader can file each verdict with one tap while reading its evidence',
       assert.match(await page.locator('.return-notice').textContent(), /Day 3 begins/);
       const finding = page.locator('.finding');
       assert.match(await finding.innerText(), /You doubted the claim/);
-      assert.match(await finding.locator('ul').innerText(), /Bar association expenses/);
-      assert.doesNotMatch(await finding.locator('ul').innerText(), /Sector digest|Western liaison desk/);
+      assert.match(await finding.locator('ul').innerText(), /Bar Association expenses/);
+      assert.doesNotMatch(await finding.locator('ul').innerText(), /Sector digest|Liaison Mission/);
       assert.match(await finding.locator('small').innerText(), /Received after filing.*Sector digest/);
       await page.getByLabel('Read paper').selectOption('R-002/document/copy');
-      await page.getByRole('button',{name:'Compare original · Bar association expenses'}).click();
+      await page.getByRole('button',{name:'Compare original · Veyr Bar Association expenses'}).click();
       assert.equal(await page.getByLabel('Compare with').inputValue(),'R-002/document');
       assert.equal(await page.locator('.desk-paper:visible').count(),2);
     } finally {

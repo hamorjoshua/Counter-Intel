@@ -55,7 +55,7 @@ export function assignment(files, facts, random, network = {}) {
 // The second line can follow either a bad cable or the family's unaided choice.
 export const cases = {
   hearing: ['A prisoner’s sister needs to deliver his affidavit to the assessor.', 'His sister missed the assessor. The prisoner spent another week on remand.'],
-  counsel: ['Two applicants need to know whether to give their papers to western counsel.', 'The applicants failed to lodge their papers before the hearing closed.'],
+  counsel: ['Two applicants need to know whether to give their papers to Ardesian counsel.', 'The applicants failed to lodge their papers before the hearing closed.'],
   effects: ['A widow needs to collect her husband’s watch.', 'The widow spent her fare on a journey to the wrong counter.'],
   paychest: ['A deckhand needs his wages before the relief office closes.', 'The deckhand missed the payment. His children went a week without their allowance.'],
   auditor: ['A former prisoner has one morning off work to show the auditor his receipts.', 'The former prisoner missed the auditor and lost another shift to settle the account.'],
@@ -77,10 +77,10 @@ export const cases = {
 // A transfer can be proposed again once custody goes back. While it is in
 // force, the report concerns its reversal and has its own witnesses and return.
 const reversals = {
-  volumes: ['The eastern registry will return the remand books to the court.',
-    'I typed receipts for six bound volumes. The court librarian left room for a seventh.', 'The east sent us three extracts. I had to type the requests for the rest.',
-    'The court binder reserved a trolley for the volumes.', 'The eastern binder ordered new straps for the volumes.',
-    'The court librarian signed for the books. Counsel consulted them that afternoon.', 'The eastern registrar kept the books. Counsel waited for a certified extract.'],
+  volumes: ['The Central Registry will return the remand books to the court.',
+    'I typed receipts for six bound volumes. The court librarian left room for a seventh.', 'Brandhof sent us three extracts. I had to type the requests for the rest.',
+    'The court binder reserved a trolley for the volumes.', 'The Brandhof binder ordered new straps for the volumes.',
+    'The court librarian signed for the books. Counsel consulted them that afternoon.', 'The Brandhof registrar kept the books. Counsel waited for a certified extract.'],
   paychest: ['The waterfront branch will resume payment of quay wages.',
     'The branch sent me a key to the cash drawer again.', 'I drew my change on the inland cashier’s account.',
     'The bank reserved small notes for the waterfront counter.', 'The bank sent the wage packets inland.',
@@ -97,10 +97,10 @@ const reversals = {
     'I read the hill address back to the secretary before he signed the notice.', 'The launch master asked how many interpreters to enter on his return.',
     'The drivers booked cars for the hill road.', 'The launch crew booked return fares for the commissioners.',
     'The commissioners sat on the hill. The ushers admitted the families from the institute steps.', 'The commission sat at river headquarters. The ushers took the witness list across by launch.'],
-  prisonvan: ['The eastern command will withdraw van seventeen from the shared carriage pool.',
-    'I took the pool plate off the door. The eastern storeman signed for the screws.', 'The western examiner initialled my repair sheet beside the pool number.',
+  prisonvan: ['The Lesovian command will withdraw van seventeen from the shared carriage pool.',
+    'I took the pool plate off the door. The Lesovian storeman signed for the screws.', 'The Ardesian-side examiner initialled my repair sheet beside the pool number.',
     'The pool office entered a withdrawal against van seventeen.', 'The pool office renewed the joint inspection booking.',
-    'The eastern crew collected the van. The western examiner struck it from his inspection list.', 'The van stayed in the shared pool. Both examiners signed the brake sheet.'],
+    'The Lesovian crew collected the van. The Ardesian-side examiner struck it from his inspection list.', 'The van stayed in the shared pool. Both examiners signed the brake sheet.'],
 };
 
 export function dossierCopy(dossier, reversal) {

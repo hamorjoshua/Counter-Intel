@@ -1,12 +1,12 @@
 export const petitions = {
   'hearing': [
     "The prisoner’s sister has brought the affidavit back with another week struck off the remand slip.",
-    "The captain renewed the prisoner’s remand for another week before his sister could put the affidavit in his hands.",
-    "The deputy judge released two prisoners, but the sister who missed him took her affidavit back to a brother facing another week inside."],
+    "Captain Orlik renewed the prisoner’s remand for another week before his sister could put the affidavit in his hands.",
+    "Judge Halm released two prisoners, but the sister who missed him took her affidavit back to a brother facing another week inside."],
   'counsel': [
     "The applicants have another sitting and the same two unsigned appearance forms.",
-    "Barred from the room, the western solicitor waited outside with both applicants’ papers until the hearing closed.",
-    "The court entered the western solicitor’s address, but neither applicant got the papers to him in time to lodge them."],
+    "Barred from the room, Mr Ashby waited outside with both applicants’ papers until the hearing closed.",
+    "The court entered Mr Ashby’s address, but neither applicant got the papers to him in time to lodge them."],
   'effects': [
     "The widow has borrowed the fare to ask for her husband’s watch again.",
     "The depot took the watches while the widow spent her fare getting to the court counter.",
@@ -17,16 +17,16 @@ export const petitions = {
     "The waterfront branch redeemed the shift’s vouchers while the deckhand waited inland, too late to draw his children’s allowance."],
   'auditor': [
     "The former prisoner has traded shifts again so he can bring in his receipts.",
-    "The security auditor called three recipients, but the former prisoner who missed him had to give up another shift to account for his money.",
+    "The Directorate auditor called three recipients, but the former prisoner who missed him had to give up another shift to account for his money.",
     "The river accountant queried one addition and signed the page before the former prisoner arrived with his receipts, at the cost of another shift."],
   'pilots': [
     "The pilot’s widow has brought back the allowance claim with the witness line still blank.",
-    "The command pilots signed aboard before the widow could bring them her allowance claim, and the rent fell due with the witness line empty.",
+    "The Lesovian pilots signed aboard before the widow could bring them her allowance claim, and the rent fell due with the witness line empty.",
     "Both civil crews put out before the widow found them, leaving her without a witness when her rent fell due."],
   'dining': [
     "The former tenant has kept her lodging claim folded in the visitors’ book for another luncheon.",
-    "The commissioners signed the book at Rosenfeld and left while the tenant waited at the residence with her claim.",
-    "The commissioners finished lunch at their own residence while the former tenant waited at the empty Rosenfeld house."],
+    "The commissioners signed the book at Rosenfeld and left while the tenant waited at Haus Kepler with her claim.",
+    "The Allied commissioners finished lunch at Haus Kepler while the former tenant waited at the empty Rosenfeld house."],
   'allotment': [
     "The witness still has the bill for the bed she paid for herself.",
     "The clerk entered the witnesses at Rosenfeld, but one arrived after he shut the register and had to pay for her bed.",
@@ -34,19 +34,19 @@ export const petitions = {
   'children': [
     "Their aunt has fetched another copy of the girls’ residence papers.",
     "The home took the seven children before their aunt reached them with the girls’ residence papers.",
-    "The girls slept in Rosenfeld while their aunt waited at the reception home with their papers."],
+    "The girls slept in Rosenfeld while their aunt waited at the Lesovian reception home with their papers."],
   'apprentice': [
     "The apprentice’s mother has brought his tool receipt back with the first shift’s loan written on it.",
-    "The service school took the indentures before his mother reached the office, and the boy borrowed tools for his first shift.",
+    "The Lesovian service school took the indentures before his mother reached the office, and the boy borrowed tools for his first shift.",
     "The class sat the test in Veyr, but one boy’s tools still lacked his mother’s receipt and he borrowed a set for work."],
   'doctor': [
     "The fitter has brought his discharge slip back for the examining doctor.",
     "The board doctor signed the fitness sheets and left before the fitter arrived, so the paymaster struck his shift off the roll.",
-    "The works doctor signed the certificates while the fitter waited for the board doctor and lost his shift."],
+    "Dr Marwitz signed the certificates while the fitter waited for the Lesovian board doctor and lost his shift."],
   'furnace': [
     "The grinder has brought his hours back on a slip the pay clerk left unsigned.",
-    "The command marked the Veyr crates for dispatch while the grinder waited at the old pay office and went home without his wages.",
-    "The inland works supplied the blanks, leaving the grinder at the Veyr bottle line with hours nobody there could certify."],
+    "The Lesovian command marked the Veyr crates for dispatch while the grinder waited at the old pay office and went home without his wages.",
+    "The Lesovian works supplied the blanks, leaving the grinder at the Veyr bottle line with hours nobody there could certify."],
   'petitions': [
     "The father has pencilled his daughter’s right name beside the one the clerk entered last time.",
     "The commission gave four families a hearing, but took one daughter’s petition under the wrong name before her father could correct it.",
@@ -61,16 +61,16 @@ export const petitions = {
     "The secretary put the petition over to the next sitting, too late for the sister with the discharge papers to get her copy on the list."],
   'escort': [
     "The family has brought the release papers back with yesterday’s platform stamp.",
-    "Service officers signed at the gate before the family could hand in the release papers, and their father spent the night in the compound.",
-    "The nurse admitted families to the platform, but the one waiting for a service escort missed her and their father slept in the compound."],
+    "Directorate officers signed at the gate before the family could hand in the release papers, and their father spent the night in the compound.",
+    "Sister Thal admitted families to the platform, but the one waiting for a Directorate escort missed her and their father slept in the compound."],
   'coach': [
     "The daughter has kept her mother’s medicine wrapped for the next hospital party.",
     "Eleven internees reached the receiving ward by rail before the daughter got there with her mother’s medicine for the night.",
     "Only ordinary passengers got off the train the daughter met, and her mother went the night without the medicine."],
   'surgeon': [
     "The stretcher bearer has another injury form and last week’s empty pay envelope.",
-    "The western surgeon went aboard before the bearer reached him, leaving a week’s injury pay without a signature.",
-    "Refused a permit, the surgeon examined the passengers on the platform while the bearer sought him aboard and lost his first week’s injury pay."],
+    "Dr Marchand went aboard before the bearer reached him, leaving a week’s injury pay without a signature.",
+    "Refused a permit, Dr Marchand examined the passengers on the platform while the bearer sought him aboard and lost his first week’s injury pay."],
 };
 
 export const replacementCosts = {
@@ -107,7 +107,7 @@ export const officeFindings = {
     "The clerk put the list of enclosures back among the undelivered letters."],
   'mailbags': [
     "The railway mail clerk sent the wicker-basket waybill to @.",
-    "The capital van left without a waybill for the prison baskets.",
+    "The Pravsk van left without a waybill for the prison baskets.",
     "Word from headquarters reached the sorting bench before the waybill left the clerk’s hand.",
     "The mail clerk crossed the collection mark off the prison waybill."],
   'petition': [
@@ -132,7 +132,7 @@ export const officeFindings = {
     "The house clerk folded the unclaimed bed list inside the linen count."],
   'dining': [
     "The steward sent the names beside the luncheon places to @.",
-    "There were no western signatures in the Rosenfeld luncheon book.",
+    "There were no Allied signatures in the Rosenfeld luncheon book.",
     "The steward kept the place cards in the sideboard drawer after the cable came.",
     "The steward cleared the luncheon cards away with the unused covers."],
   'borderboard': [
@@ -157,7 +157,7 @@ export const officeFindings = {
     "The registry cancelled the booking for the personnel drawers."],
   'auditor': [
     "The auditor forwarded the account of the prisoners’ allowances to @.",
-    "The security auditor never presented a warrant for the quay receipts.",
+    "The Directorate auditor never presented a warrant for the quay receipts.",
     "At headquarters’ request the cashier tied the prisoners’ receipts back into his own ledger.",
     "The quay clerk returned the unclaimed allowance vouchers to the cash drawer."],
   'furnace': [
@@ -187,7 +187,7 @@ export const officeFindings = {
     "The booking clerk cancelled the collection slip for the witness’s warrant."],
   'saloon': [
     "The inspection secretary sent the saloon’s visitors’ page to @.",
-    "The rail office found no western arrival stamp for the saloon.",
+    "The rail office found no Ardesian-side arrival stamp for the saloon.",
     "The rail inspector kept the visitors’ register in the saloon after the cable arrived.",
     "The secretary shelved the unclaimed register in the saloon."],
   'board': [
@@ -207,8 +207,8 @@ export const arrived = {
   petitions: 'The family names appeared in the inward register at @ in the order of their appeals.',
   counsel: 'The clerk at @ initialled the exchange appearance sheet under the last solicitor’s name.',
   allotment: 'The lodging clerk’s bed numbers appeared beside the witnesses’ names at @.',
-  dining: 'The steward’s luncheon list reached @ with the western places marked in pencil.',
-  borderboard: 'The eastern secretary filed the signed boundary minutes at @.',
+  dining: 'The steward’s luncheon list reached @ with the Allied places marked in pencil.',
+  borderboard: 'The Lesovian secretary filed the signed boundary minutes at @.',
   delegate: 'The legal adviser’s list of pending briefs went into the incoming bundle at @.',
   paychest: 'The cashier found the stamp of @ on the counterfoil for the wage roll.',
   records: 'The clerks at @ took down the former workers’ addresses from the registry index.',
@@ -218,6 +218,6 @@ export const arrived = {
   effects: 'The clerk at @ checked the watches against the receipts from the depot.',
   admission: 'The inspector’s testimony reached @ with his initials on each correction.',
   'witness-coach': 'The stationmaster received an acknowledgement from @ for the witness’s rail warrant.',
-  saloon: 'The saloon register lay open at @ at the page of western visitors.',
+  saloon: 'The saloon register lay open at @ at the page of Ardesian-side visitors.',
   board: 'The examiner left his list of river board briefs with the clerk at @.',
 };

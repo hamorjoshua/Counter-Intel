@@ -31,7 +31,7 @@ test('the event closes the cable window and late evidence survives in both files
   assert.equal(settled.outcome.truth, file.truth);
   assert.equal(settled.evidence.length, 0);
   // Only the liaison return arrives unasked; it lands after the event.
-  assert.deepEqual(settled.laterEvidence.map(e => e.source), ['Western liaison desk']);
+  assert.deepEqual(settled.laterEvidence.map(e => e.source), ['Liaison Mission']);
 });
 
 test('each posting deals ten of twenty dossiers per desk, opens them all, and their returns persist separately', () => {
