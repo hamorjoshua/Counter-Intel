@@ -184,7 +184,7 @@ function referencePage() {
 
 const requested = r => r.id === view.hq.requirement?.id;
 
-function reportRowContent(r, { leadWithDeadline, printout, register }) {
+function reportRowContent(r, { leadWithDeadline, printout, register, statusFor }) {
   const agent = view.agents.find(a => a.id === r.agentId);
   const timing = printout && !r.decision ? filingDeadline(r, view.day, { compact:true }) : reportTiming(r, view.day);
   const timingText = printout ? timing.split(' · ').map(part => '<span class="print-phrase">·&nbsp;'+escape(part)+'</span>').join(' ') : escape(timing);
@@ -193,6 +193,7 @@ function reportRowContent(r, { leadWithDeadline, printout, register }) {
     const {belief,disposition} = r.decision;
     status = `<span class="registry-disposition">${disposition === 'hold' ? 'Held at station' : (belief === 'credit' ? 'Credited' : 'Doubted') + ' · Sent'}</span>`;
   }
+  if (statusFor) status = statusFor(r);
   return `<span class="report-row-main">
     <small class="registry-line"><span>${escape(ref(r.id))} · ${escape(getSector(r.sectorId).name)}</span>${status}</small>
     <strong>${escape(r.title)}</strong>
@@ -200,10 +201,10 @@ function reportRowContent(r, { leadWithDeadline, printout, register }) {
     <small class="row-foot"><span>${escape(agent.codename)}</span><span class="${!r.decision && lastFilingDay(r) <= view.day && lastFilingDay(r) != null ? 'urgent' : ''}">${timingText}</span></small></span>`;
 }
 
-function reportRows(reports, { leadWithDeadline = false, register = false, printed = false } = {}) {
+function reportRows(reports, { leadWithDeadline = false, register = false, printed = false, statusFor } = {}) {
   const printout = (leadWithDeadline || printed) && !fixture;
   const rows = reports.map(r => link('report', r.id,
-    reportRowContent(r, { leadWithDeadline, printout, register }) + icon('chevron-right'),
+    reportRowContent(r, { leadWithDeadline, printout, register, statusFor }) + icon('chevron-right'),
     printout ? 'report-row printed-report' : 'report-row')).join('');
   return printout ? rows : `<div class="report-list">${rows}</div>`;
 }
@@ -597,12 +598,14 @@ function agentPage(id) {
     <div class="panel-body"><div class="identity-record">${fixture ? '' : photographicPrint(a.id, 'ID photograph · '+escape(a.codename), true)}
       ${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]])}</div>
     <p>${escape(a.bio)}</p></div></section>`;
+  const verdict = r => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; };
   const record = `<section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
     ${fixture && breakdown.length ? fields(breakdown) : ''}
     </div>
-    ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
-      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${(() => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; })()}`, 'record-row')).join('')}</div>` : ''}
+    ${settledReports.length ? (fixture ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
+      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${verdict(r)}`, 'record-row')).join('')}</div>`
+      : `<div class="record-leaves">${tornLeaves(settledReports, {statusFor: verdict})}</div>`) : ''}
     </section>`;
   const unsettled = reports.filter(r => !r.outcome);
   // A manila folder holding separated tractor-feed leaves, each led by its claim as on the desk.
