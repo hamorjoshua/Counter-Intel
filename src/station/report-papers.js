@@ -22,13 +22,24 @@ const sheet = cells => `<div class="paper-form">${cells.join('')}</div>`;
 const ticks = (options, chosen) => options.map(k => `<span class="form-check"><span class="form-tick" aria-hidden="true">${k === chosen ? '<b>X</b>' : ''}</span><span class="form-option">${escape(k)}</span></span>`).join('');
 
 // Typewritten text: each struck letter sits a hair off the line and takes ink unevenly.
-function typed(text) {
+// Small, narrow type faces (stops, commas, e, o) strike harder and print darker than wide ones (m, w).
+// With restrike, one letter of a longer passage was struck twice and prints heavier.
+const DENSE = new Set('.,;:eoacs'), WIDE = new Set('mwMW');
+function typed(text, {restrike = false} = {}) {
   let h = 2166136261;
-  return [...String(text ?? '')].map(ch => {
+  const chars = [...String(text ?? '')];
+  let again = -1;
+  if (restrike && chars.length > 40) {
+    for (const ch of chars) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    if (h % 3 === 0) { again = 10 + h % (chars.length - 20); while (again < chars.length && !/[a-z]/i.test(chars[again])) again++; }
+    h = 2166136261;
+  }
+  return chars.map((ch, i) => {
     h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
     if (ch === ' ') return ' ';
     const k = (h >>> 3) % 9;
-    return k < 3 ? escape(ch) : `<span class="j${k}">${escape(ch)}</span>`;
+    const cls = [k < 3 ? '' : 'j'+k, DENSE.has(ch) ? 'jd' : WIDE.has(ch) ? 'jw' : '', i === again ? 'restruck' : ''].filter(Boolean).join(' ');
+    return cls ? `<span class="${cls}">${escape(ch)}</span>` : escape(ch);
   }).join('');
 }
 
@@ -79,6 +90,7 @@ function extractForm(e, r) {
     <table class="extract-ledger"><thead><tr><th>No.</th><th>Date</th><th>Particulars</th></tr></thead>
       <tbody><tr><td>${typed(entry)}</td><td>${typed(dateOf(e.day).replace(/ 1951$/,''))}</td><td>${typed(e.text)}</td></tr></tbody></table>
     ${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}
+    <span class="registry-no" aria-hidden="true">${String((serial(r, 97, 3) * 4129 + 18233) % 90000 + 1000).padStart(5,'0')}</span>
     <div class="extract-foot"><div class="extract-seal">${ink(e.supports)}</div>
       <div class="extract-sign">${hand('pp. Registrar')}<span>Certifying officer</span></div>${archiveSeal}</div>
   </div>`;
@@ -133,7 +145,7 @@ export function reportPapers(r, view, warnings, grades) {
     // A record card is a Rolodex card: its tab carries the agent's name, cut at a place of its own.
     const slot = cardAgent ? Math.max(0, view.agents.findIndex(person => person.id === cardAgent.id)) % 6 : 0;
     const tab = cardAgent ? `<span class="card-tab" style="--slot:${slot}">${escape(cardAgent.codename)}</span>` : '';
-    papers.push(`<${tag} class="desk-paper ${stock}" ${navigation} data-paper="${escape(key)}" data-title="${escape(cardAgent ? cardAgent.codename+'’s record card' : title)}">
+    papers.push(`<${tag} class="desk-paper ${stock}" ${navigation}${cardAgent ? ` style="--slot:${slot}"` : ''} data-paper="${escape(key)}" data-title="${escape(cardAgent ? cardAgent.codename+'’s record card' : title)}">
       ${tab}${form ? `<header class="form-header"><div class="form-org"><small>${escape(form.org)}</small><h2>${escape(form.name)}<span class="sr-only"> · ${escape(title)}</span></h2></div><span class="form-no">${escape(form.no)}</span></header>`
         : bare ? `<h2 class="sr-only">${escape(title)}</h2>`
         : `<header><div class="paper-index"><small>${escape(office)}</small>
@@ -217,7 +229,7 @@ export function reportPapers(r, view, warnings, grades) {
       const tap = place.slice(0,1)+'-'+(2+n%9), reel = String(3+n%17);
       add(e.family,'surveillance-paper intercept-paper','Surveillance team · Line intercept','Tap '+tap+' · Reel '+reel,
         `${strip([['Tap', typed(tap)], ['Reel', typed(reel)], ['Time', typed(clock(hour,minute))], ['Call', typed(n % 2 ? 'Incoming' : 'Outgoing')], ['Exch.', typed(place)], ['Dur.', typed((2+n%4)+' min')]])}
-          <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${typed(who.toUpperCase()+':')}</dt><dd>${typed(said)}</dd>`).join('')}</dl>
+          <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${typed(who.toUpperCase()+':')}</dt><dd>${typed(said, {restrike: true})}</dd>`).join('')}</dl>
           <div class="intercept-end" aria-hidden="true">${typed('— END OF EXTRACT —')}</div>
           <div class="intercept-precis"><i>Monitor’s précis</i><span class="sv-typed sv-note">${typed(e.text)}</span></div>
           <div class="sv-dates">${strip([['Recorded', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}</div>
@@ -273,7 +285,7 @@ export function reportPapers(r, view, warnings, grades) {
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
     minuteSheet(r.id, r.title, [
-      typed(`Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}`),
+      typed(`Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}`, {restrike: true}),
       typed('Weigh the personal testimony separately.'),
       typed('Assessment: ')+'<span class="estimate-reading minute-assess">'+typed(estimates[credibilityGrade(r.confidence)-1].toUpperCase())+'</span>.',
     ], 'H. of S.', dateOf(r.decision ? r.decision.day : view.day)), {xref: `${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
@@ -285,6 +297,7 @@ export function reportPapers(r, view, warnings, grades) {
       <li><span class="q">Particulars</span><span class="a">${typed(r.petitionText)}</span></li>
       <li><span class="q">Date received</span><span class="a stamp-box">${dater(dateOf(r.opened))}</span></li>
     </ol>
+    <span class="registry-no" aria-hidden="true">${String((serial(r, 89, 5) * 7919 + 40213) % 90000 + 1000).padStart(5,'0')}</span>
     <div class="office-use"><i>For office use only</i><p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p></div>`,
     {form: {org: 'Magistrat of Veyr · Welfare Office', name: 'Request for Advice', no: 'Form W 3', imprint: 'Magistrat Printing Office · 1/51'}});
   if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',minuteSheet(r.id, r.title, warnings.map(note => {

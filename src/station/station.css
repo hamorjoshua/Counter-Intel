@@ -2114,3 +2114,51 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .surveillance-paper .sv-strip b {white-space:nowrap}
 .carbon-copy .digest-head > span {display:block}
 .cable-strip.cable-route {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}
+
+/* ===== Paper physics: each office's stock, ink behaviour, handling ===== */
+/* Texture overlays sit on top and multiply, so ink and rules show through them as through the paper itself. */
+.paper-bay > :is(.register-extract,.carbon-copy,.liaison-wire,[data-paper="petition"],.source-card)::after {
+  content:''; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; border-radius:inherit}
+/* Laid rag paper for the Magistrat's extract: faint laid lines and wider chain lines in the sheet. */
+.paper-bay > .register-extract::after {background:
+  repeating-linear-gradient(0deg, #5a4a2a0a 0 1px, transparent 1px 3px),
+  repeating-linear-gradient(90deg, #5a4a2a0c 0 1px, transparent 1px 94px) 40px 0}
+/* Onionskin flimsy: soft cockling, the edge of the sheet beneath showing through, a thumb smudge, a curled corner. */
+.paper-bay > .carbon-copy::after {background:
+  linear-gradient(315deg, #2f347022 0 13px, #ffffff66 13px 14px, transparent 15px) right bottom / 44px 44px no-repeat,
+  radial-gradient(ellipse 34% 5% at 38% 93%, #2f347016, transparent 70%),
+  linear-gradient(90deg, transparent calc(100% - 26px), #2f34700a calc(100% - 26px) calc(100% - 25px), transparent calc(100% - 25px)),
+  linear-gradient(0deg, transparent 18px, #2f34700a 18px 19px, transparent 19px),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .2 0 0 0 0 .42 0 0 0 1.4 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#c)' opacity='.5'/%3E%3C/svg%3E")}
+/* Signals pad stock: coarse wood pulp with dark flecks, the glued pad edge and tear perforation at the top, a centre crease. */
+.paper-bay > .liaison-wire::after {background:
+  radial-gradient(circle, #5e4c1855 .9px, transparent 1.3px) 0 9px / 6px 4px repeat-x,
+  linear-gradient(#5e4c1820, transparent 5px),
+  linear-gradient(180deg, transparent calc(50% - 3px), #ffffff38 calc(50% - 1px), #5e4c1826 calc(50% + .5px), transparent calc(50% + 3px)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .16 0 0 0 0 .06 0 0 0 14 -12.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#f)'/%3E%3C/svg%3E")}
+/* Post-war municipal utility pulp: coarser speckle than the station's cream, and the fold of a carried letter. */
+.paper-bay > [data-paper="petition"]::after {background:linear-gradient(180deg, transparent calc(50% - 3px), #ffffff38 calc(50% - 1px), #5e4c1826 calc(50% + .5px), transparent calc(50% + 3px)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .22 0 0 0 5 -3.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#s)' opacity='.35'/%3E%3C/svg%3E")}
+/* Bristol card: thumb wear below the index tab, where the card is pulled from the drum. */
+.paper-bay > .source-card::after {background:radial-gradient(70px 30px at calc(10px + (var(--slot, 0) + .5) * (100% - 10px) / 6) 0, #7a5a3020, transparent 75%)}
+
+/* Typewriter ink: small faces print denser, wide faces lighter; one letter here and there struck twice. */
+.jd {text-shadow:0 0 .35px currentColor}
+.jw {opacity:.86}
+.restruck {text-shadow:.45px 0 currentColor, -.25px .2px 0 currentColor}
+/* Carbon halo: each letter carries a faint offset blue-violet shadow from the carbon sheet. */
+.carbon-copy :is(.digest-head,.digest-dist,.digest-items,.digest-source) {text-shadow:0 0 1px currentColor, .5px .4px .6px rgb(30 42 95 / 22%)}
+/* Minute paper's aniline rulings: ink and pen initials multiply over the feint blue and the red margin. */
+.minute-body > * {mix-blend-mode:multiply}
+/* Rubber stamps: ink pools at the rim of each letter and thins in the middle, and the paper shows through. */
+.paper-stamp {mix-blend-mode:multiply; -webkit-text-fill-color:color-mix(in srgb, currentColor 74%, transparent); -webkit-text-stroke:.5px currentColor}
+
+/* Registry number, struck in faded violet in the corner of the city's papers. */
+.registry-no {position:absolute; right:12px; bottom:9px; font:11px/1 "Courier Prime","Courier New",monospace; letter-spacing:.12em; color:#5b4a8a; opacity:.55; transform:rotate(-2.5deg)}
+
+/* Glossy fibre-base print on matte form: a diagonal sheen and a crisp shadow under its border. */
+.aerial-print[style]::after {content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(120deg, transparent 28%, #ffffff0c 42%, #ffffff17 50%, transparent 64%)}
+.aerial-print[style] {box-shadow:0 0 0 1px #c9c6ba, 0 1px 1px #0003, 0 3px 6px #0002}
+/* The contact strip cut from the roll by scissors, a touch off square; emulsion sheen against the cream. */
+.contact-sheet[style] .contact-frames {clip-path:polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%); box-shadow:inset 0 1px 0 #ffffff12}
+.contact-sheet[style] .contact-edge {clip-path:polygon(0 0, calc(100% - 3px) 0, calc(100% - 4.5px) 100%, 0 100%)}
+.aerial-print[style]::after {width:auto; height:auto; border:0; transform:none}
