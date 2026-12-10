@@ -25,7 +25,7 @@ const ticks = (options, chosen) => options.map(k => `<span class="form-check"><s
 // Small, narrow type faces (stops, commas, e, o) strike harder and print darker than wide ones (m, w).
 // With restrike, one letter of a longer passage was struck twice and prints heavier.
 const DENSE = new Set('.,;:eoacs'), WIDE = new Set('mwMW');
-function typed(text, {restrike = false} = {}) {
+export function typed(text, {restrike = false} = {}) {
   let h = 2166136261;
   const chars = [...String(text ?? '')];
   let again = -1;

@@ -1,5 +1,5 @@
 import {escape} from './casefile/paper.js';
-import {reportPapers, comparePapers} from './station/report-papers.js';
+import {reportPapers, comparePapers, typed} from './station/report-papers.js';
 import {illustration, photographicPrint, presentStation, surveillancePrint, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
@@ -512,11 +512,14 @@ function gradeSelect(a, subject) {
     // Firsthand tallies come before relayed ones.
     const order = kind => kind === 'Firsthand' ? 0 : kind === 'Relayed' ? 1 : 2;
     const reads = Object.entries(a.record.subjects[subject] ?? {}).filter(([,n]) => n.total).sort(([x],[y]) => order(x) - order(y));
-    const returns = reads.length ? reads.map(([kind,n]) => '<span>'+escape(kind)+' · '+n.correct+' of '+n.total+' borne out</span>').join('') : '<span>No settled accounts on this subject</span>';
-    return `<fieldset class="grade-field"><legend>Standing grade · <span class="grade-subject">${escape(subject)}</span></legend><div class="grades">
-      ${Object.entries(grades).map(([g,label]) => `<label><input type="radio" name="grade-${a.id}-${escape(subject)}"
-        data-grade-agent="${a.id}" data-subject="${escape(subject)}" value="${g}" aria-label="${g} · ${label}" ${g === selected ? 'checked' : ''}><span>${g}</span></label>`).join('')}
-      </div><small class="grade-readout"><b>${selected}</b> · ${grades[selected]}</small><small class="grade-returns">${returns}</small></fieldset>`;
+    const returns = reads.length ? reads.map(([kind,n]) => '<span class="bf-line">'+typed(kind+' · '+n.correct+' of '+n.total+' borne out')+'</span>').join('') : '<span class="bf-line">'+typed('No settled accounts')+'</span>';
+    // A row of the grading form: the subject typed in, the printed scale with the clerk's X in one box, the tally beside it.
+    return `<fieldset class="bf-cell bf-span3 bf-grade"><legend class="bf-label">Subject</legend>
+      <span class="bf-typed bf-subject">${typed(subject)}</span>
+      <div class="bf-scale" role="radiogroup" aria-label="Reliability · ${escape(subject)}">
+      ${Object.entries(grades).map(([g,label]) => `<label class="bf-box"><input type="radio" name="grade-${a.id}-${escape(subject)}"
+        data-grade-agent="${a.id}" data-subject="${escape(subject)}" value="${g}" aria-label="${g} · ${label}" ${g === selected ? 'checked' : ''}><b>${g}</b><span class="bf-x" aria-hidden="true">X</span></label>`).join('')}
+      </div><span class="bf-label bf-sublabel">Settled accounts</span><span class="bf-typed bf-returns">${returns}</span></fieldset>`;
   }
   return `<label class="select-label">Standing grade · ${escape(subject)}
     <select data-grade-agent="${a.id}" data-subject="${escape(subject)}">
@@ -598,30 +601,39 @@ function agentPage(id) {
     <div class="panel-body"><div class="identity-record">${fixture ? '' : photographicPrint(a.id, 'ID photograph · '+escape(a.codename), true)}
       ${fields([['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]])}</div>
     <p>${escape(a.bio)}</p></div></section>`;
+  // The personnel papers are the Bureau's own printed forms, in the field forms' house style:
+  // one green print ink on cream bond, boxed cells, typed entries and a printer's imprint at the foot.
+  const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
+  const cell = (label, value, cls = '') => `<div class="bf-cell ${cls}"><span class="bf-label">${label}</span><span class="bf-typed">${typed(value)}</span></div>`;
+  const bureauForm = (cls, id, org, name, no, body, imprint = 'Carrow Street Press · 5m · 3/50') => `<section class="bureau-form ${cls}" aria-labelledby="${id}">
+    <header class="bf-head"><div><small>${org}</small><h2 id="${id}">${name}</h2></div><span class="bf-no">${no}</span></header>
+    <div class="bf-grid">${body}</div><div class="bf-imprint">${imprint}</div></section>`;
   const verdict = r => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; };
-  const record = `<section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
+  const record = fixture ? `<section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
-    ${fixture && breakdown.length ? fields(breakdown) : ''}
+    ${breakdown.length ? fields(breakdown) : ''}
     </div>
-    ${settledReports.length ? (fixture ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
-      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${verdict(r)}`, 'record-row')).join('')}</div>`
-      : `<div class="record-leaves">${tornLeaves(settledReports, {statusFor: verdict})}</div>`) : ''}
-    </section>`;
+    ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
+      `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${verdict(r)}`, 'record-row')).join('')}</div>` : ''}
+    </section>`
+    // The record form carries the totals; the settled reports are filed behind it as separated tractor-feed leaves.
+    : `<div class="record-stack">${bureauForm('record-form', 'record-title', 'Veyr Station · Personnel Registry', 'Record of Reporting', 'Form P 6',
+      `${['Settled reports', 'Borne out', 'Contradicted'].map((label, i) => `<div class="bf-cell bf-tally"><span class="bf-label">${label}</span><span class="bf-typed">${typed(String([a.record.total, a.record.correct, a.record.total - a.record.correct][i]))}</span></div>`).join('')}`)}
+      ${settledReports.length ? `<div class="record-leaves">${tornLeaves(settledReports, {statusFor: verdict})}</div>` : ''}</div>`;
   const unsettled = reports.filter(r => !r.outcome);
   // A manila folder holding separated tractor-feed leaves, each led by its claim as on the desk.
   const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${unsettled.length ? reportRows(unsettled) : empty('No open reports')}</section>`
     : dispatchFolder('Unsettled reports', unsettled.length, 'report', unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : '');
-  // The personnel page follows the dossier stationery: a manila cover sheet and a sage worksheet.
-  const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
-  const dossier = `<section class="dossier-sheet handler-file" aria-labelledby="handler-file-title">
-    <header class="dossier-head"><div><small class="form-label">Handler’s file</small><h2 id="handler-file-title">${escape(a.codename)}</h2></div><small class="file-code">File · ${fileCode}</small></header>
-    <div class="dossier-id">${photographicPrint(a.id, 'ID photograph', true)}
-      <dl class="particulars">${[['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]].map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div>
-    <p class="dossier-bio">${escape(a.bio)}</p></section>`;
-  const worksheet = `<section class="assessment-desk" aria-labelledby="assessment-title">
-    <div class="dossier-sheet assessment-sheet"><small class="form-label">Assessment desk</small><h2 id="assessment-title">Your source assessment</h2>
-      ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}</div></section>`;
+  const dossier = bureauForm('particulars-form', 'handler-file-title', 'Veyr Station · Personnel Registry', 'Personal Particulars', 'Form P 1',
+    `${cell('Cryptonym', a.codename)}${cell('File no.', fileCode)}${cell('Sector', getSector(a.sectorId).name)}
+    <div class="bf-cell bf-photo"><span class="bf-label">Photograph</span>${photographicPrint(a.id, '', true)}</div>
+    <div class="bf-stack">${cell('Handler', a.handler)}${cell('Motive on file', a.motive)}${cell('Closest access', a.primarySubject)}</div>
+    <div class="bf-cell bf-span3"><span class="bf-label">Background</span><p class="bf-typed bf-statement">${typed(a.bio)}</p></div>`);
+  const worksheet = bureauForm('grading-form', 'assessment-title', 'Veyr Station · Assessment Section', 'Source Grading', 'Form P 3',
+    `${cell('Source', a.codename, 'bf-span2')}${cell('File no.', fileCode)}
+    ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
+    <div class="bf-cell bf-span3 bf-key"><span class="bf-label">Reliability of source</span><span class="bf-keys">${Object.entries(grades).map(([g,label]) => `<span><b>${g}</b> ${escape(label)}</span>`).join('')}</span></div>`);
   const appointment = fixture ? `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
       ${fixture ? btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)
         : btn('meet', a.id, '<span>Meet ' + escape(a.codename) + '</span>' + icon('arrow-right'), 'question-key', !a.canMeet)}

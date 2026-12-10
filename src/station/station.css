@@ -1697,7 +1697,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 
 
 /* Contact report stock: the usual cream, with fibre grain and faint mottling. */
-.paper-bay > .desk-paper.account-section {
+.paper-bay > .desk-paper.account-section,.bureau-form {
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.24'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .44 0 0 0 0 .25 0 0 0 .9 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.28'/%3E%3C/svg%3E"),
@@ -2233,4 +2233,65 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 @media (max-width:540px) {
   .meeting-signs {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
   .enamel-key {min-width:0; min-height:50px; padding:9px 12px 7px; font-size:1.3rem; letter-spacing:.04em}
+}
+
+/* Personnel papers: the Bureau's printed forms, in the house style of its field forms.
+   One green print ink on cream bond; boxed cells with small printed captions; entries typed in black ribbon. */
+.bureau-form {
+  --print:#3f5a4b; --rule:#5d7a6a; --ribbon:#1d1b19;
+  --font-typed:"Special Elite","Courier New",monospace; --font-form:"Libre Franklin","Arial Narrow",sans-serif;
+  position:relative; min-width:0; margin:0 0 22px; padding:18px 20px 14px;
+  border:1px solid #d8ceb8; color:var(--ribbon); align-self:start;
+}
+.bf-head {
+  display:grid; grid-template-columns:1fr auto; align-items:end; gap:2px 10px;
+  margin:0 0 12px; padding-bottom:6px; border-bottom:2px solid var(--print);
+  box-shadow:0 2px 0 -1px var(--paper-cream), 0 3.5px 0 -2.5px var(--print);
+}
+.bf-head small {display:block; font:600 8.5px/12px var(--font-form); letter-spacing:.14em; text-transform:uppercase; color:var(--print)}
+.bf-head h2 {margin:1px 0 0; font:700 17px/20px var(--font-form); letter-spacing:.06em; text-transform:uppercase; color:var(--print)}
+.bf-no {align-self:start; font:600 8.5px/12px var(--font-form); letter-spacing:.06em; color:var(--print); white-space:nowrap}
+.bf-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--rule); border-width:1px 0 0 1px}
+.bf-cell {position:relative; min-width:0; margin:0; padding:4px 7px 6px; border:1px solid var(--rule); border-width:0 1px 1px 0}
+.bf-span2 {grid-column:span 2}
+.bf-span3 {grid-column:1 / -1}
+.bf-label {display:block; margin-bottom:3px; padding:0; color:var(--print); font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase}
+.bf-typed {display:block; min-height:18px; font:13px/18px var(--font-typed); color:var(--ribbon); overflow-wrap:anywhere}
+.bf-imprint {margin-top:10px; font:500 7.5px/10px var(--font-form); letter-spacing:.08em; color:var(--print); opacity:.75}
+
+/* P 1: the photograph is pasted into its box; the particulars stack beside it. */
+.bf-photo {grid-row:span 1; display:flex; flex-direction:column}
+.bf-photo .photo-print {margin:2px auto 0; width:100%; max-width:132px; padding:0; border:0; background:none; box-shadow:none; transform:none}
+.bf-photo .photo-print img {display:block; width:100%; height:auto; filter:grayscale(1) contrast(1.05); mix-blend-mode:multiply}
+.bf-stack {grid-column:span 2; display:grid; grid-auto-rows:1fr}
+.bf-stack > .bf-cell:last-child {border-bottom-width:1px}
+.bf-statement {margin:2px 0 0; max-width:none; font:13px/22px var(--font-typed);
+  background:repeating-linear-gradient(transparent 0 21px, color-mix(in srgb, var(--rule) 45%, transparent) 21px 22px); background-position:0 -4px}
+
+/* P 3: each subject is a row with the printed reliability scale; the clerk types an X in one box. */
+.bf-grade {border-left:0; border-top:0}
+.bf-grade > legend.bf-label {float:left; width:100%}
+.bf-subject {clear:both; margin-bottom:6px}
+.bf-scale {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border:1px solid var(--rule); border-width:1px 0 1px 1px; margin-bottom:6px}
+.bf-box {position:relative; display:grid; place-items:center; min-height:44px; border-right:1px solid var(--rule); cursor:pointer}
+.bf-box input {position:absolute; inset:0; margin:0; opacity:0; cursor:pointer}
+.bf-box b {font:700 15px/1 var(--font-form); color:var(--print); letter-spacing:.02em}
+.bf-box .bf-x {position:absolute; inset:0; display:grid; place-items:center; font:28px/1 var(--font-typed); color:var(--ribbon); opacity:0; transform:translate(.5px,1px) rotate(-2deg)}
+.bf-box:has(input:checked) .bf-x {opacity:.9}
+.bf-box:has(input:checked) b {opacity:.55}
+.bf-box:has(input:focus-visible) {outline:2px solid #b36020; outline-offset:-3px}
+@media (hover:hover) {.bf-box:hover {background:color-mix(in srgb, var(--print) 7%, transparent)}}
+.bf-sublabel {margin-top:2px}
+.bf-returns .bf-line {display:block}
+.bf-key .bf-keys {display:flex; flex-wrap:wrap; gap:2px 12px; font:500 10px/14px var(--font-form); color:var(--print); letter-spacing:.02em}
+.bf-key b {font-weight:700; margin-right:2px}
+
+/* P 6: three tally boxes; the settled reports follow as separate leaves. */
+.bf-tally .bf-typed {font-size:20px; line-height:26px}
+.record-stack {display:grid; align-self:start; min-width:0}
+.record-stack .bureau-form {margin-bottom:12px}
+.record-stack .record-leaves {margin:0 0 22px}
+@media (max-width:540px) {
+  .bureau-form {padding:16px 14px 12px}
+  .bf-tally .bf-label {letter-spacing:.05em}
 }
