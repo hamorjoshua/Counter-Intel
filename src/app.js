@@ -506,6 +506,19 @@ function documentOdds(r) {
   return [r.prior + '/' + (100 - r.prior), ...Array.from(ratios.values(), n => n.toFixed(2))].join(' × ') + ' → ' + r.confidence + '%';
 }
 
+// The grader rings the letter in pen: a quick loop, never closed neatly, its start overrunning the end.
+const RINGS = [
+  'M38 7C52 9 59 19 55 30C51 40 36 45 22 41C10 37 4 27 8 17C12 8 24 4 37 6C44 7 49 10 52 14',
+  'M22 8C35 2 54 7 57 21C60 34 46 44 30 44C15 44 5 36 5 25C5 15 13 8 25 6C32 5 38 6 43 9',
+  'M45 10C55 17 57 30 47 38C37 46 18 45 10 36C3 28 6 15 17 9C27 4 41 4 48 9C51 11 53 14 54 17',
+];
+function penRing(seed) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const tilt = (h % 17) - 8, sx = 1 + (h >>> 5) % 9 / 60, dx = ((h >>> 9) % 5) - 2;
+  return `<svg class="bf-ring" viewBox="0 0 62 48" aria-hidden="true" style="transform:translateX(${dx}px) rotate(${tilt}deg) scaleX(${sx.toFixed(2)})"><path d="${RINGS[h % RINGS.length]}"/></svg>`;
+}
+
 function gradeSelect(a, subject) {
   if (!fixture) {
     const selected = a.grades[subject];
@@ -518,7 +531,7 @@ function gradeSelect(a, subject) {
       <span class="bf-typed bf-subject">${typed(subject)}</span>
       <div class="bf-scale" role="radiogroup" aria-label="Reliability · ${escape(subject)}">
       ${Object.entries(grades).map(([g,label]) => `<label class="bf-box"><input type="radio" name="grade-${a.id}-${escape(subject)}"
-        data-grade-agent="${a.id}" data-subject="${escape(subject)}" value="${g}" aria-label="${g} · ${label}" ${g === selected ? 'checked' : ''}><b>${g}</b><span class="bf-x" aria-hidden="true">X</span></label>`).join('')}
+        data-grade-agent="${a.id}" data-subject="${escape(subject)}" value="${g}" aria-label="${g} · ${label}" ${g === selected ? 'checked' : ''}><b>${g}</b>${penRing(subject + g)}</label>`).join('')}
       </div><span class="bf-label bf-sublabel">Settled accounts</span><span class="bf-typed bf-returns">${returns}</span></fieldset>`;
   }
   return `<label class="select-label">Standing grade · ${escape(subject)}

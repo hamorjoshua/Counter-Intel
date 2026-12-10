@@ -2276,9 +2276,9 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .bf-box {position:relative; display:grid; place-items:center; min-height:44px; border-right:1px solid var(--rule); cursor:pointer}
 .bf-box input {position:absolute; inset:0; z-index:1; margin:0; opacity:0; cursor:pointer}
 .bf-box b {font:700 15px/1 var(--font-form); color:var(--print); letter-spacing:.02em}
-.bf-box .bf-x {position:absolute; inset:0; pointer-events:none; display:grid; place-items:center; font:28px/1 var(--font-typed); color:var(--ribbon); opacity:0; transform:translate(.5px,1px) rotate(-2deg)}
-.bf-box:has(input:checked) .bf-x {opacity:.9}
-.bf-box:has(input:checked) b {opacity:.55}
+.bf-box .bf-ring {position:absolute; left:50%; top:50%; width:44px; height:36px; margin:-18px 0 0 -22px; pointer-events:none; overflow:visible; opacity:0}
+.bf-ring path {fill:none; stroke:#2b3a5c; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; opacity:.88}
+.bf-box:has(input:checked) .bf-ring {opacity:1}
 .bf-box:has(input:focus-visible) {outline:2px solid #b36020; outline-offset:-3px}
 @media (hover:hover) {.bf-box:hover {background:color-mix(in srgb, var(--print) 7%, transparent)}}
 .bf-sublabel {margin-top:2px}
