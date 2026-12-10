@@ -618,9 +618,9 @@ function agentPage(id) {
   // one green print ink on cream bond, boxed cells, typed entries and a printer's imprint at the foot.
   const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
   const cell = (label, value, cls = '') => `<div class="bf-cell ${cls}"><span class="bf-label">${label}</span><span class="bf-typed">${typed(value)}</span></div>`;
-  const bureauForm = (cls, id, org, name, no, body, imprint = 'Carrow Street Press · 5m · 3/50') => `<section class="bureau-form ${cls}" aria-labelledby="${id}">
+  const bureauForm = (cls, id, org, name, no, body, after = '', imprint = 'Carrow Street Press · 5m · 3/50') => `<section class="bureau-form ${cls}" aria-labelledby="${id}">
     <header class="bf-head"><div><small>${org}</small><h2 id="${id}">${name}</h2></div><span class="bf-no">${no}</span></header>
-    <div class="bf-grid">${body}</div><div class="bf-imprint">${imprint}</div></section>`;
+    <div class="bf-grid">${body}</div>${after}<div class="bf-imprint">${imprint}</div></section>`;
   const verdict = r => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; };
   const record = fixture ? `<section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
@@ -629,10 +629,10 @@ function agentPage(id) {
     ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
       `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${verdict(r)}`, 'record-row')).join('')}</div>` : ''}
     </section>`
-    // The record form carries the totals; the settled reports are filed behind it as separated tractor-feed leaves.
+    // The record form carries the totals; the settled reports' tractor-feed leaves lie on it below them.
     : `<div class="record-stack">${bureauForm('record-form', 'record-title', 'Veyr Station · Personnel Registry', 'Record of Reporting', 'Form P 6',
-      `${['Settled reports', 'Borne out', 'Contradicted'].map((label, i) => `<div class="bf-cell bf-tally"><span class="bf-label">${label}</span><span class="bf-typed">${typed(String([a.record.total, a.record.correct, a.record.total - a.record.correct][i]))}</span></div>`).join('')}`)}
-      ${settledReports.length ? `<div class="record-leaves">${tornLeaves(settledReports, {statusFor: verdict})}</div>` : ''}</div>`;
+      `${['Settled reports', 'Borne out', 'Contradicted'].map((label, i) => `<div class="bf-cell bf-tally"><span class="bf-label">${label}</span><span class="bf-typed">${typed(String([a.record.total, a.record.correct, a.record.total - a.record.correct][i]))}</span></div>`).join('')}`,
+      settledReports.length ? `<div class="record-leaves">${tornLeaves(settledReports, {statusFor: verdict})}</div>` : '')}</div>`;
   const unsettled = reports.filter(r => !r.outcome);
   // A manila folder holding separated tractor-feed leaves, each led by its claim as on the desk.
   const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}

@@ -619,12 +619,12 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .routing-panel,.report-folder .claim-section,.tractor-feed {
   --type:"Cutive Mono",monospace;
   --serif:var(--type);
-  --feed:20px;
-  --pitch:24px;
-  --holes:radial-gradient(circle,transparent 3.5px,#000 4px);
-  --hole-rim:radial-gradient(circle,#7f7f7f 3.8px,#b0b0b0 4.3px,transparent 4.9px);
+  --feed:16px;
+  --pitch:20px;
+  --holes:radial-gradient(circle,transparent 2.9px,#000 3.3px);
+  --hole-rim:radial-gradient(circle,#7f7f7f 3.1px,#b0b0b0 3.5px,transparent 4px);
   --perforation:repeating-linear-gradient(to bottom,#b4b4b4 0 2px,transparent 2px 8px);
-  color:#212121;font:14px/1.35 var(--type);
+  color:#212121;font:13px/1.35 var(--type);
   -webkit-text-stroke:.16px currentColor;
   background:transparent;
 }
@@ -634,7 +634,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 :is(.routing-panel,.tractor-feed) > .panel-link {color:#474747}
 :is(.routing-panel,.tractor-feed) > .empty-state {color:#5a5a5a}
 .routing-panel > :is(.panel-heading,.desk-brief,.report-row,.panel-link),.tractor-feed > * {
-  position:relative;isolation:isolate;padding:16px 32px;background:transparent;border:0;gap:8px;
+  position:relative;isolation:isolate;padding:12px 26px;background:transparent;border:0;gap:8px;
 }
 /* Fit whole punch intervals between folds, including when a report wraps. */
 .routing-panel > *::after,.report-folder .claim-section::after,.tractor-feed > *::after {
@@ -663,10 +663,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .routing-panel > :nth-child(odd)::before,.tractor-feed > :nth-child(odd)::before {--upper:#ffffff50;--lower:#6a6a6a12}
 .routing-panel .panel-heading {color:inherit}
 .routing-panel .panel-heading h2,.printed-report .report-row-main>strong {
-  font:400 17px/1.15 var(--type);letter-spacing:normal;
+  font:400 15px/1.15 var(--type);letter-spacing:normal;
 }
 .routing-panel .section-meta,.printed-report .cable-request,.printed-report .registry-line,.printed-report .row-foot {
-  font:400 12px/1.15 var(--type);letter-spacing:normal;
+  font:400 11px/1.15 var(--type);letter-spacing:normal;
 }
 .routing-panel .section-meta,.printed-report .cable-request {padding:0;background:none;clip-path:none}
 .printed-report .cable-request {color:#4d4d4d}
@@ -680,14 +680,14 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* Register entries carry no excerpt, so the arrow sits beside the title. */
 .tractor-feed .report-row-main > strong {grid-column:1}
 .tractor-feed .report-row > svg {grid-column:2;grid-row:2;align-self:center}
-.printed-report .report-excerpt,.routing-panel .desk-brief {font:400 14px/1.35 var(--type)}
+.printed-report .report-excerpt,.routing-panel .desk-brief {font:400 13px/1.35 var(--type)}
 .routing-panel .desk-brief p {margin:0;text-wrap:pretty}
 .routing-panel .desk-brief p+p {margin-top:8px}
 .routing-panel .next-decision {display:block;color:inherit;text-wrap:balance}
 .printed-report .row-foot {margin-top:4px;justify-content:flex-start;gap:4px}
 .printed-report .row-foot>span+span {border:0;padding:0}
 .printed-report .print-phrase {white-space:nowrap}
-.routing-panel .panel-link {font:400 14px/1.15 var(--type)}
+.routing-panel .panel-link {font:400 13px/1.15 var(--type)}
 @media (hover:hover) {
   .routing-panel .report-row:hover .report-row-main>strong,.routing-panel .panel-link:hover,.tractor-feed .report-row:hover .report-row-main>strong {text-decoration:underline}
 }
@@ -2295,3 +2295,8 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   .bureau-form {padding:16px 14px 12px}
   .bf-tally .bf-label {letter-spacing:.05em}
 }
+
+/* P 6: the settled reports' leaves lie on the record form itself, between the tallies and the imprint. */
+.record-form .record-leaves {margin:12px 0 0}
+.record-form .torn-leaves {margin:0; gap:10px}
+.record-form .torn-leaf {filter:drop-shadow(0 1px 1.5px #2a241a40)}
