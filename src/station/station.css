@@ -1388,7 +1388,17 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .torn-leaves {display:grid; gap:14px; margin:0 12px}
 .torn-leaf {position:relative}
 .manila-folder .torn-leaf {margin:0}
-.torn-leaf > .report-row {
+/* Every run of tractor feed is torn at its free ends: the first sheet along its top fold, the last along its bottom.
+   Sheets still joined to one another keep their perforation between them. */
+:is(.routing-panel,.tractor-feed) > :first-child {
+  --tear-top:repeating-linear-gradient(90deg,transparent 0 3px,#000 3px 8px) top / 100% 3px no-repeat;
+  mask:linear-gradient(#000 0 0) bottom / 100% calc(100% - 2px) no-repeat,var(--tear-top);
+}
+:is(.routing-panel,.tractor-feed) > :last-child {
+  --tear-bottom:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 8px) bottom / 100% 3px no-repeat;
+  mask:linear-gradient(#000 0 0) top / 100% calc(100% - 2px) no-repeat,var(--tear-bottom);
+}
+:is(.routing-panel,.tractor-feed) > :only-child,.report-folder .claim-section {
   mask:linear-gradient(#000 0 0) center / 100% calc(100% - 4px) no-repeat,
     repeating-linear-gradient(90deg,transparent 0 3px,#000 3px 8px) top / 100% 3px no-repeat,
     repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 8px) bottom / 100% 3px no-repeat;
