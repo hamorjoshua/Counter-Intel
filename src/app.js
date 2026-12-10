@@ -583,8 +583,8 @@ function rolodex(selected) {
   return `<section class="rolodex" aria-label="Station network · ${countLabel(view.agents.length, 'agent')}">
     <div class="rolodex-tabs" role="group" aria-label="Agent cards">${tabs}</div>
     <article class="rolodex-card" id="rolodex-card" aria-label="${escape(a.codename)}">
-      <div class="card-head"><div class="card-print"><small>Station network</small><b>Personnel card</b></div>
-        <h2 class="card-crypt">${link('agent', a.id, typed(a.codename.toUpperCase()), 'rolodex-name')}</h2></div>
+      <h2 class="sr-only">${escape(a.codename)}</h2>
+      <div class="card-head"><div class="card-print"><small>Station network</small><b>Personnel card</b></div></div>
       <div class="card-subject"><i>Access</i><span>${typed(a.access)}</span></div>
       <div class="card-subject"><i>Sector</i><span>${typed(getSector(a.sectorId).name)}</span></div>
       <div class="card-id">${photographicPrint(a.id, '', true)}

@@ -2361,8 +2361,6 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 
 /* The card face follows the registry's record card: printed captions, typed entries, a boxed grade. */
 .rolodex-card {padding-bottom:14px}
-.rolodex-card .card-crypt {margin:0}
-.rolodex-card .card-crypt a {color:inherit; text-decoration:underline dotted #6d625099; text-decoration-thickness:1px; text-underline-offset:5px}
 .rolodex-card .card-subject {margin-bottom:6px}
 .rolodex-card .card-subject:last-of-type {margin-bottom:12px}
 .rolodex-card .card-subject i {flex:none; width:54px}
