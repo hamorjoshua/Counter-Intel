@@ -2300,3 +2300,13 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .record-form .record-leaves {margin:12px 0 0}
 .record-form .torn-leaves {margin:0; gap:10px}
 .record-form .torn-leaf {filter:drop-shadow(0 1px 1.5px #2a241a40)}
+
+/* Each separated leaf is stapled at its top centre: a steel crown, lit along its top edge, pressed into the paper. */
+.torn-leaf::after {
+  content:""; position:absolute; z-index:2; top:7px; left:50%; width:22px; height:3px; margin-left:-11px;
+  border-radius:1px; pointer-events:none;
+  background:
+    linear-gradient(90deg,#3f4448 0 1.6px,transparent 1.6px calc(100% - 1.6px),#3f4448 calc(100% - 1.6px)),
+    linear-gradient(#f2f4f5 0 25%,#b9bfc3 50%,#80888e 85%,#646b70);
+  box-shadow:0 1px 1.4px #1d1f2259, 0 -.5px 0 #ffffff80;
+}
