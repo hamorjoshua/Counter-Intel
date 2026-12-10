@@ -605,10 +605,10 @@ function agentPage(id) {
       `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${(() => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; })()}`, 'record-row')).join('')}</div>` : ''}
     </section>`;
   const unsettled = reports.filter(r => !r.outcome);
-  // Like the sector page: a manila folder holding separated tractor-feed leaves.
+  // A manila folder holding separated tractor-feed leaves, each led by its claim as on the desk.
   const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${unsettled.length ? reportRows(unsettled) : empty('No open reports')}</section>`
-    : dispatchFolder('Unsettled reports', unsettled.length, 'report', unsettled.length ? tornLeaves(unsettled) : printout([], 'No open reports'));
+    : dispatchFolder('Unsettled reports', unsettled.length, 'report', unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : printout([], 'No open reports'));
   // The personnel page follows the dossier stationery: a manila cover sheet and a sage worksheet.
   const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
   const dossier = `<section class="dossier-sheet handler-file" aria-labelledby="handler-file-title">
@@ -729,7 +729,7 @@ function hqPage() {
 }
 
 // Headquarters dispatch: each queue is a manila folder holding tractor-fed entries.
-const tornLeaves = reports => '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true}) + '</div>').join('') + '</div>';
+const tornLeaves = (reports, options = {}) => '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true, ...options}) + '</div>').join('') + '</div>';
 const printout = (reports, none = '') => `<div class="tractor-feed">${reports.length ? reportRows(reports, { printed:true }) : empty(none)}</div>`;
 const dispatchFolder = (title, count, unit, body) => `<section class="manila-folder dispatch-folder" aria-label="${escape(title)}">
   <header class="folder-head"><h2>${escape(title)}</h2><span class="folder-count" aria-label="${countLabel(count, unit)}">${count}</span></header>${body}</section>`;

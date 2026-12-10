@@ -1102,11 +1102,12 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* Unsettled reports: entries separated by space alone */
 .dossier-page .report-list .report-row {padding:0; border:0; background:none}
 .dossier-page .report-list .report-row + .report-row {margin-top:var(--sp-5)}
-.dossier-page .report-row .report-row-main > strong {font:600 var(--t-title) var(--font-serif); letter-spacing:-.01em}
-.dossier-page .report-row .registry-line,.dossier-page .report-row .row-foot {font:12px/16px var(--font-typed)}
-.dossier-page .row-foot>span+span {border:0; padding-left:0}
-.dossier-page .row-foot>span+span::before {content:"· "}
-.dossier-page .printed-report .row-foot>span+span::before {content:none}
+.dossier-page .report-row:not(.printed-report) .report-row-main > strong {font:600 var(--t-title) var(--font-serif); letter-spacing:-.01em}
+.dossier-page .report-row:not(.printed-report) .registry-line,.dossier-page .report-row:not(.printed-report) .row-foot {font:12px/16px var(--font-typed)}
+.dossier-page .report-row:not(.printed-report) .row-foot>span+span {border:0; padding-left:0}
+.dossier-page .report-row:not(.printed-report) .row-foot>span+span::before {content:"· "}
+/* Leads with the excerpt, as on the desk: the arrow sits beside it. */
+.tractor-feed .printed-report:has(.report-excerpt) > svg {grid-row:3}
 @media (hover:hover) {.dossier-page .report-list .report-row:hover {background:none} .dossier-page .report-row:hover .report-row-main>strong {text-decoration:underline}}
 
 /* Reporting record: tallies, then each settled report with a stance stamp */
