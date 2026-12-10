@@ -644,13 +644,21 @@ const loneCard = a => `<section class="rolodex rolodex-lone" aria-label="${escap
   <div class="rolodex-tabs"><span class="rolodex-tab" aria-hidden="true" style="--slot:${view.agents.indexOf(a) % 6}">${escape(a.codename)}</span></div>
   ${personnelCard(a)}</section>`;
 
+// The private notebook is shop stationery, not a bureau form: pale blue feint rules, a red margin, and the printed
+// "No." and "Date" blanks of an exercise book, filled in by hand with the station day and the date.
+function notebookHead() {
+  const [d, m, y] = dateOf(view.day).split(' ');
+  const roman = {Jan:'i',Feb:'ii',Mar:'iii',Apr:'iv',May:'v',Jun:'vi',Jul:'vii',Aug:'viii',Sep:'ix',Oct:'x',Nov:'xi',Dec:'xii'}[m] ?? m;
+  return `<div class="notebook-head" aria-hidden="true"><span>No.<b>${view.day}</b></span><span>Date<b>${escape(d + '.' + roman + '.' + String(y).slice(2))}</b></span></div>`;
+}
+
 function agentsPage() {
   const underReview = view.agents.find(a => a.id === view.suspect);
   return `${pageHeading('Agent files')}
     ${fixture ? `<section class="panel personnel-index">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>` : rolodex(rolodexAgent)}
     ${fixture ? `<aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2>
       ${underReview ? link('agent',underReview.id,escape(underReview.codename)+' · Under review '+icon('arrow-right'),'text-link') : '<p class="typescript">No agent under review</p>'}</aside>`
-    : `<aside class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="notebook-label" id="notebook-label">Private notebook</h2>
+    : `<aside class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="sr-only" id="notebook-label">Private notebook</h2>${notebookHead()}
       <div class="notebook-lines">${underReview ? '<p>'+link('agent',underReview.id,escape(underReview.codename)+' · under review →','notebook-entry')+'</p>' : '<p>No agent under review</p>'}</div></aside>`}`;
 }
 
@@ -721,8 +729,8 @@ function agentPage(id) {
   const notebook = fixture ? `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
       <p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p>
       ${notebookActions}</div></section>`
-    // The same notebook as the agent files page: a raised label over pencilled rules.
-    : `<section class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="notebook-label" id="notebook-label">Private notebook</h2>
+    // The same notebook as the agent files page: a page of shop stationery with pencilled entries.
+    : `<section class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="sr-only" id="notebook-label">Private notebook</h2>${notebookHead()}
       <div class="notebook-lines"><p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p></div>
       <div class="notebook-actions">${notebookActions}</div></section>`;
   if (fixture) return `${pageHeading(a.codename,a.access)}

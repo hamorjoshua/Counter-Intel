@@ -1114,30 +1114,42 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .dossier-page .appointment .panel .panel-heading,.dossier-page .appointment.panel .panel-heading {align-items:center}
 .dossier-page .appointment .panel-heading h2 > .trade-print {width:52px; height:34px}
 
-/* Agent files: the private notebook. The title is a raised UI label; the entries are pencilled on the rules. */
+/* The private notebook is a page of shop stationery: pale blue feint rules, a red double margin, and the printed
+   "No." and "Date" blanks of an exercise book filled in by hand. No label: the paper says what it is. */
 .panel.private-notebook {
   /* Caveat at 24/28 sets its baseline 22px into each line, so each rule is lifted 7px to sit just under the letters. */
-  --rule:28px; --rule-offset:-7px;
-  padding:14px 0 0; background:var(--paper); border-top:0; border-right:0; border-bottom:0;
+  --rule:28px; --rule-offset:-7px; --feint:#8fa9bfa6; --margin-x:40px; --print:#6a86a0;
+  position:relative; padding:10px 0 0; border:0; border-radius:1px; background:#fbf8ee;
+  box-shadow:0 1px 1px #3a2c1426, 0 3px 8px #3a2c141a;
 }
-.notebook-label {
-  display:table; margin:0 0 0 18px; padding:6px 11px 5px; border:0; border-radius:2px;
-  background:#fffdf5; box-shadow:0 1px 2px #2c3a2e33,0 3px 8px #2c3a2e1f;
-  font:500 12px/16px "IBM Plex Sans",system-ui,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#3b453d;
+.panel.private-notebook::before {
+  content:''; position:absolute; top:0; bottom:0; left:var(--margin-x); width:3px; pointer-events:none;
+  border-inline:1px solid #d17d6c;
 }
+.notebook-head {
+  display:flex; justify-content:flex-end; gap:22px; padding:0 18px 4px calc(var(--margin-x) + 18px);
+  font:400 11px/30px Caslon,Georgia,serif; letter-spacing:.06em; color:var(--print);
+}
+.notebook-head span {display:flex; align-items:baseline; gap:6px}
+/* Each blank is a printed rule with the hand-written entry sitting on it. */
+.notebook-head b {
+  display:inline-block; min-width:var(--blank, 64px); padding:0 4px; border-bottom:1px solid var(--print);
+  font:400 21px/24px Caveat,cursive; letter-spacing:0; color:#33415a; text-align:center; transform:translateY(1px);
+}
+.notebook-head span:first-child b {--blank:34px}
 .notebook-lines {
-  margin-top:12px; padding:0 21px var(--rule); min-height:calc(var(--rule) * 3);
+  margin-top:2px; padding:0 18px var(--rule) calc(var(--margin-x) + 14px); min-height:calc(var(--rule) * 3);
   /* One rule per line box, drawn under the baseline of the pencilled text. */
-  background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),#7f937c55 calc(var(--rule) - 1px) var(--rule)) 0 var(--rule-offset);
+  background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),var(--feint) calc(var(--rule) - 1px) var(--rule)) 0 var(--rule-offset);
   font:400 24px/var(--rule) Caveat,cursive; color:#33415a;
 }
 .notebook-lines p {margin:0}
 /* On a personnel file the notebook's controls sit below the rules. */
-.private-notebook .notebook-actions {padding:4px 21px 20px; display:grid; justify-items:start; gap:12px}
+.private-notebook .notebook-actions {padding:4px 18px 20px calc(var(--margin-x) + 14px); display:grid; justify-items:start; gap:12px}
 .private-notebook .notebook-actions:empty {display:none}
 /* Clear and suspend share one row; each key takes half when both are shown. */
 .notebook-keys {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; max-width:440px}
-.notebook-keys .review-key {min-width:0; width:100%; padding:8px 4px; font-size:clamp(.86rem,4vw,1.02rem); letter-spacing:.02em; white-space:nowrap}
+.notebook-keys .review-key {min-width:0; width:100%; padding:8px 4px; font-size:clamp(.78rem,3.5vw,1.02rem); letter-spacing:.02em; white-space:nowrap}
 .private-notebook .agent-referral p {margin:0 0 10px; font:400 1rem/1.4 "IBM Plex Sans",system-ui,sans-serif; color:#2f3530}
 /* The referral is the notebook's one primary action: a painted rust sign with an arrow. */
 .question-key.referral-key {
