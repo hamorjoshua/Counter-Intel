@@ -303,8 +303,9 @@ function sectorPage(id) {
   const finding = latest ? findingNotice(latest, 'sector-finding-title') : '';
   const i = SECTORS.indexOf(sector);
   const districtHeading = `<header class="enamel-plaque sector-plaque"><div class="plaque-name"><span class="plaque-eyebrow"><span>Veyr ·</span> <span>Sector ${sectorNumbers[i]}</span></span>
-    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>
-    <p class="plaque-caption">${escape(sector.description)}</p>`;
+    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>`;
+  // Parked (see docs/design/parked.md): the sector description, set beneath the plaque as
+  // <p class="plaque-caption">${escape(sector.description)}</p>, is held back until we decide where it belongs.
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
     ${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
@@ -630,6 +631,8 @@ function agentsPage() {
       <div class="notebook-lines">${underReview ? '<p>'+link('agent',underReview.id,escape(underReview.codename)+' · under review →','notebook-entry')+'</p>' : '<p>No agent under review</p>'}</div></aside>`}`;
 }
 
+// Parked (see docs/design/parked.md): the agent's access line, set beneath the header plaque as
+// <p class="plaque-caption">${escape(a.access)}</p>, is held back until we decide where it belongs.
 function agentPage(id) {
   const a = view.agents.find(a => a.id === id);
   const reports = view.reports.filter(r => r.agentId === a.id || r.peer?.agentId === a.id);
@@ -704,7 +707,6 @@ function agentPage(id) {
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
   return `<div class="dossier-page"><header class="enamel-plaque agent-plaque"><div class="plaque-name"><span class="plaque-eyebrow"><span>Agent file ·</span> <span>${escape(getSector(a.sectorId).name)}</span></span>
     <h1 tabindex="-1">${escape(a.codename.charAt(0) + a.codename.slice(1).toLowerCase())}</h1></div>${plaqueArt('agent-'+a.id)}</header>
-    <p class="plaque-caption">${escape(a.access)}</p>
     <div class="personnel-work">${appointment}${dossier}</div><div class="personnel-work">${worksheet}${record}</div>
     <div class="personnel-work">${notebook}${reportsPanel}</div></div>`;
 }
