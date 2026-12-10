@@ -2298,8 +2298,13 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 
 /* P 6: the settled reports' leaves lie on the record form itself, between the tallies and the imprint. */
 .record-form .record-leaves {margin:12px 0 0}
-.record-form .torn-leaves {margin:0; gap:10px}
-.record-form .torn-leaf {filter:drop-shadow(0 1px 1.5px #2a241a40)}
+.bureau-form .torn-leaves {margin:12px 0 0; gap:10px}
+.bureau-form .record-leaves .torn-leaves {margin:0}
+.bureau-form .torn-leaf {filter:drop-shadow(0 1px 1.5px #2a241a40)}
+/* A printed caption between groups of leaves on a register form. */
+.bf-section {margin:14px 0 0; font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase; color:var(--print)}
+.bf-section + .torn-leaves {margin-top:6px}
+.bureau-form .folder-link {display:inline-block; margin-top:12px; font:13px/18px var(--font-typed); color:var(--ribbon)}
 
 /* Each separated leaf is stapled at its top centre: a steel crown, lit along its top edge, pressed into the paper. */
 .torn-leaf::after {
@@ -2310,3 +2315,5 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
     linear-gradient(#f2f4f5 0 25%,#b9bfc3 50%,#80888e 85%,#646b70);
   box-shadow:0 1px 1.4px #1d1f2259, 0 -.5px 0 #ffffff80;
 }
+/* Headroom under the staple on a separated leaf. */
+.torn-leaf > .report-row {padding-top:17px}
