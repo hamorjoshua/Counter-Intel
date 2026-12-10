@@ -620,7 +620,6 @@ function agentPage(id) {
       <dl class="particulars">${[['Sector', getSector(a.sectorId).name], ['Handler', a.handler], ['Motive on file', a.motive], ['Closest access', a.primarySubject]].map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div>
     <p class="dossier-bio">${escape(a.bio)}</p></section>`;
   const worksheet = `<section class="assessment-desk" aria-labelledby="assessment-title">
-    <p class="desk-guidance">Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding. ${help('grades')}</p>
     <div class="dossier-sheet assessment-sheet"><small class="form-label">Assessment desk</small><h2 id="assessment-title">Your source assessment</h2>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}</div></section>`;
   const appointment = fixture ? `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
