@@ -32,7 +32,7 @@ test('the reader can file each verdict with one tap while reading its evidence',
           if (grade === 'C') {
             await page.getByLabel('Compare with').selectOption('agent-record');
             await page.getByRole('link',{name:/Open .+ personnel file/}).click();
-            await page.locator('.grade-field').filter({hasText:'Standing grade · Court papers'}).locator('input[value="C"]').check();
+            await page.locator('.bf-grade').filter({hasText:'Court papers'}).locator('input[value="C"]').check();
             await page.goBack();
           }
           await page.getByLabel('Compare with').selectOption('R-002/document');
