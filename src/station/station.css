@@ -2462,3 +2462,5 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 
 /* The outlined notebook keys are solid, so the feint rules pass behind them rather than through them. */
 .private-notebook .review-key {background:var(--paper-note)}
+/* Printed sans on the notebook page is set on its own paper, so no feint rule runs through the letters. */
+.private-notebook .agent-referral p {display:table; padding:0 3px; margin-left:-3px; background:var(--paper-note)}
