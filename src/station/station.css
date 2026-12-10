@@ -1119,7 +1119,12 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .panel.private-notebook {
   /* Caveat at 24/28 sets its baseline 22px into each line, so each rule is lifted 7px to sit just under the letters. */
   --rule:28px; --rule-offset:-7px; --feint:#8fa9bfa6; --margin-x:40px; --print:#6a86a0;
-  position:relative; padding:10px 0 0; border:0; border-radius:1px; background:#fbf8ee;
+  --head:46px; --paper-note:#fbf8ee;
+  position:relative; padding:10px 0 0; border:0; border-radius:1px;
+  /* The feint rules run the full depth of the page, under the keys too; only the head band above them is bare. */
+  background:linear-gradient(var(--paper-note),var(--paper-note)) top / 100% var(--head) no-repeat,
+    repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),var(--feint) calc(var(--rule) - 1px) var(--rule)) 0 calc(var(--head) + var(--rule-offset)),
+    var(--paper-note);
   box-shadow:0 1px 1px #3a2c1426, 0 3px 8px #3a2c141a;
 }
 .panel.private-notebook::before {
@@ -1127,7 +1132,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   border-inline:1px solid #d17d6c;
 }
 .notebook-head {
-  display:flex; justify-content:flex-end; gap:22px; padding:0 18px 4px calc(var(--margin-x) + 18px);
+  display:flex; justify-content:flex-end; align-items:flex-end; gap:22px; height:calc(var(--head) - 10px); padding:0 18px 4px calc(var(--margin-x) + 18px); box-sizing:border-box;
   font:400 11px/30px Caslon,Georgia,serif; letter-spacing:.06em; color:var(--print);
 }
 .notebook-head span {display:flex; align-items:baseline; gap:6px}
@@ -1138,9 +1143,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .notebook-head span:first-child b {--blank:34px}
 .notebook-lines {
-  margin-top:2px; padding:0 18px var(--rule) calc(var(--margin-x) + 14px); min-height:calc(var(--rule) * 3);
-  /* One rule per line box, drawn under the baseline of the pencilled text. */
-  background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),var(--feint) calc(var(--rule) - 1px) var(--rule)) 0 var(--rule-offset);
+  padding:0 18px var(--rule) calc(var(--margin-x) + 14px); min-height:calc(var(--rule) * 3);
   font:400 24px/var(--rule) Caveat,cursive; color:#33415a;
 }
 .notebook-lines p {margin:0}
@@ -2456,3 +2459,6 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 /* The surveillance key stands alone under the sector plaque, sized to its lettering on one line. */
 .meeting-signs.team-signs {display:flex; margin-bottom:18px}
 .team-signs .enamel-key {white-space:nowrap; padding-inline:22px}
+
+/* The outlined notebook keys are solid, so the feint rules pass behind them rather than through them. */
+.private-notebook .review-key {background:var(--paper-note)}
