@@ -360,16 +360,44 @@ function reportsPage(filter) {
   reportFilter = group.key;
   const labels = {open:'Open',pending:'Filed',settled:'Findings',outgoing:'Cables',all:'All'};
   const reports = group.key === 'open' ? group.reports.sort(filingOrder) : group.reports;
-  const tabs = `<div class="filter-bar${fixture ? '' : ' folder-tabs'}" role="group" aria-label="Filter reports">
+  const tabs = `<div class="filter-bar" role="group" aria-label="Filter reports">
     ${groups.map(g => `<button type="button" class="filter-button ${g.key === reportFilter ? 'active' : ''}" data-action="filter" data-value="${g.key}" aria-label="${g.name}, ${countLabel(g.reports.length,'file')}" aria-pressed="${g.key === reportFilter}">${fixture ? g.name : labels[g.key]} <span>${g.reports.length}</span></button>`).join('')}</div>`;
   if (fixture) return `${pageHeading('Report register')}
     <section class="panel register-panel">${tabs}
     ${reports.length ? reportRows(reports,{register:true}) : empty('No entries in this section.')}</section>`;
-  // The register is a manila folder: the filters are its tabs and the entries are a tractor-fed printout inside.
+  // The register is a stack of manila folders, one per section, filed like the Rolodex: the open folder stands in
+  // front and the others step back behind it, each a layer further back. The folders' tabs are labelled by hand and
+  // carry nothing else; each folder holds a registry form with its entries stapled in on tractor feed.
+  const front = groups.indexOf(group);
+  const folderTabs = `<div class="folder-tabs" role="group" aria-label="Filter reports">
+    ${groups.map((g, slot) => `<button type="button" class="folder-tab" style="--slot:${slot};--depth:${(slot - front + groups.length) % groups.length}" data-action="filter" data-value="${g.key}" aria-label="${g.name}, ${countLabel(g.reports.length,'file')}" aria-pressed="${g === group}"><span>${labels[g.key]}</span></button>`).join('')}</div>`;
   return `${pageHeading('Report register')}
-    <section class="register-panel register-folder">${tabs}
-    <div class="folder-body"><header class="register-head"><h2>${group.name}</h2><span class="section-meta">${countLabel(reports.length,'entry','entries')}</span></header>
-    <div class="tractor-feed">${reports.length ? reportRows(reports,{register:true,printed:true}) : empty('No entries in this section.')}</div></div></section>`;
+    <section class="register-folder folder-stack" aria-label="${escape(group.name)}">${folderTabs}
+    <div class="folder-body">${registerForm(group.key, reports)}</div></section>`;
+}
+
+// Each section of the register is printed on its own registry form: printed tallies, then the entries stapled in.
+function registerForm(key, reports) {
+  const count = (label, n, cls = 'bf-tally') => bfCell(label, String(n), cls);
+  const leaves = list => list.length ? tornLeaves(list, {register:true}) : '';
+  const forms = {
+    all: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'General Register', 'Form R 1',
+      count('Received', reports.length) + count('Awaiting decision', reports.filter(r => !r.decision).length) + count('Findings', reports.filter(r => r.outcome).length),
+      leaves(reports)),
+    open: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'Awaiting Decision', 'Form R 2',
+      count('Reports', reports.length) + count('Due today', reports.filter(r => lastFilingDay(r) === view.day).length) + count('HQ requests', reports.filter(requested).length),
+      leaves(reports)),
+    pending: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'Reports Filed', 'Form R 4',
+      count('Filed', reports.length) + count('Cabled', reports.filter(r => r.decision?.disposition === 'send').length) + count('Held at station', reports.filter(r => r.decision?.disposition !== 'send').length),
+      leaves(reports)),
+    settled: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'Register of Findings', 'Form R 6',
+      count('Findings', reports.length) + count('Confirmed', reports.filter(r => r.outcome.truth).length) + count('Contradicted', reports.filter(r => !r.outcome.truth).length),
+      leaves(reports)),
+    outgoing: () => bureauForm('register-form', 'register-title', 'Veyr Station · Cipher Office', 'Outgoing Cables', 'Form C 9',
+      count('Cables sent', reports.length) + count('Awaiting finding', reports.filter(r => !r.outcome).length) + count('Findings', reports.filter(r => r.outcome).length),
+      leaves(reports)),
+  };
+  return forms[key]();
 }
 
 function judgementReview(r) {

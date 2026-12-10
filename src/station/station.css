@@ -901,43 +901,43 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 [data-paper="watch"] p + p {margin-top:var(--sp-2)}
 .note-source {color:var(--ink-form)}
 
-/* The register is a manila folder. Its filters are the folder's tabs; the open one joins the front leaf. */
-.register-folder {border:0;--manila:#c9b58b url('../casefile/art/manila.webp') center top / 480px;--folder-edge:#9c8b65;margin:0 0 14px}
-.register-folder .filter-bar {
-  position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
-  padding:0 8px;background:none;border:0;align-items:end;
+/* The register is a stack of manila folders filed like the Rolodex. The open folder stands in front; each folder behind
+   shows a 3px rim above the one before it, a shade darker the further back it stands, and its tab rises from that rim.
+   Tabs carry only a hand-written label. Inside the front folder sits the section's registry form. */
+.folder-stack {
+  --manila:#c9b58b url('../casefile/art/manila.webp') center top / 480px; --folder-edge:#9c8b65;
+  --step:3px; --peek:30px; --top:calc(var(--peek) + 4 * var(--step) + 3px);
+  position:relative; isolation:isolate; margin:0 0 14px; padding-top:var(--top);
 }
-.register-folder .filter-button,.register-folder .filter-button:last-child {
-  position:relative;margin-bottom:-1px;border:1px solid var(--folder-edge);border-bottom:0;border-radius:8px 8px 0 0;
-  background:linear-gradient(#5a46241f,#5a462438),var(--manila);color:#463a26;
-  box-shadow:inset 0 -5px 6px -5px #3e301c59;padding-block:10px 5px;
+.folder-stack::before {
+  content:''; position:absolute; z-index:0; left:0; right:0; top:calc(var(--top) - 4 * var(--step)); height:calc(4 * var(--step) + 24px);
+  border-inline:1px solid var(--folder-edge); border-radius:4px 4px 0 0;
+  background:linear-gradient(to bottom,
+    #5e4a2a99 0 1px, #3c2d1438 1px 3px,  #5e4a2a8c 3px 4px, #3c2d142b 4px 6px,
+    #5e4a2a80 6px 7px, #3c2d141f 7px 9px,  #5e4a2a73 9px 10px, #3c2d1412 10px 12px, transparent 12px), var(--manila);
 }
-.register-folder .filter-button.active {
-  z-index:2;background:var(--manila);color:#2f2617;box-shadow:none;border-top:1px solid var(--folder-edge);
-  padding-block:13px 6px;margin-bottom:-1px;
+.folder-tabs {position:absolute; inset:0 0 auto; z-index:2; height:calc(var(--top) + 1px)}
+.folder-tab {
+  position:absolute; z-index:calc(6 - var(--depth));
+  top:calc(var(--top) - var(--depth) * var(--step) - var(--peek)); height:var(--peek);
+  left:calc(8px + var(--slot) * (100% - 16px) / 5); width:calc((100% - 16px) / 5 - 3px);
+  display:flex; align-items:center; justify-content:center; padding:2px 2px 0; overflow:hidden; white-space:nowrap;
+  border:1px solid var(--folder-edge); border-bottom:0; border-radius:8px 8px 0 0; cursor:pointer;
+  background:linear-gradient(color-mix(in srgb, #3c2d14 calc(var(--depth) * 6%), transparent) 0 0), var(--manila);
+  color:#33415a; font:400 clamp(1.1rem,4.4vw,1.45rem)/1 Caveat,cursive;
 }
-.register-folder .filter-button.active::after {display:none}
-/* Each tab is labelled in type, with its count pencilled underneath. */
-.register-folder .filter-button {flex-direction:column;gap:0;line-height:1.1}
-.register-folder .filter-button span,.register-folder .filter-button.active span {
-  min-width:0;padding:0;background:none;clip-path:none;color:#3d4a5c;
-  font:400 1.45rem/1 Caveat,cursive;transform:rotate(-2deg);
-}
-.register-folder .folder-body {
-  position:relative;padding:0 0 14px;border:1px solid var(--folder-edge);background:var(--manila);
+.folder-tab span {display:inline-block; transform:rotate(-2deg)}
+/* The front folder's tab is part of the folder: it runs down into the body over the folder's top edge. */
+.folder-tab[aria-pressed="true"] {z-index:7; top:calc(var(--top) - var(--peek)); height:calc(var(--peek) + 1px); background:var(--manila); color:#25314a}
+.folder-tab:focus-visible {outline:3px solid #b36020; outline-offset:1px}
+@media (hover:hover) {.folder-tab[aria-pressed="false"]:hover span {text-decoration:underline; text-underline-offset:3px}}
+.folder-stack .folder-body {
+  position:relative; z-index:1; padding:14px 12px 16px; border:1px solid var(--folder-edge); background:var(--manila);
   box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
 }
-.register-folder .register-head {background:none;border:0;padding:16px 24px 12px;align-items:center}
-.register-folder .register-head h2 {color:#2f2617;font:400 1.3rem/1.2 var(--typewriter);letter-spacing:0}
-.register-folder .register-head .section-meta {
-  padding:0;background:none;clip-path:none;color:#3d4a5c;letter-spacing:0;text-transform:none;
-  font:400 1.45rem/1 Caveat,cursive;transform:rotate(-2deg);
-}
-.register-folder .tractor-feed {margin:0 12px}
+.folder-stack .bureau-form {margin:0}
 @media (max-width:760px) {
-  .register-folder .filter-bar {padding:0 4px;gap:2px}
-  .register-folder .register-head {padding:13px 16px 10px}
-  .register-folder .tractor-feed {margin:0 8px}
+  .folder-stack .folder-body {padding:10px 8px 12px}
 }
 
 /* Agent files: a Rolodex. The front card's tab joins it; the others stand on the card behind. */
