@@ -906,7 +906,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
    Tabs carry only a hand-written label. Inside the front folder sits the section's registry form. */
 .folder-stack {
   --manila:#c9b58b url('../casefile/art/manila.webp') center top / 480px; --folder-edge:#9c8b65;
-  --step:3px; --peek:30px; --top:calc(var(--peek) + 4 * var(--step) + 3px);
+  --step:3px; --peek:28px; --top:calc(var(--peek) + 4 * var(--step) + 3px);
   position:relative; isolation:isolate; margin:0 0 14px; padding-top:var(--top);
 }
 .folder-stack::before {
@@ -915,20 +915,21 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background:linear-gradient(to bottom,
     #5e4a2a99 0 1px, #3c2d1438 1px 3px,  #5e4a2a8c 3px 4px, #3c2d142b 4px 6px,
     #5e4a2a80 6px 7px, #3c2d141f 7px 9px,  #5e4a2a73 9px 10px, #3c2d1412 10px 12px, transparent 12px), var(--manila);
+  /* Rim shades match the tabs: 22%, 17%, 12% and 7% of the folder's brown, back to front. */
 }
 .folder-tabs {position:absolute; inset:0 0 auto; z-index:2; height:calc(var(--top) + 1px)}
 .folder-tab {
   position:absolute; z-index:calc(6 - var(--depth));
-  top:calc(var(--top) - var(--depth) * var(--step) - var(--peek)); height:var(--peek);
+  top:calc(var(--top) - var(--depth) * var(--step) - var(--peek)); height:calc(var(--peek) + 1px);
   left:calc(8px + var(--slot) * (100% - 16px) / 5); width:calc((100% - 16px) / 5 - 3px);
   display:flex; align-items:center; justify-content:center; padding:2px 2px 0; overflow:hidden; white-space:nowrap;
   border:1px solid var(--folder-edge); border-bottom:0; border-radius:8px 8px 0 0; cursor:pointer;
-  background:linear-gradient(color-mix(in srgb, #3c2d14 calc(var(--depth) * 6%), transparent) 0 0), var(--manila);
-  color:#33415a; font:400 clamp(1.1rem,4.4vw,1.45rem)/1 Caveat,cursive;
+  background:linear-gradient(color-mix(in srgb, #3c2d14 calc(var(--depth) * 5% + 2%), transparent) 0 0), var(--manila);
+  color:#3a2f1f; font:400 clamp(11px,3.1vw,15px)/1 var(--typewriter); letter-spacing:0;
 }
-.folder-tab span {display:inline-block; transform:rotate(-2deg)}
-/* The front folder's tab is part of the folder: it runs down into the body over the folder's top edge. */
-.folder-tab[aria-pressed="true"] {z-index:7; top:calc(var(--top) - var(--peek)); height:calc(var(--peek) + 1px); background:var(--manila); color:#25314a}
+/* Each tab is cut from its own folder: it runs down over that folder's rim line, in the folder's own shade, so tab and
+   folder read as one piece. The front folder's tab runs down into the body over the folder's top edge. */
+.folder-tab[aria-pressed="true"] {z-index:7; top:calc(var(--top) - var(--peek)); height:calc(var(--peek) + 1px); background:var(--manila); color:#241c10}
 .folder-tab:focus-visible {outline:3px solid #b36020; outline-offset:1px}
 @media (hover:hover) {.folder-tab[aria-pressed="false"]:hover span {text-decoration:underline; text-underline-offset:3px}}
 .folder-stack .folder-body {

@@ -366,7 +366,7 @@ function reportsPage(filter) {
     <section class="panel register-panel">${tabs}
     ${reports.length ? reportRows(reports,{register:true}) : empty('No entries in this section.')}</section>`;
   // The register is a stack of manila folders, one per section, filed like the Rolodex: the open folder stands in
-  // front and the others step back behind it, each a layer further back. The folders' tabs are labelled by hand and
+  // front and the others step back behind it, each a layer further back. The folders' tabs are typed labels and
   // carry nothing else; each folder holds a registry form with its entries stapled in on tractor feed.
   const front = groups.indexOf(group);
   const folderTabs = `<div class="folder-tabs" role="group" aria-label="Filter reports">
