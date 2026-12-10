@@ -631,10 +631,11 @@ function agentPage(id) {
       `${['Settled reports', 'Borne out', 'Contradicted'].map((label, i) => `<div class="bf-cell bf-tally"><span class="bf-label">${label}</span><span class="bf-typed">${typed(String([a.record.total, a.record.correct, a.record.total - a.record.correct][i]))}</span></div>`).join('')}`,
       settledReports.length ? `<div class="record-leaves">${tornLeaves(settledReports, {statusFor: verdict})}</div>` : '')}</div>`;
   const unsettled = reports.filter(r => !r.outcome);
-  // A manila folder holding separated tractor-feed leaves, each led by its claim as on the desk.
+  // A Bureau form with the separated tractor-feed leaves lying on it, each led by its claim as on the desk.
   const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${unsettled.length ? reportRows(unsettled) : empty('No open reports')}</section>`
-    : dispatchFolder('Unsettled reports', unsettled.length, 'report', unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : '');
+    : bureauForm('unsettled-form', 'unsettled-title', 'Veyr Station · Personnel Registry', 'Unsettled Reports', 'Form P 7',
+      bfCell('Reports awaiting a finding', String(unsettled.length), 'bf-tally bf-span3'), unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : '');
   const dossier = bureauForm('particulars-form', 'handler-file-title', 'Veyr Station · Personnel Registry', 'Personal Particulars', 'Form P 1',
     `${cell('Cryptonym', a.codename)}${cell('File no.', fileCode)}${cell('Sector', getSector(a.sectorId).name)}
     <div class="bf-cell bf-photo"><span class="bf-label">Photograph</span>${photographicPrint(a.id, '', true)}</div>
