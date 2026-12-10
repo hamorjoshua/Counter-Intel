@@ -973,20 +973,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     linear-gradient(#000 0 0) 70% bottom / 4px 10px no-repeat;
   mask-composite:subtract,add,add,add,add;
 }
-.rolodex-card .paper-index small {font:600 var(--t-micro) var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-form)}
-.rolodex-card .paper-index small:last-child {font-family:var(--typewriter)}
-.rolodex-id {display:grid; grid-template-columns:72px minmax(0,1fr); gap:14px; align-items:start; margin:12px 0 14px}
-.rolodex-id .id-photo {width:72px; height:88px; padding:0; border:2px solid #faf6ec; box-shadow:0 1px 2px #0003}
-.rolodex-id img {height:100%; object-fit:cover; filter:grayscale(1) contrast(1.12)}
-.rolodex-card h2 {margin:0 0 4px; font:400 1.5rem/1.1 var(--typewriter)}
-.rolodex-name {text-decoration:underline; text-underline-offset:4px}
-.rolodex-review {display:inline-block; margin-bottom:4px; color:var(--red); font:700 .78rem/1.2 var(--typewriter); text-transform:uppercase; letter-spacing:.06em}
-.rolodex-card .person-access {margin:0; font:.86rem/1.4 var(--typewriter); color:var(--muted)}
-.rolodex-card .subject-grades {margin:0 0 12px}
-.rolodex-card .contact-status,.rolodex-sign {display:block; margin-top:6px}
-.rolodex-sign {font:.85rem/1.45 var(--typewriter); color:var(--muted)}
-.rolodex-open {display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:8px; font:.95rem var(--typewriter); color:var(--red); text-decoration:underline; text-underline-offset:3px}
-.rolodex-open svg {width:15px; height:15px}
 
 /* ── Personnel dossier ────────────────────────────────────────────────────────
    The agent's personnel page follows the dossier stationery spec. Zero lines:
@@ -2058,16 +2044,16 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .paper-xref:has(> :only-child) {grid-template-columns:1fr}
 
 /* Record card: printed headings, typed entries, the cryptonym typed at the top right, the grade in a printed box. */
-.source-card .card-head {display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #9c8f7899}
-.source-card .card-print small {display:block; font:600 8.5px/12px var(--font-form); letter-spacing:.14em; text-transform:uppercase; color:#6d6250}
-.source-card .card-print b {display:block; font:700 16px/20px var(--font-form); letter-spacing:.06em; text-transform:uppercase; color:#6d6250}
-.source-card .card-crypt {font:15px/20px "Special Elite","Courier New",monospace; letter-spacing:.08em; color:#1f1d1a; padding-top:2px}
-.source-card .card-subject {display:flex; gap:8px; align-items:baseline; margin-bottom:10px; font:13px/18px "Special Elite","Courier New",monospace; color:#1f1d1a}
-.source-card .card-subject i, .source-card dt {font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:#6d6250}
-.source-card .card-fields dd, .source-card .card-grade {font:13px/18px "Special Elite","Courier New",monospace; color:#1f1d1a}
-.source-card .card-grade {display:flex; align-items:center; gap:8px}
-.source-card .card-box {display:inline-grid; place-items:center; width:24px; height:24px; flex:none; border:1.5px solid #6d6250; font:16px/1 "Special Elite","Courier New",monospace}
-.source-card .card-id .id-photo {transform:rotate(-.8deg); box-shadow:0 1px 1px #0003, 2px 3px 4px #3a2c1426}
+:is(.source-card,.rolodex-card) .card-head {display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #9c8f7899}
+:is(.source-card,.rolodex-card) .card-print small {display:block; font:600 8.5px/12px var(--font-form); letter-spacing:.14em; text-transform:uppercase; color:#6d6250}
+:is(.source-card,.rolodex-card) .card-print b {display:block; font:700 16px/20px var(--font-form); letter-spacing:.06em; text-transform:uppercase; color:#6d6250}
+:is(.source-card,.rolodex-card) .card-crypt {font:15px/20px "Special Elite","Courier New",monospace; letter-spacing:.08em; color:#1f1d1a; padding-top:2px}
+:is(.source-card,.rolodex-card) .card-subject {display:flex; gap:8px; align-items:baseline; margin-bottom:10px; font:13px/18px "Special Elite","Courier New",monospace; color:#1f1d1a}
+:is(.source-card,.rolodex-card) .card-subject i, :is(.source-card,.rolodex-card) dt {font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:#6d6250}
+:is(.source-card,.rolodex-card) .card-fields dd, :is(.source-card,.rolodex-card) .card-grade {font:13px/18px "Special Elite","Courier New",monospace; color:#1f1d1a}
+:is(.source-card,.rolodex-card) .card-grade {display:flex; align-items:center; gap:8px}
+:is(.source-card,.rolodex-card) .card-box {display:inline-grid; place-items:center; width:24px; height:24px; flex:none; border:1.5px solid #6d6250; font:16px/1 "Special Elite","Courier New",monospace}
+:is(.source-card,.rolodex-card) .card-id .id-photo {transform:rotate(-.8deg); box-shadow:0 1px 1px #0003, 2px 3px 4px #3a2c1426}
 
 /* Certified extract: blanks never break; a tighter ledger closed with a double rule; the archive seal. */
 .extract-form p.extract-cert {font-size:12.5px; line-height:25px}
@@ -2140,7 +2126,7 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .carbon-copy .digest-form {grid-template-columns:minmax(0,1fr)}
 .carbon-copy .digest-head {display:block}
 .carbon-copy .digest-tick {display:inline-block}
-.source-card .card-subject > span:last-child, .source-card .card-grade > span:last-child {display:inline}
+:is(.source-card,.rolodex-card) .card-subject > span:last-child, :is(.source-card,.rolodex-card) .card-grade > span:last-child {display:inline}
 .aerial-print .aerial-scale {left:28px; bottom:9px}
 .aerial-north {left:110px}
 .surveillance-paper .sv-strip b {white-space:nowrap}
@@ -2372,3 +2358,22 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .pm-head dd {margin:0}
 .pm-body {margin:0; max-width:none}
 .pm-sign {display:block; margin:14px 0 0 auto; width:fit-content; font:400 24px/1 "Shadows Into Light",cursive; color:#22303f; transform:rotate(-3deg)}
+
+/* The card face follows the registry's record card: printed captions, typed entries, a boxed grade. */
+.rolodex-card .card-crypt {margin:0}
+.rolodex-card .card-crypt a {color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px}
+.rolodex-card .card-subject {margin-bottom:6px}
+.rolodex-card .card-subject:last-of-type {margin-bottom:12px}
+.rolodex-card .card-id {grid-template-columns:72px minmax(0,1fr)}
+.rolodex-card .card-id .id-photo {width:72px; height:88px}
+.rolodex-card .card-fields > div > dd + dd {margin-top:8px}
+.rolodex-card .card-grade {align-items:flex-start; gap:10px}
+.rolodex-card .card-grade > span:last-child {display:block; padding-top:3px}
+.rolodex-card .card-note {display:block; font:12px/16px "Special Elite","Courier New",monospace; color:#5b5246}
+.rolodex-card .rolodex-review {margin:14px 0 0 4px; font-size:13px; line-height:16px; padding:6px 11px}
+.rolodex-card {padding-bottom:28px}
+.rolodex-card .card-foot {display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; padding-top:4px; border-top:1px solid #9c8f7899}
+.rolodex-card .card-foot small {font:600 8.5px/11px var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:#6d6250}
+.rolodex-card .card-foot small span, .rolodex-card .card-foot small {white-space:nowrap}
+.rolodex-open {display:inline-flex; align-items:center; gap:6px; min-height:44px; font:600 11px/1 var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:#6d6250; text-decoration:underline; text-underline-offset:3px}
+.rolodex-open svg {width:14px; height:14px}

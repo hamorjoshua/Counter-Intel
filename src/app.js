@@ -574,25 +574,27 @@ function rolodex(selected) {
   const a = view.agents.find(agent => agent.id === selected) ?? view.agents[0];
   rolodexAgent = a.id;
   const tabs = view.agents.map((agent, slot) => `<button type="button" class="rolodex-tab" style="--slot:${slot % 6}" data-action="rolodex" data-value="${escape(agent.id)}" aria-pressed="${agent.id === a.id}" aria-controls="rolodex-card">${escape(agent.codename)}</button>`).join('');
+  // Printed like the registry's record card: a typed cryptonym on the printed head, typed entries against printed captions.
   const assessments = Object.entries(a.grades).map(([subject, letter]) => {
     const total = Object.values(a.record.subjects[subject] || {}).reduce((sum,k) => sum + k.total, 0);
-    return `<tr><th scope="row">${escape(subject)}</th><td>${letter}</td><td>${letter === 'F' && total >= 3 ? 'Ready to grade' : ''}</td></tr>`;
+    return `<dd class="card-grade"><span class="card-box" aria-label="Grade ${letter}">${typed(letter)}</span><span>${typed(subject)}<small class="card-note">${typed(grades[letter] + (letter === 'F' && total >= 3 ? ' · ready to grade' : ''))}</small></span></dd>`;
   });
   const recent = [...new Set(view.reports.filter(r => r.agentId === a.id && !r.outcome).flatMap(signs))];
   return `<section class="rolodex" aria-label="Station network · ${countLabel(view.agents.length, 'agent')}">
     <div class="rolodex-tabs" role="group" aria-label="Agent cards">${tabs}</div>
     <article class="rolodex-card" id="rolodex-card" aria-label="${escape(a.codename)}">
-      <div class="paper-index"><small>Station network · Personnel card</small><small>${view.agents.indexOf(a) + 1} of ${view.agents.length}</small></div>
-      <div class="rolodex-id">${photographicPrint(a.id, '', true)}
-        <div><h2>${link('agent', a.id, escape(a.codename), 'rolodex-name')}</h2>
-        ${a.suspicion ? '<span class="rolodex-review">Under review</span>' : ''}
-        <p class="person-access">${escape(a.access)} · ${escape(getSector(a.sectorId).name)}</p></div></div>
-      <table class="subject-grades"><caption>Subject grades<span class="sr-only"> for ${escape(a.codename)}</span></caption>
-        <thead class="sr-only"><tr><th>Subject</th><th>Grade</th><th>Record</th></tr></thead>
-        <tbody>${assessments.join('')}</tbody></table>
-      <small class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${escape(availability(a))}</small>
-      ${recent.map(line => '<small class="rolodex-sign">' + escape(line) + '</small>').join('')}
-      ${link('agent', a.id, 'Open personnel file ' + icon('arrow-right'), 'rolodex-open')}
+      <div class="card-head"><div class="card-print"><small>Station network</small><b>Personnel card</b></div>
+        <h2 class="card-crypt">${link('agent', a.id, typed(a.codename.toUpperCase()), 'rolodex-name')}</h2></div>
+      <div class="card-subject"><i>Access</i><span>${typed(a.access)}</span></div>
+      <div class="card-subject"><i>Sector</i><span>${typed(getSector(a.sectorId).name)}</span></div>
+      <div class="card-id">${photographicPrint(a.id, '', true)}
+        <dl class="card-fields">
+          <div><dt>Standing grades</dt>${assessments.join('')}</div>
+          ${recent.length ? `<div><dt>Remarks</dt>${recent.map(line => '<dd>'+typed(line)+'</dd>').join('')}</div>` : ''}
+        </dl></div>
+      ${a.suspicion ? '<span class="paper-stamp adverse rolodex-review">Under review</span>' : ''}
+      <div class="card-foot"><small>Card ${typed(String(view.agents.indexOf(a) + 1))} of ${typed(String(view.agents.length))}</small>
+        ${link('agent', a.id, 'Open personnel file ' + icon('arrow-right'), 'rolodex-open')}</div>
     </article></section>`;
 }
 
