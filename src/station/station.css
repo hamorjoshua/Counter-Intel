@@ -2364,7 +2364,8 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 
 /* The predecessor's handover: a plain typed office memorandum, no printed form, signed in his own hand. */
 .plain-memo {padding:22px 24px 20px; border:1px solid #d8ceb8; color:#1d1b19; font:14px/22px "Special Elite","Courier New",monospace}
-.city-news .pm-title, .pm-title {margin:0 0 14px; padding:0; border:0; color:#1d1b19; font:400 15px/20px "Special Elite","Courier New",monospace; letter-spacing:.35em; text-transform:uppercase; text-decoration:underline; text-underline-offset:4px}
+/* The memo pad's one printed line: its heading, set in the serif; everything under it is typed. */
+.city-news .pm-title, .pm-title {margin:0 0 14px; padding:0 0 4px; border:0; color:#403d32; font:400 22px/1.15 "Libre Caslon Text Variable",Caslon,Georgia,serif; letter-spacing:.3em; text-transform:uppercase; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:5px}
 .pm-head {display:grid; grid-template-columns:auto 1fr; gap:0 14px; margin:0 0 14px; padding-bottom:12px; border-bottom:1px solid #1d1b1999}
 .pm-head dt {margin:0; font:inherit; color:inherit; text-transform:uppercase; letter-spacing:.04em}
 .pm-head dd {margin:0}
