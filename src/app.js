@@ -628,7 +628,7 @@ function agentPage(id) {
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;
-  const notebookActions = `${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', 'button secondary', Boolean(a.loss && !a.suspicion))}
+  const notebookActions = `${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', fixture ? 'button secondary' : 'question-key review-key', Boolean(a.loss && !a.suspicion))}
       ${a.suspicion && !a.loss ? `
       ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact')}
       <div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>

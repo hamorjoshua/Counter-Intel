@@ -1471,6 +1471,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .question-key:not(:disabled):active {background:repeating-linear-gradient(178deg,#ffffff06 0 2px,transparent 2px 5px,#0000000d 5px 6px,transparent 6px 11px),#152a24}
 .question-key:focus-visible {outline:3px solid #b36020; outline-offset:3px}
 @media (hover:hover) {.question-key:not(:disabled):hover {filter:brightness(1.12)}}
+.review-key {margin-top:0; min-width:180px; font-size:1.45rem; min-height:46px; padding-inline:22px;
+  background:repeating-linear-gradient(178deg,#ffffff07 0 2px,transparent 2px 5px,#0000000f 5px 6px,transparent 6px 11px),linear-gradient(#a14a34,#8c3c28)}
+.review-key:not(:disabled):active {background:repeating-linear-gradient(178deg,#ffffff06 0 2px,transparent 2px 5px,#0000000d 5px 6px,transparent 6px 11px),#7a3322}
 .appointment .question-key {font-size:1.1rem; min-height:38px; margin-top:10px}
 /* The day notice is a strip of ticker tape run out from the left edge of the screen and torn off where the text ends. */
 .planner-page + .return-notice {
