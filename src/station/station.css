@@ -2402,5 +2402,5 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 }
 @media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background:#c4d2d9}}
 .rolodex-tab[aria-pressed="true"] {top:calc(var(--top) - 25px); height:30px; padding-top:5px; z-index:7;
-  background:linear-gradient(to top, transparent 4px, #9fb3bd 4px 5px, transparent 5px), #cfdce2;
+  background:linear-gradient(to top, transparent 4px, #bccbd2 4px 5px, transparent 5px), #cfdce2;
   box-shadow:none}
