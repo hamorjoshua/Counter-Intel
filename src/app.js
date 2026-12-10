@@ -306,7 +306,7 @@ function sectorPage(id) {
     ${fixture ? '' : pendingSlip(reports.filter(r => r.sectorId === id && !r.decision).sort(filingOrder))}${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
     </section>` : dispatchFolder('Sector reporting', reports.length, 'report', reports.length
-      ? '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true}) + '</div>').join('') + '</div>'
+      ? tornLeaves(reports)
       : printout([], 'No reports received'))}${fixture ? '' : teamPanel(sector)}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
 }
 
@@ -604,8 +604,11 @@ function agentPage(id) {
     ${settledReports.length ? `<div class="record-list">${settledReports.map(r => link('report', r.id,
       `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${(() => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; })()}`, 'record-row')).join('')}</div>` : ''}
     </section>`;
-  const reportsPanel = `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
-    ${reports.some(r => !r.outcome) ? reportRows(reports.filter(r => !r.outcome)) : empty('No open reports')}</section>`;
+  const unsettled = reports.filter(r => !r.outcome);
+  // Like the sector page: a manila folder holding separated tractor-feed leaves.
+  const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
+    ${unsettled.length ? reportRows(unsettled) : empty('No open reports')}</section>`
+    : dispatchFolder('Unsettled reports', unsettled.length, 'report', unsettled.length ? tornLeaves(unsettled) : printout([], 'No open reports'));
   // The personnel page follows the dossier stationery: a manila cover sheet and a sage worksheet.
   const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
   const dossier = `<section class="dossier-sheet handler-file" aria-labelledby="handler-file-title">
@@ -726,6 +729,7 @@ function hqPage() {
 }
 
 // Headquarters dispatch: each queue is a manila folder holding tractor-fed entries.
+const tornLeaves = reports => '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true}) + '</div>').join('') + '</div>';
 const printout = (reports, none = '') => `<div class="tractor-feed">${reports.length ? reportRows(reports, { printed:true }) : empty(none)}</div>`;
 const dispatchFolder = (title, count, unit, body) => `<section class="manila-folder dispatch-folder" aria-label="${escape(title)}">
   <header class="folder-head"><h2>${escape(title)}</h2><span class="folder-count" aria-label="${countLabel(count, unit)}">${count}</span></header>${body}</section>`;
