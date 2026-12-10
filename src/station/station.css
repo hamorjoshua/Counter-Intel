@@ -1697,7 +1697,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 
 
 /* Contact report stock: the usual cream, with fibre grain and faint mottling. */
-.paper-bay > .desk-paper.account-section,.bureau-form {
+.paper-bay > .desk-paper.account-section,.bureau-form,.hq-telegram,.plain-memo {
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.24'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .44 0 0 0 0 .25 0 0 0 .9 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.28'/%3E%3C/svg%3E"),
@@ -2329,8 +2329,44 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 /* The memorandum is initialled in pen. */
 .bf-initials {display:block; margin:4px 4px 0 auto; width:fit-content; font:400 26px/1 Caveat,cursive; color:#2b3a5c; transform:rotate(-4deg)}
 /* The desk's news corner and the HQ wire hold forms, not their own panels. */
-.city-news:has(.bureau-form) {padding:0; background:none; box-shadow:none}
+.city-news:has(.bureau-form,.plain-memo) {padding:0; background:none; box-shadow:none}
 .city-news .bureau-form {margin:0}
 .hq-wire {display:grid; gap:14px; margin:0 0 22px}
 .hq-wire .bureau-form {margin:0}
 .dossier-page ~ * .finding-notice, .detail-grid ~ .finding-notice {margin-bottom:22px}
+
+/* Headquarters' cypher telegram: Carrow Street's navy-printed blank, the decrypt pasted on in teleprinter tape. */
+.hq-telegram {
+  --print:#2d3f63; --rule:#5a6c92;
+  display:grid; margin:0; padding:14px 16px; border:1px solid #d8ceb8; color:#1d1b19;
+}
+.hq-telegram i {display:block; font:600 8.5px/11px "Libre Franklin","Arial Narrow",sans-serif; font-style:normal; letter-spacing:.09em; text-transform:uppercase; color:var(--print)}
+.tg-class {padding:3px 0; text-align:center; font:700 11px/14px "Libre Franklin",sans-serif; letter-spacing:.4em; text-transform:uppercase; color:var(--print);
+  border:1.5px solid var(--print); border-bottom:0}
+.hq-telegram > .tg-class:last-child {border-bottom:1.5px solid var(--print); border-top:1.5px solid var(--print)}
+.tg-head {display:grid; grid-template-columns:1fr auto; align-items:end; gap:8px; padding:8px 8px 6px; border:1.5px solid var(--print); border-width:1.5px 1.5px 0}
+.tg-head small {display:block; font:600 8.5px/12px "Libre Franklin",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--print)}
+.tg-head h2 {margin:1px 0 0; font:700 17px/20px "Libre Franklin",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--print)}
+.tg-head > span {align-self:start; font:600 8.5px/12px "Libre Franklin",sans-serif; letter-spacing:.06em; color:var(--print); white-space:nowrap}
+.tg-strip {display:grid; grid-template-columns:auto minmax(0,1fr) auto; border:1.5px solid var(--print); border-width:1px 1.5px 0}
+.tg-strip.tg-route {grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.tg-strip > span {min-width:0; padding:4px 7px 5px; border-right:1px solid var(--rule); font:12px/16px "Courier Prime","Courier New",monospace; overflow-wrap:anywhere}
+.tg-strip > span:last-child {border-right:0}
+.tg-text {padding:6px 7px 10px; border:1.5px solid var(--print); border-width:1px 1.5px 0}
+.tg-text p {display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin:6px 0 0; max-width:none;
+  font:400 13.5px/23px "Teletype","Courier Prime",monospace; letter-spacing:.06em}
+.tg-tape {display:inline-block; padding:2px 6px; background:#f7f0d8; transform:translateX(var(--shift)) rotate(var(--tilt));
+  box-shadow:0 1px 0 #5e4c1838, 0 .5px 1px #5e4c1840}
+.tg-foot {display:flex; align-items:center; min-height:58px; padding:6px 8px; border:1.5px solid var(--print); border-width:1px 1.5px 0}
+.tg-foot .paper-stamp {white-space:nowrap}
+.hq-wire .tg-link {display:inline-flex; align-items:center; gap:6px; margin:-4px 0 4px; font:13px/18px "Special Elite","Courier New",monospace; color:#1d1b19; text-underline-offset:3px}
+.hq-wire .tg-link svg {width:15px; height:15px}
+
+/* The predecessor's handover: a plain typed office memorandum, no printed form, signed in his own hand. */
+.plain-memo {padding:22px 24px 20px; border:1px solid #d8ceb8; color:#1d1b19; font:14px/22px "Special Elite","Courier New",monospace}
+.city-news .pm-title, .pm-title {margin:0 0 14px; padding:0; border:0; color:#1d1b19; font:400 15px/20px "Special Elite","Courier New",monospace; letter-spacing:.35em; text-transform:uppercase; text-decoration:underline; text-underline-offset:4px}
+.pm-head {display:grid; grid-template-columns:auto 1fr; gap:0 14px; margin:0 0 14px; padding-bottom:12px; border-bottom:1px solid #1d1b1999}
+.pm-head dt {margin:0; font:inherit; color:inherit; text-transform:uppercase; letter-spacing:.04em}
+.pm-head dd {margin:0}
+.pm-body {margin:0; max-width:none}
+.pm-sign {display:block; margin:14px 0 0 auto; width:fit-content; font:400 24px/1 "Shadows Into Light",cursive; color:#22303f; transform:rotate(-3deg)}

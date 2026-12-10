@@ -288,10 +288,11 @@ function station() {
         ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
     </section>
     <aside class="city-news">${latest ? findingNotice(latest, 'desk-finding-title')
-      : bureauForm('memo-form', 'handover-title', 'Veyr Station', 'Memorandum', 'Form G 1',
-        bfCell('To', 'Head of Station') + bfCell('From', 'A. Lowther') + bfCell('Date', dateOf(1))
-        + bfCell('Subject', 'Handover', 'bf-span3')
-        + `<div class="bf-cell bf-span3"><p class="bf-typed bf-statement">${typed('Before I left, the Lesovian Directorate quoted a passage from one of our cables.')}</p><span class="bf-initials">A.L.</span></div>`)}</aside></div>`;
+      // The predecessor's handover note is a plain typed office memorandum, signed in his own hand.
+      : `<section class="plain-memo" aria-labelledby="handover-title"><h2 id="handover-title" class="pm-title">Memorandum</h2>
+        <dl class="pm-head"><dt>To:</dt><dd>Head of Station</dd><dt>From:</dt><dd>A. Lowther</dd><dt>Date:</dt><dd>${dateOf(1)}</dd><dt>Subject:</dt><dd>Handover</dd></dl>
+        <p class="pm-body">Before I left, the Lesovian Directorate quoted a passage from one of our cables.</p>
+        <span class="pm-sign">A. Lowther</span></section>`}</aside></div>`;
 }
 
 function sectorPage(id) {
@@ -708,10 +709,10 @@ function hqPage() {
     <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
     <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`
     : `<section class="hq-wire" aria-label="Headquarters wire">
-      ${view.reports.some(r => r.outcome) ? '' : telegram('wire-opening', dateOf(1), 1, openingWire, '')}
-      ${request ? telegram('wire-request', dateOf(request.opened), 1 + request.opened, 'Carrow Street for Veyr. Assess '+ref(request.id)+', '+request.title+'. '+request.claim, requestStamp,
-          link('report', request.id, 'Open '+escape(ref(request.id))+' '+icon('arrow-right'), 'bf-link'))
-        : telegram('wire-clear', dateOf(view.day), 1 + view.day, 'Carrow Street for Veyr. Nothing further.', '<span class="paper-stamp">Line clear</span>')}</section>`;
+      ${view.reports.some(r => r.outcome) ? '' : telegram('wire-opening', 1, 1, openingWire, 'ROUTINE', '')}
+      ${request ? telegram('wire-request', request.opened, 1 + request.opened, 'Carrow Street for Veyr. Assess '+ref(request.id)+', '+request.title+'. '+request.claim+' Coram.', 'IMMEDIATE', requestStamp,
+          link('report', request.id, 'Open '+escape(ref(request.id))+' '+icon('arrow-right'), 'tg-link'))
+        : telegram('wire-clear', view.day, 1 + view.day, 'Carrow Street for Veyr. Nothing further. Coram.', 'ROUTINE', '<span class="paper-stamp">Line clear</span>')}</section>`;
   if (!fixture) {
     // The two HQ ledgers come in over the wire and show on a 1951 phosphor display.
     const trust = Math.max(-10, Math.min(10, hq.trust));
@@ -790,13 +791,25 @@ function findingNotice(r, id) {
     link('report', r.id, 'Open '+escape(ref(r.id))+' · '+escape(r.title)+' '+icon('arrow-right'), 'bf-link'), 'Carrow Street Press · 2m · 6/50');
 }
 
-// A deciphered telegram from Headquarters, typed out in capitals on the cipher office's form.
-function telegram(id, date, serial, text, stamp, extra = '') {
-  return bureauForm('telegram-form', id, 'Veyr Station · Cipher Office', 'Incoming Telegram', 'Form C 8',
-    bfCell('From', 'Carrow Street') + bfCell('To', 'Veyr') + bfCell('Date', date)
-    + `<div class="bf-cell bf-span3"><span class="bf-label">Text · No. ${serial}</span><p class="bf-typed bf-telegraph">${typed(text.toUpperCase())}</p></div>`
-    + (stamp ? `<div class="bf-cell bf-span3 bf-stampbox"><span class="bf-label">Action</span>${stamp}</div>` : ''),
-    extra, 'Carrow Street Press · 20m · 1/50');
+// Headquarters' telegrams come off the cipher room's teleprinter: capitals on gummed tape, cut into strips of about
+// one line and pasted onto Carrow Street's navy-printed telegram blank, as the Liaison Mission's cables are on theirs.
+function telegram(id, day, serial, text, precedence, stamp, extra = '') {
+  const words = text.toUpperCase().replace(/[’‘]/g, "'").replace(/\.(\s+|$)/g, (m, gap) => gap ? ' STOP ' : '').trim() + ' ENDS';
+  const lines = [];
+  for (const word of words.split(' ')) {
+    const last = lines.at(-1);
+    if (last && (last + ' ' + word).length <= 26) lines[lines.length - 1] = last + ' ' + word; else lines.push(word);
+  }
+  const dtg = String(18 + day).padStart(2, '0') + String(8 + serial % 9).padStart(2, '0') + String(serial * 7 % 6 * 10).padStart(2, '0') + 'Z NOV 51';
+  return `<section class="hq-telegram" aria-labelledby="${id}">
+    <div class="tg-class">Secret</div>
+    <header class="tg-head"><div><small>Overseas Research Bureau</small><h2 id="${id}">Cypher Telegram</h2></div><span>Form T 1</span></header>
+    <div class="tg-strip"><span><i>Precedence</i>${precedence}</span><span><i>Date–time group</i>${dtg}</span><span><i>No.</i>CS/${String(400 + serial * 13)}</span></div>
+    <div class="tg-strip tg-route"><span><i>From</i>CARROW STREET</span><span><i>To</i>VEYR</span><span><i>Groups</i>GR ${words.split(' ').length}</span></div>
+    <div class="tg-text"><i>Text</i><p>${lines.map((line, i) => `<span class="tg-tape" style="--tilt:${[-.4,.3,-.2,.5,-.5,.2][i % 6]}deg;--shift:${[0,2,-1,1,3,-1][i % 6]}px">${escape(line)}</span>`).join('')}</p></div>
+    ${stamp ? `<div class="tg-foot">${stamp}</div>` : ''}
+    <div class="tg-class">Secret</div>
+  </section>${extra}`;
 }
 
 const tornLeaves = (reports, options = {}) => '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true, ...options}) + '</div>').join('') + '</div>';
