@@ -14,6 +14,13 @@ export function photographicPrint(plate, caption, personnel = false) {
     ${caption ? '<figcaption>'+caption+'</figcaption>' : ''}</figure>`;
 }
 
+// Surveillance prints are served from public/surveillance and fetched as they are filed, not on install.
+// Absolute, because a url() in a custom property resolves against the stylesheet that uses it.
+export function surveillancePrint(print, kind, supports) {
+  if (!print) return null;
+  return new URL(`surveillance/${print.id}-${supports !== print.flip ? 'supports' : 'disputes'}-${kind}.webp`, document.baseURI).href;
+}
+
 export function illustration(name, className = '') {
   return `<img class="print ${className}" src="${prints['./art/prints/'+name+'.webp']}" alt="" decoding="sync" draggable="false">`;
 }

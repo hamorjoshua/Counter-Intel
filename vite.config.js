@@ -26,7 +26,8 @@ export default defineConfig({
     },
     generateBundle(_options, bundle) {
       const hash = createHash('sha256');
-      const files = ['index.html', ...publicFiles];
+      // Surveillance prints are many and a game shows few: they are cached as the game fetches them, not on install.
+      const files = ['index.html', ...publicFiles.filter(file => !file.startsWith('surveillance/'))];
       for (const file of publicFiles) {
         hash.update(readFileSync(new URL(`./public/${file}`, import.meta.url)));
       }
@@ -46,6 +47,8 @@ const prefix = \`counterintel:\${scope}:\`;
 const cacheName = prefix + '${version}';
 const urls = ${precache}.map((path) => new URL(path, scope).href);
 const index = new URL('index.html', scope).href;
+const prints = new URL('surveillance/', scope).href;
+const printCache = 'counterintel-prints:' + scope;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) =>
@@ -73,7 +76,16 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
 
-  if (request.mode === 'navigate') {
+  if (request.url.startsWith(prints)) {
+    // Kept across versions, outside the versioned caches that each update clears.
+    event.respondWith(caches.open(printCache).then(async (cache) => {
+      const found = await cache.match(request.url);
+      if (found) return found;
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request.url, response.clone());
+      return response;
+    }));
+  } else if (request.mode === 'navigate') {
     event.respondWith(
       caches.open(cacheName).then(async (cache) => await cache.match(index) || fetch(request))
     );

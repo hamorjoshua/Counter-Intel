@@ -1,5 +1,5 @@
 import {dateOf, expectedReturn} from '../filing-deadline.js';
-import {photographicPrint} from './presentation.js';
+import {photographicPrint, surveillancePrint} from './presentation.js';
 
 import {escape} from '../casefile/paper.js';
 import {credibilityGrade} from '../provenance.js';
@@ -166,7 +166,7 @@ export function reportPapers(r, view, warnings, grades) {
   }
 
   // The surveillance team files material, not prose: a strip of prints, an aerial
-  // frame or a line intercept. The plates are placeholders until the art is made.
+  // frame or a line intercept. The picture shows the claim as it is: supported when true, disputed when false.
   function surveillance(e) {
     const n = Number(r.id.replace(/\D/g,'')) || 1;
     const clock = (h,m) => String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
@@ -180,12 +180,13 @@ export function reportPapers(r, view, warnings, grades) {
     const foot = who => `<div class="sv-foot">${ink(e.supports)}<span class="sv-sign"><i>${escape(who)}</i>${teamHand('Obs. '+(2+n%4))}</span></div>`;
     const header = (name, no) => ({form: {org: 'Veyr Station · Surveillance Section', name, no, imprint: 'Carrow Street Press · 5m · 3/50'}});
     const m = e.material;
+    const printStyle = kind => { const url = surveillancePrint(r.print, kind, e.supports); return url ? ` style="--sv-print:url('${url}')"` : ''; };
     if (e.medium === 'aerial') {
       const sortie = (40+n%60)+'/'+(100+(n*7)%900);
       add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+sortie+' · '+place,
         `${strip([['Sortie', typed(sortie)], ['Print', typed(String((n*37)%1000).padStart(4,'0'))], ['Area', typed(place)], ['Cover', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
-        <figure class="aerial-frame" data-plate="aerial-${escape(r.dossierId)}"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}, ${escape(m?.mark ?? 'target')} circled">
-          <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><i class="aerial-target"></i>${m ? '<span class="aerial-mark">'+escape(m.mark)+'</span>' : ''}<span class="aerial-scale">0 — 100 M</span></div>
+        <figure class="aerial-frame"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}"${printStyle('aerial')}>
+          <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><span class="aerial-scale">0 — 100 M</span></div>
           <figcaption><i>Interpretation</i><span class="sv-hand sv-note">${escape(m?.note ?? e.text)}</span></figcaption></figure>
         ${foot('Interpreter')}`, header('Photographic Interpretation Report', 'Form PI 1'));
     } else if (e.medium === 'intercept') {
@@ -203,7 +204,7 @@ export function reportPapers(r, view, warnings, grades) {
       const roll = String(5+n%30);
       add(e.family,'surveillance-paper contact-paper','Surveillance team · Contact prints','Roll '+roll+' · '+place,
         `${strip([['Post', typed(place)], ['Roll', typed(roll)], ['Observed', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
-        <figure class="contact-strip" data-plate="street-${escape(r.dossierId)}"><div class="contact-sheet"><div class="contact-frames">${frames.map((f,i) =>
+        <figure class="contact-strip"><div class="contact-sheet"${printStyle('street')}><div class="contact-frames">${frames.map((f,i) =>
           `<div class="contact-frame${i === 1 ? ' marked' : ''}" role="img" aria-label="Surveillance photograph, frame ${f}${i === 1 ? ', marked' : ''}"><span>${f}</span></div>`).join('')}</div>
           <span class="contact-edge">KODAK SAFETY FILM · ${clock(hour,minute)}</span></div>
           ${m ? '' : '<figcaption class="sv-hand sv-note">'+escape(e.text)+'</figcaption>'}</figure>

@@ -696,7 +696,9 @@ function reportView(state, file, records) {
     }
   }
   const delay = decision ? decision.delay ?? 0 : gradeReview(state, file, records).delay;
+  // The surveillance prints show the base claim's event; a reversed file asks the opposite, and an event file has none.
   return { id, opened, agentId, sectorId, topic, title, claim, prior, channel, supports,
+    print: file.from == null ? { id: base.id, flip: Boolean(file.reversal) } : null,
     localPrior: file.localPrior ?? prior, eventDay: file.eventDay ?? null, previous: file.previous ?? null,
     petition: Boolean(file.petition), renewed: Boolean(file.renewed),
     petitionText: file.petition ? (file.renewed ? (file.from != null ? cost[2] : later?.renewed ?? petitionCopy[base.id][0]) : later?.petition ?? cost[0]) : null,

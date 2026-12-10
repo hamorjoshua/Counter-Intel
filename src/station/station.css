@@ -1990,3 +1990,13 @@ body {min-height:100dvh}
 /* iOS 26 picks a light or dark status-bar tint from the body's background colour. Make that colour the header's
    green and paint the desk paper over it as an image layer, so the page looks the same but reads as dark. */
 body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,transparent .8px),linear-gradient(#e5e5d8,#e5e5d8);background-size:4px 4px,auto}
+
+/* Surveillance prints. The aerial frame shows the whole print, unmarked: reading it is the player's job.
+   The contact strip's middle frame is the whole street print; its neighbours are crops from either side of it.
+   A file with no print keeps the drawn placeholder. */
+.aerial-print[style] {background:var(--sv-print) center / cover no-repeat, #6b6c66; filter:none}
+.contact-sheet[style] .contact-frame {background:var(--sv-print) no-repeat, #5f5f5a; background-size:auto 150%}
+.contact-sheet[style] .contact-frame:nth-child(1) {background-position:0 40%}
+.contact-sheet[style] .contact-frame:nth-child(2) {background-size:cover; background-position:center}
+.contact-sheet[style] .contact-frame:nth-child(3) {background-position:100% 60%}
+.contact-sheet[style] .contact-frame.marked::after {content:none}

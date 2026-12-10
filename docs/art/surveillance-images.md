@@ -14,7 +14,7 @@ The surveillance team files two prints on each claim: a **street photograph** (t
 4. **Aerial:** the same, with *Aerial 1* (supports, full prompt) and *Aerial 2* (disputes, edit).
 5. Check each pair side by side: everything identical except the detail; the detail readable full screen; no legible text, insignia or modern objects; nobody looking at the camera; in aerials north up, shadows falling towards the top, an irregular street plan, the target inside the central 70%.
 6. Save the masters, about **2000 px on the long side** (street 3:2, e.g. 2000 × 1333; aerial 1:1, 2000 × 2000), in `docs/art/surveillance/source/` as `<id>-supports-street.jpg`, `<id>-disputes-street.jpg`, `<id>-supports-aerial.jpg`, `<id>-disputes-aerial.jpg` (png or webp also fine). No side frames are needed.
-7. Run `python3 scripts/surveillance-art.py`. It writes the game prints to `src/station/art/surveillance/`.
+7. Run `python3 scripts/surveillance-art.py`. It writes the game prints to `public/surveillance/`.
 8. The circle on each aerial is not at a fixed spot: its position is recorded per image afterwards. Just make sure the target is clear.
 
 **Generate clean.** Ask for a clean, sharp black-and-white photograph and nothing else: no grain, no film or vintage effects, no vignette, no blown highlights, no borders, film edges or text. The processing script adds the darkroom tone curve, uneven exposure, vignette and softening, and the browser lays grain over the print. Everything “old” about the look comes from there.

@@ -1,6 +1,6 @@
 import {escape} from './casefile/paper.js';
 import {reportPapers, comparePapers} from './station/report-papers.js';
-import {illustration, photographicPrint, presentStation, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
+import {illustration, photographicPrint, presentStation, surveillancePrint, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
 import {tradePrint} from './station/trade-prints.js';
@@ -735,6 +735,18 @@ function stationSettings() {
     ${btn('reset', '', 'Replace file and start a new station')}</details>`;
 }
 
+// Fetch each filed surveillance print once, so the installed game has it offline before the paper is opened.
+const fetchedPrints = new Set();
+function fetchSurveillancePrints() {
+  for (const r of view.reports) for (const e of [...r.evidence, ...(r.laterEvidence ?? [])]) {
+    if (e.instrument !== 'watch' || e.medium === 'intercept') continue;
+    const url = surveillancePrint(r.print, e.medium === 'aerial' ? 'aerial' : 'street', e.supports);
+    if (!url || fetchedPrints.has(url)) continue;
+    fetchedPrints.add(url);
+    fetch(url).catch(() => fetchedPrints.delete(url));
+  }
+}
+
 function render(initial = false) {
   const route = readRoute();
   const detail = ['report', 'sector', 'agent', 'reference'].includes(route.page) ||
@@ -773,6 +785,7 @@ function render(initial = false) {
     if (found && !found.disabled) found.focus({preventScroll: true});
   }
   lastRoute = location.hash;
+  if (!fixture) fetchSurveillancePrints();
 }
 
 function update(next, message) {

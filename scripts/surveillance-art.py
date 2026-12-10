@@ -1,7 +1,7 @@
 """Turn clean generated masters into surveillance prints.
 
 Masters live in docs/art/surveillance/source as <id>-<supports|disputes>-<street|aerial>[-1|-3].<jpg|png|webp>.
-Each becomes src/station/art/surveillance/<same name>.webp: greyscale, a darkroom tone curve,
+Each becomes public/surveillance/<same name>.webp: greyscale, a darkroom tone curve,
 uneven exposure, a vignette and a little softening. Grain is laid over in the browser from
 one shared texture, so the prints stay small enough to keep offline.
 
@@ -15,7 +15,7 @@ from PIL import Image, ImageFilter, ImageOps
 
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'docs/art/surveillance/source'
-OUT = REPO / 'src/station/art/surveillance'
+OUT = REPO / 'public/surveillance'
 SIZES = {'street': (1200, 800), 'aerial': (1200, 1200)}
 # Per kind: (softening radius, contrast, black point, white point, vignette depth)
 LOOK = {'street': (0.7, 1.18, 0.07, 0.95, 0.42), 'aerial': (0.9, 1.10, 0.04, 0.97, 0.26)}
