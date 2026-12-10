@@ -628,21 +628,26 @@ function agentPage(id) {
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;
-  const notebook = `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
-      <p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p>
-      ${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', 'button secondary', Boolean(a.loss && !a.suspicion))}
+  const notebookActions = `${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', 'button secondary', Boolean(a.loss && !a.suspicion))}
       ${a.suspicion && !a.loss ? `
       ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact')}
       <div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
-      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}</div></section>`;
+      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}`;
+  const notebook = fixture ? `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
+      <p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p>
+      ${notebookActions}</div></section>`
+    // The same notebook as the agent files page: a raised label over pencilled rules.
+    : `<section class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="notebook-label" id="notebook-label">Private notebook</h2>
+      <div class="notebook-lines"><p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p></div>
+      <div class="notebook-actions">${notebookActions}</div></section>`;
   if (fixture) return `${pageHeading(a.codename,a.access)}
     <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
   return `<div class="dossier-page"><header class="file-heading personnel-heading">${portrait(a.id)}
     <div><span class="eyebrow">Personnel · ${escape(getSector(a.sectorId).name)}</span>
     <h1 tabindex="-1">${escape(a.codename)}</h1><p>${escape(a.access)}</p></div></header>
-    <div class="personnel-work">${appointment}${dossier}</div><div class="personnel-work">${worksheet}${notebook}</div>
-    <div class="detail-grid">${reportsPanel}${record}</div></div>`;
+    <div class="personnel-work">${appointment}${dossier}</div><div class="personnel-work">${worksheet}${record}</div>
+    <div class="personnel-work">${notebook}${reportsPanel}</div></div>`;
 }
 
 function hqPage() {

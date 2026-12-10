@@ -1024,7 +1024,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .dossier-page .personnel-heading p {font:var(--t-subhead) var(--font-typed); color:var(--ink-form)}
 
 /* Every sheet on the page is plain stock with its own perimeter: no bands, accent bars or rules. */
-.dossier-page .panel {
+.dossier-page .panel:not(.private-notebook) {
   border:1px solid #d8ceb8; border-radius:0; background:var(--paper-cream); color:var(--ink-carbon);
   padding:20px 22px 22px; box-shadow:1px 2px 4px #44341e30;
 }
@@ -1041,7 +1041,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .dossier-page .panel .panel-body {padding:0; background:none}
 .dossier-page .panel .panel-body > p {font:var(--t-body) var(--font-typed); margin:0}
 .dossier-page .empty-state {padding:0; font:var(--t-body) var(--font-typed); color:var(--ink-form)}
-.dossier-page .notebook-slip {--stock:var(--paper-blush); background:var(--paper-blush); border:1px solid #d4b8ae; padding:16px 18px}
+.dossier-page .notebook-slip:not(.private-notebook) {--stock:var(--paper-blush); background:var(--paper-blush); border:1px solid #d4b8ae; padding:16px 18px}
 .dossier-page .notebook-slip .panel-body {background:none}
 .dossier-page .appointment .contact-status {font:var(--t-body) var(--font-typed)}
 
@@ -1145,6 +1145,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   font:400 24px/var(--rule) Caveat,cursive; color:#33415a;
 }
 .notebook-lines p {margin:0}
+/* On a personnel file the notebook's controls sit below the rules. */
+.private-notebook .notebook-actions {padding:4px 21px 20px; display:grid; justify-items:start; gap:12px}
+.private-notebook .notebook-actions:empty {display:none}
+.private-notebook .agent-referral p {margin:0 0 8px; font:var(--t-body) var(--font-typed)}
 .notebook-entry {color:inherit; text-decoration:underline; text-decoration-color:#33415a99; text-decoration-thickness:1px; text-underline-offset:1px}
 
 /* The finding lies in the folder as a typed document: cream stock, its own edge and shadow, no rules. */
