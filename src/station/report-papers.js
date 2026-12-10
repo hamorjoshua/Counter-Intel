@@ -19,7 +19,7 @@ const dater = date => `<span class="form-dater">${escape((date ?? '').toUpperCas
 const ruled = (label, body, cls = '') => `<div class="form-cell form-statement ${cls}"><span class="form-label">${escape(label)}</span>${body}</div>`;
 const stampBox = (stamp, label = 'Office stamp', cls = 'form-span2') => `<div class="form-cell form-stampbox ${cls}"><span class="form-label">${escape(label)}</span>${stamp}</div>`;
 const sheet = cells => `<div class="paper-form">${cells.join('')}</div>`;
-const ticks = (options, chosen) => options.map(k => `<span class="form-check"><span class="form-tick" aria-hidden="true">${k === chosen ? 'X' : ''}</span>${escape(k)}</span>`).join('');
+const ticks = (options, chosen) => options.map(k => `<span class="form-check"><span class="form-tick" aria-hidden="true">${k === chosen ? '<b>X</b>' : ''}</span><span class="form-option">${escape(k)}</span></span>`).join('');
 
 // Typewritten text: each struck letter sits a hair off the line and takes ink unevenly.
 function typed(text) {
@@ -39,6 +39,17 @@ const handDate = date => { const [d, m, y] = String(date ?? '').split(' '); retu
 const hand = text => `<span class="form-hand"><span>${escape(text)}</span></span>`;
 const serial = (r, mod, base = 0) => base + ((Number(r.id.replace(/\D/g,'')) || 1) * 37) % mod;
 
+// Teleprinter tape comes off the machine as one ribbon; the clerk cuts it into strips of about one line.
+function tapeStrips(words, width = 26) {
+  const lines = [];
+  for (const word of words.split(' ')) {
+    const last = lines.at(-1);
+    if (last && (last + ' ' + word).length <= width) lines[lines.length - 1] = last + ' ' + word;
+    else lines.push(word);
+  }
+  return lines;
+}
+
 // A cipher telegram: precedence and routing strips, the decrypt pasted on in teleprinter tape.
 function cableForm(e, r) {
   const day = 18 + e.day;
@@ -47,12 +58,18 @@ function cableForm(e, r) {
   return `<div class="cable-form">
     <div class="cable-class">Secret</div>
     <div class="cable-strip"><span><i>Precedence</i>PRIORITY</span><span><i>Date–time group</i>${dtg}</span><span><i>Serial</i>LM/${String(serial(r, 900, 100))}</span></div>
-    <div class="cable-strip cable-route"><span><i>From</i>${escape(e.source.toUpperCase())}</span><span><i>To</i>RESTITUTION BRANCH VEYR</span></div>
-    <div class="cable-text"><i>Text</i><p><span class="cable-tape">${escape(words)}</span></p></div>
-    <div class="cable-foot">${ink(e.supports)}<span class="cable-recd"><i>Recd</i>${handDate(dateOf(e.day))} <span class="hand-date">${String(9 + serial(r, 8)).padStart(2,'0')}${String(serial(r, 5) * 10 + 5).padStart(2,'0')}</span></span></div>
+    <div class="cable-strip cable-route"><span><i>From</i>${escape(e.source.toUpperCase())}</span><span><i>To</i>RESTITUTION BRANCH VEYR</span><span><i>Groups</i>GR ${words.split(' ').length}</span></div>
+    <div class="cable-text"><i>Text</i><p>${tapeStrips(words).map((line, i) => `<span class="cable-tape" style="--tilt:${[-.4,.3,-.2,.5,-.5,.2][i % 6]}deg;--shift:${[0,2,-1,1,3,-1][i % 6]}px">${escape(line)}</span>`).join('')}</p></div>
+    <div class="cable-foot">${ink(e.supports)}<span class="cable-recd"><i>Time recd</i>${handDate(dateOf(e.day))} <span class="hand-date">${String(9 + serial(r, 8)).padStart(2,'0')}${String(serial(r, 5) * 10 + 5).padStart(2,'0')}</span></span></div>
     <div class="cable-class">Secret</div>
   </div>`;
 }
+
+// The Magistrat's archive seal, struck in violet ink.
+const archiveSeal = `<svg class="archive-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="seal-ring" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0"/></defs>
+  <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text font-size="10.5" letter-spacing="1.6"><textPath href="#seal-ring">MAGISTRAT VEYR · ARCHIV ·</textPath></text>
+  <text x="50" y="47" text-anchor="middle" font-size="9">REG.</text><text x="50" y="60" text-anchor="middle" font-size="9">1949</text></svg>`;
 
 // A certified extract: a fill-in certificate above one ruled line of the register, sealed and signed.
 function extractForm(e, r) {
@@ -63,7 +80,7 @@ function extractForm(e, r) {
       <tbody><tr><td>${typed(entry)}</td><td>${typed(dateOf(e.day).replace(/ 1951$/,''))}</td><td>${typed(e.text)}</td></tr></tbody></table>
     ${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}
     <div class="extract-foot"><div class="extract-seal">${ink(e.supports)}</div>
-      <div class="extract-sign">${hand('pp. Registrar')}<span>Certifying officer</span></div></div>
+      <div class="extract-sign">${hand('pp. Registrar')}<span>Certifying officer</span></div>${archiveSeal}</div>
   </div>`;
 }
 
@@ -71,10 +88,12 @@ function extractForm(e, r) {
 function digestForm(e, r, base) {
   const n = serial(r, 60, 20);
   return `<div class="digest-form">
-    <div class="digest-head"><b>Veyr district digest</b><span>No. ${n}</span><span>Copy 3 of 5</span></div>
-    <div class="digest-dist"><i>Distribution</i>${ticks(['Station','Registry','Liaison','Carrow Street'],'Registry')}</div>
+    <div class="digest-head"><span>${typed('VEYR DISTRICT DIGEST')}</span><span>${typed('No. '+n+'   Copy 3 of 5')}</span></div>
+    <div class="digest-rule" aria-hidden="true">${'='.repeat(60)}</div>
+    <div class="digest-dist">${typed('Distribution:')} ${['Station','Registry','Liaison','Carrow Street'].map(k => `<span class="digest-tick">${typed('['+(k === 'Registry' ? 'X' : ' ')+'] '+k)}</span>`).join(' ')}</div>
+    <div class="digest-rule" aria-hidden="true">${'-'.repeat(60)}</div>
     <ol class="digest-items" start="${serial(r, 9, 2)}"><li>${typed(e.text)}</li></ol>
-    <div class="digest-source">Drawn from: ${escape(base?.source ?? 'register')} · ${escape(dateOf(e.day))}</div>
+    <div class="digest-source">${typed('Drawn from: '+(base?.source ?? 'register'))} · <span class="nowrap">${typed(dateOf(e.day))}</span></div>
     <span class="paper-stamp adverse">Copy</span>
   </div>`;
 }
@@ -93,21 +112,22 @@ function minuteSheet(file, subject, minutes, initials, date) {
   </div>`;
 }
 
-function contactForm(a, agent, peer, statement = peer ? 'Statement of witness' : 'Statement of source') {
+function contactForm(a, agent, peer, statement = peer ? 'Statement of witness' : 'Statement of source', remarks = '') {
   const kinds = ['Firsthand','Relayed'];
   const handler = AGENTS.find(person => person.id === agent.id)?.handler ?? '';
   return sheet([
-    cell(peer ? 'Witness' : 'Source', typed(agent.codename)), cell('Report no.', typed(a.reportId ?? '')), cell('Date of contact', typed(a.date)),
+    cell(peer ? 'Witness' : 'Source', typed(agent.codename)), cell(remarks ? 'Ref. report' : 'Report no.', typed(a.reportId ?? '')), cell('Date of contact', typed(a.date)),
     cell('Access', kinds.includes(a.kind) ? ticks(kinds, a.kind) : escape(a.kind), 'form-span2 form-access'), cell('Subject', typed(a.subject)),
     ruled(statement, `<blockquote>${typed(a.testimony)}</blockquote>`),
     stampBox(ink(a.supports)),
     `<div class="form-cell form-sign"><span class="form-label">Handler</span><span class="form-hand"><span>${escape(handler)}</span></span></div>`,
+    remarks ? cell('Remarks', typed(remarks), 'form-span3') : '',
   ]);
 }
 
 export function reportPapers(r, view, warnings, grades) {
   const papers = [];
-  function add(key, stock, office, title, body, {cardAgent, date, form, bare} = {}) {
+  function add(key, stock, office, title, body, {cardAgent, date, form, bare, xref} = {}) {
     const tag = cardAgent ? 'a' : 'section';
     const navigation = cardAgent ? `href="#agent/${encodeURIComponent(cardAgent.id)}" aria-label="Open ${escape(cardAgent.codename)}’s personnel file"` : 'tabindex="-1"';
     // A record card is a Rolodex card: its tab carries the agent's name, cut at a place of its own.
@@ -117,7 +137,7 @@ export function reportPapers(r, view, warnings, grades) {
       ${tab}${form ? `<header class="form-header"><div class="form-org"><small>${escape(form.org)}</small><h2>${escape(form.name)}<span class="sr-only"> · ${escape(title)}</span></h2></div><span class="form-no">${escape(form.no)}</span></header>`
         : bare ? `<h2 class="sr-only">${escape(title)}</h2>`
         : `<header><div class="paper-index"><small>${escape(office)}</small>
-        ${date ? '<small>'+escape(date)+'</small>' : ''}</div><h2>${escape(title)}</h2></header>`}${body}${form?.imprint ? '<div class="form-imprint">'+escape(form.imprint)+'</div>' : ''}</${tag}>`);
+        ${date ? '<small>'+escape(date)+'</small>' : ''}</div><h2>${escape(title)}</h2></header>`}${body}${form?.imprint ? '<div class="form-imprint">'+escape(form.imprint)+'</div>' : ''}${xref?.trim() ? '<div class="paper-xref">'+xref+'</div>' : ''}</${tag}>`);
   }
 
   function account(a, peer) {
@@ -126,26 +146,27 @@ export function reportPapers(r, view, warnings, grades) {
     const name = agent.codename;
     const key = peer ? 'witness' : 'agent';
     add(key,'field-report account-section',peer ? 'Independent witness statement' : 'Field section · Contact report',name+'’s account',
-      `${contactForm(a, agent, peer)}
-      <footer>${compareLink(key+'-record','Consult source card')}${!peer && r.peer ? compareLink('witness','Compare witness statement') : ''}
+      contactForm(a, agent, peer), {xref: `${compareLink(key+'-record','Consult source card')}${!peer && r.peer ? compareLink('witness','Compare witness statement') : ''}
       ${!peer && r.answer ? compareLink('meeting','Read further statement') : ''}
       ${!peer && r.petitionText ? compareLink('petition','Read attached petition') : ''}
       ${!peer && agent.canQuestion && r.askInTime ? '<button type="button" class="compare-paper" data-action="question" data-value="'+escape(r.id)+'">Question '+escape(name)+' · statement tomorrow</button>' : ''}
-      ${!peer && r.answerDue ? '<small class="paper-due">Further statement expected tomorrow</small>' : ''}</footer>`, {form: {org: 'Overseas Research Bureau · Veyr', name: peer ? 'Witness Statement' : 'Contact Report', no: peer ? 'Form FS 7a' : 'Form FS 7', imprint: 'Carrow Street Press · 5m · 3/50'}});
+      ${!peer && r.answerDue ? '<small class="paper-due">Further statement expected tomorrow</small>' : ''}`, form: {org: 'Overseas Research Bureau · Veyr', name: peer ? 'Witness Statement' : 'Contact Report', no: peer ? 'FS 7a' : 'Form FS 7', imprint: 'Carrow Street Press · 5m · 3/50'}});
     const rows = Object.entries(agent.record.subjects[a.subject] ?? {});
     const letter = peer ? agent.grades[a.subject] : r.sourceGrade;
     add(key+'-record','source-card','Personnel registry · '+a.subject,'Record card',
-      `<div class="card-id">${photographicPrint(agent.id,'',true)}
+      `<div class="card-head"><div class="card-print"><small>Personnel registry</small><b>Record card</b></div><span class="card-crypt">${typed(name.toUpperCase())}</span></div>
+      <div class="card-subject"><i>Subject</i><span>${typed(a.subject)}</span></div>
+      <div class="card-id">${photographicPrint(agent.id,'',true)}
         <dl class="card-fields">
           <div><dt>${peer || !r.decision ? 'Standing grade' : 'Grade at filing'}</dt>
-            <dd class="card-grade"><strong>${escape(letter)}</strong> ${escape(grades[letter])}</dd></div>
+            <dd class="card-grade"><span class="card-box">${typed(letter)}</span><span>${typed(grades[letter])}</span></dd></div>
           <div><dt>Accounts on this subject</dt>
-            ${rows.length ? rows.map(([kind,n]) => '<dd>'+escape(kind)+' · '+n.correct+' of '+n.total+' borne out</dd>').join('') : '<dd>No settled accounts.</dd>'}</div>
-        </dl></div>`, {cardAgent: agent});
+            ${rows.length ? rows.map(([kind,n]) => '<dd>'+typed(kind+' · '+n.correct+' of '+n.total+' borne out')+'</dd>').join('') : '<dd>'+typed('No settled accounts.')+'</dd>'}</div>
+        </dl></div>`, {cardAgent: agent, bare: true});
   }
   account(r,false);
   if (r.answer) add('meeting','field-report account-section','Field section · Further statement','Further statement',
-    `${contactForm({...r, reportId: r.id, date: dateOf(r.answer.day), testimony: r.answer.text, supports: r.answer.supports}, view.agents.find(person => person.id === r.agentId), false, 'Further statement of source')}<small>Same source as the contact report</small>`, {form: {org: 'Overseas Research Bureau · Veyr', name: 'Supplementary Statement', no: 'Form FS 7b', imprint: 'Carrow Street Press · 5m · 3/50'}});
+    `${contactForm({...r, reportId: r.id, date: dateOf(r.answer.day), testimony: r.answer.text, supports: r.answer.supports}, view.agents.find(person => person.id === r.agentId), false, 'Further statement of source', 'Supplements contact report '+r.id+'. Same source.')}`, {form: {org: 'Overseas Research Bureau · Veyr', name: 'Supplementary Statement', no: 'FS 7b', imprint: 'Carrow Street Press · 5m · 3/50'}});
   if (r.peer) account(r.peer,true);
 
   const received = [...r.evidence,...r.laterEvidence];
@@ -159,9 +180,9 @@ export function reportPapers(r, view, warnings, grades) {
     const copy = e.echo && base ? compareLink(recordKey(base),'Compare original · '+base.source) : '';
     add(recordKey(e),'return-sheet evidence-item '+(e.echo ? 'carbon-copy' : liaison ? 'liaison-wire' : watched ? 'watch-sheet' : 'register-extract'),
       e.echo ? 'Registry carbon' : liaison ? 'Incoming cable · Independent return' : watched ? 'Watch report · Independent observation' : 'Certified extract · Independent record',e.source,
-      (liaison ? cableForm(e, r) : e.echo ? digestForm(e, r, base) : extractForm(e, r))+(copy ? '<footer>'+copy+'</footer>' : ''),
+      liaison ? cableForm(e, r) : e.echo ? digestForm(e, r, base) : extractForm(e, r),
       liaison ? {form: {org: 'Military Liaison Mission · Signals', name: 'Cipher Telegram', no: 'Army Form C 2128', imprint: 'Wt. 3741 · 50m pads · 8/50'}}
-      : e.echo ? {bare: true}
+      : e.echo ? {bare: true, xref: copy}
       : {form: {org: 'Magistrat of Veyr · Records Office', name: 'Certified Extract', no: 'Form R 12', imprint: 'Magistrat Printing Office · 2/49'}});
   }
 
@@ -174,8 +195,8 @@ export function reportPapers(r, view, warnings, grades) {
     const seen = dateOf(e.observed ?? e.day-1);
     const place = e.source.replace(/^Surveillance team · /,'');
     const late = r.decision && e.day > r.decision.day;
-    const filed = typed(dateOf(e.day)) + (late ? ' <small class="sv-late">after filing</small>' : '');
-    const strip = fields => `<div class="sv-strip">${fields.map(([label, value]) => `<span><i>${escape(label)}</i><b>${value}</b></span>`).join('')}</div>`;
+    const filed = typed(dateOf(e.day)) + (late ? ' <span class="sv-late">After filing</span>' : '');
+    const strip = fields => `<div class="sv-strip" style="--cols:${fields.length % 3 ? 2 : 3}">${fields.map(([label, value]) => `<span><i>${escape(label)}</i><b>${value}</b></span>`).join('')}</div>`;
     const teamHand = text => `<span class="sv-typed">${typed(text)}</span>`;
     const foot = who => `<div class="sv-foot">${ink(e.supports)}<span class="sv-sign"><i>${escape(who)}</i>${teamHand('Obs. '+(2+n%4))}</span></div>`;
     const header = (name, no) => ({form: {org: 'Veyr Station · Surveillance Section', name, no, imprint: 'Carrow Street Press · 5m · 3/50'}});
@@ -184,9 +205,11 @@ export function reportPapers(r, view, warnings, grades) {
     if (e.medium === 'aerial') {
       const sortie = (40+n%60)+'/'+(100+(n*7)%900);
       add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+sortie+' · '+place,
-        `${strip([['Sortie', typed(sortie)], ['Print', typed(String((n*37)%1000).padStart(4,'0'))], ['Area', typed(place)], ['Cover', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
+        `${strip([['Sortie', typed(sortie)], ['Print', typed(String((n*37)%1000).padStart(4,'0'))], ['Scale', typed('1:'+(8+n%5)+'000')], ['Area', typed(place)], ['Cover', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
         <figure class="aerial-frame"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}"${printStyle('aerial')}>
-          <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><span class="aerial-scale">0 — 100 M</span></div>
+          <i class="fiducial tl"></i><i class="fiducial tr"></i><i class="fiducial bl"></i><i class="fiducial br"></i>
+          <span class="aerial-scale">0 — 100 M</span><span class="aerial-north" aria-hidden="true">N<b>↑</b></span></div>
+          <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span>
           <figcaption><i>Interpretation</i><span class="sv-typed sv-note">${typed(m?.note ?? e.text)}</span></figcaption></figure>
         ${foot('Interpreter')}`, header('Photographic Interpretation Report', 'Form PI 1'));
     } else if (e.medium === 'intercept') {
@@ -194,7 +217,8 @@ export function reportPapers(r, view, warnings, grades) {
       const tap = place.slice(0,1)+'-'+(2+n%9), reel = String(3+n%17);
       add(e.family,'surveillance-paper intercept-paper','Surveillance team · Line intercept','Tap '+tap+' · Reel '+reel,
         `${strip([['Tap', typed(tap)], ['Reel', typed(reel)], ['Time', typed(clock(hour,minute))], ['Call', typed(n % 2 ? 'Incoming' : 'Outgoing')], ['Exch.', typed(place)], ['Dur.', typed((2+n%4)+' min')]])}
-          <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${typed(who)}</dt><dd>${typed(said)}</dd>`).join('')}</dl>
+          <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${typed(who.toUpperCase()+':')}</dt><dd>${typed(said)}</dd>`).join('')}</dl>
+          <div class="intercept-end" aria-hidden="true">${typed('— END OF EXTRACT —')}</div>
           <div class="intercept-precis"><i>Monitor’s précis</i><span class="sv-typed sv-note">${typed(e.text)}</span></div>
           <div class="sv-dates">${strip([['Recorded', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}</div>
           ${foot('Monitor')}`, header('Line Monitoring Transcript', 'Form LM 6'));
@@ -206,10 +230,12 @@ export function reportPapers(r, view, warnings, grades) {
         `${strip([['Post', typed(place)], ['Roll', typed(roll)], ['Observed', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
         <figure class="contact-strip"><div class="contact-sheet"${printStyle('street')}><div class="contact-frames">${frames.map((f,i) =>
           `<div class="contact-frame${i === 1 ? ' marked' : ''}" role="img" aria-label="Surveillance photograph, frame ${f}${i === 1 ? ', marked' : ''}"><span>${f}</span></div>`).join('')}</div>
-          <span class="contact-edge">KODAK SAFETY FILM · ${clock(hour,minute)}</span></div>
+          <span class="contact-edge">KODAK SAFETY FILM · 5062</span></div>
           ${m ? '' : '<figcaption class="sv-typed sv-note">'+typed(e.text)+'</figcaption>'}</figure>
-        ${m ? `<table class="sv-log"><thead><tr><th>Frame</th><th>Time · observation</th></tr></thead><tbody>${captions.map((c,i) =>
-          `<tr${i === 1 ? ' class="marked"' : ''}><td>${teamHand(String(frames[i]))}</td><td>${teamHand(c)}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${m ? `<table class="sv-log"><thead><tr><th>Frame</th><th>Time</th><th>Observation</th></tr></thead><tbody>${captions.map((c,i) => {
+          const [, time, said] = String(c).match(/^(\d{1,2}[:.]\d{2})\s*[—–-]\s*(.*)$/) ?? [null, '', c];
+          return `<tr><td>${teamHand(String(frames[i]))}</td><td>${teamHand(time)}</td><td>${teamHand(said)}</td></tr>`;
+        }).join('')}</tbody></table>` : ''}
         ${foot('Observer')}`, header('Surveillance Log', 'Form SV 2'));
     }
   }
@@ -246,26 +272,25 @@ export function reportPapers(r, view, warnings, grades) {
   const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
-    `${minuteSheet(r.id, r.title, [
+    minuteSheet(r.id, r.title, [
       typed(`Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}`),
       typed('Weigh the personal testimony separately.'),
       typed('Assessment: ')+'<span class="estimate-reading minute-assess">'+typed(estimates[credibilityGrade(r.confidence)-1].toUpperCase())+'</span>.',
-    ], 'H. of S.', dateOf(r.decision ? r.decision.day : view.day))}
-    ${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
+    ], 'H. of S.', dateOf(r.decision ? r.decision.day : view.day)), {xref: `${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
-    ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`, {form: {org: 'Veyr Station · Assessment Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
+    ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`, form: {org: 'Veyr Station · Assessment Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',
     `<ol class="questionnaire">
       <li><span class="q">Matter on which advice is sought</span><span class="a">${typed(r.id+' · '+r.title)}</span></li>
       <li><span class="q">Particulars</span><span class="a">${typed(r.petitionText)}</span></li>
-      <li><span class="q">Date received</span><span class="a">${dater(dateOf(r.opened))}</span></li>
+      <li><span class="q">Date received</span><span class="a stamp-box">${dater(dateOf(r.opened))}</span></li>
     </ol>
     <div class="office-use"><i>For office use only</i><p>Without a timely cable, the petitioner will proceed as if the claim is ${r.unaided ? 'true' : 'false'}.</p></div>`,
     {form: {org: 'Magistrat of Veyr · Welfare Office', name: 'Request for Advice', no: 'Form W 3', imprint: 'Magistrat Printing Office · 1/51'}});
   if (warnings.length) add('watch','welfare-minute','Station security','Observation minute',minuteSheet(r.id, r.title, warnings.map(note => {
       const [source, ...details] = note.split(' · ');
-      return details.length ? '<span class="note-source">'+typed(source)+' · </span>'+typed(details.join(' · ')) : typed(note);
-    }), 'Security officer', dateOf(view.day)), {form: {org: 'Veyr Station · Security Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
+      return details.length ? '<span class="note-source">'+typed(source.toUpperCase()+':')+'</span> '+typed(details.join(' · ')) : typed(note);
+    }), 'S.O.', dateOf(view.day)), {form: {org: 'Veyr Station · Security Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
 
   return `<div class="paper-table"><div class="paper-bays">${['Read paper','Compare with'].map((label,i) =>
     '<div class="paper-bay"><div class="paper-pick"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div></div>').join('')}</div>

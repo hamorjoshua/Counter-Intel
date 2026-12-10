@@ -2003,3 +2003,114 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .surveillance-paper .sv-note {display:block}
 .surveillance-paper .sv-sign .sv-typed {margin-top:2px}
 .surveillance-paper :is(.contact-strip, .aerial-frame) figcaption.sv-typed {transform:none}
+
+/* ===== Form polish: printed furniture versus typed entries ===== */
+/* Checkbox labels are printed in the form's face and ink; only the X is struck on the station machine. */
+.form-check .form-option {font:500 11px/14px var(--font-form); letter-spacing:.02em; color:var(--print)}
+.form-tick b {font:400 12px/1 "Special Elite","Courier New",monospace; color:#1f1d1a; transform:translate(1px,.5px)}
+/* The statement sits on its feint rules, baselines a pixel or two above each rule; straight typewriter quotes. */
+.paper-bay .paper-form .form-statement blockquote {line-height:22px; padding-left:.45em; text-indent:-.45em;
+  background:repeating-linear-gradient(transparent 0 21px, #9c8f7866 21px 22px) 0 -4px}
+.paper-form .form-statement blockquote::before, .paper-form .form-statement blockquote::after {content:'"'}
+/* FS 7, 7a and 7b titles share one condensed line, so the three grids start level side by side. */
+.account-section > .form-header h2 {font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif; font-size:18px; letter-spacing:.04em; white-space:nowrap}
+/* Variant sheets carry a boxed corner slug so a clerk cannot misfile them. */
+:is([data-paper="witness"],[data-paper="meeting"]) > .form-header .form-no {padding:2px 5px 1px; border:1.5px solid var(--print); font-size:11px; line-height:13px}
+:is([data-paper="witness"],[data-paper="meeting"]) > .form-header {background:linear-gradient(90deg, #6d625012, transparent 70%); padding-left:6px; margin-left:-6px}
+
+/* Cross-references live below the sheet, in a compact two-column strip under the printer's imprint. */
+.paper-xref {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 14px; margin-top:10px; padding-top:8px; border-top:1px dashed #9c8f7866}
+.paper-xref .compare-paper, .paper-xref .text-link {margin:0 !important; min-height:32px; padding:4px 0; font-size:13px; line-height:16px; text-align:left}
+.paper-xref footer {grid-column:1 / -1; margin:6px 0 0}
+.paper-xref .paper-due {grid-column:1 / -1}
+.paper-xref:has(> :only-child) {grid-template-columns:1fr}
+
+/* Record card: printed headings, typed entries, the cryptonym typed at the top right, the grade in a printed box. */
+.source-card .card-head {display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #9c8f7899}
+.source-card .card-print small {display:block; font:600 8.5px/12px var(--font-form); letter-spacing:.14em; text-transform:uppercase; color:#6d6250}
+.source-card .card-print b {display:block; font:700 16px/20px var(--font-form); letter-spacing:.06em; text-transform:uppercase; color:#6d6250}
+.source-card .card-crypt {font:15px/20px "Special Elite","Courier New",monospace; letter-spacing:.08em; color:#1f1d1a; padding-top:2px}
+.source-card .card-subject {display:flex; gap:8px; align-items:baseline; margin-bottom:10px; font:13px/18px "Special Elite","Courier New",monospace; color:#1f1d1a}
+.source-card .card-subject i, .source-card dt {font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:#6d6250}
+.source-card .card-fields dd, .source-card .card-grade {font:13px/18px "Special Elite","Courier New",monospace; color:#1f1d1a}
+.source-card .card-grade {display:flex; align-items:center; gap:8px}
+.source-card .card-box {display:inline-grid; place-items:center; width:24px; height:24px; flex:none; border:1.5px solid #6d6250; font:16px/1 "Special Elite","Courier New",monospace}
+.source-card .card-id .id-photo {transform:rotate(-.8deg); box-shadow:0 1px 1px #0003, 2px 3px 4px #3a2c1426}
+
+/* Certified extract: blanks never break; a tighter ledger closed with a double rule; the archive seal. */
+.extract-form p.extract-cert {font-size:12.5px; line-height:25px}
+.extract-form p.extract-cert .fill {white-space:nowrap}
+.extract-ledger th:first-child, .extract-ledger td:first-child {width:34px; text-align:center; padding-inline:2px}
+.extract-ledger th:nth-child(2), .extract-ledger td:nth-child(2) {width:58px; padding-inline:4px}
+.extract-ledger {border-bottom:3px double var(--rule)}
+.extract-ledger tbody tr:last-child td {border-bottom:0}
+.extract-foot {position:relative}
+.archive-seal {position:absolute; right:-4px; bottom:12px; width:62px; height:62px; color:#5b4a8a; opacity:.38; transform:rotate(-14deg); font-family:"IBM Plex Sans Condensed",sans-serif; font-weight:600; fill:currentColor; pointer-events:none}
+.archive-seal circle {fill:none}
+.extract-sign {position:relative; z-index:1}
+
+/* District digest: header, rules and distribution all came through the same carbon stack. */
+.carbon-copy .digest-head {border:0; padding:0; font:12px/16px var(--font-typed); letter-spacing:.02em; white-space:pre-wrap; color:var(--carbon); text-shadow:0 0 1px currentColor, .6px .4px 0 #2f347033}
+.carbon-copy .digest-rule {overflow:hidden; white-space:nowrap; font:12px/12px var(--font-typed); letter-spacing:-.04em; color:var(--carbon); opacity:.8; text-shadow:0 0 1px currentColor; margin:2px 0}
+.carbon-copy .digest-dist {display:block; font:12px/18px var(--font-typed); color:var(--carbon); text-shadow:0 0 1px currentColor, .6px .4px 0 #2f347033}
+.carbon-copy .digest-tick {white-space:pre; margin-right:6px}
+.carbon-copy .digest-source {border-top:0; padding-top:4px}
+.nowrap {white-space:nowrap}
+
+/* Request for advice: one-line issuing office, a vertical rule after the form-number cell; typed lines clear of the dots. */
+[data-paper="petition"] > .form-header {column-gap:0}
+[data-paper="petition"] > .form-header .form-org {padding-left:10px; margin-left:8px; border-left:1px solid var(--print)}
+[data-paper="petition"] > .form-header small {font-size:7.5px; letter-spacing:.08em; white-space:nowrap}
+[data-paper="petition"] .questionnaire .a {line-height:22px; background-position:0 11px !important}
+[data-paper="petition"] .questionnaire .a.stamp-box {display:inline-block; margin-top:3px; padding:6px 10px; background:none !important; border:1px solid var(--rule)}
+[data-paper="petition"] .office-use p {font-size:12px; line-height:17px}
+
+/* Cipher telegram: each strip of tape cut and gummed by hand; Time recd labelled like every other field. */
+.cable-text p {display:flex; flex-direction:column; align-items:flex-start; gap:4px}
+.cable-text .cable-tape {display:inline-block; transform:translateX(var(--shift)) rotate(var(--tilt)); box-shadow:0 1px 0 #5e4c1838, 0 .5px 1px #5e4c1840;
+  clip-path:polygon(0 4%, 100% 0, 99.4% 100%, .5% 96%)}
+.cable-recd {display:block; max-width:none; text-align:left; padding-left:10px; border-left:1px solid var(--rule)}
+.cable-recd i {text-align:left}
+
+/* Minute sheets: the subject's underline clears the rule; the verdict underlined in red pencil. */
+.minute-body .minute-subject {text-underline-offset:2px; position:relative; top:-2px}
+.minute-body .minute-assess {text-decoration:underline 2px #b0402c; text-underline-offset:3px; text-decoration-skip-ink:none}
+.note-source {color:inherit}
+
+/* Surveillance: particulars in a hairline grid of strict columns. */
+.surveillance-paper .sv-strip {display:grid; grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); gap:0; border-top:1px solid var(--rule); border-left:1px solid var(--rule)}
+.surveillance-paper .sv-strip > span {padding:4px 7px 5px !important; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule)}
+.surveillance-paper .sv-dates .sv-strip {margin-top:14px}
+/* SV 2: 35 mm stock with sprocket holes; the log in frame, time and observation columns; a rule for the observer. */
+.contact-sheet[style] .contact-frames {background:
+  repeating-linear-gradient(90deg, transparent 0 3px, #050504 3px 9px, transparent 9px 12px) top 4px left 0 / 100% 5px no-repeat,
+  repeating-linear-gradient(90deg, transparent 0 3px, #050504 3px 9px, transparent 9px 12px) bottom 4px left 0 / 100% 5px no-repeat, #24231f}
+.contact-sheet[style] .contact-edge {background:#24231f}
+.sv-log th:nth-child(2), .sv-log td:nth-child(2) {width:52px; white-space:nowrap}
+.sv-sign {min-width:110px; padding-top:4px; border-top:1px solid var(--rule)}
+.sv-sign i {align-self:flex-start}
+/* PI 1: all four fiducials, a north arrow by the scale, the data strip as the print's solid black edge. */
+.aerial-print[style]::before, .aerial-print[style]::after {content:none}
+.aerial-print .fiducial {position:absolute; width:14px; height:14px; border:solid #f4f2ea; border-width:2px 0 0 2px}
+.aerial-print .fiducial.tl {top:6px; left:6px} .aerial-print .fiducial.tr {top:6px; right:6px; transform:rotate(90deg)}
+.aerial-print .fiducial.br {bottom:6px; right:6px; transform:rotate(180deg)} .aerial-print .fiducial.bl {bottom:6px; left:6px; transform:rotate(270deg)}
+.aerial-north {position:absolute; left:92px; bottom:5px; display:flex; flex-direction:column; align-items:center; font:700 9px/1 var(--font-typed); color:#f4f2ea}
+.aerial-north b {font:700 13px/1 var(--font-typed)}
+.aerial-frame > .aerial-data {position:static; display:block; padding:4px 8px; background:#111; border:7px solid #fbfaf6; border-top:0; box-shadow:0 0 0 1px #c9c6ba; font:9.5px/1.2 var(--font-typed); letter-spacing:.1em; color:#f0eee4}
+.aerial-frame figcaption {margin-top:14px; padding-top:10px; border-top:1px solid var(--rule)}
+/* LM 6: speakers typed on the same machine, caps with a colon, on a hanging tab; the extract closed off. */
+.desk-paper .intercept-transcript dt {font:13.5px/21px var(--font-typed); letter-spacing:0}
+.intercept-end {margin:0 0 12px; padding-top:6px; border-top:1px solid var(--rule); text-align:center; font:12px/16px var(--font-typed); color:var(--ribbon)}
+/* Late material: a small stamped box, not a badge. */
+.sv-late {display:inline-block; margin-left:6px; padding:1px 4px 0; border:1.5px solid currentColor; border-radius:2px; transform:rotate(-2deg); font:700 8px/11px var(--font-form); letter-spacing:.08em; color:#a3382a; opacity:.85}
+
+/* Second pass. */
+.carbon-copy .digest-form {grid-template-columns:minmax(0,1fr)}
+.carbon-copy .digest-head {display:block}
+.carbon-copy .digest-tick {display:inline-block}
+.source-card .card-subject > span:last-child, .source-card .card-grade > span:last-child {display:inline}
+.aerial-print .aerial-scale {left:28px; bottom:9px}
+.aerial-north {left:110px}
+.surveillance-paper .sv-strip b {white-space:nowrap}
+.carbon-copy .digest-head > span {display:block}
+.cable-strip.cable-route {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}
