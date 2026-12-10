@@ -303,13 +303,13 @@ function sectorPage(id) {
   const finding = latest ? findingNotice(latest, 'sector-finding-title') : '';
   const i = SECTORS.indexOf(sector);
   const districtHeading = `<header class="enamel-plaque sector-plaque"><div class="plaque-name"><span class="plaque-eyebrow"><span>Veyr ·</span> <span>Sector ${sectorNumbers[i]}</span></span>
-    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>`;
+    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>${teamKey(sector)}`;
   // Parked (see docs/design/parked.md): the sector description, set beneath the plaque as
   // <p class="plaque-caption">${escape(sector.description)}</p>, is held back until we decide where it belongs.
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
     ${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
-    </section>` : sectorRegister(reports)}${fixture ? `<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section>` : teamPanel(sector) + `<div class="sector-cards">${assigned.map(loneCard).join('')}</div>`}</div>`;
+    </section>` : sectorRegister(reports)}${fixture ? `<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section>` : `<div class="sector-cards">${assigned.map(loneCard).join('')}</div>`}</div>`;
 }
 
 // A location with claims awaiting a decision says so before anything else on its page.
@@ -342,20 +342,15 @@ function teamRoute() {
     <path class="route-head" d="M${f(head[0][0])} ${f(head[0][1])} L${f(ex)} ${f(ey)} L${f(head[1][0])} ${f(head[1][1])}"/></svg>`;
 }
 
-// The surveillance team's post: here, on its way, or a move to order.
-function teamPanel(sector) {
-  const { sectorId, since, next } = view.team;
-  const here = sectorId === sector.id;
-  const filed = view.reports.filter(r => r.sectorId === sector.id && r.evidence.some(e => e.instrument === 'watch'));
-  const status = here
-    ? (next ? 'The team leaves tonight for ' + getSector(next).name + '.' : 'The team is posted here' + (since > 1 ? ' since ' + dateOf(since) : '') + '. Every open claim in ' + sector.name + ' draws one piece of their material, filed the morning after they see it.')
-    : next === sector.id ? 'The team arrives tomorrow morning. Their first material is filed the day after.'
-    : 'The team is posted in ' + getSector(sectorId).name + '.';
-  const control = here && next ? btn('team', sector.id, '<span>Keep the team here</span>' + icon('arrow-right'), 'question-key')
-    : here || next === sector.id ? '' : btn('team', sector.id, '<span>Move the team here · in place tomorrow</span>' + icon('arrow-right'), 'question-key');
-  const list = filed.map(r => '<li>' + link('report', r.id, escape(r.id) + ' · ' + escape(r.title), 'text-link') + '</li>').join('');
-  return dispatchFolder('Surveillance team', filed.length, 'watch',
-    `<div class="team-post"><p>${escape(status)}</p>${control}${list ? '<ol>' + list + '</ol>' : ''}</div>`);
+// The surveillance team is ordered from an enamel key under the sector's plaque. Where the team stands shows on the
+// city map and in the material it files, so the key says nothing about it: it is spent while the team is posted
+// here or on its way here, and calls it back if it has been ordered away.
+function teamKey(sector) {
+  const { sectorId, next } = view.team;
+  const leaving = sectorId === sector.id && next;
+  const spent = !leaving && (sectorId === sector.id || next === sector.id);
+  return `<div class="meeting-signs team-signs" role="group" aria-label="Surveillance team">
+    ${btn('team', sector.id, leaving ? 'Keep surveillance team' : 'Send surveillance team', 'enamel-key', spent)}</div>`;
 }
 
 function reportsPage(filter) {

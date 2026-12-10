@@ -2439,3 +2439,7 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   .plaque-name {padding-left:4px}
   .plaque-caption {font-size:.95rem}
 }
+
+/* The surveillance key stands alone under the sector plaque, sized to its lettering on one line. */
+.meeting-signs.team-signs {display:flex; margin-bottom:18px}
+.team-signs .enamel-key {white-space:nowrap; padding-inline:22px}
