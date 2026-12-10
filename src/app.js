@@ -573,7 +573,9 @@ function agentList(agents) {
 function rolodex(selected) {
   const a = view.agents.find(agent => agent.id === selected) ?? view.agents[0];
   rolodexAgent = a.id;
-  const tabs = view.agents.map((agent, slot) => `<button type="button" class="rolodex-tab" style="--slot:${slot % 6}" data-action="rolodex" data-value="${escape(agent.id)}" aria-pressed="${agent.id === a.id}" aria-controls="rolodex-card">${escape(agent.codename)}</button>`).join('');
+  // Each card behind the front one stands one layer further back, counting round the drum from the front card.
+  const front = view.agents.indexOf(a);
+  const tabs = view.agents.map((agent, slot) => `<button type="button" class="rolodex-tab" style="--slot:${slot % 6};--depth:${Math.min(5, (slot - front + view.agents.length) % view.agents.length)}" data-action="rolodex" data-value="${escape(agent.id)}" aria-pressed="${agent.id === a.id}" aria-controls="rolodex-card">${escape(agent.codename)}</button>`).join('');
   // Printed like the registry's record card: a typed cryptonym on the printed head, typed entries against printed captions.
   const assessments = Object.entries(a.grades).map(([subject, letter]) => {
     const total = Object.values(a.record.subjects[subject] || {}).reduce((sum,k) => sum + k.total, 0);
