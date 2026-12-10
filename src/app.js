@@ -634,10 +634,11 @@ function agentPage(id) {
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;
-  const notebookActions = `${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', fixture ? 'button secondary' : 'question-key review-key', Boolean(a.loss && !a.suspicion))}
-      ${a.suspicion && !a.loss ? `
-      ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact', fixture ? 'button secondary' : 'question-key review-key')}
-      <div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
+  const suspectKey = btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', fixture ? 'button secondary' : 'question-key review-key', Boolean(a.loss && !a.suspicion));
+  const watchful = a.suspicion && !a.loss;
+  const suspendKey = watchful ? btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact', fixture ? 'button secondary' : 'question-key review-key') : '';
+  const notebookActions = `${fixture ? suspectKey + suspendKey : '<div class="notebook-keys">' + suspectKey + suspendKey + '</div>'}
+      ${watchful ? `<div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
       ${fixture ? btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')
         : btn('refer', a.id, '<span>Refer to headquarters and withdraw agent</span>' + icon('arrow-right'), 'question-key referral-key')}</div>` : ''}`;
   const notebook = fixture ? `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">

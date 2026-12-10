@@ -1148,6 +1148,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* On a personnel file the notebook's controls sit below the rules. */
 .private-notebook .notebook-actions {padding:4px 21px 20px; display:grid; justify-items:start; gap:12px}
 .private-notebook .notebook-actions:empty {display:none}
+/* Clear and suspend share one row; each key takes half when both are shown. */
+.notebook-keys {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; max-width:440px}
+.notebook-keys .review-key {min-width:0; width:100%; padding:8px 4px; font-size:clamp(.86rem,4vw,1.02rem); letter-spacing:.02em; white-space:nowrap}
 .private-notebook .agent-referral p {margin:0 0 10px; font:400 1rem/1.4 "IBM Plex Sans",system-ui,sans-serif; color:#2f3530}
 /* The referral is the notebook's one primary action: a painted rust sign with an arrow. */
 .question-key.referral-key {
