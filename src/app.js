@@ -304,19 +304,21 @@ function sectorPage(id) {
     <h1 tabindex="-1">${escape(sector.name)}</h1></div>${illustration(sector.id,'district-plate')}
     <p>${escape(sector.description)}</p></header>`;
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
-    ${fixture ? '' : pendingSlip(reports.filter(r => r.sectorId === id && !r.decision).sort(filingOrder))}${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
+    ${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
-    </section>` : dispatchFolder('Sector reporting', reports.length, 'report', reports.length
-      ? tornLeaves(reports)
-      : printout([], 'No reports received'))}${fixture ? '' : teamPanel(sector)}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
+    </section>` : sectorRegister(reports)}${fixture ? '' : teamPanel(sector)}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
 }
 
 // A location with claims awaiting a decision says so before anything else on its page.
-function pendingSlip(open) {
-  if (!open.length) return '';
-  return `<aside class="pending-slip" aria-label="${countLabel(open.length, 'report')} awaiting decision">
-    <span class="pending-tag">Awaiting decision</span>
-    ${open.map(r => link('report', r.id, `<span class="pending-id">${escape(r.id)}</span><span class="pending-title">${escape(r.title)}</span><small>${escape(filingDeadline(r, view.day, { compact: true }))}</small>${icon('chevron-right')}`, 'pending-row')).join('')}</aside>`;
+// The sector's reporting is a registry form: unfiled reports first, in filing order, then those already filed,
+// each a stapled tractor-feed leaf lying on the form.
+function sectorRegister(reports) {
+  const open = reports.filter(r => !r.decision).sort(filingOrder);
+  const filed = reports.filter(r => r.decision);
+  return bureauForm('sector-form', 'sector-register-title', 'Veyr Station · Registry', 'Sector Reporting', 'Form R 5',
+    bfCell('Reports received', String(reports.length), 'bf-tally') + bfCell('Awaiting decision', String(open.length), 'bf-tally') + bfCell('Filed', String(filed.length), 'bf-tally'),
+    (open.length ? '<p class="bf-section">Awaiting decision</p>' + tornLeaves(open) : '')
+    + (filed.length ? '<p class="bf-section">Filed</p>' + tornLeaves(filed) : ''));
 }
 
 // While a move is ordered, a pencilled arrow runs from the team's post to its next one.
