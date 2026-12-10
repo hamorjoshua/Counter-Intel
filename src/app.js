@@ -611,7 +611,7 @@ function agentPage(id) {
   // A manila folder holding separated tractor-feed leaves, each led by its claim as on the desk.
   const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${unsettled.length ? reportRows(unsettled) : empty('No open reports')}</section>`
-    : dispatchFolder('Unsettled reports', unsettled.length, 'report', unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : printout([], 'No open reports'));
+    : dispatchFolder('Unsettled reports', unsettled.length, 'report', unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : '');
   // The personnel page follows the dossier stationery: a manila cover sheet and a sage worksheet.
   const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
   const dossier = `<section class="dossier-sheet handler-file" aria-labelledby="handler-file-title">
