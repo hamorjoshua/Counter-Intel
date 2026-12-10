@@ -2424,13 +2424,14 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   letter-spacing:.16em; text-transform:uppercase; color:#cfa95a}
 .enamel-plaque h1 {margin-top:6px; font:400 clamp(2.1rem,6.4vw,4rem)/1.04 "Libre Caslon Text Variable",Caslon,Georgia,serif;
   letter-spacing:-.01em; color:#f3ead3; hyphens:none}
-.enamel-plaque .plaque-name p {margin-top:10px; font:400 clamp(.86rem,1.9vw,1.15rem)/1.35 "IBM Plex Sans","Helvetica Neue",sans-serif; color:#cdd3be}
+.plaque-eyebrow > span {white-space:nowrap}
+.enamel-plaque h1 {text-wrap:balance}
 .plaque-art {display:block; width:100%; object-fit:contain; pointer-events:none; user-select:none}
 .sector-plaque .plaque-art {max-height:clamp(118px,19vw,210px); object-position:center}
 /* The bust is painted down to the plaque's inner rule. */
 .enamel-plaque.agent-plaque {padding-bottom:0}
 .agent-plaque .plaque-art {align-self:end; height:clamp(150px,21vw,230px); width:auto; max-width:100%; justify-self:center; margin-top:10px; margin-bottom:14px; object-position:bottom}
-.plaque-caption {margin:4px 2px 18px; font:1.02rem/1.5 var(--serif); color:var(--ink)}
+.plaque-caption {margin:4px 2px 18px; font:1.02rem/1.5 var(--serif); color:var(--ink); text-wrap:balance}
 @media (max-width:540px) {
   .enamel-plaque:is(.sector-plaque,.agent-plaque) {padding:16px 18px; gap:6px; grid-template-columns:minmax(0,1fr) minmax(0,42%)}
   .enamel-plaque.agent-plaque {padding-bottom:0}
