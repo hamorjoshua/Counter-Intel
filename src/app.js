@@ -590,10 +590,10 @@ function rolodex(selected) {
       <div class="card-id">${photographicPrint(a.id, '', true)}
         <dl class="card-fields">
           <div><dt>Standing grades</dt>${assessments.join('')}</div>
+          <div class="card-handler"><dt>Handler</dt><dd>${typed(a.handler)}</dd></div>
           ${recent.length ? `<div><dt>Remarks</dt>${recent.map(line => '<dd>'+typed(line)+'</dd>').join('')}</div>` : ''}
         </dl></div>
-      ${a.suspicion ? '<span class="paper-stamp adverse rolodex-review">Under review</span>' : ''}
-      <div class="card-foot"><small>Card ${typed(String(view.agents.indexOf(a) + 1))} of ${typed(String(view.agents.length))}</small>
+      <div class="card-foot">${a.suspicion ? '<span class="paper-stamp adverse rolodex-review">Under review</span>' : ''}<small>Card ${typed(String(view.agents.indexOf(a) + 1))} of ${typed(String(view.agents.length))}</small>
         ${link('agent', a.id, 'Open personnel file ' + icon('arrow-right'), 'rolodex-open')}</div>
     </article></section>`;
 }

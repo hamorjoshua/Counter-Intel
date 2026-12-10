@@ -2360,20 +2360,34 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .pm-sign {display:block; margin:14px 0 0 auto; width:fit-content; font:400 24px/1 "Shadows Into Light",cursive; color:#22303f; transform:rotate(-3deg)}
 
 /* The card face follows the registry's record card: printed captions, typed entries, a boxed grade. */
+.rolodex-card {padding-bottom:14px}
 .rolodex-card .card-crypt {margin:0}
-.rolodex-card .card-crypt a {color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px}
+.rolodex-card .card-crypt a {color:inherit; text-decoration:underline dotted #6d625099; text-decoration-thickness:1px; text-underline-offset:5px}
 .rolodex-card .card-subject {margin-bottom:6px}
 .rolodex-card .card-subject:last-of-type {margin-bottom:12px}
+.rolodex-card .card-subject i {flex:none; width:54px}
 .rolodex-card .card-id {grid-template-columns:72px minmax(0,1fr)}
-.rolodex-card .card-id .id-photo {width:72px; height:88px}
+/* The portrait is pasted to the card: a slight tilt and a paste shadow at its lower edge. */
+.rolodex-card .card-id .id-photo {width:72px; height:88px; transform:rotate(-1deg);
+  box-shadow:0 1px 1px #0003, 1px 3px 3px #3a2c142e, 0 0 0 .5px #6d625033}
 .rolodex-card .card-fields > div > dd + dd {margin-top:8px}
-.rolodex-card .card-grade {align-items:flex-start; gap:10px}
-.rolodex-card .card-grade > span:last-child {display:block; padding-top:3px}
+.rolodex-card .card-grade {align-items:center; gap:10px}
+.rolodex-card .card-grade .card-box {width:26px; height:26px}
+.rolodex-card .card-grade > span:last-child {display:block}
 .rolodex-card .card-note {display:block; font:12px/16px "Special Elite","Courier New",monospace; color:#5b5246}
-.rolodex-card .rolodex-review {margin:14px 0 0 4px; font-size:13px; line-height:16px; padding:6px 11px}
-.rolodex-card {padding-bottom:28px}
-.rolodex-card .card-foot {display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; padding-top:4px; border-top:1px solid #9c8f7899}
-.rolodex-card .card-foot small {font:600 8.5px/11px var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:#6d6250}
-.rolodex-card .card-foot small span, .rolodex-card .card-foot small {white-space:nowrap}
-.rolodex-open {display:inline-flex; align-items:center; gap:6px; min-height:44px; font:600 11px/1 var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:#6d6250; text-decoration:underline; text-underline-offset:3px}
-.rolodex-open svg {width:14px; height:14px}
+.rolodex-card .card-handler {display:flex; gap:8px; align-items:baseline}
+.rolodex-card .card-handler dd {margin:0}
+/* The review stamp is struck over the foot rule, at the right, inked into the card. */
+.rolodex-card .card-foot {position:relative; display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:14px; padding-top:2px; border-top:1px solid #9c8f7899}
+.rolodex-card .card-foot:has(.rolodex-review) {margin-top:30px}
+.rolodex-card .rolodex-review {position:absolute; right:18px; top:-27px; margin:0; font-size:13px; line-height:16px; padding:6px 11px; mix-blend-mode:multiply; transform:rotate(-5deg)}
+.rolodex-card .card-foot small {font:600 8.5px/11px var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:#6d6250; white-space:nowrap}
+.rolodex-open {display:inline-flex; align-items:center; gap:6px; min-height:44px; font:600 11px/1 var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:var(--red); text-decoration:underline; text-underline-offset:3px}
+.rolodex-open svg {width:14px; height:14px; position:relative; top:-1px}
+
+/* The front card's tab is glued on: it laps 4px down over the card's rim with a crease where it grips.
+   The cards behind sit 3px lower, so the front card steps forward. */
+.rolodex-tab {top:3px; padding:5px 0 0}
+.rolodex-tab[aria-pressed="true"] {height:calc(var(--tab-h) + 5px); padding-top:5px;
+  background:linear-gradient(to top, transparent 4px, #9fb3bd 4px 5px, transparent 5px), #cfdce2;
+  box-shadow:0 1px 1px #3a2c1426}
