@@ -176,7 +176,7 @@ export function reportPapers(r, view, warnings, grades) {
     const late = r.decision && e.day > r.decision.day;
     const filed = typed(dateOf(e.day)) + (late ? ' <small class="sv-late">after filing</small>' : '');
     const strip = fields => `<div class="sv-strip">${fields.map(([label, value]) => `<span><i>${escape(label)}</i><b>${value}</b></span>`).join('')}</div>`;
-    const teamHand = text => `<span class="sv-hand">${escape(text)}</span>`;
+    const teamHand = text => `<span class="sv-typed">${typed(text)}</span>`;
     const foot = who => `<div class="sv-foot">${ink(e.supports)}<span class="sv-sign"><i>${escape(who)}</i>${teamHand('Obs. '+(2+n%4))}</span></div>`;
     const header = (name, no) => ({form: {org: 'Veyr Station · Surveillance Section', name, no, imprint: 'Carrow Street Press · 5m · 3/50'}});
     const m = e.material;
@@ -187,7 +187,7 @@ export function reportPapers(r, view, warnings, grades) {
         `${strip([['Sortie', typed(sortie)], ['Print', typed(String((n*37)%1000).padStart(4,'0'))], ['Area', typed(place)], ['Cover', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}
         <figure class="aerial-frame"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}"${printStyle('aerial')}>
           <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span><span class="aerial-scale">0 — 100 M</span></div>
-          <figcaption><i>Interpretation</i><span class="sv-hand sv-note">${escape(m?.note ?? e.text)}</span></figcaption></figure>
+          <figcaption><i>Interpretation</i><span class="sv-typed sv-note">${typed(m?.note ?? e.text)}</span></figcaption></figure>
         ${foot('Interpreter')}`, header('Photographic Interpretation Report', 'Form PI 1'));
     } else if (e.medium === 'intercept') {
       const lines = m ?? [['MONITOR', e.text]];
@@ -195,7 +195,7 @@ export function reportPapers(r, view, warnings, grades) {
       add(e.family,'surveillance-paper intercept-paper','Surveillance team · Line intercept','Tap '+tap+' · Reel '+reel,
         `${strip([['Tap', typed(tap)], ['Reel', typed(reel)], ['Time', typed(clock(hour,minute))], ['Call', typed(n % 2 ? 'Incoming' : 'Outgoing')], ['Exch.', typed(place)], ['Dur.', typed((2+n%4)+' min')]])}
           <dl class="intercept-transcript">${lines.map(([who,said]) => `<dt>${typed(who)}</dt><dd>${typed(said)}</dd>`).join('')}</dl>
-          <div class="intercept-precis"><i>Monitor’s précis</i><span class="sv-hand sv-note">${escape(e.text)}</span></div>
+          <div class="intercept-precis"><i>Monitor’s précis</i><span class="sv-typed sv-note">${typed(e.text)}</span></div>
           <div class="sv-dates">${strip([['Recorded', teamHand(seen.replace(/ 1951$/,''))], ['Filed', filed]])}</div>
           ${foot('Monitor')}`, header('Line Monitoring Transcript', 'Form LM 6'));
     } else {
@@ -207,7 +207,7 @@ export function reportPapers(r, view, warnings, grades) {
         <figure class="contact-strip"><div class="contact-sheet"${printStyle('street')}><div class="contact-frames">${frames.map((f,i) =>
           `<div class="contact-frame${i === 1 ? ' marked' : ''}" role="img" aria-label="Surveillance photograph, frame ${f}${i === 1 ? ', marked' : ''}"><span>${f}</span></div>`).join('')}</div>
           <span class="contact-edge">KODAK SAFETY FILM · ${clock(hour,minute)}</span></div>
-          ${m ? '' : '<figcaption class="sv-hand sv-note">'+escape(e.text)+'</figcaption>'}</figure>
+          ${m ? '' : '<figcaption class="sv-typed sv-note">'+typed(e.text)+'</figcaption>'}</figure>
         ${m ? `<table class="sv-log"><thead><tr><th>Frame</th><th>Time · observation</th></tr></thead><tbody>${captions.map((c,i) =>
           `<tr${i === 1 ? ' class="marked"' : ''}><td>${teamHand(String(frames[i]))}</td><td>${teamHand(c)}</td></tr>`).join('')}</tbody></table>` : ''}
         ${foot('Observer')}`, header('Surveillance Log', 'Form SV 2'));
