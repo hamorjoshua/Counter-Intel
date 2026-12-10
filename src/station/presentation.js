@@ -130,7 +130,7 @@ export function presentStation({app,route,view}) {
       }
       receipt.append(link);
       assessment.prepend(receipt);
-      if (file.outcome) reading.querySelector('.claim-section').after(reading.querySelector('.finding'));
+      if (file.outcome) reading.querySelector('.claim-form,.claim-section').after(reading.querySelector('.finding'));
     }
     const bar = assessment.querySelector('.filing-dock,.filing-receipt');
     if (bar) {

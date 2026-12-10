@@ -693,11 +693,38 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 
 /* Two reading positions in the open file. Each enclosure has its own stock. */
-.file-spread > .report-folder {
-  border:1px solid #9c8b65;
-  background:#c9b58b url('../casefile/art/manila.webp') center/480px;
+/* The claim form and the assessment lie on the desk; the manila folder holds only the two papers under comparison. */
+.file-spread > .report-folder {border:0; background:none; box-shadow:none}
+.report-folder > .claim-form {margin:0 0 14px}
+/* One grid places each picker above its own paper, outside the folder. Side by side, one manila folder lies behind
+   both papers; in a single column each paper lies in its own folder, its picker just above it. */
+.paper-table {
+  --folder:#c9b58b url('../casefile/art/manila.webp') center/480px;
+  position:relative; isolation:isolate; display:grid; align-items:start;
+  grid-template-columns:12px minmax(0,1fr) 14px minmax(0,1fr) 12px;
+  grid-template-rows:auto 12px 14px auto 16px;
+}
+.paper-picks,.paper-folder,.paper-bays {display:contents}
+.paper-pick:nth-child(1) {grid-area:1 / 1 / 2 / 3}
+.paper-pick:nth-child(2) {grid-area:1 / 4 / 2 / 6}
+.paper-bay:nth-child(1) {grid-area:4 / 2}
+.paper-bay:nth-child(2) {grid-area:4 / 4}
+.paper-table::before,.paper-table::after {
+  content:""; z-index:-1; align-self:stretch; border:1px solid #9c8b65; background:var(--folder);
   box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
 }
+.paper-table::before {grid-area:3 / 1 / 6 / 6}
+.paper-table::after {display:none}
+@media (max-width:560px), (min-width:761px) and (max-width:990px) {
+  .paper-table {grid-template-columns:12px minmax(0,1fr) 12px; grid-template-rows:auto 12px 14px auto 16px 24px auto 12px 14px auto 16px}
+  .paper-pick:nth-child(1) {grid-area:1 / 1 / 2 / 4}
+  .paper-pick:nth-child(2) {grid-area:7 / 1 / 8 / 4}
+  .paper-bay:nth-child(1) {grid-area:4 / 2}
+  .paper-bay:nth-child(2) {grid-area:10 / 2}
+  .paper-table::before {grid-area:3 / 1 / 6 / 4}
+  .paper-table::after {display:block; grid-area:9 / 1 / 12 / 4}
+}
+@media (max-width:560px) {.paper-table {grid-template-columns:8px minmax(0,1fr) 8px}}
 .report-folder .claim-section {
   position:relative;isolation:isolate;margin:0 12px;padding:16px 32px;border:0;
   display:grid;grid-template-columns:minmax(0,1fr);gap:4px;
@@ -714,8 +741,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .district-name .eyebrow,.file-index>.eyebrow,.file-index>.request-mark,.report-folder .claim-caption,.paper-pick > label {
   font:400 1rem/1.15 "League Gothic",sans-serif;letter-spacing:.06em;
 }
-.paper-table {padding:14px}
-.paper-bays {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .paper-bay {min-width:0}
 /* The label and its selector cast one shadow, as a single tabbed slip. */
 .paper-pick {filter:drop-shadow(0 1px 2px #483a2542) drop-shadow(0 2px 4px #483a252e)}
@@ -733,13 +758,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   .file-spread:has(.report-folder) {grid-template-columns:minmax(0,1fr) minmax(300px,28%)}
 }
 @media (max-width:560px) {
-  .paper-bays {grid-template-columns:minmax(0,1fr)}
   .paper-bay > .desk-paper {min-height:0}
 }
 
-@media (min-width:761px) and (max-width:990px) {
-  .paper-bays {grid-template-columns:minmax(0,1fr)}
-}
 
 /* The report reader uses the stock and cut of each sheet to identify its source. */
 :root {
@@ -1528,7 +1549,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   font:500 1rem/1.2 "Libre Franklin",sans-serif; letter-spacing:0}
 /* Caption, printout and paper tabs share one left edge inside the folder. */
 .report-folder .claim-caption {margin-inline:12px}
-.paper-table {padding:14px 12px}
 .paper-pick > label,.claim-caption .claim-tab {font-size:1.2rem}
 /* Both slips at the compact height iOS draws its native select at, so the claim caption matches the paper tabs. */
 .paper-pick > select,.claim-caption .claim-date {box-sizing:border-box; height:30px; min-height:0; padding-block:0}
@@ -2408,12 +2428,13 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
     #bfb08d 0 1px, #d3c6a6 1px 3px,  #c4b694 3px 4px, #d9cdaf 4px 6px,  #c9bb9a 6px 7px, #dfd3b7 7px 9px,
     #cec1a1 9px 10px, #e5dac0 10px 12px,  #d2c5a7 12px 13px, #eae0c9 13px 15px, var(--stock) 15px);
 }
+/* Each card's tab is glued over its own rim, down to the card in front, so no rim line runs under it. */
 .rolodex-tab {
-  top:calc(var(--top) - var(--depth, 1) * var(--step) - var(--peek)); height:calc(var(--peek) + 1px); padding:4px 0 0;
+  top:calc(var(--top) - var(--depth, 1) * var(--step) - var(--peek)); height:calc(var(--peek) + var(--step)); padding:4px 0 0;
   z-index:calc(6 - var(--depth, 1));
   background:color-mix(in srgb, #b7c6ce, #56656e calc(var(--depth, 1) * 5%));
   color:color-mix(in srgb, #3f4a50, #1c2226 calc(var(--depth, 1) * 8%));
-  box-shadow:inset 0 -2px 2px -1px #2a332a22;
+  box-shadow:none;
 }
 @media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background:#c4d2d9}}
 :is(.rolodex-tab[aria-pressed="true"], .rolodex-lone .rolodex-tab) {top:calc(var(--top) - 25px); height:30px; padding-top:5px; z-index:7;

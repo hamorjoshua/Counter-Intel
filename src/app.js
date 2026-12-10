@@ -486,9 +486,9 @@ function reportPage(id) {
     <h1 tabindex="-1">${escape(r.title)}</h1><p>${topicName(r.topic)} · Received ${dateOf(r.opened)}</p></header>`;
   if (!fixture) {
     return `${heading}<article class="panel file-sheet report-folder">
-      <div class="claim-caption"><span class="claim-tab">Claim under review</span>${r.eventDay ? '<span class="claim-date">Event '+dateOf(r.eventDay)+'</span>' : ''}</div>
-      <section class="file-section claim-section printed-report" aria-label="Reported claim">
-        ${reportRowContent(r, { leadWithDeadline:true, printout:true })}</section>
+      ${bureauForm('claim-form', 'claim-title', 'Veyr Station · Registry', 'Claim Under Review', 'Form R 3',
+        bfCell('Report no.', ref(r.id)) + bfCell('Sector', getSector(r.sectorId).name) + bfCell('Date of event', r.eventDay ? dateOf(r.eventDay) : '—'),
+        `<div class="torn-leaves"><div class="tractor-feed torn-leaf"><div class="report-row printed-report">${reportRowContent(r, { leadWithDeadline:true, printout:true })}</div></div></div>`)}
       ${outcomeText(r)}${reportPapers(r, view, signs(r), grades)}
       <section id="assessment" aria-label="Station assessment">${decisionPanel(r,a)}</section></article>`;
   }
