@@ -2375,10 +2375,9 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .rolodex-card .card-note {display:block; font:12px/16px "Special Elite","Courier New",monospace; color:#5b5246}
 .rolodex-card .card-handler {display:flex; gap:8px; align-items:baseline}
 .rolodex-card .card-handler dd {margin:0}
-/* The review stamp is struck over the foot rule, at the right, inked into the card. */
 .rolodex-card .card-foot {position:relative; display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:14px; padding-top:2px; border-top:1px solid #9c8f7899}
-.rolodex-card .card-foot:has(.rolodex-review) {margin-top:30px}
-.rolodex-card .rolodex-review {position:absolute; right:18px; top:-27px; margin:0; font-size:13px; line-height:16px; padding:6px 11px; mix-blend-mode:multiply; transform:rotate(-5deg)}
+.rolodex-card .rolodex-review {position:absolute; z-index:2; left:var(--x); top:var(--y); margin:0; pointer-events:none;
+  font-size:17px; line-height:20px; padding:8px 14px; opacity:.88; mix-blend-mode:multiply; transform:rotate(var(--turn))}
 .rolodex-card .card-foot small {font:600 8.5px/11px var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:#6d6250; white-space:nowrap}
 .rolodex-open {display:inline-flex; align-items:center; gap:6px; min-height:44px; font:600 11px/1 var(--font-form); letter-spacing:.1em; text-transform:uppercase; color:var(--red); text-decoration:underline; text-underline-offset:3px}
 .rolodex-open svg {width:14px; height:14px; position:relative; top:-1px}

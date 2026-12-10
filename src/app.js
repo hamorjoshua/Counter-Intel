@@ -581,6 +581,15 @@ function rolodex(selected) {
     ${personnelCard(a, 'rolodex-card')}</section>`;
 }
 
+// The review stamp is struck across the card wherever the hand came down: its own angle and place for each agent,
+// over whatever is typed beneath. It takes no room on the card.
+function reviewStamp(id) {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const pick = (lo, hi, shift) => lo + ((h >>> shift) % 1000) / 1000 * (hi - lo);
+  return `<span class="paper-stamp adverse rolodex-review" style="--x:${pick(4, 46, 0).toFixed(1)}%;--y:${pick(22, 62, 10).toFixed(1)}%;--turn:${pick(-14, 9, 20).toFixed(1)}deg">Under review</span>`;
+}
+
 // One agent's personnel card, as it stands in the Rolodex.
 function personnelCard(a, id = '') {
   // Printed like the registry's record card: a typed cryptonym on the printed head, typed entries against printed captions.
@@ -600,7 +609,8 @@ function personnelCard(a, id = '') {
           <div class="card-handler"><dt>Handler</dt><dd>${typed(a.handler)}</dd></div>
           ${recent.length ? `<div><dt>Remarks</dt>${recent.map(line => '<dd>'+typed(line)+'</dd>').join('')}</div>` : ''}
         </dl></div>
-      <div class="card-foot">${a.suspicion ? '<span class="paper-stamp adverse rolodex-review">Under review</span>' : ''}<small>Card ${typed(String(view.agents.indexOf(a) + 1))} of ${typed(String(view.agents.length))}</small>
+      ${a.suspicion ? reviewStamp(a.id) : ''}
+      <div class="card-foot"><small>Card ${typed(String(view.agents.indexOf(a) + 1))} of ${typed(String(view.agents.length))}</small>
         ${link('agent', a.id, 'Open personnel file ' + icon('arrow-right'), 'rolodex-open')}</div>
     </article>`;
 }
