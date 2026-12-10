@@ -2401,6 +2401,13 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   box-shadow:inset 0 -2px 2px -1px #2a332a22;
 }
 @media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background:#c4d2d9}}
-.rolodex-tab[aria-pressed="true"] {top:calc(var(--top) - 25px); height:30px; padding-top:5px; z-index:7;
+:is(.rolodex-tab[aria-pressed="true"], .rolodex-lone .rolodex-tab) {top:calc(var(--top) - 25px); height:30px; padding-top:5px; z-index:7;
   background:linear-gradient(to top, transparent 4px, #bccbd2 4px 5px, transparent 5px), #cfdce2;
   box-shadow:none}
+
+/* A card drawn on its own, as on a sector page: no stack behind it, its tab standing at its station. */
+.rolodex-lone {--top:26px}
+.rolodex-lone::before {display:none}
+.rolodex-lone .rolodex-tab {cursor:default}
+.sector-cards {display:grid; gap:18px}
+.sector-cards .rolodex {margin:0}

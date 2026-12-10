@@ -308,7 +308,7 @@ function sectorPage(id) {
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
     ${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
-    </section>` : sectorRegister(reports)}${fixture ? '' : teamPanel(sector)}<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section></div>`;
+    </section>` : sectorRegister(reports)}${fixture ? `<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section>` : teamPanel(sector) + `<div class="sector-cards">${assigned.map(loneCard).join('')}</div>`}</div>`;
 }
 
 // A location with claims awaiting a decision says so before anything else on its page.
@@ -576,15 +576,20 @@ function rolodex(selected) {
   // Each card behind the front one stands one layer further back, counting round the drum from the front card.
   const front = view.agents.indexOf(a);
   const tabs = view.agents.map((agent, slot) => `<button type="button" class="rolodex-tab" style="--slot:${slot % 6};--depth:${Math.min(5, (slot - front + view.agents.length) % view.agents.length)}" data-action="rolodex" data-value="${escape(agent.id)}" aria-pressed="${agent.id === a.id}" aria-controls="rolodex-card">${escape(agent.codename)}</button>`).join('');
+  return `<section class="rolodex" aria-label="Station network · ${countLabel(view.agents.length, 'agent')}">
+    <div class="rolodex-tabs" role="group" aria-label="Agent cards">${tabs}</div>
+    ${personnelCard(a, 'rolodex-card')}</section>`;
+}
+
+// One agent's personnel card, as it stands in the Rolodex.
+function personnelCard(a, id = '') {
   // Printed like the registry's record card: a typed cryptonym on the printed head, typed entries against printed captions.
   const assessments = Object.entries(a.grades).map(([subject, letter]) => {
     const total = Object.values(a.record.subjects[subject] || {}).reduce((sum,k) => sum + k.total, 0);
     return `<dd class="card-grade"><span class="card-box" aria-label="Grade ${letter}">${typed(letter)}</span><span>${typed(subject)}<small class="card-note">${typed(grades[letter] + (letter === 'F' && total >= 3 ? ' · ready to grade' : ''))}</small></span></dd>`;
   });
   const recent = [...new Set(view.reports.filter(r => r.agentId === a.id && !r.outcome).flatMap(signs))];
-  return `<section class="rolodex" aria-label="Station network · ${countLabel(view.agents.length, 'agent')}">
-    <div class="rolodex-tabs" role="group" aria-label="Agent cards">${tabs}</div>
-    <article class="rolodex-card" id="rolodex-card" aria-label="${escape(a.codename)}">
+  return `<article class="rolodex-card" ${id ? 'id="'+id+'"' : ''} aria-label="${escape(a.codename)}">
       <h2 class="sr-only">${escape(a.codename)}</h2>
       <div class="card-head"><div class="card-print"><small>Station network</small><b>Personnel card</b></div></div>
       <div class="card-subject"><i>Access</i><span>${typed(a.access)}</span></div>
@@ -597,8 +602,13 @@ function rolodex(selected) {
         </dl></div>
       <div class="card-foot">${a.suspicion ? '<span class="paper-stamp adverse rolodex-review">Under review</span>' : ''}<small>Card ${typed(String(view.agents.indexOf(a) + 1))} of ${typed(String(view.agents.length))}</small>
         ${link('agent', a.id, 'Open personnel file ' + icon('arrow-right'), 'rolodex-open')}</div>
-    </article></section>`;
+    </article>`;
 }
+
+// A card drawn from the Rolodex on its own: its tab at its station, nothing behind it.
+const loneCard = a => `<section class="rolodex rolodex-lone" aria-label="${escape(a.codename)} · personnel card">
+  <div class="rolodex-tabs"><span class="rolodex-tab" aria-hidden="true" style="--slot:${view.agents.indexOf(a) % 6}">${escape(a.codename)}</span></div>
+  ${personnelCard(a)}</section>`;
 
 function agentsPage() {
   const underReview = view.agents.find(a => a.id === view.suspect);
