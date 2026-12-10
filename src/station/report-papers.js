@@ -3,7 +3,7 @@ import {photographicPrint, surveillancePrint} from './presentation.js';
 
 import {escape} from '../casefile/paper.js';
 import {credibilityGrade} from '../provenance.js';
-import {SECTORS, AGENTS} from '../content.js';
+import {AGENTS} from '../content.js';
 
 const estimates = ['Highly likely','Likely','An open question','Unlikely','Highly unlikely'];
 const direction = supports => supports ? 'Supports claim' : 'Disputes claim';
@@ -271,16 +271,7 @@ export function reportPapers(r, view, warnings, grades) {
     if (original && !received.some(e => e.echo)) pending.push(expectedReturn(r,'sector digest (copy)',original.day+1));
     if (view.day < r.opened+2) pending.push(expectedReturn(r,'liaison return',r.opened+2));
     if (r.checkDue) pending.push(expectedReturn(r,'registry check',r.checkDue));
-    if (view.team.sectorId === r.sectorId && !received.some(e => e.instrument === 'watch') && r.eventDay > view.day) pending.push(expectedReturn(r,'surveillance material',Math.max(view.day, view.team.since)+1));
   }
-  const sectorName = (SECTORS.find(s => s.id === r.sectorId) ?? {}).name;
-  const team = view.team;
-  const watching = team.sectorId === r.sectorId && !team.next;
-  const coming = team.next === r.sectorId;
-  const watchable = !r.decision && r.eventDay != null && r.eventDay > view.day + 1 && !received.some(e => e.instrument === 'watch');
-  const watch = !watchable ? '' : watching ? '<small class="paper-due">The surveillance team is posted in '+escape(sectorName)+'</small>'
-    : coming ? '<small class="paper-due">The surveillance team is in '+escape(sectorName)+' tomorrow</small>'
-    : '';
   const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
@@ -288,7 +279,7 @@ export function reportPapers(r, view, warnings, grades) {
       typed(`Before the returns, the station put the chance at ${r.prior}%${r.localPrior !== r.prior ? ', adjusted from '+r.localPrior+'% locally after findings elsewhere in the city' : ''}. ${weight}`, {restrike: true}),
       typed('Weigh the personal testimony separately.'),
       typed('Assessment: ')+'<span class="estimate-reading minute-assess">'+typed(estimates[credibilityGrade(r.confidence)-1].toUpperCase())+'</span>.',
-    ], 'H. of S.', dateOf(r.decision ? r.decision.day : view.day)), {xref: `${returns}${check}${watch}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
+    ], 'H. of S.', dateOf(r.decision ? r.decision.day : view.day)), {xref: `${returns}${check}${refs.length ? '<footer><small>Related findings</small>'+refs.join('')+'</footer>' : ''}
     ${r.previous && !r.references.includes(r.previous) ? '<footer><small>Previous assignment</small>'+relatedFile(r.previous)+'</footer>' : ''}
     ${pending.length ? '<footer><small>Returns outstanding</small>'+pending.map(line => '<p>'+escape(line)+'</p>').join('')+'</footer>' : ''}`, form: {org: 'Veyr Station · Assessment Section', name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
   if (r.petitionText) add('petition','welfare-minute','Welfare office · Petition','Request for advice',
