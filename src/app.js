@@ -1,6 +1,6 @@
 import {escape} from './casefile/paper.js';
 import {reportPapers, comparePapers, typed} from './station/report-papers.js';
-import {illustration, photographicPrint, presentStation, surveillancePrint, playFileStamp, portrait, soundControl, toggleSound} from './station/presentation.js';
+import {plaqueArt, photographicPrint, presentStation, surveillancePrint, playFileStamp, soundControl, toggleSound} from './station/presentation.js';
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
 import {tradePrint} from './station/trade-prints.js';
@@ -302,9 +302,9 @@ function sectorPage(id) {
   const latest = reports.filter(r => r.sectorId === id && r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
   const finding = latest ? findingNotice(latest, 'sector-finding-title') : '';
   const i = SECTORS.indexOf(sector);
-  const districtHeading = `<header class="file-heading district-heading"><div class="district-name"><span class="eyebrow">Veyr · Sector ${sectorNumbers[i]}</span>
-    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${illustration(sector.id,'district-plate')}
-    <p>${escape(sector.description)}</p></header>`;
+  const districtHeading = `<header class="enamel-plaque sector-plaque"><div class="plaque-name"><span class="plaque-eyebrow">Veyr · Sector ${sectorNumbers[i]}</span>
+    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>
+    <p class="plaque-caption">${escape(sector.description)}</p>`;
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
     ${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
@@ -702,9 +702,8 @@ function agentPage(id) {
   if (fixture) return `${pageHeading(a.codename,a.access)}
     <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
-  return `<div class="dossier-page"><header class="file-heading personnel-heading">${portrait(a.id)}
-    <div><span class="eyebrow">Personnel · ${escape(getSector(a.sectorId).name)}</span>
-    <h1 tabindex="-1">${escape(a.codename)}</h1><p>${escape(a.access)}</p></div></header>
+  return `<div class="dossier-page"><header class="enamel-plaque agent-plaque"><div class="plaque-name"><span class="plaque-eyebrow">Agent file · ${escape(getSector(a.sectorId).name)}</span>
+    <h1 tabindex="-1">${escape(a.codename.charAt(0) + a.codename.slice(1).toLowerCase())}</h1><p>${escape(a.access)}</p></div>${plaqueArt('agent-'+a.id)}</header>
     <div class="personnel-work">${appointment}${dossier}</div><div class="personnel-work">${worksheet}${record}</div>
     <div class="personnel-work">${notebook}${reportsPanel}</div></div>`;
 }

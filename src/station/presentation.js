@@ -3,6 +3,7 @@ import {element} from '../casefile/paper.js';
 
 const portraits = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
 const prints = import.meta.glob('./art/prints/*.webp', {eager:true, import:'default', query:'?url'});
+const plaques = import.meta.glob('./art/plaques/*.webp', {eager:true, import:'default', query:'?url'});
 
 const photographs = import.meta.glob('./art/photographs/*.webp', {eager:true, import:'default', query:'?url'});
 
@@ -23,6 +24,11 @@ export function surveillancePrint(print, kind, supports) {
 
 export function illustration(name, className = '') {
   return `<img class="print ${className}" src="${prints['./art/prints/'+name+'.webp']}" alt="" decoding="sync" draggable="false">`;
+}
+
+// Illustrations painted onto the enamel header plaques of the sector and agent pages.
+export function plaqueArt(name, className = '') {
+  return `<img class="plaque-art ${className}" src="${plaques['./art/plaques/'+name+'.webp']}" alt="" decoding="async" draggable="false">`;
 }
 
 export function portrait(id) {
