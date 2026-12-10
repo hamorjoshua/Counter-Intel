@@ -636,9 +636,10 @@ function agentPage(id) {
       </div></section>`;
   const notebookActions = `${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', fixture ? 'button secondary' : 'question-key review-key', Boolean(a.loss && !a.suspicion))}
       ${a.suspicion && !a.loss ? `
-      ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact')}
+      ${btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact', fixture ? 'button secondary' : 'question-key review-key')}
       <div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
-      ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}`;
+      ${fixture ? btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')
+        : btn('refer', a.id, '<span>Refer to headquarters and withdraw agent</span>' + icon('arrow-right'), 'question-key referral-key')}</div>` : ''}`;
   const notebook = fixture ? `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
       <p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p>
       ${notebookActions}</div></section>`

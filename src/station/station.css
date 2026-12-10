@@ -1148,7 +1148,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* On a personnel file the notebook's controls sit below the rules. */
 .private-notebook .notebook-actions {padding:4px 21px 20px; display:grid; justify-items:start; gap:12px}
 .private-notebook .notebook-actions:empty {display:none}
-.private-notebook .agent-referral p {margin:0 0 8px; font:var(--t-body) var(--font-typed)}
+.private-notebook .agent-referral p {margin:0 0 10px; font:400 1rem/1.4 "IBM Plex Sans",system-ui,sans-serif; color:#2f3530}
+/* The referral is the notebook's one primary action: a painted rust sign with an arrow. */
+.question-key.referral-key {
+  margin-top:0; min-height:46px; padding:8px 18px; text-align:left;
+  background:repeating-linear-gradient(178deg,#ffffff07 0 2px,transparent 2px 5px,#0000000f 5px 6px,transparent 6px 11px),linear-gradient(#a14a34,#8c3c28);
+}
+.question-key.referral-key:not(:disabled):active {background:repeating-linear-gradient(178deg,#ffffff06 0 2px,transparent 2px 5px,#0000000d 5px 6px,transparent 6px 11px),#7a3322}
 .notebook-entry {color:inherit; text-decoration:underline; text-decoration-color:#33415a99; text-decoration-thickness:1px; text-underline-offset:1px}
 
 /* The finding lies in the folder as a typed document: cream stock, its own edge and shadow, no rules. */
