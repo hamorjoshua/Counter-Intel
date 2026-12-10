@@ -638,7 +638,7 @@ function agentPage(id) {
   const watchful = a.suspicion && !a.loss;
   const suspendKey = watchful ? btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact', fixture ? 'button secondary' : 'question-key review-key') : '';
   const notebookActions = `${fixture ? suspectKey + suspendKey : '<div class="notebook-keys">' + suspectKey + suspendKey + '</div>'}
-      ${watchful ? `<div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
+      ${watchful ? `<div class="agent-referral"><p>${fixture ? 'Referral permanently ends contact with '+escape(a.codename)+'.' : 'Referral permanently ends contact'}</p>
       ${fixture ? btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')
         : btn('refer', a.id, '<span>Refer to headquarters and withdraw agent</span>' + icon('arrow-right'), 'question-key referral-key')}</div>` : ''}`;
   const notebook = fixture ? `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
