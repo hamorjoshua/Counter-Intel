@@ -280,7 +280,7 @@ export function reportPapers(r, view, warnings, grades) {
   const watchable = !r.decision && r.eventDay != null && r.eventDay > view.day + 1 && !received.some(e => e.instrument === 'watch');
   const watch = !watchable ? '' : watching ? '<small class="paper-due">The surveillance team is posted in '+escape(sectorName)+'</small>'
     : coming ? '<small class="paper-due">The surveillance team is in '+escape(sectorName)+' tomorrow</small>'
-    : '<button type="button" class="compare-paper" data-action="team" data-value="'+escape(r.sectorId)+'">Move the surveillance team to '+escape(sectorName)+' · in place tomorrow</button>';
+    : '';
   const check = r.canCheck ? '<button type="button" class="compare-paper" data-action="check" data-value="'+escape(r.id)+'">Commission a registry check · result tomorrow</button>'
     : !r.decision && !r.checkDue && !received.some(e => e.family === r.id+'/check') && view.checkBusy ? '<small class="paper-due">The registry is engaged on another check today</small>' : '';
   add('estimate','estimate-card',r.decision ? 'Assessment section · At filing' : 'Assessment section · Working file','Station estimate',
