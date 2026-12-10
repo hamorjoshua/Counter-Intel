@@ -623,11 +623,15 @@ function agentPage(id) {
     <p class="desk-guidance">Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding. ${help('grades')}</p>
     <div class="dossier-sheet assessment-sheet"><small class="form-label">Assessment desk</small><h2 id="assessment-title">Your source assessment</h2>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}</div></section>`;
-  const appointment = `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
+  const appointment = fixture ? `<section class="panel side-sheet appointment">${panelTitle('Agent meeting', 'clock-3', help('questioning'), tradePrint(a.id))}<div class="panel-body"><p class="contact-status ${a.canQuestion ? 'contact-open' : ''}">${meetingDetail}</p>
       ${fixture ? btn('meet', a.id, `Meet ${escape(a.codename)} ${icon('arrow-right')}`, 'button primary', !a.canMeet)
         : btn('meet', a.id, '<span>Meet ' + escape(a.codename) + '</span>' + icon('arrow-right'), 'question-key', !a.canMeet)}
       ${openQuestions.map(r => fixture ? btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)
-        : btn('question', r.id, '<span>Ask about ' + escape(r.id) + ' · ' + escape(r.title) + '</span>' + icon('arrow-right'), 'question-key', !a.canQuestion)).join('')}</div></section>`;
+        : btn('question', r.id, '<span>Ask about ' + escape(r.id) + ' · ' + escape(r.title) + '</span>' + icon('arrow-right'), 'question-key', !a.canQuestion)).join('')}</div></section>`
+    // On the personnel file the meeting is just its enamel plaques; a spent or unavailable slot fades them.
+    : `<div class="meeting-signs" role="group" aria-label="Agent meeting · ${meetingDetail}">
+      ${btn('meet', a.id, 'Meet with ' + escape(a.codename), 'enamel-key', !a.canMeet)}
+      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id), 'enamel-key', !a.canQuestion)).join('')}</div>`;
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;
