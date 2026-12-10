@@ -287,9 +287,11 @@ function station() {
         ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
         ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
     </section>
-    <aside class="city-news"><h2>${latest ? 'Latest finding · '+escape(getSector(latest.sectorId).name) : 'Handover memorandum'}</h2>
-      <p>${latest ? escape(latest.outcome.detail) : '“Before I left, the Lesovian Directorate quoted a passage from one of our cables.”'}</p>
-      ${latest ? link('report',latest.id,escape(latest.id)+' · '+dateOf(latest.outcome.day)+' '+icon('arrow-right'),'text-link') : '<small>A. Lowther, outgoing head of station · '+dateOf(1)+'</small>'}</aside></div>`;
+    <aside class="city-news">${latest ? findingNotice(latest, 'desk-finding-title')
+      : bureauForm('memo-form', 'handover-title', 'Veyr Station', 'Memorandum', 'Form G 1',
+        bfCell('To', 'Head of Station') + bfCell('From', 'A. Lowther') + bfCell('Date', dateOf(1))
+        + bfCell('Subject', 'Handover', 'bf-span3')
+        + `<div class="bf-cell bf-span3"><p class="bf-typed bf-statement">${typed('Before I left, the Lesovian Directorate quoted a passage from one of our cables.')}</p><span class="bf-initials">A.L.</span></div>`)}</aside></div>`;
 }
 
 function sectorPage(id) {
@@ -297,8 +299,7 @@ function sectorPage(id) {
   const assigned = view.agents.filter(a => a.sectorId === id);
   const reports = view.reports.filter(r => r.sectorId === id || assigned.some(a => a.id === r.peer?.agentId));
   const latest = reports.filter(r => r.sectorId === id && r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
-  const finding = latest ? `<aside class="sector-return"><span class="eyebrow">Latest finding · ${dateOf(latest.outcome.day)}</span>
-    <p>${escape(latest.outcome.detail)}</p>${link('report',latest.id,escape(latest.id)+' · '+escape(latest.title)+' '+icon('arrow-right'),'text-link')}</aside>` : '';
+  const finding = latest ? findingNotice(latest, 'sector-finding-title') : '';
   const i = SECTORS.indexOf(sector);
   const districtHeading = `<header class="file-heading district-heading"><div class="district-name"><span class="eyebrow">Veyr · Sector ${sectorNumbers[i]}</span>
     <h1 tabindex="-1">${escape(sector.name)}</h1></div>${illustration(sector.id,'district-plate')}
@@ -699,12 +700,18 @@ function hqPage() {
   const cableTitle = request ? request.title : 'No active request';
   const cableState = !request ? 'Line clear' : !request.decision ? 'Assessment requested' :
     request.decision.disposition === 'send' ? 'Cable filed' : 'Held at station';
-  const cable = `<section class="hq-cable"><header class="wire-heading"><div><span class="eyebrow">Correspondence</span>
+  const requestStamp = !request ? '' : `<span class="paper-stamp ${request.decision ? '' : 'adverse'}">${escape(cableState)}</span>`;
+  const cable = fixture ? `<section class="hq-cable"><header class="wire-heading"><div><span class="eyebrow">Correspondence</span>
     <h2>Headquarters wire</h2><span class="wire-address">Carrow Street → Veyr station</span></div>
     </header>${view.reports.some(r => r.outcome) ? '' : `<div class="wire-message"><div class="registry-line"><span>${dateOf(1)}</span><strong class="wire-state">Opening wire</strong></div>
     <p>${openingWire}</p></div>`}<div class="wire-message"><div class="registry-line">
     <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
-    <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`;
+    <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`
+    : `<section class="hq-wire" aria-label="Headquarters wire">
+      ${view.reports.some(r => r.outcome) ? '' : telegram('wire-opening', dateOf(1), 1, openingWire, '')}
+      ${request ? telegram('wire-request', dateOf(request.opened), 1 + request.opened, 'Carrow Street for Veyr. Assess '+ref(request.id)+', '+request.title+'. '+request.claim, requestStamp,
+          link('report', request.id, 'Open '+escape(ref(request.id))+' '+icon('arrow-right'), 'bf-link'))
+        : telegram('wire-clear', dateOf(view.day), 1 + view.day, 'Carrow Street for Veyr. Nothing further.', '<span class="paper-stamp">Line clear</span>')}</section>`;
   if (!fixture) {
     // The two HQ ledgers come in over the wire and show on a 1951 phosphor display.
     const trust = Math.max(-10, Math.min(10, hq.trust));
@@ -773,6 +780,25 @@ const bfCell = (label, value, cls = '') => `<div class="bf-cell ${cls}"><span cl
 const bureauForm = (cls, id, org, name, no, body, after = '', imprint = 'Carrow Street Press · 5m · 3/50') => `<section class="bureau-form ${cls}" aria-labelledby="${id}">
   <header class="bf-head"><div><small>${org}</small><h2 id="${id}">${name}</h2></div><span class="bf-no">${no}</span></header>
   <div class="bf-grid">${body}</div>${after}<div class="bf-imprint">${imprint}</div></section>`;
+// Headquarters' finding comes back on Carrow Street's own stationery, printed in its navy ink.
+function findingNotice(r, id) {
+  const confirmed = r.outcome.truth;
+  return bureauForm('finding-notice', id, 'Overseas Research Bureau · Carrow Street', 'Notice of Finding', 'Form F 2',
+    bfCell('Report no.', ref(r.id)) + bfCell('Sector', getSector(r.sectorId).name) + bfCell('Date of finding', dateOf(r.outcome.day))
+    + `<div class="bf-cell bf-span3"><span class="bf-label">Finding</span><p class="bf-typed bf-statement">${typed(r.outcome.detail)}</p></div>`
+    + `<div class="bf-cell bf-span3 bf-stampbox"><span class="bf-label">Claim</span><span class="paper-stamp ${confirmed ? '' : 'adverse'}">${confirmed ? 'Claim confirmed' : 'Claim contradicted'}</span></div>`,
+    link('report', r.id, 'Open '+escape(ref(r.id))+' · '+escape(r.title)+' '+icon('arrow-right'), 'bf-link'), 'Carrow Street Press · 2m · 6/50');
+}
+
+// A deciphered telegram from Headquarters, typed out in capitals on the cipher office's form.
+function telegram(id, date, serial, text, stamp, extra = '') {
+  return bureauForm('telegram-form', id, 'Veyr Station · Cipher Office', 'Incoming Telegram', 'Form C 8',
+    bfCell('From', 'Carrow Street') + bfCell('To', 'Veyr') + bfCell('Date', date)
+    + `<div class="bf-cell bf-span3"><span class="bf-label">Text · No. ${serial}</span><p class="bf-typed bf-telegraph">${typed(text.toUpperCase())}</p></div>`
+    + (stamp ? `<div class="bf-cell bf-span3 bf-stampbox"><span class="bf-label">Action</span>${stamp}</div>` : ''),
+    extra, 'Carrow Street Press · 20m · 1/50');
+}
+
 const tornLeaves = (reports, options = {}) => '<div class="torn-leaves">' + reports.map(r => '<div class="tractor-feed torn-leaf">' + reportRows([r], {printed:true, ...options}) + '</div>').join('') + '</div>';
 const printout = (reports, none = '') => `<div class="tractor-feed">${reports.length ? reportRows(reports, { printed:true }) : empty(none)}</div>`;
 const dispatchFolder = (title, count, unit, body) => `<section class="manila-folder dispatch-folder" aria-label="${escape(title)}">

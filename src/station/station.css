@@ -2317,3 +2317,20 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 }
 /* Headroom under the staple on a separated leaf. */
 .torn-leaf > .report-row {padding-top:17px}
+
+/* Headquarters' own stationery is printed in Carrow Street navy, so a finding reads at once as theirs. */
+.bureau-form.finding-notice {--print:#2d3f63; --rule:#5a6c92}
+.bf-stampbox {min-height:62px}
+.bf-stampbox .paper-stamp {margin:6px 0 2px 4px; white-space:nowrap}
+.bureau-form .bf-link {display:inline-flex; align-items:center; gap:6px; margin-top:12px; font:13px/18px var(--font-typed); color:var(--ribbon); text-underline-offset:3px}
+.bureau-form .bf-link svg {width:15px; height:15px}
+/* Telegram text is typed in capitals, close-set, as the cipher clerk wrote it out. */
+.bf-telegraph {margin:2px 0 0; max-width:none; font:13px/21px var(--font-typed); letter-spacing:.02em}
+/* The memorandum is initialled in pen. */
+.bf-initials {display:block; margin:4px 4px 0 auto; width:fit-content; font:400 26px/1 Caveat,cursive; color:#2b3a5c; transform:rotate(-4deg)}
+/* The desk's news corner and the HQ wire hold forms, not their own panels. */
+.city-news:has(.bureau-form) {padding:0; background:none; box-shadow:none}
+.city-news .bureau-form {margin:0}
+.hq-wire {display:grid; gap:14px; margin:0 0 22px}
+.hq-wire .bureau-form {margin:0}
+.dossier-page ~ * .finding-notice, .detail-grid ~ .finding-notice {margin-bottom:22px}
