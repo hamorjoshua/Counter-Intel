@@ -16,10 +16,17 @@ import {
   newGame, restoreGame, stationView, advanceDay, assessReport, undoFiling,
   meetAgent, commissionCheck, moveTeam, gradeAgent, noteSuspect, handleSuspect,
 } from './sim.js';
+import {
+  CAMPAIGN_KEY, CITIES, POSTING, cityById, nextCity, restoreCampaign, newCampaign, postingReason, stationReady,
+  orderPosting, handedOver, closingReport, takePosting,
+} from './campaign.js';
 
 const app = document.querySelector('#app');
 const fixture = app.stationFixture;
-const SAVE_KEY = fixture?.saveKey ?? 'counterintel-veyr-station-v1';
+// The campaign file says which city the station is in; each city keeps its own station save.
+let campaign = newCampaign();
+if (!fixture) try { campaign = restoreCampaign(localStorage.getItem(CAMPAIGN_KEY)); } catch {}
+const SAVE_KEY = fixture?.saveKey ?? cityById(campaign.cityId).saveKey;
 useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
@@ -77,6 +84,19 @@ const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
 let lastRoute;
 let reportFilter = 'open';
 let rolodexAgent = null;
+let wordmarkTaps = [];
+
+function saveCampaign() {
+  if (fixture) return;
+  try { localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign)); } catch {}
+}
+
+// Headquarters reviews the station each time it changes: a posting order, once given, stands until it is taken up.
+function reviewPosting() {
+  if (fixture) return;
+  const next = orderPosting(campaign, view);
+  if (next !== campaign) { campaign = next; saveCampaign(); }
+}
 
 function save() {
   if (protectedSave) return;
@@ -108,7 +128,9 @@ function readRoute() {
   if (page === 'report' && !view.reports.some(r => String(r.id) === value)) page = 'reports';
   if (page === 'agent' && !view.agents.some(a => String(a.id) === value)) page = 'agents';
   if (page === 'sector' && !getSector(value)) page = 'station';
-  if (!['station', 'sector', 'reports', 'report', 'agents', 'agent', 'hq', 'reference'].includes(page)) page = 'station';
+  if (page === 'posting' && (fixture || !campaign.posting || !(handedOver(campaign, view.day) || value === 'preview'))) page = 'station';
+  if (page === 'debug' && fixture) page = 'station';
+  if (!['station', 'sector', 'reports', 'report', 'agents', 'agent', 'hq', 'reference', 'posting', 'debug'].includes(page)) page = 'station';
   return { page, value };
 }
 
@@ -293,7 +315,7 @@ function station() {
         ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
         ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
     </section>
-    <aside class="city-news">${latest ? findingNotice(latest, 'desk-finding-title')
+    <aside class="city-news">${fixture ? '' : postingCable()}${latest ? findingNotice(latest, 'desk-finding-title')
       // The predecessor's handover note is a plain typed office memorandum, signed in his own hand.
       : `<section class="plain-memo" aria-labelledby="handover-title"><h2 id="handover-title" class="pm-title">Memorandum</h2>
         <dl class="pm-head"><dt>To:</dt><dd>Head of Station</dd><dt>From:</dt><dd>A. Lowther</dd><dt>Date:</dt><dd>${dateOf(1)}</dd><dt>Subject:</dt><dd>Handover</dd></dl>
@@ -887,6 +909,147 @@ function stationSettings() {
     ${btn('reset', '', 'Replace file and start a new station')}</details>`;
 }
 
+const postingReasons = { mole: 'Directorate source caught', deadline: 'End of tour', recall: 'Recalled to Carrow Street' };
+
+// Headquarters' posting order comes by cable like any other: it stands on the desk until the station is handed over,
+// and then carries the way to the closing report.
+function postingCable() {
+  const order = campaign.posting;
+  if (!order) return '';
+  const caught = view.agents.find(a => a.referral === 'confirmed');
+  const by = dateOf(order.leaveDay);
+  const text = {
+    mole: `Carrow Street for Veyr. Your referral of ${caught?.codename ?? 'the Directorate source'} is confirmed. You are posted to a new station. Hand over Veyr by ${by} and send your closing report. Coram.`,
+    deadline: `Carrow Street for Veyr. Your tour at Veyr ends. You are posted to a new station. Hand over by ${by} and send your closing report. Coram.`,
+    recall: `Carrow Street for Veyr. You are recalled to Carrow Street pending review. Hand the station to Ward by ${by} and send your closing report. Coram.`,
+  }[order.reason];
+  const done = handedOver(campaign, view.day);
+  const left = order.leaveDay - view.day;
+  return telegram('wire-posting', order.ordered, 40 + order.ordered, text, order.reason === 'recall' ? 'IMMEDIATE' : 'PRIORITY',
+    `<span class="paper-stamp${order.reason === 'recall' ? ' adverse' : ''}">${done ? 'Station handed over' : 'Posting order'}</span>`,
+    `<p class="posting-due">${done ? link('posting', undefined, 'Read the closing report '+icon('arrow-right'), 'posting-link')
+      : 'Handover ' + escape(by) + ' · ' + countLabel(left, 'day') + ' to finish filings in progress'}</p>`);
+}
+
+// Handed over at last, the station sees the whole picture: who the Directorate ran, the cable record, how each agent
+// ended. The city is never reopened, so what was missed stays missed.
+function postingPage(value) {
+  const report = closingReport(state, view, campaign);
+  const city = cityById(report.cityId);
+  const next = nextCity(report.cityId);
+  const item = text => `<li>${typed(text)}</li>`;
+  const sources = report.moles.map(m => `${m.codename} · ${m.caught ? 'referred and confirmed' : 'never caught'}${m.successor ? ' · turned during your tour' : ''}`);
+  const agents = report.agents.map(a => `${a.codename}${a.directorate ? ' (Directorate)' : ''} · ${a.standing} · ${a.correct} of ${countLabel(a.total, 'account')} borne out`);
+  const form = bureauForm('closing-report', 'closing-title', 'Overseas Research Bureau · Carrow Street', 'Closing Report', 'Form S 9',
+    bfCell('Station', city.name) + bfCell('Tenure', `Day 1 to day ${report.lastDay}`) + bfCell('Posting', postingReasons[report.reason] ?? 'Not yet ordered')
+    + `<div class="bf-cell bf-span3"><span class="bf-label">Directorate source</span><ul class="bf-list">${sources.map(item).join('')}</ul></div>`
+    + bfCell('Cables sent', String(report.cables.sent), 'bf-tally') + bfCell('Borne out', String(report.cables.correct), 'bf-tally') + bfCell('Contradicted', String(report.cables.incorrect), 'bf-tally')
+    + `<div class="bf-cell bf-span3"><span class="bf-label">The network at handover</span><ul class="bf-list">${agents.map(item).join('')}</ul></div>`
+    + bfCell('Standing with headquarters', trustOnScale(report.trust)) + bfCell('Carried to the next station', trustOnScale(report.carried)) + bfCell('Held at station', String(report.cables.held)),
+    `<div class="posting-take">${next?.open ? btn('take-posting', '', 'Take up the posting to ' + escape(next.name), 'button')
+      : `<p>${next ? escape(next.name) + ' is not yet open. ' + escape(city.name) + ' stays in your hands until it is.' : 'This was the last station.'}</p>`}</div>`,
+    'Carrow Street Press · 1m · 9/51');
+  return `${pageHeading('Closing report')}${value === 'preview' && !handedOver(campaign, view.day) ? '<p class="storage-notice">Debug preview: the station has not been handed over.</p>' : ''}<div class="closing-page">${form}</div>`;
+}
+
+// Testing only: reached at #debug, or by tapping the wordmark five times in quick succession.
+let debugReveal = false;
+function debugPage() {
+  const mole = view.agents.find(a => a.id === state.doubleAgent);
+  const reason = postingReason(view);
+  const row = (label, value) => `<div><dt>${escape(label)}</dt><dd>${value}</dd></div>`;
+  const ops = list => `<div class="debug-ops">${list.map(([op, label]) => btn('debug', op, escape(label))).join('')}</div>`;
+  const agents = view.agents.map(a => `<li>${escape(a.codename)} · ${a.record.total} settled · ${a.loss ? 'lost' : a.suspended ? 'suspended' : 'active'}${a.referral ? ' · referral ' + a.referral : ''}${a.record.total >= POSTING.readyFindings || a.loss ? ' ✓' : ''}</li>`).join('');
+  return `${pageHeading('Debug')}<section class="panel debug-page" aria-label="Debug menu">
+    <h2>Debug</h2>
+    <h3>Station</h3>
+    <dl class="debug-facts">
+      ${row('City', escape(cityById(campaign.cityId).name) + ' · ' + escape(SAVE_KEY))}
+      ${row('Day', String(view.day) + ' · ' + escape(dateOf(view.day)))}
+      ${row('Trust', escape(trustOnScale(view.hq.trust)))}
+      ${row('Directorate source', debugReveal ? escape(mole.codename) + (state.handler?.successor ? ' (successor)' : '') : '<i>hidden</i>')}
+      ${row('Ready for posting', stationReady(view) ? 'Yes' : 'No')}
+    </dl>
+    <ul class="debug-list">${agents}</ul>
+    ${ops([['reveal', debugReveal ? 'Hide source' : 'Reveal source'], ['advance-1', 'Advance 1 day'], ['advance-5', 'Advance 5 days'], ['advance-deadline', 'Advance to day ' + POSTING.deadlineDay], ['refer-mole', 'Refer the source now']])}
+    <div class="debug-ops"><label>Trust <input id="debug-trust" type="number" min="-10" max="10" step="0.5" value="${view.hq.trust}"></label>${btn('debug', 'trust', 'Set trust')}</div>
+    <h3>Posting</h3>
+    <dl class="debug-facts">
+      ${row('Order', campaign.posting ? escape(postingReasons[campaign.posting.reason]) + ' · ordered day ' + campaign.posting.ordered + ' · handover day ' + campaign.posting.leaveDay : 'None')}
+      ${row('Due now', reason ? escape(postingReasons[reason]) : 'No')}
+    </dl>
+    ${ops([['post-mole', 'Order: source caught'], ['post-deadline', 'Order: end of tour'], ['post-recall', 'Order: recall'], ['handover', 'Hand over today'], ['clear-posting', 'Clear order'], ['report', 'Open closing report']])}
+    <h3>Cities</h3>
+    <ul class="debug-list">${CITIES.map(c => `<li>${escape(c.name)} · ${c.open ? 'open' : 'not built'}${c.id === campaign.cityId ? ' · current' : ''}${campaign.closed.some(r => r.cityId === c.id) ? ' · closed' : ''}</li>`).join('')}</ul>
+    <h3>Saves</h3>
+    ${ops([['export', 'Export saves'], ['import', 'Import saves'], ['reset-city', 'New station in this city'], ['reset-campaign', 'Reset whole campaign']])}
+    <textarea id="debug-save" class="debug-save" rows="5" spellcheck="false" aria-label="Save data"></textarea>
+  </section>`;
+}
+
+async function debugAction(op) {
+  const advance = n => { let next = state; for (let i = 0; i < n; i++) next = advanceDay(next); return next; };
+  const setPosting = reason => { campaign = orderPosting({...campaign, posting: null}, view, reason); saveCampaign(); render(); };
+  const box = app.querySelector('#debug-save');
+  switch (op) {
+    case 'reveal': debugReveal = !debugReveal; render(); break;
+    case 'advance-1': update(advance(1), 'Advanced one day.'); break;
+    case 'advance-5': update(advance(5), 'Advanced five days.'); break;
+    case 'advance-deadline': update(advance(Math.max(0, POSTING.deadlineDay - state.day)), 'Advanced to the deadline.'); break;
+    case 'refer-mole': {
+      const id = state.doubleAgent;
+      if (state.network[id].loss) break;
+      const suspected = state.suspect === id ? state : noteSuspect(state, id);
+      update(handleSuspect(suspected, id, 'refer'), 'Source referred.');
+      break;
+    }
+    case 'trust': {
+      const value = Number(app.querySelector('#debug-trust')?.value);
+      if (!Number.isFinite(value)) break;
+      const next = structuredClone(state);
+      next.trust = Math.max(-10, Math.min(10, value));
+      update(next, 'Trust set.');
+      break;
+    }
+    case 'post-mole': setPosting('mole'); break;
+    case 'post-deadline': setPosting('deadline'); break;
+    case 'post-recall': setPosting('recall'); break;
+    case 'handover':
+      if (campaign.posting) { campaign = {...campaign, posting: {...campaign.posting, leaveDay: view.day}}; saveCampaign(); render(); }
+      break;
+    case 'clear-posting': campaign = {...campaign, posting: null}; saveCampaign(); render(); break;
+    case 'report':
+      if (!campaign.posting) setPosting('deadline');
+      location.hash = '#posting/preview';
+      break;
+    case 'export': box.value = JSON.stringify({campaign, station: state}); box.select(); announcement.textContent = 'Saves exported.'; break;
+    case 'import':
+      try {
+        const data = JSON.parse(box.value);
+        const restored = restoreGame(JSON.stringify(data.station), Date.now());
+        campaign = restoreCampaign(JSON.stringify(data.campaign));
+        saveCampaign();
+        if (cityById(campaign.cityId).saveKey !== SAVE_KEY) { localStorage.setItem(cityById(campaign.cityId).saveKey, JSON.stringify(restored)); location.reload(); break; }
+        update(restored, 'Saves imported.');
+      } catch { announcement.textContent = 'Those saves could not be read.'; }
+      break;
+    case 'reset-city':
+      clearMarks();
+      protectedSave = false;
+      campaign = {...campaign, posting: null};
+      saveCampaign();
+      update(newGame(), 'New station file opened.');
+      break;
+    case 'reset-campaign':
+      if (!await confirmAction('This deletes every city save and the campaign file on this device.', {title: 'Reset the campaign?', accept: 'Reset campaign'})) break;
+      clearMarks();
+      try { for (const city of CITIES) localStorage.removeItem(city.saveKey); localStorage.removeItem(CAMPAIGN_KEY); } catch {}
+      location.hash = '#station';
+      location.reload();
+      break;
+  }
+}
+
 // Fetch each filed surveillance print once, so the installed game has it offline before the paper is opened.
 const fetchedPrints = new Set();
 function fetchSurveillancePrints() {
@@ -901,7 +1064,7 @@ function fetchSurveillancePrints() {
 
 function render(initial = false) {
   const route = readRoute();
-  const detail = ['report', 'sector', 'agent', 'reference'].includes(route.page) ||
+  const detail = ['report', 'sector', 'agent', 'reference', 'posting', 'debug'].includes(route.page) ||
     (route.page === 'hq' && route.value === 'return') ||
     (fixture && route.page === 'agents' && route.value);
   if (initial && detail && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
@@ -913,7 +1076,7 @@ function render(initial = false) {
   }
   const previousFocus = document.activeElement;
   const samePage = location.hash === lastRoute;
-  const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage};
+  const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage, posting: postingPage, debug: debugPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
@@ -944,6 +1107,7 @@ function update(next, message) {
   state = next;
   view = stationView(state);
   save();
+  reviewPosting();
   render();
   if (message) announcement.textContent = message;
 }
@@ -957,6 +1121,16 @@ app.addEventListener('click', async event => {
     if (open.parentElement.contains(event.target)) continue;
     open.setAttribute('aria-expanded', 'false');
     open.nextElementSibling.hidden = true;
+  }
+  if (!fixture && event.target.closest('.wordmark')) {
+    const now = Date.now();
+    wordmarkTaps = [...wordmarkTaps.filter(t => now - t < 2500), now];
+    if (wordmarkTaps.length >= 5) {
+      event.preventDefault();
+      wordmarkTaps = [];
+      location.hash = '#debug';
+      return;
+    }
   }
   const control = event.target.closest('[data-action]');
   if (!control) return;
@@ -1068,12 +1242,25 @@ app.addEventListener('click', async event => {
       update(next, 'Meeting recorded. ' + value.toUpperCase() + '’s report arrives tomorrow.');
       break;
     }
+    case 'debug':
+      await debugAction(value);
+      break;
+    case 'take-posting': {
+      const {campaign: next, moved, next: city} = takePosting(campaign, closingReport(state, view, campaign));
+      if (!moved) { announcement.textContent = (city ? city.name + ' is not yet open.' : 'This was the last station.'); break; }
+      campaign = next;
+      saveCampaign();
+      location.hash = '#station';
+      location.reload();
+      break;
+    }
     case 'reset':
       if (!await confirmAction('This replaces the current station on this device, including every report, agent grade and notebook entry. This cannot be undone.',
         {title:'Start a new station?',accept:'Replace station file'})) break;
       clearMarks();
       protectedSave = false;
       reportFilter = 'open';
+      if (campaign.posting) { campaign = {...campaign, posting: null}; saveCampaign(); }
       update(newGame(), 'New station file opened.');
       location.hash = '#station';
       break;
@@ -1131,4 +1318,5 @@ window.addEventListener('storage', event => {
 });
 
 save();
+reviewPosting();
 render(true);

@@ -2551,3 +2551,26 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .enamel-legend .legend-team {background:#f3ead3; color:#1d382f}
 .enamel-legend .legend-return {border-color:#f3ead3}
 .enamel-legend > span > svg {color:#e8b85f}
+
+/* The posting order on the desk: a cypher telegram with its handover date, then the way to the closing report. */
+.posting-due {margin:8px 0 16px; font:13px/18px var(--typewriter); color:var(--ink)}
+.posting-due .posting-link {display:inline-flex; align-items:center; gap:6px; color:var(--red); text-underline-offset:3px}
+.posting-due .posting-link svg {width:15px; height:15px}
+/* The closing report: Carrow Street's own form, listing the network as it stood at handover. */
+.closing-page {max-width:760px}
+.bf-list {margin:4px 0 0; padding:0; list-style:none; display:grid; gap:4px; font:13px/19px var(--font-typed)}
+.posting-take {margin-top:14px}
+.posting-take p {margin:0; font:13px/19px var(--font-typed)}
+/* Testing only. Plain and legible, outside the fiction. */
+.debug-page {padding:16px 18px; font:14px/1.4 "IBM Plex Sans",Arial,sans-serif; color:#1f2622}
+.debug-page h2 {margin:0 0 6px; font:600 1.3rem/1.2 "IBM Plex Sans",Arial,sans-serif}
+.debug-page h3 {margin:18px 0 6px; font:600 .8rem/1.2 "IBM Plex Sans",Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#5a6156}
+.debug-facts {display:grid; gap:2px; margin:0 0 8px}
+.debug-facts > div {display:flex; gap:10px}
+.debug-facts dt {min-width:150px; color:#5a6156}
+.debug-facts dd {margin:0}
+.debug-list {margin:0 0 10px; padding-left:18px}
+.debug-ops {display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0}
+.debug-ops .button {min-height:40px; padding:8px 12px; font-size:13px}
+.debug-ops input {width:80px; margin-left:6px; padding:6px; font:inherit}
+.debug-save {box-sizing:border-box; width:100%; margin-top:8px; font:12px/1.4 ui-monospace,monospace}
