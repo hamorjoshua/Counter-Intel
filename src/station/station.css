@@ -2479,7 +2479,7 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .banner-hanger .wire-twist {stroke:#cfc9b8; stroke-width:.5px; stroke-dasharray:1 2}
 /* A round-headed nail driven into the wall, the wire hooked over it; light from the upper left. */
 /* A flat nail head: an even steel face with a bevelled rim, catching the light along its upper-left edge. */
-.banner-nail {position:absolute; left:50%; top:calc(6% - 4.5px); width:9px; height:9px; margin-left:-4.5px; border-radius:50%;
+.banner-nail {position:absolute; left:50%; top:calc(6% - 3.75px); width:7.5px; height:7.5px; margin-left:-3.75px; border-radius:50%;
   background:linear-gradient(135deg, #a7a397, #85827a 55%, #6e6b63);
   box-shadow:inset .8px .8px 0 #d8d4c8aa, inset -.8px -.8px 0 #3e3c3588, 0 0 0 .5px #2b2924, 1.2px 1.8px 1.5px #0b1a1455}
 .framed-banner .plaque-art {position:relative; z-index:1; height:auto; filter:drop-shadow(0 1px 1px #0b1a1499) drop-shadow(0 6px 7px #0b1a1466) drop-shadow(0 16px 22px #0b1a1440)}
