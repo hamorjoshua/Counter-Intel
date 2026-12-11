@@ -302,8 +302,8 @@ function sectorPage(id) {
   const latest = reports.filter(r => r.sectorId === id && r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
   const finding = latest ? findingNotice(latest, 'sector-finding-title') : '';
   const i = SECTORS.indexOf(sector);
-  const districtHeading = `<header class="enamel-plaque sector-plaque"><div class="plaque-name"><span class="plaque-eyebrow"><span>Veyr ·</span> <span>Sector ${sectorNumbers[i]}</span></span>
-    <h1 tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>${teamKey(sector)}`;
+  const districtHeading = `<header class="framed-banner"><div class="sr-only"><span class="plaque-eyebrow"><span>Veyr ·</span> <span>Sector ${sectorNumbers[i]}</span></span>
+    <h1 class="sr-only" tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>${teamKey(sector)}`;
   // Parked (see docs/design/parked.md): the sector description, set beneath the plaque as
   // <p class="plaque-caption">${escape(sector.description)}</p>, is held back until we decide where it belongs.
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
@@ -736,8 +736,8 @@ function agentPage(id) {
   if (fixture) return `${pageHeading(a.codename,a.access)}
     <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
-  return `<div class="dossier-page"><header class="enamel-plaque agent-plaque"><div class="plaque-name"><span class="plaque-eyebrow"><span>Agent file ·</span> <span>${escape(getSector(a.sectorId).name)}</span></span>
-    <h1 tabindex="-1">${escape(a.codename.charAt(0) + a.codename.slice(1).toLowerCase())}</h1></div>${plaqueArt('agent-'+a.id)}</header>
+  return `<div class="dossier-page"><header class="framed-banner"><div class="sr-only"><span class="plaque-eyebrow"><span>Agent file ·</span> <span>${escape(getSector(a.sectorId).name)}</span></span>
+    <h1 class="sr-only" tabindex="-1">${escape(a.codename.charAt(0) + a.codename.slice(1).toLowerCase())}</h1></div>${plaqueArt('agent-'+a.id)}</header>
     <div class="personnel-work">${appointment}${dossier}</div><div class="personnel-work">${worksheet}${record}</div>
     <div class="personnel-work">${notebook}${reportsPanel}</div></div>`;
 }

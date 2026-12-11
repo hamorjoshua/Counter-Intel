@@ -2463,6 +2463,8 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   letter-spacing:-.01em; color:#f3ead3; hyphens:none}
 .plaque-eyebrow > span {white-space:nowrap}
 .enamel-plaque h1 {text-wrap:balance}
+.framed-banner {position:relative; margin:0 0 14px}
+.framed-banner .plaque-art {height:auto}
 .plaque-art {display:block; width:100%; object-fit:contain; pointer-events:none; user-select:none}
 .sector-plaque .plaque-art {max-height:clamp(72px,11vw,124px); object-position:center}
 /* The bust stands clear of the plaque's inner rule, with the same margin of enamel all round. */
