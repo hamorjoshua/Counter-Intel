@@ -1231,32 +1231,25 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .folder-link .nowrap {white-space:nowrap}
 
-/* Headquarters ledgers: a 1951 instrument display. Hammertone case, rounded P1 green-phosphor tube,
-   teleprinter lettering from the wire, raster lines and a soft bloom. */
+/* Stretch the quiet middle of the CRT artwork. Keep the curved glass corners,
+   reflection, feet and trim controls at the same scale as the ivory cabinet. */
 @font-face {font-family:"Teletype";src:url('../casefile/fonts/TTY28RA-Book.ttf') format('truetype');font-weight:400;font-display:swap;unicode-range:U+0000-0024,U+0026-FFFF}
 .crt-monitor {
-  --phosphor:#d3e4b4; --phosphor-dim:#9db089; --tube:#14261f;
-  --rim:clamp(16px,4.5vw,21px);
-  position:relative; min-width:0; margin:0 0 14px; padding:calc(var(--rim) - 2px);
+  --phosphor:#d3e4b4; --phosphor-dim:#b8c99e; --tube:#202317;
+  --case-unit:clamp(15px,4.6vw,22px); /* 50 source pixels */
+  min-width:0; margin:0 0 14px;
+  border-image:url('./art/interface/instrument-case.webp') 212 275 192 fill /
+    calc(4.24 * var(--case-unit)) calc(5.5 * var(--case-unit)) calc(3.84 * var(--case-unit)) stretch;
+  padding:calc(1.4 * var(--case-unit)) calc(1.6 * var(--case-unit)) calc(2.8 * var(--case-unit));
   filter:drop-shadow(0 2px 1px #291e1159) drop-shadow(0 4px 4px #291e112b);
 }
-/* The opening starts 60px into the painting. Keep the 96px corners intact,
-   tile only the straight rails and tuck the live glass 2px under the lip. */
-.crt-monitor::after {
-  content:""; position:absolute; inset:0; pointer-events:none;
-  border-image:url('./art/interface/instrument-case.webp') 96 / calc(var(--rim) * 1.6) round;
-}
 .crt-glass {
-  position:relative; overflow:hidden; padding:16px; border-radius:8px;
-  background:radial-gradient(ellipse at 50% 45%,#1f3b30 0%,var(--tube) 70%,#0b1612 100%);
+  position:relative; padding:16px calc(10px + .55 * var(--case-unit)) 16px 12px;
   color:var(--phosphor); font:400 15px/1.45 "Teletype","Courier Prime",monospace; letter-spacing:.04em; text-transform:uppercase;
   text-shadow:0 0 2px #d3e4b499,0 0 7px #a9d18c33;
-  box-shadow:inset 0 0 30px #000d,inset 0 0 4px #000;
 }
-/* Raster lines and the curved-glass sheen sit over the phosphor without catching taps. */
-.crt-glass::before,.crt-glass::after {content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit}
-.crt-glass::before {background:repeating-linear-gradient(to bottom,#0000 0 2px,#00000052 2px 3px)}
-.crt-glass::after {background:radial-gradient(ellipse at 30% 12%,#ffffff17,transparent 45%)}
+.crt-glass::before {content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(to bottom,#0000 0 2px,#00000026 2px 3px)}
 .crt-head {display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:14px}
 .crt-head h2 {font:inherit; font-size:17px; letter-spacing:.08em; color:var(--phosphor)}
 .crt-head .text-link {
@@ -1293,10 +1286,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .crt-readout dd {margin:0 0 0 auto; text-align:right; font-size:14px; white-space:nowrap}
 /* The day strip shares the HQ phosphor display: one long, low screen with a key for the day. */
 .station-strip.crt-strip {display:block; padding:6px 0 4px; background:none}
-.crt-strip .crt-monitor {margin:0}
+.crt-strip .crt-monitor {--case-unit:clamp(10px,3.3vw,16px); margin:0}
 .strip-glass {
   display:grid; grid-template-columns:repeat(3,1fr) auto; align-items:center; gap:clamp(6px,1.4vw,18px);
-  padding:9px clamp(10px,2.4vw,22px) 10px; font-variant-numeric:tabular-nums;
+  padding:9px clamp(13px,3.5vw,26px) 10px clamp(9px,2vw,22px); font-variant-numeric:tabular-nums;
 }
 .strip-glass .strip-stat {position:relative; z-index:1; grid-template-rows:13px 24px 14px; color:var(--phosphor)}
 .strip-glass .strip-stat>span,.strip-glass .strip-stat>small {font:inherit; font-size:11px; line-height:1; letter-spacing:.08em; color:var(--phosphor-dim)}
@@ -1312,13 +1305,15 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .crt-key:active {background:var(--phosphor); color:var(--tube); text-shadow:none}
 .crt-key:focus-visible {outline:2px dashed var(--phosphor); outline-offset:3px}
 @media (max-width:540px) {
+  .crt-head h2 {font-size:16px; letter-spacing:.05em}
   .strip-glass .strip-stat>b {font-size:18px}
   .strip-glass .strip-stat>span,.strip-glass .strip-stat>small {font-size:10px; letter-spacing:.05em}
   .strip-glass .strip-date small {letter-spacing:0}
   .crt-key {max-width:76px; padding-inline:8px; font-size:11.5px}
 }
 @media (max-width:379px) {
-  .strip-glass {gap:4px; padding-inline:7px}
+  .strip-glass {gap:4px; padding-inline:6px 10px}
+  .strip-glass .strip-stat>span,.strip-glass .strip-date small {word-spacing:-.2em}
   .strip-glass .strip-stat>span {letter-spacing:0}
   .strip-glass .strip-stat>b {font-size:15px; letter-spacing:0}
   .strip-glass .strip-due b {word-spacing:-.3em}

@@ -29,7 +29,7 @@ The live station uses original ImageGen illustrations in `src/station/art/`. The
 | Plate | Use in the station |
 | --- | --- |
 | City survey | A full-bleed aerial print under six interactive district markers. Current reports, warnings and findings supply the markings. |
-| [Instrument case](../../src/station/art/interface/instrument-case.webp) | The day strip and both Headquarters monitors share one transparent painting of a hammertone enamel housing, slotted screws and a recessed Bakelite bezel. The browser tiles the straight edges between four fixed corners and renders the live phosphor display behind the opening. |
+| [Instrument case](../../src/station/art/interface/instrument-case.webp) | ImageGen adapted the supplied CRT reference into an ivory cabinet with a recessed bezel, curved glass and a low base. The day strip and both Headquarters monitors stretch the centre of the artwork to preserve the corners and hardware. The game draws the live readouts over the glass. |
 | Six street studies | The old law school, quay crane, requisitioned houses, glass furnaces, observatory and rail terminus identify district files and the reports opened there. |
 | Six portraits and six occupational studies | Each source has a consistent portrait in the directory and testimony. Their meeting sheet shows their civilian work, from SEAM’s needle and linen to WICK’s carriage fittings. |
 | Station interior and twelve desk objects | A lamp, window and telephone head the desk. The register, incoming folders, index cards, manual, teleprinter and notebook mark their respective files. Original returns, carbon copies, liaison traffic and petitions use different paper silhouettes. The rubber stamp accompanies a finding. |
