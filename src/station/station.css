@@ -1231,16 +1231,16 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .folder-link .nowrap {white-space:nowrap}
 
-/* Stretch the quiet middle of the CRT artwork. Keep the curved glass corners,
-   reflection, feet and trim controls at the same scale as the ivory cabinet. */
+/* Stretch the glass below the reflection so the highlight and all four
+   corners keep their proportions at every display height. */
 @font-face {font-family:"Teletype";src:url('../casefile/fonts/TTY28RA-Book.ttf') format('truetype');font-weight:400;font-display:swap;unicode-range:U+0000-0024,U+0026-FFFF}
 .crt-monitor {
   --phosphor:#d3e4b4; --phosphor-dim:#b8c99e; --tube:#202317;
   --case-unit:clamp(15px,4.6vw,22px); /* 50 source pixels */
   min-width:0; margin:0 0 14px;
-  border-image:url('./art/interface/instrument-case.webp') 212 275 192 fill /
-    calc(4.24 * var(--case-unit)) calc(5.5 * var(--case-unit)) calc(3.84 * var(--case-unit)) stretch;
-  padding:calc(1.4 * var(--case-unit)) calc(1.6 * var(--case-unit)) calc(2.8 * var(--case-unit));
+  border-image:url('./art/interface/instrument-case.webp') 225 275 125 fill /
+    calc(4.5 * var(--case-unit)) calc(5.5 * var(--case-unit)) calc(2.5 * var(--case-unit)) stretch;
+  padding:calc(1.6 * var(--case-unit));
   filter:drop-shadow(0 2px 1px #291e1159) drop-shadow(0 4px 4px #291e112b);
 }
 .crt-glass {
