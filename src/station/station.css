@@ -2471,10 +2471,10 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   position:relative; isolation:isolate; margin:0 0 18px;
 }
 .framed-banner {--hang:clamp(14px,2.6vw,24px); margin-top:calc(var(--hang) + 4px)}
-.banner-hanger {position:absolute; z-index:0; left:50%; width:calc(var(--hang) * 1.15); translate:-50% 0; bottom:calc(100% - 2.4%); height:calc(var(--hang) + 2.4%); pointer-events:none}
+.banner-hanger {position:absolute; z-index:0; left:50%; width:calc(var(--hang) * 5.6); translate:-50% 0; bottom:calc(100% - 2.4%); height:calc(var(--hang) + 2.4%); pointer-events:none}
 .banner-hanger svg {display:block; width:100%; height:100%; overflow:visible}
 .banner-hanger path {fill:none; vector-effect:non-scaling-stroke; stroke-linejoin:round}
-.banner-hanger .wire-shadow {stroke:#0b1a1424; stroke-width:1.4px; transform:translate(4px,0)}
+.banner-hanger .wire-shadow {stroke:#0b1a1424; stroke-width:1.4px; transform:translate(.8px,1.5px)}
 .banner-hanger .wire {stroke:#5d5a50; stroke-width:1px}
 .banner-hanger .wire-twist {stroke:#cfc9b8; stroke-width:.5px; stroke-dasharray:1 2}
 /* A round-headed nail driven into the wall, the wire hooked over it; light from the upper left. */
