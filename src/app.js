@@ -3,6 +3,7 @@ import {reportPapers, comparePapers, typed} from './station/report-papers.js';
 import {plaqueArt, photographicPrint, presentStation, surveillancePrint, playFileStamp, soundControl, toggleSound} from './station/presentation.js';
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
+import foldedPlan from './station/art/veyr-folded.webp';
 import {tradePrint} from './station/trade-prints.js';
 import {useMarkStore, clearMarks, readCable} from './casefile/action-sheet.js';
 import {confirmAction} from './casefile/present.js';
@@ -27,7 +28,11 @@ const tabs = [
   ['agents', 'Agents', 'users-round'],
   ['hq', 'Headquarters', 'headquarters'],
 ];
-const pinPositions = [[50, 48], [49, 13], [20, 33], [81, 32], [20, 75], [71, 79]];
+const fixturePins = [[50, 48], [49, 13], [20, 33], [81, 32], [20, 75], [71, 79]];
+// The station's survey is a folded street plan tacked to the enamel: the same districts, measured on that sheet.
+const foldedPins = [[50, 48], [49, 18], [21, 35], [80, 34], [21, 71], [70, 74]];
+const PLAN_ASPECT = 512 / 353;
+const pinPositions = fixture ? fixturePins : foldedPins;
 const sectorNumbers = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const grades = {
   A: 'Reliable', B: 'Usually reliable', C: 'Fairly reliable',
@@ -273,7 +278,7 @@ function station() {
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
     <section class="panel map-panel${fixture ? '' : ' enamel-sign'}"><div class="atlas-heading"><div><span class="eyebrow">Sector survey</span><h2>City of Veyr</h2></div>
       <span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span></div>
-      <div class="sector-map"><img class="map-art" src="${cityPlan}" alt="" decoding="sync" fetchpriority="high">
+      <div class="sector-map${fixture ? '' : ' tacked-map'}"><img class="map-art" src="${fixture ? cityPlan : foldedPlan}" alt="" decoding="sync" fetchpriority="high">
         ${SECTORS.map((sector, i) => {
           const first = open.find(r => r.sectorId === sector.id);
           const warning = warnings.has(sector.id);
@@ -332,14 +337,14 @@ function teamRoute() {
   if (!next) return '';
   const [x1, y1] = pinPositions[SECTORS.findIndex(s => s.id === sectorId)];
   const [x2, y2] = pinPositions[SECTORS.findIndex(s => s.id === next)];
-  const ax = x1 * 1.65, bx = x2 * 1.65, len = Math.hypot(bx - ax, y2 - y1);
+  const ax = x1 * PLAN_ASPECT, bx = x2 * PLAN_ASPECT, len = Math.hypot(bx - ax, y2 - y1);
   const trim = t => [ax + (bx - ax) * t, y1 + (y2 - y1) * t];
   const [sx, sy] = trim(9 / len), [ex, ey] = trim(1 - 9 / len);
   const [mx, my] = [(sx + ex) / 2 - (ey - sy) * .18, (sy + ey) / 2 + (ex - sx) * .18];
   const angle = Math.atan2(ey - my, ex - mx);
   const head = [-.5, .5].map(d => [ex - 4.2 * Math.cos(angle + d), ey - 4.2 * Math.sin(angle + d)]);
   const f = n => n.toFixed(1);
-  return `<svg class="team-route" viewBox="0 0 165 100" preserveAspectRatio="none" aria-hidden="true">
+  return `<svg class="team-route" viewBox="0 0 ${f(100 * PLAN_ASPECT)} 100" preserveAspectRatio="none" aria-hidden="true">
     <path class="route-line" d="M${f(sx)} ${f(sy)} Q${f(mx)} ${f(my)} ${f(ex)} ${f(ey)}"/>
     <path class="route-head" d="M${f(head[0][0])} ${f(head[0][1])} L${f(ex)} ${f(ey)} L${f(head[1][0])} ${f(head[1][1])}"/></svg>`;
 }

@@ -2526,3 +2526,9 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .private-notebook .review-key {background:var(--paper-note)}
 /* Printed sans on the notebook page is set on its own paper, so no feint rule runs through the letters. */
 .private-notebook .agent-referral p {display:table; padding:0 3px; margin-left:-3px; background:var(--paper-note)}
+
+/* The city survey is a folded street plan tacked flat to the enamel. Pinned at the corners, its edges lift a little
+   between the tacks, so the shadow is close and dark at the corners and falls softer and wider along the sides. */
+.enamel-sign .sector-map.tacked-map {aspect-ratio:512 / 353; overflow:visible; border:0; border-radius:0; background:none; box-shadow:none; margin-bottom:6px}
+.tacked-map .map-art {object-fit:fill;
+  filter:drop-shadow(0 .5px .5px #050d0acc) drop-shadow(1px 3px 3px #050d0a8c) drop-shadow(3px 9px 12px #050d0a66)}
