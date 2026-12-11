@@ -265,6 +265,7 @@ function bookingSlip() {
       : '<span class="planner-entry"><span class="sr-only">Open</span></span>'}</li>`).join('')}</ol></section>`;
 }
 
+const northMark = '<span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span>';
 function station() {
   const open = view.reports.filter(r => !r.decision).sort(filingOrder);
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
@@ -277,8 +278,8 @@ function station() {
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
     <section class="panel map-panel${fixture ? '' : ' tacked-panel'}"><div class="atlas-heading"><div>${fixture ? '<span class="eyebrow">Sector survey</span>' : ''}<h2>City of Veyr</h2></div>
-      <span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span></div>
-      <div class="sector-map${fixture ? '' : ' tacked-map'}"><img class="map-art" src="${fixture ? cityPlan : foldedPlan}" alt="" decoding="sync" fetchpriority="high">
+      ${fixture ? northMark : ''}</div>
+      <div class="sector-map${fixture ? '' : ' tacked-map'}"><img class="map-art" src="${fixture ? cityPlan : foldedPlan}" alt="" decoding="sync" fetchpriority="high">${fixture ? '' : northMark}
         ${SECTORS.map((sector, i) => {
           const first = open.find(r => r.sectorId === sector.id);
           const warning = warnings.has(sector.id);
@@ -288,7 +289,7 @@ function station() {
           return `<a href="${fixture && first ? href('report', first.id) : href('sector', sector.id)}" data-sector="${sector.id}" class="map-pin${first ? ' has-reports' : ''}${returned ? ' has-return' : ''}${team ? ' has-team' : ''}" aria-label="Open ${fixture && first ? first.id + ' in sector' : 'sector'} ${sectorNumbers[i]}, ${escape(sector.name)}${first ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}${team ? ', surveillance team posted'+(view.team.next ? ', leaving tonight' : '') : ''}${arriving ? ', surveillance team arrives tomorrow' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
             <span class="pin-code">${sectorNumbers[i]}${returned ? '<i class="return-dot" aria-hidden="true"></i>' : ''}${team ? '<i class="team-mark" aria-hidden="true">'+icon('camera')+'</i>' : ''}</span><span class="pin-name">${escape(sector.name)}${warning ? ' '+icon('triangle-alert') : ''}</span></a>`;
         }).join('')}${fixture ? '' : teamRoute()}
-      </div><div class="map-caption"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>${fixture ? '' : '<span><i class="legend-team">'+icon('camera')+'</i>Surveillance team</span>'}
+      </div><div class="map-caption${fixture ? '' : ' enamel-legend'}"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>${fixture ? '' : '<span><i class="legend-team">'+icon('camera')+'</i>Surveillance team</span>'}
         ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
         ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
     </section>
