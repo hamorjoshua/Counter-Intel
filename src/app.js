@@ -653,7 +653,7 @@ function personnelCard(a, id = '') {
     return `<dd class="card-grade"><span class="card-box" aria-label="Grade ${letter}">${typed(letter)}</span><span>${typed(subject)}<small class="card-note">${typed(grades[letter] + (letter === 'F' && total >= 3 ? ' · ready to grade' : ''))}</small></span></dd>`;
   });
   const recent = [...new Set(view.reports.filter(r => r.agentId === a.id && !r.outcome).flatMap(signs))];
-  return `<article class="rolodex-card" ${id ? 'id="'+id+'"' : ''} aria-label="${escape(a.codename)}">
+  return `<article class="rolodex-card" style="--slot:${view.agents.indexOf(a) % 6}" ${id ? 'id="'+id+'"' : ''} aria-label="${escape(a.codename)}">
       <h2 class="sr-only">${escape(a.codename)}</h2>
       <div class="card-head"><div class="card-print"><small>Station network</small><b>Personnel card</b></div></div>
       <div class="card-subject"><i>Access</i><span>${typed(a.access)}</span></div>

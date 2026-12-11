@@ -357,6 +357,13 @@ th {font-weight:400}
   border-inline:3px double #b4ba9d;font:bold .85rem/1.2 var(--type);white-space:nowrap;
 }
 .manual-chapter {border-top:3px double #a3a18a}
+.manual-index,.manual-chapter {
+  background:linear-gradient(#fffdf447 0 0),#f6edd9 url('./art/paper/handbook.webp') center / 100% 100%;
+  box-shadow:1px 2px 4px #47392828;
+}
+.manual-chapter:nth-child(even) {
+  background:linear-gradient(90deg,#8b592c2e,transparent 26px),linear-gradient(#f1c77028 0 0),#f5ecd7 var(--foolscap);
+}
 .manual-chapter>header {display:flex;align-items:baseline;gap:10px}
 [data-page=reference] .panel-body p {margin-top:12px}
 .contents-return {background:none;padding:0;margin-top:8px}
@@ -554,7 +561,7 @@ th {font-weight:400}
 .filing-dock {background:var(--engraving),var(--deep)}
 .receipt-mark {
   padding:4px 8px;border-inline-start:1px dashed #ab9e80;
-  background:#eee6d0 url('../casefile/art/bond.webp') center / 380px;
+  background:linear-gradient(transparent 80%,#755b3622),#eee6d0 var(--bond);
   color:#354b3e;box-shadow:0 1px 2px #101c2540;
 }
 .grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
@@ -614,8 +621,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 
 /* Both detachable strips use the same punch pattern, mirrored across the sheet. */
-/* Tractor-fed stock is printed in Cutive Mono, not the station typewriter. Its stock is neutral grey, baked into
-   the colours and the bond texture: a filter here would make Safari raster the whole (tall) feed as one bitmap. */
+/* Roller wear stays on the detachable rails. Each print uses a different
+   length of the same stock, without filtering the full roll on mobile. */
 .routing-panel,.report-folder .claim-section,.tractor-feed {
   --type:"Cutive Mono",monospace;
   --serif:var(--type);
@@ -644,12 +651,15 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     var(--hole-rim) right top / var(--feed) var(--pitch) no-repeat round,
     var(--perforation) left var(--feed) top / 1px 100% no-repeat,
     var(--perforation) right var(--feed) top / 1px 100% no-repeat,
-    linear-gradient(#f5f5f5e8 0 0),
-    url('../casefile/art/bond-grey.webp') center top / 420px;
+    linear-gradient(90deg,#716f6c18,transparent var(--feed),transparent calc(100% - var(--feed)),#716f6c1a),
+    linear-gradient(#fffef957 0 0),
+    #f3f3f3 url('./art/paper/feed.webp') center var(--feed-start,0%) / 100% max(300px,100%);
   mask:var(--holes) left top / var(--feed) var(--pitch) no-repeat round,
     var(--holes) right top / var(--feed) var(--pitch) no-repeat round,
     linear-gradient(#000 0 0) center / calc(100% - 2 * var(--feed)) 100% no-repeat;
 }
+:is(.routing-panel,.tractor-feed,.torn-leaves) > :nth-child(2n) {--feed-start:100%}
+:is(.routing-panel,.tractor-feed,.torn-leaves) > :nth-child(3n) {--feed-start:45%}
 .routing-panel > * + *::before,.tractor-feed > * + *::before {
   --upper:#6a6a6a12;
   --lower:#ffffff50;
@@ -699,7 +709,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* One grid places each picker above its own paper, outside the folder. Side by side, one manila folder lies behind
    both papers; in a single column each paper lies in its own folder, its picker just above it. */
 .paper-table {
-  --folder:#c9b58b url('../casefile/art/manila.webp') center/480px;
+  --folder:linear-gradient(#f3deaf30 0 0),#d7b079 url('./art/paper/manila.webp') center / 100% 100%;
   position:relative; isolation:isolate; display:grid; align-items:start;
   grid-template-columns:12px minmax(0,1fr) 14px minmax(0,1fr) 12px;
   grid-template-rows:auto 12px 14px auto 16px;
@@ -779,6 +789,16 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --sp-4: 16px;
   --sp-5: 20px;
   --sp-6: 24px;
+  /* Bounded sheets keep a single continuous edge. Long registers and narrow
+     strips use repeating fibres at a fixed size, independent of page length. */
+  --cotton:url('./art/paper/cotton.webp') center / 100% 100% no-repeat;
+  --foolscap:url('./art/paper/foolscap.webp') center / 100% 100% no-repeat;
+  --bristol:url('./art/paper/bristol.webp') center / 100% 100% no-repeat;
+  --notepaper:url('./art/paper/notebook.webp') center / 100% 100% no-repeat;
+  --signals:url('./art/paper/telegram.webp') center / 100% 100% no-repeat;
+  --bond:url('../casefile/art/bond.webp') center top / 380px;
+  --board:url('../casefile/art/manila.webp') center top / 460px;
+  --gummed:url('../casefile/art/bond.webp') left center / 270px;
   --paper-cream: #f6f0e1;
   --paper-flimsy: #dce5e4;
   --paper-sage: #e1e7d2;
@@ -905,7 +925,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .estimate-card .compare-paper, .estimate-card .text-link {color:var(--ink-carbon)}
 .paper-bay > .liaison-wire {
   --stock:var(--paper-cable); --edge:#ceb462; --inset:20px 24px;
-  background-image:linear-gradient(#ecd68cf2,#ecd68cf2),url('../casefile/art/bond.webp');
   mask:radial-gradient(circle at left,transparent 2px,#000 2.5px) left / 51% 9px repeat-y,
        radial-gradient(circle at right,transparent 2px,#000 2.5px) right / 51% 9px repeat-y;
 }
@@ -926,7 +945,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
    shows a 3px rim above the one before it, a shade darker the further back it stands, and its tab rises from that rim.
    Tabs carry only a hand-written label. Inside the front folder sits the section's registry form. */
 .folder-stack {
-  --manila:#c9b58b url('../casefile/art/manila.webp') center top / 480px; --folder-edge:#9c8b65;
+  --manila:linear-gradient(#bb803731 0 0),#c9b58b var(--board); --folder-edge:#9c8b65;
   --step:3px; --peek:28px; --top:calc(var(--peek) + 4 * var(--step) + 3px);
   position:relative; isolation:isolate; margin:0 0 14px; padding-top:var(--top);
 }
@@ -951,10 +970,17 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* Each tab is cut from its own folder: it runs down over that folder's rim line, in the folder's own shade, so tab and
    folder read as one piece. The front folder's tab runs down into the body over the folder's top edge. */
 .folder-tab[aria-pressed="true"] {z-index:7; top:calc(var(--top) - var(--peek)); height:calc(var(--peek) + 1px); background:var(--manila); color:#241c10}
+.folder-tab::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 38px 12px at calc(25% + var(--slot) * 12%) top,#75452136,transparent);
+  box-shadow:inset 0 2px 3px #81552b26;
+}
 .folder-tab:focus-visible {outline:3px solid #b36020; outline-offset:1px}
 @media (hover:hover) {.folder-tab[aria-pressed="false"]:hover span {text-decoration:underline; text-underline-offset:3px}}
 .folder-stack .folder-body {
-  position:relative; z-index:1; padding:14px 12px 16px; border:1px solid var(--folder-edge); background:var(--manila);
+  position:relative; z-index:1; padding:14px 12px 16px; border:1px solid var(--folder-edge);
+  background:linear-gradient(90deg,#75431d55,transparent 5px,transparent 7px,#73481d38 8px,#ffedb861 9px,transparent 10px),
+    linear-gradient(0deg,#63320436,transparent 10px),var(--manila);
   box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
 }
 .folder-stack .bureau-form {margin:0}
@@ -982,7 +1008,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .rolodex-tab[aria-pressed="true"] {top:var(--rise); height:calc(var(--tab-h) + 1px); background:#cfdce2; color:#20211e}
 .rolodex-tab:focus-visible {outline:3px solid #aa6620; outline-offset:1px}
-@media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background:#c4d2d9; text-decoration:underline}}
+@media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background-color:#c4d2d9; text-decoration:underline}}
 .rolodex-card {
   position:relative; z-index:1; padding:16px 20px 34px; color:#20211e; font:14px/1.4 var(--typewriter);
 }
@@ -1143,9 +1169,11 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --head:46px; --paper-note:#fbf8ee;
   position:relative; padding:10px 0 0; border:0; border-radius:1px;
   /* The feint rules run the full depth of the page, under the keys too; only the head band above them is bare. */
-  background:linear-gradient(var(--paper-note),var(--paper-note)) top / 100% var(--head) no-repeat,
-    repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),var(--feint) calc(var(--rule) - 1px) var(--rule)) 0 calc(var(--head) + var(--rule-offset)),
-    var(--paper-note);
+  background:
+    repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),var(--feint) calc(var(--rule) - 1px) var(--rule))
+      0 calc(var(--head) + var(--rule-offset)) / 100% calc(100% - var(--head) - var(--rule-offset)) no-repeat,
+    linear-gradient(90deg,#85624528,transparent 17px),
+    var(--paper-note) url('./art/paper/notebook.webp') right bottom / 100% max(260px,100%);
   box-shadow:0 1px 1px #3a2c1426, 0 3px 8px #3a2c141a;
 }
 .panel.private-notebook::before {
@@ -1533,7 +1561,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   border:0; border-radius:0; color:#2c2a24;
   background:
     linear-gradient(#ffffff40,transparent 30%,transparent 72%,#5c513422),
-    #ece2c6 url('../casefile/art/bond.webp') center/320px;
+    #ece2c6 var(--gummed);
   box-shadow:none; filter:drop-shadow(0 1.5px 1px #3d34224d);
   font:400 13px/1.2 "Teletype","Courier Prime",monospace; letter-spacing:.06em; text-transform:uppercase;
   clip-path:polygon(0 0,100% 0,calc(100% - 4px) 14%,calc(100% - 1px) 27%,calc(100% - 6px) 41%,calc(100% - 2px) 55%,calc(100% - 7px) 68%,calc(100% - 3px) 82%,calc(100% - 5px) 92%,100% 100%,0 100%);
@@ -1561,7 +1589,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .station-strip.crt-strip {position:relative; z-index:2}
 .planner-page {
   position:relative; z-index:1; display:flex; align-items:baseline; gap:9px; max-width:min(360px, calc(100% - 16px)); margin:-16px auto 14px; padding:20px 10px 6px;
-  background:#fbf7ea; color:#2b3a67; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
+  background:#fbf7ea var(--bond); color:#2b3a67; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
 }
 .planner-page::before {content:''; position:absolute; inset:0 0 auto; height:16px; background:linear-gradient(#483a2538,transparent); pointer-events:none}
 .planner-date {display:flex; align-items:center; gap:4px; flex:none; padding-right:9px; border-right:1px solid #c9625488; color:#3a362c}
@@ -1653,7 +1681,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .aerial-mark {position:absolute; left:calc(52% + 30px); top:calc(44% - 42px); max-width:42%; font:400 15px/1.15 "Shadows Into Light",cursive; color:#fbf9f2; text-shadow:0 0 3px #000a}
 
 /* A location's open claims, ahead of the rest of its page; the red square echoes the map pin. */
-.pending-slip {margin:0 0 16px; padding:12px 14px 6px; background:#fbf7ea; border-left:4px solid #903e2c; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524}
+.pending-slip {margin:0 0 16px; padding:12px 14px 6px; background:#fbf7ea var(--bond); border-left:4px solid #903e2c; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524}
 .pending-tag {display:flex; align-items:center; gap:8px; margin-bottom:6px; font:600 .72rem/1.2 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#903e2c}
 .pending-tag::before {content:''; width:9px; height:9px; border-radius:1px; background:#903e2c}
 .pending-row {display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:'id title icon' 'id due icon'; column-gap:10px; align-items:center; padding:7px 0; color:var(--ink); text-decoration:none}
@@ -1663,7 +1691,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .pending-row svg {grid-area:icon; width:14px; height:14px; fill:currentColor; opacity:.6}
 
 .planner-mark {position:relative; min-width:0; display:flex}
-.planner-note {position:absolute; z-index:5; top:calc(100% + 8px); left:0; width:max-content; max-width:220px; padding:7px 10px; background:#fffdf4; color:#2b2a24; font:500 13px/1.35 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.01em; box-shadow:0 2px 4px #483a2544,0 6px 14px #483a2530}
+.planner-note {position:absolute; z-index:5; top:calc(100% + 8px); left:0; width:max-content; max-width:220px; padding:7px 10px; background:#fffdf4 var(--bond); color:#2b2a24; font:500 13px/1.35 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.01em; box-shadow:0 2px 4px #483a2544,0 6px 14px #483a2530}
 .planner-note::before {content:''; position:absolute; top:-5px; left:12px; width:10px; height:10px; background:inherit; transform:rotate(45deg); box-shadow:-1px -1px 1px #483a2522}
 .planner-lines li:last-child .planner-note {left:auto; right:0}
 .planner-lines li:last-child .planner-note::before {left:auto; right:12px}
@@ -1721,14 +1749,14 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 
 
 
-/* Contact report stock: the usual cream, with fibre grain and faint mottling. */
+/* Field forms are kept flat. The typed handover has travelled folded. */
 .paper-bay > .desk-paper.account-section,.bureau-form,.hq-telegram,.plain-memo {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.24'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .44 0 0 0 0 .25 0 0 0 .9 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.28'/%3E%3C/svg%3E"),
-    var(--stock, var(--paper-cream));
+  background:var(--paper-cream) var(--cotton);
   box-shadow:1px 2px 4px #44341e30, inset 0 0 0 .5px #fffaf044;
 }
+.paper-bay > [data-paper="witness"].account-section {background:var(--paper-cream) var(--foolscap)}
+.plain-memo {background:linear-gradient(#fffdf76b 0 0),var(--paper-cream) var(--signals)}
+.hq-telegram {background:linear-gradient(#fffdf33b 0 0),var(--paper-cream) var(--signals)}
 
 /* Shared form furniture for every printed sheet. */
 .paper-form .form-span3 {grid-column:1 / -1}
@@ -1769,8 +1797,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .extract-ledger td:nth-child(-n+2) {white-space:nowrap}
 .extract-ledger th:first-child, .extract-ledger td:first-child {border-left:0}
 .extract-ledger th:last-child, .extract-ledger td:last-child {border-right:0}
-.extract-foot {display:flex; justify-content:space-between; align-items:flex-end; gap:10px}
-.extract-sign {display:grid; justify-items:start; min-width:120px}
+.extract-foot {display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px}
+.extract-sign {display:grid; justify-items:start; min-width:120px; margin-inline-start:auto}
 .extract-sign .form-hand {width:100%; padding:0 2px 1px; border-bottom:1px solid var(--rule); font:400 20px/1 Caveat,cursive; color:#1f1d1a}
 .extract-sign .form-hand > span {display:inline-block; transform:rotate(-3deg)}
 .extract-sign > span:last-child {font:600 8.5px/14px var(--font-form); letter-spacing:.09em; text-transform:uppercase; color:var(--print)}
@@ -1846,11 +1874,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --carbon:#2f3470; --stock:#e6ebe8; --edge:#c3cdca;
   color:var(--carbon);
   background:
-    radial-gradient(34px 20px at 88% 9%, #2f347014, transparent 70%),
-    radial-gradient(60px 14px at 12% 94%, #2f347012, transparent 72%),
-    radial-gradient(22px 30px at 96% 62%, #2f34700d, transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .24 0 0 0 0 .3 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.22'/%3E%3C/svg%3E"),
-    linear-gradient(172deg, #f0f3f1, var(--stock) 40%, #e1e7e4);
+    radial-gradient(54px 22px at 12% 94%, #2f34701c, transparent),
+    linear-gradient(165deg,#daebff40,#c1d9e335), var(--stock) url('./art/paper/onionskin.webp') center / 100% 100%;
 }
 .carbon-copy :is(.paper-index small, h2, .paper-byline, .compare-paper) {color:var(--carbon)}
 .carbon-copy .digest-form {--rule:#2f347088; --print:var(--carbon); color:var(--carbon)}
@@ -1914,28 +1939,19 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .minute-head > span {display:flex; gap:6px; align-items:baseline; border-bottom:1px dotted var(--rule); padding-bottom:2px; min-width:0}
 .minute-head i {font:600 8.5px/11px var(--font-form); font-style:normal; letter-spacing:.1em; text-transform:uppercase}
 
-/* Paper: real stock has fibre, uneven sizing and a little foxing; each office buys its own. */
-.paper-bay > :is(.estimate-card,.register-extract,.welfare-minute) {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.26'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .26 0 0 0 .9 -.34'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.3'/%3E%3C/svg%3E");
+/* Distinct stocks for each issuing office. Keep the numbered margin,
+   ruled grids and typed answers on top of the fibres and creases. */
+.paper-bay > :is(.estimate-card,[data-paper="watch"]) {
+  background:linear-gradient(#f7f8f125 0 0),var(--stock) var(--foolscap);
 }
-/* The registry's extract paper is older, heavier and yellowed at the edges. */
 .paper-bay > .register-extract {
-  --stock:#f1e8d0;
-  background-image:
-    radial-gradient(3px 3px at 14% 82%, #a0743a22, transparent),
-    radial-gradient(2px 2px at 78% 12%, #a0743a26, transparent),
-    radial-gradient(4px 3px at 88% 71%, #a0743a1c, transparent),
-    radial-gradient(140% 110% at 50% 45%, transparent 60%, #a8874a30 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
-  background-color:var(--stock);
+  background:#f1e8d0 url('./art/paper/laid.webp') center / 100% 100%;
 }
-/* Signals pads are cheap, thin and slightly mottled. */
 .paper-bay > .liaison-wire {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 .45' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .05 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E"),
-    linear-gradient(#ecd68cf0,#e6cd7ef0);
+  background:linear-gradient(#e5c84930 0 0),var(--stock) var(--signals);
+}
+.paper-bay > [data-paper="petition"] {
+  background:var(--stock) url('./art/paper/petition.webp') center / 100% 100%;
 }
 /* Printed rules and boxes were letterpress: a touch heavier than hairlines and not perfectly even. */
 :is(.paper-form,.cable-form,.extract-ledger,.office-use,.minute-head,.estimate-scale) {filter:url(#none)}
@@ -1996,10 +2012,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --print:#3c4a55; --rule:#6c7a84; --ribbon:#1f2326;
   --font-typed:"Courier Prime","Courier New",monospace; --font-form:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
   --stock:#f2ecdc;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .26 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.26'/%3E%3C/svg%3E");
-  background-color:var(--stock);
+  background:linear-gradient(#fff9eb59 0 0),var(--stock) var(--bristol);
 }
+/* The typed transcript uses lighter stock than the two photographic mounts. */
+.paper-bay > .intercept-paper {background:var(--stock) var(--foolscap)}
 .surveillance-paper > .form-header {border-bottom:2px solid var(--print); box-shadow:none}
 .surveillance-paper > .form-header h2 {font-size:16px; letter-spacing:.05em}
 /* A strip of typed particulars under printed captions, divided by short printed rules. */
@@ -2094,9 +2110,13 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 :is(.source-card,.rolodex-card) .card-box {display:inline-grid; place-items:center; width:24px; height:24px; flex:none; border:1.5px solid #6d6250; font:16px/1 "Special Elite","Courier New",monospace}
 :is(.source-card,.rolodex-card) .card-id .id-photo {transform:rotate(-.8deg); box-shadow:0 1px 1px #0003, 2px 3px 4px #3a2c1426}
 
-/* Certified extract: blanks never break; a tighter ledger closed with a double rule; the archive seal. */
+/* Certified extract: only the register name can span two lines on a narrow sheet. */
 .extract-form p.extract-cert {font-size:12.5px; line-height:25px}
 .extract-form p.extract-cert .fill {white-space:nowrap}
+.extract-form {container-type:inline-size}
+@container (max-width:285px) {
+  .extract-form p.extract-cert .fill:first-child {white-space:normal}
+}
 .extract-ledger th:first-child, .extract-ledger td:first-child {width:34px; text-align:center; padding-inline:2px}
 .extract-ledger th:nth-child(2), .extract-ledger td:nth-child(2) {width:58px; padding-inline:4px}
 .extract-ledger {border-bottom:3px double var(--rule)}
@@ -2172,31 +2192,18 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .carbon-copy .digest-head > span {display:block}
 .cable-strip.cable-route {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}
 
-/* ===== Paper physics: each office's stock, ink behaviour, handling ===== */
-/* Texture overlays sit on top and multiply, so ink and rules show through them as through the paper itself. */
-.paper-bay > :is(.register-extract,.carbon-copy,.liaison-wire,[data-paper="petition"],.source-card)::after {
-  content:''; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; border-radius:inherit}
-/* Laid rag paper for the Magistrat's extract: faint laid lines and wider chain lines in the sheet. */
-.paper-bay > .register-extract::after {background:
-  repeating-linear-gradient(0deg, #5a4a2a0a 0 1px, transparent 1px 3px),
-  repeating-linear-gradient(90deg, #5a4a2a0c 0 1px, transparent 1px 94px) 40px 0}
-/* Onionskin flimsy: soft cockling, the edge of the sheet beneath showing through, a thumb smudge, a curled corner. */
-.paper-bay > .carbon-copy::after {background:
-  linear-gradient(315deg, #2f347022 0 13px, #ffffff66 13px 14px, transparent 15px) right bottom / 44px 44px no-repeat,
-  radial-gradient(ellipse 34% 5% at 38% 93%, #2f347016, transparent 70%),
-  linear-gradient(90deg, transparent calc(100% - 26px), #2f34700a calc(100% - 26px) calc(100% - 25px), transparent calc(100% - 25px)),
-  linear-gradient(0deg, transparent 18px, #2f34700a 18px 19px, transparent 19px),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .2 0 0 0 0 .42 0 0 0 1.4 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#c)' opacity='.5'/%3E%3C/svg%3E")}
-/* Signals pad stock: coarse wood pulp with dark flecks, the glued pad edge and tear perforation at the top, a centre crease. */
-.paper-bay > .liaison-wire::after {background:
-  radial-gradient(circle, #5e4c1855 .9px, transparent 1.3px) 0 9px / 6px 4px repeat-x,
-  linear-gradient(#5e4c1820, transparent 5px),
-  linear-gradient(180deg, transparent calc(50% - 3px), #ffffff38 calc(50% - 1px), #5e4c1826 calc(50% + .5px), transparent calc(50% + 3px)),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .16 0 0 0 0 .06 0 0 0 14 -12.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#f)'/%3E%3C/svg%3E")}
-/* Post-war municipal utility pulp: coarser speckle than the station's cream, and the fold of a carried letter. */
-.paper-bay > [data-paper="petition"]::after {background:linear-gradient(180deg, transparent calc(50% - 3px), #ffffff38 calc(50% - 1px), #5e4c1826 calc(50% + .5px), transparent calc(50% + 3px)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .22 0 0 0 5 -3.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#s)' opacity='.35'/%3E%3C/svg%3E")}
-/* Bristol card: thumb wear below the index tab, where the card is pulled from the drum. */
-.paper-bay > .source-card::after {background:radial-gradient(70px 30px at calc(10px + (var(--slot, 0) + .5) * (100% - 10px) / 6) 0, #7a5a3020, transparent 75%)}
+/* A sealed extract shows the wire marks of the paper mould. The thinner
+   signals pad keeps its glued edge and tear line. */
+.paper-bay > :is(.register-extract,.liaison-wire)::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+}
+.paper-bay > .register-extract::after {
+  background:repeating-linear-gradient(90deg,#5a4a2a0c 0 1px,transparent 1px 94px) 40px 0;
+}
+.paper-bay > .liaison-wire::after {
+  background:radial-gradient(circle,#5e4c1855 .9px,transparent 1.3px) 0 9px / 6px 4px repeat-x,
+    linear-gradient(#5e4c1820,transparent 5px);
+}
 
 /* Typewriter ink: small faces print denser, wide faces lighter; one letter here and there struck twice. */
 .jd {text-shadow:0 0 .35px currentColor}
@@ -2343,6 +2350,33 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 /* Headroom under the staple on a separated leaf. */
 .torn-leaf > .report-row {padding-top:17px}
 
+/* Registries can grow to hundreds of leaves. Keep the grain at a fixed
+   scale and let the exposed edges carry wear from the file cover. */
+.bureau-form:is(.register-form,.dispatch-form,.sector-form,.record-form,.unsettled-form) {
+  background:linear-gradient(90deg,#99643624,transparent 12px,transparent calc(100% - 10px),#815d361c),
+    linear-gradient(0deg,#7743101a,transparent 14px),#f2ead9 var(--bond);
+}
+.bureau-form.particulars-form {background:var(--paper-cream) var(--foolscap)}
+.bureau-form.grading-form {background:linear-gradient(#b1bf8d22 0 0),var(--paper-cream) var(--cotton)}
+/* Displaced staples leave two pinpricks in the filing margin. */
+:is(.particulars-form,.record-form,.finding-notice,[data-paper="meeting"])::before {
+  content:""; position:absolute; pointer-events:none; left:12px; top:2px; width:30px; height:13px;
+  background:url('./art/paper/staple-marks.webp') center / contain no-repeat; mix-blend-mode:darken;
+}
+.record-form::before {left:auto; right:24px; transform:rotate(-5deg)}
+.finding-notice::before {transform:rotate(7deg)}
+#assessment > .panel-body {background:linear-gradient(#e2e8dd55 0 0),#e7ede4 var(--bond)}
+.report-folder .finding {background:var(--paper-cream) var(--notepaper)}
+.referral-dialog {background:var(--paper-cream) var(--cotton)}
+/* Narrow strips cut from a paler, gummed roll. */
+.tg-text .tg-tape,.cable-text .cable-tape {
+  background:linear-gradient(0deg,#a3691f21,transparent 3px,#fffefa21),#f7f0d8 var(--gummed);
+}
+.tg-tape:nth-child(even),.cable-tape:nth-child(even) {background-position:center,left 72%}
+.paper-pick > select,.claim-caption .claim-date,.station-settings {
+  background-image:url('../casefile/art/bond.webp'); background-size:340px; background-blend-mode:multiply;
+}
+
 /* Headquarters' own stationery is printed in Carrow Street navy, so a finding reads at once as theirs. */
 .bureau-form.finding-notice {--print:#2d3f63; --rule:#5a6c92}
 .bf-stampbox {min-height:62px}
@@ -2398,6 +2432,21 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .pm-body {margin:0; max-width:none}
 .pm-sign {display:block; margin:14px 0 0 auto; width:fit-content; font:400 24px/1 "Shadows Into Light",cursive; color:#22303f; transform:rotate(-3deg)}
 
+/* The tabs and drum slots take most of the wear. Keep the stock inside
+   the mask so the punched openings remain clear on both kinds of card. */
+.rolodex-card::before,.source-card::before {
+  background:
+    radial-gradient(circle at 30% calc(100% - 9px),#74411e55 5px,transparent 10px),
+    radial-gradient(circle at 70% calc(100% - 9px),#74411e55 5px,transparent 10px),
+    radial-gradient(ellipse 70px 24px at calc(10px + (var(--slot, 0) + .5) * (100% - 10px) / 6) top,#845c3038,transparent),
+    linear-gradient(#fff9ee21 0 0),var(--stock) var(--bristol);
+}
+.card-tab,.rolodex .rolodex-tab {
+  background-image:linear-gradient(#724b2029,transparent 5px),var(--tab-rule,none),url('../casefile/art/bond.webp');
+  background-size:auto,auto,300px;
+  background-blend-mode:normal,normal,multiply;
+}
+
 /* The card face follows the registry's record card: printed captions, typed entries, a boxed grade. */
 .rolodex-card {padding-bottom:14px}
 .rolodex-card .card-subject {margin-bottom:6px}
@@ -2439,9 +2488,10 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   color:color-mix(in srgb, #3f4a50, #1c2226 calc(var(--depth, 1) * 8%));
   box-shadow:none;
 }
-@media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background:#c4d2d9}}
+@media (hover:hover) {.rolodex-tab[aria-pressed="false"]:hover {background-color:#c4d2d9}}
 :is(.rolodex-tab[aria-pressed="true"], .rolodex-lone .rolodex-tab) {top:calc(var(--top) - 25px); height:30px; padding-top:5px; z-index:7;
-  background:linear-gradient(to top, transparent 4px, #bccbd2 4px 5px, transparent 5px), #cfdce2;
+  --tab-rule:linear-gradient(to top,transparent 4px,#bccbd2 4px 5px,transparent 5px);
+  background-color:#cfdce2;
   box-shadow:none}
 
 /* A card drawn on its own, as on a sector page: no stack behind it, its tab standing at its station. */
@@ -2526,9 +2576,9 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .team-signs .enamel-key {white-space:nowrap; padding-inline:22px}
 
 /* The outlined notebook keys are solid, so the feint rules pass behind them rather than through them. */
-.private-notebook .review-key {background:var(--paper-note)}
+.private-notebook .review-key {background:var(--paper-note) var(--bond)}
 /* Printed sans on the notebook page is set on its own paper, so no feint rule runs through the letters. */
-.private-notebook .agent-referral p {display:table; padding:0 3px; margin-left:-3px; background:var(--paper-note)}
+.private-notebook .agent-referral p {display:table; padding:0 3px; margin-left:-3px; background:var(--paper-note) var(--bond)}
 
 /* The city survey is a folded street plan tacked flat to the enamel. Pinned at the corners, its edges lift a little
    between the tacks, so the shadow is close and dark at the corners and falls softer and wider along the sides. */

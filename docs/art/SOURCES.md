@@ -24,6 +24,16 @@ Round 3 adds a fourth master, `art/source/registry-front.png`, an original Image
 
 ## Veyr station prints
 
+The [station paper textures](../../src/station/art/paper/) come from two original ImageGen studies of unprinted office stationery. Each study contained six square samples. The game uses eleven WebP sheets and a small crop of old staple marks from the twelfth. Text, stamps, ruled lines, photographs and punched openings remain separate from the stock.
+
+| Material | Handling in the station |
+| --- | --- |
+| Cotton bond and foolscap | Fresh contact reports and office forms show fine fibres. The clerk's minutes and field notes have a creased corner. Small paired staple holes sit in the filing margin of selected records. |
+| Onionskin, laid paper and utility pulp | Thin carbon copies wrinkle near their edges. Certified extracts have visible wire marks and age spots. A petition carries two folds from travelling in thirds. |
+| Bristol and manila | Card wear follows each agent's tab and both drum slots. The comparison folder shows a scored hinge. Long registers use the existing repeating bond and manila tiles so the grain stays the same size as reports accumulate. |
+| Telegrams and continuous feed | A single fold crosses the signals sheet beneath the paler strips of gummed paper. The printer roll shows pressure along the feed rails and changing patches of grain between perforations. |
+| Notebook and handbook | The ruled notebook shows handling at the writing edge. The operations manual has shading at the binding and different degrees of wear at the outer corners. |
+
 The live station uses original ImageGen illustrations in `src/station/art/`. The 1951 city survey and the six civilian likenesses from the first station desk supplied the geography and portrait references. The new prints use dark green carved shadows, warm ivory, sage and touches of rust.
 
 | Plate | Use in the station |
