@@ -2576,7 +2576,7 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .debug-save {box-sizing:border-box; width:100%; margin-top:8px; font:12px/1.4 ui-monospace,monospace}
 
 /* The city's name is lettered as a title piece, centred over the plan. */
-.tacked-panel .atlas-heading {justify-content:center; padding:2px 0 12px}
+.tacked-panel .atlas-heading {justify-content:center; padding:0 0 8px}
 .tacked-panel .atlas-heading > div {width:100%; display:flex; justify-content:center}
-.map-title {margin:0; width:min(72%,430px); line-height:0}
+.map-title {margin:0; width:min(44%,240px); line-height:0}
 .map-title img {display:block; width:100%; height:auto}
