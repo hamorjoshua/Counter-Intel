@@ -2463,8 +2463,35 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   letter-spacing:-.01em; color:#f3ead3; hyphens:none}
 .plaque-eyebrow > span {white-space:nowrap}
 .enamel-plaque h1 {text-wrap:balance}
-.framed-banner {position:relative; margin:0 0 14px}
-.framed-banner .plaque-art {height:auto}
+/* The framed pictures hang on the page: every one is 1100 x 614 with the frame and mat in the same place, so the
+   light on the moulding and the frame's shadow on the mat are drawn over them in percentages of that geometry. */
+.framed-banner {
+  --ol:.73%; --ot:1.3%; --or:99.18%; --ob:98.5%;   /* outer edge of the frame */
+  --il:7.75%; --it:14%; --ir:92.7%; --ib:87.4%;    /* inner edge of the frame, where the mat begins */
+  position:relative; isolation:isolate; margin:0 0 18px;
+}
+.framed-banner .plaque-art {height:auto; filter:drop-shadow(0 1px 1px #0b1a1499) drop-shadow(0 6px 7px #0b1a1466) drop-shadow(0 16px 22px #0b1a1440)}
+/* Light from the upper left catches the top and left of the moulding; the lower and right sides turn away into shade. */
+.framed-banner::before {
+  content:""; position:absolute; z-index:1; pointer-events:none;
+  inset:var(--ot) calc(100% - var(--or)) calc(100% - var(--ob)) var(--ol);
+  background:
+    linear-gradient(to bottom, #fff3 0, transparent 9%, transparent 82%, #0004 100%),
+    linear-gradient(to right, #ffffff26 0, transparent 7%, transparent 91%, #0000003d 100%);
+  mix-blend-mode:soft-light;
+  clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    calc((var(--il) - var(--ol)) / (var(--or) - var(--ol)) * 100%) calc((var(--it) - var(--ot)) / (var(--ob) - var(--ot)) * 100%),
+    calc((var(--ir) - var(--ol)) / (var(--or) - var(--ol)) * 100%) calc((var(--it) - var(--ot)) / (var(--ob) - var(--ot)) * 100%),
+    calc((var(--ir) - var(--ol)) / (var(--or) - var(--ol)) * 100%) calc((var(--ib) - var(--ot)) / (var(--ob) - var(--ot)) * 100%),
+    calc((var(--il) - var(--ol)) / (var(--or) - var(--ol)) * 100%) calc((var(--ib) - var(--ot)) / (var(--ob) - var(--ot)) * 100%),
+    calc((var(--il) - var(--ol)) / (var(--or) - var(--ol)) * 100%) calc((var(--it) - var(--ot)) / (var(--ob) - var(--ot)) * 100%));
+}
+/* The moulding stands proud of the mat, so it throws a soft shadow down and to the right across it. */
+.framed-banner::after {
+  content:""; position:absolute; z-index:1; pointer-events:none;
+  inset:var(--it) calc(100% - var(--ir)) calc(100% - var(--ib)) var(--il);
+  box-shadow:inset 3px 4px 5px #1a120a73, inset 1px 1px 1px #1a120a66, inset -1px -1px 1px #ffffff1f;
+}
 .plaque-art {display:block; width:100%; object-fit:contain; pointer-events:none; user-select:none}
 .sector-plaque .plaque-art {max-height:clamp(72px,11vw,124px); object-position:center}
 /* The bust stands clear of the plaque's inner rule, with the same margin of enamel all round. */
