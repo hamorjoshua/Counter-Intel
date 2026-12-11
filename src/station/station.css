@@ -2470,17 +2470,17 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   --il:7.75%; --it:14%; --ir:92.7%; --ib:87.4%;    /* inner edge of the frame, where the mat begins */
   position:relative; isolation:isolate; margin:0 0 18px;
 }
-.framed-banner {--hang:clamp(30px,7vw,58px); margin-top:calc(var(--hang) + 4px)}
-.banner-hanger {position:absolute; z-index:0; left:27%; width:46%; bottom:calc(100% - 3.2%); height:calc(var(--hang) + 3.2%); pointer-events:none}
+.framed-banner {--hang:clamp(14px,2.6vw,24px); margin-top:calc(var(--hang) + 4px)}
+.banner-hanger {position:absolute; z-index:0; left:50%; width:calc(var(--hang) * 1.15); translate:-50% 0; bottom:calc(100% - 2.4%); height:calc(var(--hang) + 2.4%); pointer-events:none}
 .banner-hanger svg {display:block; width:100%; height:100%; overflow:visible}
 .banner-hanger path {fill:none; vector-effect:non-scaling-stroke; stroke-linejoin:round}
-.banner-hanger .wire-shadow {stroke:#0b1a1433; stroke-width:2.4px; transform:translate(1.5px,0)}
-.banner-hanger .wire {stroke:#5d5a50; stroke-width:1.8px}
-.banner-hanger .wire-twist {stroke:#c9c3b2; stroke-width:.9px; stroke-dasharray:1.5 2.5}
+.banner-hanger .wire-shadow {stroke:#0b1a1424; stroke-width:1.4px; transform:translate(4px,0)}
+.banner-hanger .wire {stroke:#5d5a50; stroke-width:1px}
+.banner-hanger .wire-twist {stroke:#cfc9b8; stroke-width:.5px; stroke-dasharray:1 2}
 /* A round-headed nail driven into the wall, the wire hooked over it; light from the upper left. */
-.banner-nail {position:absolute; left:50%; top:calc(6% - 5px); width:10px; height:10px; margin-left:-5px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #f1ede2 0 1px, #a9a596 2px, #5f5b50 4.2px, #34322c 5px);
-  box-shadow:1.5px 2.5px 2px #0b1a1466, 0 0 0 .5px #23211c}
+.banner-nail {position:absolute; left:50%; top:calc(6% - 3px); width:6px; height:6px; margin-left:-3px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ece8dc 0 .6px, #a29e90 1.3px, #5a564c 2.5px, #34322c 3px);
+  box-shadow:1px 1.5px 1.5px #0b1a1455, 0 0 0 .4px #23211c}
 .framed-banner .plaque-art {position:relative; z-index:1; height:auto; filter:drop-shadow(0 1px 1px #0b1a1499) drop-shadow(0 6px 7px #0b1a1466) drop-shadow(0 16px 22px #0b1a1440)}
 /* Light from the upper left catches the top and left of the moulding; the lower and right sides turn away into shade. */
 .framed-banner::before {
