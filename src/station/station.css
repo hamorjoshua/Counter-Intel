@@ -1354,10 +1354,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   .enamel-sign .atlas-heading {padding:4px 8px 10px}
 }
 /* Sign lettering, not typewriter: condensed sans for the plaque's small type, pins and legend. */
-.enamel-sign :is(.eyebrow,.north-mark,.pin-name,.map-caption) {font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+:is(.enamel-sign,.tacked-panel) :is(.eyebrow,.north-mark,.pin-name,.map-caption) {font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
 .enamel-sign .eyebrow {font-weight:600; font-size:.74rem; letter-spacing:.16em; text-transform:uppercase}
-.enamel-sign .north-mark {font-weight:600; font-size:.8rem}
-.enamel-sign .pin-name {font-weight:600; font-size:clamp(.74rem,1.05vw,.86rem); letter-spacing:.02em; padding-top:2px}
+:is(.enamel-sign,.tacked-panel) .north-mark {font-weight:600; font-size:.8rem}
+:is(.enamel-sign,.tacked-panel) .pin-name {font-weight:600; font-size:clamp(.74rem,1.05vw,.86rem); letter-spacing:.02em; padding-top:2px}
 .enamel-sign .map-caption {font-weight:500; font-size:.84rem; letter-spacing:.02em}
 .enamel-sign .pin-code {font:600 .74rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.05em; text-indent:.05em}
 @media (max-width:540px) {.enamel-sign .pin-code {font-size:.68rem; letter-spacing:.04em; text-indent:.04em}}
@@ -2529,6 +2529,13 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 
 /* The city survey is a folded street plan tacked flat to the enamel. Pinned at the corners, its edges lift a little
    between the tacks, so the shadow is close and dark at the corners and falls softer and wider along the sides. */
-.enamel-sign .sector-map.tacked-map {aspect-ratio:512 / 353; overflow:visible; border:0; border-radius:0; background:none; box-shadow:none; margin-bottom:6px}
+.tacked-panel .sector-map.tacked-map {aspect-ratio:512 / 353; overflow:visible; border:0; border-radius:0; background:none; box-shadow:none; margin-bottom:6px}
 .tacked-map .map-art {object-fit:fill;
   filter:drop-shadow(0 .5px .5px #050d0acc) drop-shadow(1px 3px 3px #050d0a8c) drop-shadow(3px 9px 12px #050d0a66)}
+
+/* No sign around the survey: the plan is tacked straight to the desk wall, its title and north point lettered beside it. */
+.map-panel.tacked-panel {clip-path:none; background:none; border:0; box-shadow:none; padding:0}
+.map-panel.tacked-panel::before {display:none}
+.tacked-panel .atlas-heading {background:none; border:0; padding:0 2px 10px; color:var(--ink)}
+.tacked-panel .north-mark {color:var(--ink)}
+.tacked-panel .map-caption {margin-top:12px; border:1px solid #a4aa96; background:#f4f1e2; box-shadow:0 1px 2px #2a241a33}
