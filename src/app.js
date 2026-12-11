@@ -4,6 +4,7 @@ import {plaqueArt, photographicPrint, presentStation, surveillancePrint, playFil
 import stationCompass from './station/art/interface/station-compass.svg';
 import cityPlan from './station/art/veyr.webp';
 import foldedPlan from './station/art/veyr-folded.webp';
+import veyrTitle from './station/art/veyr-title.webp';
 import {tradePrint} from './station/trade-prints.js';
 import {useMarkStore, clearMarks, readCable} from './casefile/action-sheet.js';
 import {confirmAction} from './casefile/present.js';
@@ -299,7 +300,7 @@ function station() {
       ${deskBrief(open)}
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
-    <section class="panel map-panel${fixture ? '' : ' tacked-panel'}"><div class="atlas-heading"><div>${fixture ? '<span class="eyebrow">Sector survey</span>' : ''}<h2>City of Veyr</h2></div>
+    <section class="panel map-panel${fixture ? '' : ' tacked-panel'}"><div class="atlas-heading"><div>${fixture ? '<span class="eyebrow">Sector survey</span><h2>City of Veyr</h2>' : '<h2 class="map-title"><img src="'+veyrTitle+'" alt="City of Veyr" width="1200" height="267" decoding="sync"></h2>'}</div>
       ${fixture ? northMark : ''}</div>
       <div class="sector-map${fixture ? '' : ' tacked-map'}"><img class="map-art" src="${fixture ? cityPlan : foldedPlan}" alt="" decoding="sync" fetchpriority="high">${fixture ? '' : northMark}
         ${SECTORS.map((sector, i) => {
