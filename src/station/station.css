@@ -358,11 +358,12 @@ th {font-weight:400}
 }
 .manual-chapter {border-top:3px double #a3a18a}
 .manual-index,.manual-chapter {
-  background:linear-gradient(#fffdf447 0 0),#f6edd9 url('./art/paper/handbook.webp') center / 100% 100%;
+  background:linear-gradient(#fffdf447 0 0),radial-gradient(ellipse closest-side,transparent 15%,rgb(244 219 171 / var(--paper-cover)) 92%),
+    #f6edd9 url('./art/paper/handbook.webp') center / 100% 100%;
   box-shadow:1px 2px 4px #47392828;
 }
 .manual-chapter:nth-child(even) {
-  background:linear-gradient(90deg,#8b592c2e,transparent 26px),linear-gradient(#f1c77028 0 0),#f5ecd7 var(--foolscap);
+  background:linear-gradient(90deg,#8b592c0e,transparent 26px),linear-gradient(#f1c77028 0 0),var(--foolscap) #f5ecd7;
 }
 .manual-chapter>header {display:flex;align-items:baseline;gap:10px}
 [data-page=reference] .panel-body p {margin-top:12px}
@@ -561,7 +562,7 @@ th {font-weight:400}
 .filing-dock {background:var(--engraving),var(--deep)}
 .receipt-mark {
   padding:4px 8px;border-inline-start:1px dashed #ab9e80;
-  background:linear-gradient(transparent 80%,#755b3622),#eee6d0 var(--bond);
+  background:linear-gradient(transparent 80%,#755b360a),#eee6d0 var(--bond);
   color:#354b3e;box-shadow:0 1px 2px #101c2540;
 }
 .grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
@@ -651,8 +652,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     var(--hole-rim) right top / var(--feed) var(--pitch) no-repeat round,
     var(--perforation) left var(--feed) top / 1px 100% no-repeat,
     var(--perforation) right var(--feed) top / 1px 100% no-repeat,
-    linear-gradient(90deg,#716f6c18,transparent var(--feed),transparent calc(100% - var(--feed)),#716f6c1a),
+    linear-gradient(90deg,#716f6c07,transparent var(--feed),transparent calc(100% - var(--feed)),#716f6c08),
     linear-gradient(#fffef957 0 0),
+    radial-gradient(ellipse closest-side,transparent 15%,rgb(229 227 227 / var(--paper-cover)) 92%),
     #f3f3f3 url('./art/paper/feed.webp') center var(--feed-start,0%) / 100% max(300px,100%);
   mask:var(--holes) left top / var(--feed) var(--pitch) no-repeat round,
     var(--holes) right top / var(--feed) var(--pitch) no-repeat round,
@@ -709,7 +711,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* One grid places each picker above its own paper, outside the folder. Side by side, one manila folder lies behind
    both papers; in a single column each paper lies in its own folder, its picker just above it. */
 .paper-table {
-  --folder:linear-gradient(#f3deaf30 0 0),#d7b079 url('./art/paper/manila.webp') center / 100% 100%;
+  --folder:linear-gradient(#f3deaf30 0 0),linear-gradient(rgb(229 179 104 / var(--paper-cover)) 0 0),
+    #d7b079 url('./art/paper/manila.webp') center / 100% 100%;
   position:relative; isolation:isolate; display:grid; align-items:start;
   grid-template-columns:12px minmax(0,1fr) 14px minmax(0,1fr) 12px;
   grid-template-rows:auto 12px 14px auto 16px;
@@ -789,13 +792,22 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --sp-4: 16px;
   --sp-5: 20px;
   --sp-6: 24px;
+  /* Mix each sheet with its unmarked paper colour. On flat stock leave
+     the centre grain clearer. Folds across a sheet need an even wash. */
+  --paper-wear:30%;
+  --paper-cover:calc(100% - var(--paper-wear));
   /* Bounded sheets keep a single continuous edge. Long registers and narrow
      strips use repeating fibres at a fixed size, independent of page length. */
-  --cotton:url('./art/paper/cotton.webp') center / 100% 100% no-repeat;
-  --foolscap:url('./art/paper/foolscap.webp') center / 100% 100% no-repeat;
-  --bristol:url('./art/paper/bristol.webp') center / 100% 100% no-repeat;
-  --notepaper:url('./art/paper/notebook.webp') center / 100% 100% no-repeat;
-  --signals:url('./art/paper/telegram.webp') center / 100% 100% no-repeat;
+  --cotton:radial-gradient(ellipse closest-side,transparent 25%,rgb(246 234 210 / var(--paper-cover)) 92%),
+    url('./art/paper/cotton.webp') center / 100% 100% no-repeat;
+  --foolscap:radial-gradient(ellipse closest-side,transparent 15%,rgb(240 226 203 / var(--paper-cover)) 92%),
+    url('./art/paper/foolscap.webp') center / 100% 100% no-repeat;
+  --bristol:radial-gradient(ellipse closest-side,#eedbbf66,rgb(238 219 191 / var(--paper-cover)) 92%),
+    url('./art/paper/bristol.webp') center / 100% 100% no-repeat;
+  --notepaper:radial-gradient(ellipse closest-side,transparent 15%,rgb(243 231 208 / var(--paper-cover)) 92%),
+    url('./art/paper/notebook.webp') center / 100% 100% no-repeat;
+  --signals:linear-gradient(rgb(246 220 161 / var(--paper-cover)) 0 0),
+    url('./art/paper/telegram.webp') center / 100% 100% no-repeat;
   --bond:url('../casefile/art/bond.webp') center top / 380px;
   --board:url('../casefile/art/manila.webp') center top / 460px;
   --gummed:url('../casefile/art/bond.webp') left center / 270px;
@@ -971,7 +983,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
    folder read as one piece. The front folder's tab runs down into the body over the folder's top edge. */
 .folder-tab[aria-pressed="true"] {z-index:7; top:calc(var(--top) - var(--peek)); height:calc(var(--peek) + 1px); background:var(--manila); color:#241c10}
 .folder-tab::after {
-  content:""; position:absolute; inset:0; pointer-events:none;
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:var(--paper-wear);
   background:radial-gradient(ellipse 38px 12px at calc(25% + var(--slot) * 12%) top,#75452136,transparent);
   box-shadow:inset 0 2px 3px #81552b26;
 }
@@ -979,8 +991,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 @media (hover:hover) {.folder-tab[aria-pressed="false"]:hover span {text-decoration:underline; text-underline-offset:3px}}
 .folder-stack .folder-body {
   position:relative; z-index:1; padding:14px 12px 16px; border:1px solid var(--folder-edge);
-  background:linear-gradient(90deg,#75431d55,transparent 5px,transparent 7px,#73481d38 8px,#ffedb861 9px,transparent 10px),
-    linear-gradient(0deg,#63320436,transparent 10px),var(--manila);
+  background:linear-gradient(90deg,#75431d1a,transparent 5px,transparent 7px,#73481d11 8px,#ffedb81d 9px,transparent 10px),
+    linear-gradient(0deg,#63320410,transparent 10px),var(--manila);
   box-shadow:2px 4px 0 #ae9b78,3px 6px 8px #32271938;
 }
 .folder-stack .bureau-form {margin:0}
@@ -1172,7 +1184,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background:
     repeating-linear-gradient(to bottom,transparent 0 calc(var(--rule) - 1px),var(--feint) calc(var(--rule) - 1px) var(--rule))
       0 calc(var(--head) + var(--rule-offset)) / 100% calc(100% - var(--head) - var(--rule-offset)) no-repeat,
-    linear-gradient(90deg,#85624528,transparent 17px),
+    linear-gradient(90deg,#8562450c,transparent 17px),
+    radial-gradient(ellipse closest-side,transparent 15%,rgb(243 231 208 / var(--paper-cover)) 92%),
     var(--paper-note) url('./art/paper/notebook.webp') right bottom / 100% max(260px,100%);
   box-shadow:0 1px 1px #3a2c1426, 0 3px 8px #3a2c141a;
 }
@@ -1751,12 +1764,12 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 
 /* Field forms are kept flat. The typed handover has travelled folded. */
 .paper-bay > .desk-paper.account-section,.bureau-form,.hq-telegram,.plain-memo {
-  background:var(--paper-cream) var(--cotton);
+  background:var(--cotton) var(--paper-cream);
   box-shadow:1px 2px 4px #44341e30, inset 0 0 0 .5px #fffaf044;
 }
-.paper-bay > [data-paper="witness"].account-section {background:var(--paper-cream) var(--foolscap)}
-.plain-memo {background:linear-gradient(#fffdf76b 0 0),var(--paper-cream) var(--signals)}
-.hq-telegram {background:linear-gradient(#fffdf33b 0 0),var(--paper-cream) var(--signals)}
+.paper-bay > [data-paper="witness"].account-section {background:var(--foolscap) var(--paper-cream)}
+.plain-memo {background:linear-gradient(#fffdf76b 0 0),var(--signals) var(--paper-cream)}
+.hq-telegram {background:linear-gradient(#fffdf33b 0 0),var(--signals) var(--paper-cream)}
 
 /* Shared form furniture for every printed sheet. */
 .paper-form .form-span3 {grid-column:1 / -1}
@@ -1874,8 +1887,9 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --carbon:#2f3470; --stock:#e6ebe8; --edge:#c3cdca;
   color:var(--carbon);
   background:
-    radial-gradient(54px 22px at 12% 94%, #2f34701c, transparent),
-    linear-gradient(165deg,#daebff40,#c1d9e335), var(--stock) url('./art/paper/onionskin.webp') center / 100% 100%;
+    radial-gradient(54px 22px at 12% 94%, #2f347008, transparent),
+    linear-gradient(165deg,#daebff40,#c1d9e335), linear-gradient(rgb(224 219 209 / var(--paper-cover)) 0 0),
+    var(--stock) url('./art/paper/onionskin.webp') center / 100% 100%;
 }
 .carbon-copy :is(.paper-index small, h2, .paper-byline, .compare-paper) {color:var(--carbon)}
 .carbon-copy .digest-form {--rule:#2f347088; --print:var(--carbon); color:var(--carbon)}
@@ -1942,16 +1956,18 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* Distinct stocks for each issuing office. Keep the numbered margin,
    ruled grids and typed answers on top of the fibres and creases. */
 .paper-bay > :is(.estimate-card,[data-paper="watch"]) {
-  background:linear-gradient(#f7f8f125 0 0),var(--stock) var(--foolscap);
+  background:linear-gradient(#f7f8f125 0 0),var(--foolscap) var(--stock);
 }
 .paper-bay > .register-extract {
-  background:#f1e8d0 url('./art/paper/laid.webp') center / 100% 100%;
+  background:radial-gradient(ellipse closest-side,#f2e1c544,rgb(242 225 197 / var(--paper-cover)) 92%),
+    #f1e8d0 url('./art/paper/laid.webp') center / 100% 100%;
 }
 .paper-bay > .liaison-wire {
-  background:linear-gradient(#e5c84930 0 0),var(--stock) var(--signals);
+  background:linear-gradient(#e5c84930 0 0),var(--signals) var(--stock);
 }
 .paper-bay > [data-paper="petition"] {
-  background:var(--stock) url('./art/paper/petition.webp') center / 100% 100%;
+  background:linear-gradient(rgb(235 212 192 / var(--paper-cover)) 0 0),
+    var(--stock) url('./art/paper/petition.webp') center / 100% 100%;
 }
 /* Printed rules and boxes were letterpress: a touch heavier than hairlines and not perfectly even. */
 :is(.paper-form,.cable-form,.extract-ledger,.office-use,.minute-head,.estimate-scale) {filter:url(#none)}
@@ -2012,10 +2028,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   --print:#3c4a55; --rule:#6c7a84; --ribbon:#1f2326;
   --font-typed:"Courier Prime","Courier New",monospace; --font-form:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
   --stock:#f2ecdc;
-  background:linear-gradient(#fff9eb59 0 0),var(--stock) var(--bristol);
+  background:linear-gradient(#fff9eb59 0 0),var(--bristol) var(--stock);
 }
 /* The typed transcript uses lighter stock than the two photographic mounts. */
-.paper-bay > .intercept-paper {background:var(--stock) var(--foolscap)}
+.paper-bay > .intercept-paper {background:var(--foolscap) var(--stock)}
 .surveillance-paper > .form-header {border-bottom:2px solid var(--print); box-shadow:none}
 .surveillance-paper > .form-header h2 {font-size:16px; letter-spacing:.05em}
 /* A strip of typed particulars under printed captions, divided by short printed rules. */
@@ -2353,24 +2369,24 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 /* Registries can grow to hundreds of leaves. Keep the grain at a fixed
    scale and let the exposed edges carry wear from the file cover. */
 .bureau-form:is(.register-form,.dispatch-form,.sector-form,.record-form,.unsettled-form) {
-  background:linear-gradient(90deg,#99643624,transparent 12px,transparent calc(100% - 10px),#815d361c),
-    linear-gradient(0deg,#7743101a,transparent 14px),#f2ead9 var(--bond);
+  background:linear-gradient(90deg,#9964360b,transparent 12px,transparent calc(100% - 10px),#815d3608),
+    linear-gradient(0deg,#77431008,transparent 14px),#f2ead9 var(--bond);
 }
-.bureau-form.particulars-form {background:var(--paper-cream) var(--foolscap)}
-.bureau-form.grading-form {background:linear-gradient(#b1bf8d22 0 0),var(--paper-cream) var(--cotton)}
+.bureau-form.particulars-form {background:var(--foolscap) var(--paper-cream)}
+.bureau-form.grading-form {background:linear-gradient(#b1bf8d22 0 0),var(--cotton) var(--paper-cream)}
 /* Displaced staples leave two pinpricks in the filing margin. */
 :is(.particulars-form,.record-form,.finding-notice,[data-paper="meeting"])::before {
-  content:""; position:absolute; pointer-events:none; left:12px; top:2px; width:30px; height:13px;
+  content:""; position:absolute; pointer-events:none; left:12px; top:2px; width:30px; height:13px; opacity:var(--paper-wear);
   background:url('./art/paper/staple-marks.webp') center / contain no-repeat; mix-blend-mode:darken;
 }
 .record-form::before {left:auto; right:24px; transform:rotate(-5deg)}
 .finding-notice::before {transform:rotate(7deg)}
 #assessment > .panel-body {background:linear-gradient(#e2e8dd55 0 0),#e7ede4 var(--bond)}
-.report-folder .finding {background:var(--paper-cream) var(--notepaper)}
-.referral-dialog {background:var(--paper-cream) var(--cotton)}
+.report-folder .finding {background:var(--notepaper) var(--paper-cream)}
+.referral-dialog {background:var(--cotton) var(--paper-cream)}
 /* Narrow strips cut from a paler, gummed roll. */
 .tg-text .tg-tape,.cable-text .cable-tape {
-  background:linear-gradient(0deg,#a3691f21,transparent 3px,#fffefa21),#f7f0d8 var(--gummed);
+  background:linear-gradient(0deg,#a3691f0a,transparent 3px,#fffefa0a),#f7f0d8 var(--gummed);
 }
 .tg-tape:nth-child(even),.cable-tape:nth-child(even) {background-position:center,left 72%}
 .paper-pick > select,.claim-caption .claim-date,.station-settings {
@@ -2436,13 +2452,13 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
    the mask so the punched openings remain clear on both kinds of card. */
 .rolodex-card::before,.source-card::before {
   background:
-    radial-gradient(circle at 30% calc(100% - 9px),#74411e55 5px,transparent 10px),
-    radial-gradient(circle at 70% calc(100% - 9px),#74411e55 5px,transparent 10px),
-    radial-gradient(ellipse 70px 24px at calc(10px + (var(--slot, 0) + .5) * (100% - 10px) / 6) top,#845c3038,transparent),
-    linear-gradient(#fff9ee21 0 0),var(--stock) var(--bristol);
+    radial-gradient(circle at 30% calc(100% - 9px),#74411e1a 5px,transparent 10px),
+    radial-gradient(circle at 70% calc(100% - 9px),#74411e1a 5px,transparent 10px),
+    radial-gradient(ellipse 70px 24px at calc(10px + (var(--slot, 0) + .5) * (100% - 10px) / 6) top,#845c3011,transparent),
+    linear-gradient(#fff9ee21 0 0),var(--bristol) var(--stock);
 }
 .card-tab,.rolodex .rolodex-tab {
-  background-image:linear-gradient(#724b2029,transparent 5px),var(--tab-rule,none),url('../casefile/art/bond.webp');
+  background-image:linear-gradient(#724b200c,transparent 5px),var(--tab-rule,none),url('../casefile/art/bond.webp');
   background-size:auto,auto,300px;
   background-blend-mode:normal,normal,multiply;
 }
