@@ -1231,20 +1231,20 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .folder-link .nowrap {white-space:nowrap}
 
-/* Stretch the glass below the reflection so the highlight and all four
-   corners keep their proportions at every display height. */
+/* The painted rim is 50 source pixels wide. Resize the quiet spans between
+   scuffs to keep the wear and small corner radii at their original scale. */
 @font-face {font-family:"Teletype";src:url('../casefile/fonts/TTY28RA-Book.ttf') format('truetype');font-weight:400;font-display:swap;unicode-range:U+0000-0024,U+0026-FFFF}
 .crt-monitor {
   --phosphor:#d3e4b4; --phosphor-dim:#b8c99e; --tube:#202317;
-  --case-unit:clamp(15px,4.6vw,22px); /* 50 source pixels */
+  --rim:clamp(18px,5.2vw,25px);
   min-width:0; margin:0 0 14px;
-  border-image:url('./art/interface/instrument-case.webp') 225 275 125 fill /
-    calc(4.5 * var(--case-unit)) calc(5.5 * var(--case-unit)) calc(2.5 * var(--case-unit)) stretch;
-  padding:calc(1.6 * var(--case-unit));
-  filter:drop-shadow(0 2px 1px #291e1159) drop-shadow(0 4px 4px #291e112b);
+  border-image:url('./art/interface/instrument-case.webp') 210 375 75 fill /
+    calc(4.2 * var(--rim)) calc(7.5 * var(--rim)) calc(1.5 * var(--rim)) stretch;
+  padding:var(--rim);
+  filter:drop-shadow(0 1px 1px #291e1159) drop-shadow(0 3px 3px #291e1126);
 }
 .crt-glass {
-  position:relative; padding:16px calc(10px + .55 * var(--case-unit)) 16px 12px;
+  position:relative; padding:16px;
   color:var(--phosphor); font:400 15px/1.45 "Teletype","Courier Prime",monospace; letter-spacing:.04em; text-transform:uppercase;
   text-shadow:0 0 2px #d3e4b499,0 0 7px #a9d18c33;
 }
@@ -1286,7 +1286,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .crt-readout dd {margin:0 0 0 auto; text-align:right; font-size:14px; white-space:nowrap}
 /* The day strip shares the HQ phosphor display: one long, low screen with a key for the day. */
 .station-strip.crt-strip {display:block; padding:6px 0 4px; background:none}
-.crt-strip .crt-monitor {--case-unit:clamp(10px,3.3vw,16px); margin:0}
+.crt-strip .crt-monitor {--rim:clamp(14px,4vw,18px); margin:0}
 .strip-glass {
   display:grid; grid-template-columns:repeat(3,1fr) auto; align-items:center; gap:clamp(6px,1.4vw,18px);
   padding:9px clamp(13px,3.5vw,26px) 10px clamp(9px,2vw,22px); font-variant-numeric:tabular-nums;
