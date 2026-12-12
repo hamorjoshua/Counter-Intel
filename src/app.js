@@ -312,9 +312,7 @@ function station() {
           return `<a href="${fixture && first ? href('report', first.id) : href('sector', sector.id)}" data-sector="${sector.id}" class="map-pin${first ? ' has-reports' : ''}${returned ? ' has-return' : ''}${team ? ' has-team' : ''}" aria-label="Open ${fixture && first ? first.id + ' in sector' : 'sector'} ${sectorNumbers[i]}, ${escape(sector.name)}${first ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}${team ? ', surveillance team posted'+(view.team.next ? ', leaving tonight' : '') : ''}${arriving ? ', surveillance team arrives tomorrow' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
             <span class="pin-code">${sectorNumbers[i]}${returned ? '<i class="return-dot" aria-hidden="true"></i>' : ''}${team ? '<i class="team-mark" aria-hidden="true">'+icon('camera')+'</i>' : ''}</span><span class="pin-name">${escape(sector.name)}${warning ? ' '+icon('triangle-alert') : ''}</span></a>`;
         }).join('')}${fixture ? '' : teamRoute()}
-      </div><div class="map-caption${fixture ? '' : ' enamel-legend'}"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>${fixture ? '' : '<span><i class="legend-team">'+icon('camera')+'</i>Surveillance team</span>'}
-        ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
-        ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
+      </div>
     </section>
     <aside class="city-news">${fixture ? '' : postingCable()}${latest ? findingNotice(latest, 'desk-finding-title')
       // The predecessor's handover note is a plain typed office memorandum, signed in his own hand.
