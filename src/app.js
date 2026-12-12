@@ -31,10 +31,10 @@ const SAVE_KEY = fixture?.saveKey ?? cityById(campaign.cityId).saveKey;
 useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
-  ['station', 'Desk', 'landmark'],
-  ['reports', 'Register', 'register'],
-  ['agents', 'Agents', 'users-round'],
-  ['hq', 'Headquarters', 'headquarters'],
+  ['station', 'Desk'],
+  ['reports', 'Register'],
+  ['agents', 'Agents'],
+  ['hq', 'Headquarters'],
 ];
 const fixturePins = [[50, 48], [49, 13], [20, 33], [81, 32], [20, 75], [71, 79]];
 // The station's survey is a folded street plan tacked to the enamel: the same districts, measured on that sheet.
@@ -148,13 +148,20 @@ function header(page) {
         <a href="#reference" class="binding-tab" aria-label="Standing orders" ${active==='reference'?'aria-current="page"':''}>Standing orders</a>
       </nav>
     </div></header>`;
+  // The whole header is rebuilt on render. Only move tickets when the section changes.
+  const previous = app.querySelector('.site-header [aria-current]')?.hash.slice(1);
+  const changed = previous && previous !== active;
   return `<a class="skip-link" data-action="skip" href="#desk-content">Skip to desk</a>
     <header class="site-header"><div class="header-inner">
       <a href="#station" class="wordmark" aria-label="Counterintel station desk">
         <img class="wordmark-icon" src="${stationCompass}" alt="" width="44" height="44"><span>Counterintel</span>
       </a>
       <nav class="main-nav" aria-label="Station navigation">
-        ${tabs.map(([pageId, title, glyph]) => `<a href="#${pageId}" class="nav-button ${pageId === active ? 'active' : ''}" ${pageId === active ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${title}</span></a>`).join('')}
+        ${tabs.map(([id, title]) => {
+          const motion = changed && id === active ? ' lifting' : changed && id === previous ? ' settling' : '';
+          return `<a href="#${id}" class="nav-button${motion}" ${id === active ? 'aria-current="page"' : ''}>
+            <span aria-hidden="true" class="ticket-art"></span><span>${title}</span></a>`;
+        }).join('')}
       </nav>
       <a class="manual-link" href="#reference" aria-label="Operations manual" title="Operations manual" ${page === 'reference' ? 'aria-current="page"' : ''}>${icon('book-open')}</a>
     </div></header>`;
