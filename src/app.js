@@ -212,7 +212,7 @@ function referencePage() {
       <h2 tabindex="-1">${escape(title)}</h2></header>${paragraphs.map(p => '<p>'+escape(p).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
       ${fixture ? '' : btn('contents','','↑ Contents','text-link contents-return')}</section>`).join('');
   return pageHeading('Operations manual', 'Overseas Research Bureau · Veyr station') +
-    (fixture ? '' : btn('reset', '', 'Start a new station', 'button manual-reset')) +
+    (fixture ? '' : `<div class="manual-reset">${btn('reset', '', 'Start a new station', 'button')}${link('debug', undefined, 'Debug menu', 'button secondary')}</div>`) +
     `<div class="manual-book"><nav class="manual-index" aria-label="Manual sections"><h2 tabindex="-1">Contents</h2>${contents}</nav>
     <div class="manual-pages">${chapters}</div></div>`;
 }
