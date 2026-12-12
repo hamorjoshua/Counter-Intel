@@ -6,7 +6,7 @@ How to build the second and third cities. Read `city-postings.md` first: it says
 
 The campaign and city loader work. Each entry in `CITIES` in `src/campaign.js` has a save key. A city with a pack can be tested through a forced debug posting. Ordinary postings wait until the city is marked `open: true`.
 
-Veyr is playable. Winter has a debug pack with six districts, six agents and no dossiers. Its names and calendar are placeholders. City three still needs a choice between the besieged port and the border station.
+Veyr is playable. Winter has a debug pack with six districts, six agents and no dossiers. Its names and calendar are placeholders. City three is chosen: an occupied French-speaking town in a German-style country, where the player helps the resistance (`city-postings.md`). It has no pack yet, and its open questions are listed there.
 
 ## What a city supplies
 
@@ -34,7 +34,7 @@ Veyr's content lives in `src/cities/veyr/`. The table uses paths relative to tha
 
 ### Station text
 
-The pack's `station` supplies the station name, cover, opening wire, handover officer and adversary names for the forms, telegrams and reports. Carrow Street, the Bureau and the form numbers stay the same in every city.
+The pack's `station` supplies the station name, cover, opening wire, handover officer and adversary names for the forms, telegrams and reports. Carrow Street, the Bureau and the form numbers stay the same in every city, except perhaps the occupied town, where the player works for the resistance (an open question in `city-postings.md`).
 
 ### Art
 
@@ -61,7 +61,7 @@ To test the winter preview, open `#debug` in Veyr, choose **Order: end of tour**
 
 ### 2. Design the city
 
-- Settle the open questions that affect it (city three: port or border station).
+- Settle the open questions that affect it (for the occupied town: the invader, the date, who the player answers to, and whether the resistance needs new mechanics).
 - Write its naming sheet in `docs/`, on the model of `docs/veyr-naming-sheet.md`.
 - Name the six sectors and six agents, and decide who the adversary service is.
 

@@ -6,9 +6,7 @@ Counterintel becomes a campaign of cities, played in order. The player is posted
 
 1. **Veyr.** Autumn 1951. Occupied by four powers (Lesovia, Ardesia, Corvenia, Dalvia), run through rival bureaucracies. The game as it stands.
 2. **The winter city.** Held by our side, the Allied powers. Rich against poor, bread lines, a winter fair with a Ferris wheel, an underground Marxist network. The tone leans further towards Disco Elysium. The Bureau runs the station here too. Build it on proper nouns from the start, with its own naming sheet before any dossier is written.
-3. **Undecided.** Two options:
-   - **A besieged Atlantic port.** A French-style Belle Époque seaside resort under siege.
-   - **A border resistance city.** On the French and Spanish border, modelled loosely on Canfranc's international station. The station is a safe house and the player is the underground, inverting the winter city.
+3. **The occupied town.** A French-speaking town inside a German-style country, in the manner of an Alsatian border town: shelled out in the fighting, bombed from the air, and now occupied by a foreign invader. The Bureau no longer runs a station here. The player works for the resistance: the station is a safe house, and the player is the underground, inverting the winter city. Like Veyr, the powers are fictional, named on the town's own naming sheet before any dossier is written.
 
 ## How a posting is ordered
 
@@ -63,7 +61,7 @@ Shown on leaving. The player finally sees the whole picture, but cannot go back 
 - **Turning during handover.** Should the Directorate keep trying to turn a second agent during the handover days? It would keep the last three days tense, but a successor turned on day two of handover is one the player has no chance to find.
 - **The carried person.** Handler or letter of introduction, and what either does in practice.
 - **Trust scaling.** How far the carried figure is scaled, and how hard the deadline and recall terms bite.
-- **City three.** Port or border station.
+- **The occupied town.** Who the invader is and when the war that let them in happened, given that Veyr is 1951. Who the player answers to, if not Carrow Street, and whether the posting wires still come from there. What the mole is in a resistance network: an informer for the occupier. Whether the inversion needs new mechanics (being hunted, losing safe houses), and if so what they are.
 
 ## Implementation notes
 
