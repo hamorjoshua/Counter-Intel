@@ -323,7 +323,7 @@ function station() {
 }
 
 // The framed pictures hang on a picture wire from a nail: the wire runs up from behind the frame's top rail.
-const bannerHanger = '<span class="banner-hanger" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wire-shadow" d="M0 100 L50 9 L100 100"/><path class="wire" d="M0 100 L50 6 L100 100"/><path class="wire-twist" d="M0 100 L50 6 L100 100"/></svg><i class="banner-nail"></i></span>';
+const bannerHanger = '<span class="banner-hanger" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wire-shadow" d="M0 100 L50 3 L100 100"/><path class="wire" d="M0 100 L50 0 L100 100"/><path class="wire-twist" d="M0 100 L50 0 L100 100"/></svg><i class="banner-nail"></i></span>';
 function sectorPage(id) {
   const sector = getSector(id);
   const assigned = view.agents.filter(a => a.sectorId === id);
