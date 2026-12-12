@@ -38,7 +38,7 @@ The live station uses original ImageGen illustrations in `src/station/art/`. The
 
 | Plate | Use in the station |
 | --- | --- |
-| [Navigation tickets](../../src/station/art/interface/ticket-illustrations.webp) | ImageGen produced the desk lamp, ledger, agent and ministry as a single transparent sheet. Each ticket uses one quarter of the sheet as an ink mask over the station’s Bristol stock. The labels stay live in Caslon. |
+| [Navigation tickets](../../src/station/art/interface/ticket-illustrations.webp) | ImageGen produced the desk lamp, ledger, agent and ministry as a single transparent sheet. Each ticket uses one quarter of the sheet as an ink mask over the station’s Bristol stock. The labels use live text set in League Gothic capitals. |
 | City survey | A full-bleed aerial print under six interactive district markers. Current reports, warnings and findings supply the markings. |
 | [Instrument case](../../src/station/art/interface/instrument-case.webp) | ImageGen adapted the supplied CRT reference into a shallow ivory enamel bezel with worn corners and convex smoked glass. The day strip and both Headquarters monitors share the artwork. The browser preserves the painted corners and glass highlight as the frame changes size. Amber phosphor lights the labels, readings and gauge, with brighter amber for interactive controls. |
 | Six street studies | The old law school, quay crane, requisitioned houses, glass furnaces, observatory and rail terminus identify district files and the reports opened there. |
