@@ -346,7 +346,24 @@ test('the surveillance team files on every open claim at its post, and a move ta
   assert.ok(covered.every(f => DOSSIERS.find(d => d.id === f.dossierId).sectorId === sectorId));
   const later = stationView(advanceDay(filed)).reports.find(r => r.id === file.id).evidence.filter(e => e.instrument === 'watch');
   assert.equal(later.length, 1);
-  const back = moveTeam(ordered, stationView(settled).team.sectorId);
-  assert.equal(stationView(back).team.next, null);
   assert.deepEqual(stationView(restoreGame(JSON.stringify(filed), 0)), view);
+});
+
+test('one daily surveillance order stands alongside one interview, even after reloading', () => {
+  const start = newGame(0, 4);
+  const { team, reports } = stationView(start);
+  const report = reports.find(r => r.askInTime);
+  const [destination, alternate] = [...new Set(DOSSIERS.map(d => d.sectorId))].filter(id => id !== team.sectorId);
+  assert.equal(moveTeam(start, team.sectorId), start);
+  const sent = moveTeam(start, destination);
+  const asked = meetAgent(sent, report.agentId, report.id);
+  const restored = restoreGame(JSON.stringify(asked), 0);
+  const { bookings } = stationView(restored);
+  assert.equal(bookings.team, destination);
+  assert.deepEqual(bookings.interview, { agentId: report.agentId, reportId: report.id });
+  for (const id of [team.sectorId, destination, alternate]) assert.equal(moveTeam(restored, id), restored);
+  const tomorrow = advanceDay(restored);
+  assert.equal(stationView(tomorrow).bookings.interview, null);
+  assert.equal(stationView(tomorrow).team.sectorId, destination);
+  assert.equal(stationView(moveTeam(tomorrow, alternate)).bookings.team, alternate);
 });

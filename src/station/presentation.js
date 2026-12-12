@@ -86,7 +86,7 @@ export function presentStation({app,route,view}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
   // Touch browsers can defer :active until after the finger lifts.
-  for (const key of app.querySelectorAll('.mechanical-key:not(:disabled), .crt-key')) {
+  for (const key of app.querySelectorAll('.mechanical-key:not(:disabled), .crt-key, .dispatch-key:enabled')) {
     key.onpointerdown = event => {
       if (!event.isPrimary || event.button !== 0) return;
       key.classList.remove('afterglow');
@@ -96,22 +96,21 @@ export function presentStation({app,route,view}) {
       if (event.isPrimary) key.classList.remove('is-down');
     };
   }
-  // Enter normally clicks on keydown and repeats. Advance once on release, like Space.
-  const advance = main.querySelector('.crt-key');
-  if (advance) {
-    advance.onkeydown = event => {
-      if (event.key === 'Enter' || event.key === ' ') advance.classList.remove('afterglow');
+  // Enter normally clicks on keydown and repeats. Activate once on release, like Space.
+  for (const key of main.querySelectorAll('.crt-key, .dispatch-key:enabled')) {
+    key.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') key.classList.remove('afterglow');
       if (event.key !== 'Enter') return;
       event.preventDefault();
-      if (!event.repeat) advance.classList.add('enter-down');
+      if (!event.repeat) key.classList.add('enter-down');
     };
-    advance.onkeyup = event => {
-      if (event.key === 'Enter' && advance.classList.contains('enter-down')) {
-        advance.classList.remove('enter-down');
-        advance.click();
+    key.onkeyup = event => {
+      if (event.key === 'Enter' && key.classList.contains('enter-down')) {
+        key.classList.remove('enter-down');
+        key.click();
       }
     };
-    advance.onblur = () => advance.classList.remove('enter-down');
+    key.onblur = () => key.classList.remove('enter-down');
   }
   const title = main.querySelector('h1');
   // Pages whose title is for screen readers only keep it hidden.

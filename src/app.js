@@ -377,15 +377,16 @@ function teamRoute() {
     <path class="route-head" d="M${f(head[0][0])} ${f(head[0][1])} L${f(ex)} ${f(ey)} L${f(head[1][0])} ${f(head[1][1])}"/></svg>`;
 }
 
-// The surveillance team is ordered from an enamel key under the sector's plaque. Where the team stands shows on the
-// city map and in the material it files, so the key says nothing about it: it is spent while the team is posted
-// here or on its way here, and calls it back if it has been ordered away.
+// Only the booked key stays down. The other keys are disabled but remain raised.
+function dispatchKey(action, value, label, available, pressed) {
+  return `<button type="button" class="dispatch-key" data-action="${action}" data-value="${escape(value)}"
+    aria-pressed="${pressed}" ${available ? '' : 'disabled'}><span>${escape(label)}</span></button>`;
+}
+
 function teamKey(sector) {
   const { sectorId, next } = view.team;
-  const leaving = sectorId === sector.id && next;
-  const spent = !leaving && (sectorId === sector.id || next === sector.id);
   return `<div class="meeting-signs team-signs" role="group" aria-label="Surveillance team">
-    ${btn('team', sector.id, leaving ? 'Keep surveillance team' : 'Send surveillance team', 'enamel-key', spent)}</div>`;
+    ${dispatchKey('team', sector.id, 'Send surveillance team', !next && sectorId !== sector.id, next === sector.id)}</div>`;
 }
 
 function reportsPage(filter) {
@@ -703,7 +704,10 @@ function agentPage(id) {
   const a = view.agents.find(a => a.id === id);
   const reports = view.reports.filter(r => r.agentId === a.id || r.peer?.agentId === a.id);
   const settledReports = reports.filter(r => r.outcome);
-  const openQuestions = reports.filter(r => r.agentId === a.id && r.askInTime && !r.answerDue);
+  const booked = view.bookings.interview;
+  const interview = !fixture && booked?.agentId === a.id ? booked : null;
+  // A booked question is no longer askable, but its key must stay in place until tomorrow.
+  const openQuestions = reports.filter(r => r.agentId === a.id && (r.askInTime || r.id === interview?.reportId));
   const meetingDetail = escape(availability(a));
   const breakdown = Object.entries(a.record.subjects).flatMap(([subject, kinds]) =>
     Object.entries(kinds).map(([kind, count]) => [subject + ' · ' + kind, count.correct + ' of ' + count.total + ' borne out']));
@@ -747,10 +751,9 @@ function agentPage(id) {
         : btn('meet', a.id, '<span>Meet ' + escape(a.codename) + '</span>' + icon('arrow-right'), 'question-key', !a.canMeet)}
       ${openQuestions.map(r => fixture ? btn('question', r.id, 'Ask about ' + escape(r.id) + ' · ' + escape(r.title), 'button secondary', !a.canQuestion)
         : btn('question', r.id, '<span>Ask about ' + escape(r.id) + ' · ' + escape(r.title) + '</span>' + icon('arrow-right'), 'question-key', !a.canQuestion)).join('')}</div></section>`
-    // On the personnel file the meeting is just its enamel plaques; a spent or unavailable slot fades them.
     : `<div class="meeting-signs" role="group" aria-label="Agent meeting · ${meetingDetail}">
-      ${btn('meet', a.id, 'Meet with ' + escape(a.codename), 'enamel-key', !a.canMeet)}
-      ${openQuestions.map(r => btn('question', r.id, 'Ask about ' + escape(r.id), 'enamel-key', !a.canQuestion)).join('')}</div>`;
+      ${dispatchKey('meet', a.id, 'Meet with ' + a.codename, a.canMeet, interview?.reportId === null)}
+      ${openQuestions.map(r => dispatchKey('question', r.id, 'Ask about ' + r.id, a.canQuestion, r.id === interview?.reportId)).join('')}</div>`;
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;
@@ -1251,7 +1254,7 @@ app.addEventListener('click', async event => {
     case 'team': {
       const next = moveTeam(state, value);
       if (next === state) break;
-      update(next, next.team.next ? 'Surveillance team ordered to ' + getSector(value).name + '. In place tomorrow.' : 'Surveillance team stays in ' + getSector(value).name + '.');
+      update(next, 'Surveillance team ordered to ' + getSector(value).name + '. In place tomorrow.');
       break;
     }
     case 'check': {

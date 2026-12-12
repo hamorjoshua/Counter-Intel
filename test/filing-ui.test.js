@@ -46,6 +46,68 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.close();
     }
   });
+  await t.test('a held buzzer latches only on release and locks only its own daily choice', async () => {
+    const page = await browser.newPage({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(6000);
+    try {
+      await page.addInitScript(([key,save]) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
+      }, [key,save]);
+      await page.goto(url+'#agent/rook');
+      const meet = page.locator('[data-action="meet"]');
+      const ask = page.locator('[data-action="question"][data-value="R-001"]');
+      const team = page.locator('[data-action="team"]');
+      const position = button => button.evaluate(el => getComputedStyle(el,'::after').backgroundPositionY);
+      await ask.evaluate(el => el.scrollIntoView({block:'center'}));
+      const box = await ask.boundingBox();
+      const client = await page.context().newCDPSession(page);
+      const press = () => client.send('Input.dispatchTouchEvent', {
+        type:'touchStart', touchPoints:[{x:box.x + box.width/2, y:box.y + box.height/2}],
+      });
+      const up = await position(ask);
+      await press();
+      const down = await position(ask);
+      assert.notEqual(down,up);
+      assert.ok(await meet.isEnabled());
+      await client.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+      assert.equal(await position(ask),up);
+      await press();
+      await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.locator('[data-action="question"][aria-pressed="true"]:disabled').waitFor();
+      await page.reload();
+      assert.equal(await position(ask),down);
+      assert.equal(await position(meet),up);
+      assert.ok(await meet.isDisabled());
+      await page.goto(url+'#agent/folio');
+      await page.locator('[data-action="meet"][data-value="folio"]:disabled').waitFor();
+      assert.equal(await position(meet),up);
+
+      await page.goto(url+'#sector/terminus');
+      await team.focus();
+      await page.keyboard.down('Enter');
+      assert.equal(await position(team),down);
+      assert.ok(await team.isEnabled());
+      await page.keyboard.up('Enter');
+      assert.ok(await team.isDisabled());
+      await page.reload();
+      assert.equal(await position(team),down);
+      for (const id of ['glassworks','hill']) {
+        await page.goto(url+'#sector/'+id);
+        await page.locator('[data-action="team"][data-value="'+id+'"]:disabled').waitFor();
+        assert.equal(await position(team),up);
+      }
+      await page.locator('.crt-key').tap();
+      if (await page.locator('dialog[open]').count()) await page.getByRole('dialog').getByRole('button',{name:'Advance day'}).tap();
+      await page.locator('.return-notice').waitFor();
+      assert.ok(await team.isEnabled());
+      await page.goto(url+'#agent/rook');
+      await meet.tap();
+      assert.equal(await position(meet),down);
+      assert.ok(await meet.isDisabled());
+    } finally {
+      await page.close();
+    }
+  });
   for (const disposition of ['send','hold']) {
     for (const belief of disposition === 'hold' ? [null] : ['credit','doubt']) {
       await t.test(belief ? 'cable '+belief : 'hold without a verdict', async () => {

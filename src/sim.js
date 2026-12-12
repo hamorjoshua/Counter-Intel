@@ -428,11 +428,10 @@ export function teamOf(state) {
 export function moveTeam(previous, sectorId) {
   if (!SECTORS.some(s => s.id === sectorId)) return previous;
   const team = teamOf(previous);
-  if (sectorId === (team.next?.sectorId ?? team.sectorId)) return previous;
+  // The first order stands until teamDay moves the team the following morning.
+  if (team.next || sectorId === team.sectorId) return previous;
   const state = structuredClone(previous);
-  state.team = { ...team };
-  if (sectorId === team.sectorId) delete state.team.next;
-  else state.team.next = { sectorId, ordered: state.day };
+  state.team = { ...team, next: { sectorId, ordered: state.day } };
   return state;
 }
 
