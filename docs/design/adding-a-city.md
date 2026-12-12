@@ -4,7 +4,7 @@ How to build the second and third cities. Read `city-postings.md` first: it says
 
 ## Where things stand
 
-The campaign and city loader work. Each entry in `CITIES` in `src/campaign.js` has a save key. A city with a pack can be tested through a forced debug posting. Ordinary postings wait until the city is marked `open: true`.
+The campaign and city loader work. Each entry in `CITIES` in `src/campaign.js` has a save key. A city with a pack can be opened from the debug menu with its "Start in" button, or reached through a forced debug posting. Ordinary postings wait until the city is marked `open: true`.
 
 Veyr is playable. Winter has a debug pack with six districts, six agents and no dossiers. Its names and calendar are placeholders. City three is chosen: an occupied French-speaking town in a German-style country, where the Bureau works with the resistance (`city-postings.md`). Its debug pack uses a provisional calendar and six numbered resistance contacts. The chronology, invader, mole’s role and mechanics remain open.
 
