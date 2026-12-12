@@ -6,7 +6,9 @@ How to build the second and third cities. Read `city-postings.md` first: it says
 
 The campaign and city loader work. Each entry in `CITIES` in `src/campaign.js` has a save key. A city with a pack can be opened from the debug menu with its "Start in" button, or reached through a forced debug posting. Ordinary postings wait until the city is marked `open: true`.
 
-Veyr is playable. Winter has a debug pack with six districts, six agents and no dossiers. Its names and calendar are placeholders. City three is chosen: an occupied French-speaking town in a German-style country, where the Bureau works with the resistance (`city-postings.md`). Its debug pack uses a provisional calendar and six numbered resistance contacts. The chronology, invader, mole’s role and mechanics remain open.
+Veyr is playable. Winter and the occupied town each have a debug pack with six districts, six agents and no dossiers. Their names and calendars are placeholders.
+
+The [Veyr naming sheet](../veyr-naming-sheet.md) sets out the Bureau and the four powers. The draft sheets for [Kesselbrück](../kesselbrueck-naming-sheet.md) and [Courlevin](../courlevin-naming-sheet.md) propose local names, people and a shared history for review.
 
 ## What a city supplies
 
@@ -61,7 +63,7 @@ To test the winter preview, open `#debug` in Veyr, choose **Order: end of tour**
 
 ### 2. Design the city
 
-- Settle the open questions that affect it (for the occupied town: the invader, the date, the mole's role, and whether the resistance needs new mechanics).
+- Agree on the setting and chronology first. Once the people and their stakes are clear, decide which new decisions each posting should add to the previous one.
 - Write its naming sheet in `docs/`, on the model of `docs/veyr-naming-sheet.md`.
 - Name the six sectors and six agents, and decide who the adversary service is.
 
