@@ -17,6 +17,35 @@ test('the reader can file each verdict with one tap while reading its evidence',
   const browser = await chromium.launch({executablePath});
   t.after(() => browser.close());
   const save = JSON.parse(await readFile(new URL('../docs/ui/saves/day-1.json',import.meta.url)));
+  await t.test('Advance day glows while held and advances only on release', async () => {
+    const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+    try {
+      await page.goto(url);
+      const button = page.locator('.crt-key');
+      const day = page.locator('.strip-date b');
+      const glow = () => button.evaluate(el => getComputedStyle(el,'::before').opacity);
+      const box = await button.boundingBox();
+      const client = await page.context().newCDPSession(page);
+      const press = () => client.send('Input.dispatchTouchEvent', {
+        type:'touchStart', touchPoints:[{x:box.x + box.width/2, y:box.y + box.height/2}],
+      });
+      await press();
+      assert.equal(await glow(),'1');
+      await client.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+      assert.equal(await glow(),'0');
+      assert.equal(await day.textContent(),'1');
+      await press();
+      await page.waitForTimeout(500);
+      assert.equal(await glow(),'1');
+      assert.equal(await day.textContent(),'1');
+      await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.locator('.return-notice').waitFor();
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.crt-key'),'::before').opacity === '0');
+      assert.equal(await day.textContent(),'2');
+    } finally {
+      await page.close();
+    }
+  });
   for (const disposition of ['send','hold']) {
     for (const belief of disposition === 'hold' ? [null] : ['credit','doubt']) {
       await t.test(belief ? 'cable '+belief : 'hold without a verdict', async () => {

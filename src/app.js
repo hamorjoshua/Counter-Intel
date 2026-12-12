@@ -1208,9 +1208,12 @@ app.addEventListener('click', async event => {
     case 'advance': {
       const due = dueToday();
       const day = state.day;
+      if (due.length) control.classList.add('afterglow');
       if (due.length && !await confirmAction('Due today: '+due.map(r => r.id+' · '+r.title).join('; ')+'. Advance with these papers unfiled?', {title:'Advance the station day?',accept:'Advance day'})) break;
       if (state.day!==day) break;
       update(advanceDay(state));
+      // The new day replaces the monitor. Finish a quick tap's glow on the new key.
+      if (!due.length) app.querySelector('.crt-key')?.classList.add('afterglow');
       const notice = document.createElement('p');
       notice.className = 'return-notice';
       const received = view.reports.filter(r => r.opened === view.day).length;
