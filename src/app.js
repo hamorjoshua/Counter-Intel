@@ -312,9 +312,7 @@ function station() {
           return `<a href="${fixture && first ? href('report', first.id) : href('sector', sector.id)}" data-sector="${sector.id}" class="map-pin${first ? ' has-reports' : ''}${returned ? ' has-return' : ''}${team ? ' has-team' : ''}" aria-label="Open ${fixture && first ? first.id + ' in sector' : 'sector'} ${sectorNumbers[i]}, ${escape(sector.name)}${first ? ', reports awaiting decision' : ''}${returned ? ', recent finding' : ''}${warning ? ', warning signs' : ''}${team ? ', surveillance team posted'+(view.team.next ? ', leaving tonight' : '') : ''}${arriving ? ', surveillance team arrives tomorrow' : ''}" style="left:${pinPositions[i][0]}%;top:${pinPositions[i][1]}%">
             <span class="pin-code">${sectorNumbers[i]}${returned ? '<i class="return-dot" aria-hidden="true"></i>' : ''}${team ? '<i class="team-mark" aria-hidden="true">'+icon('camera')+'</i>' : ''}</span><span class="pin-name">${escape(sector.name)}${warning ? ' '+icon('triangle-alert') : ''}</span></a>`;
         }).join('')}${fixture ? '' : teamRoute()}
-      </div><div class="map-caption${fixture ? '' : ' enamel-legend'}"><span><i class="legend-pin active"></i>Open report</span><span><i class="legend-pin"></i>Sector file</span>${fixture ? '' : '<span><i class="legend-team">'+icon('camera')+'</i>Surveillance team</span>'}
-        ${returns.size ? '<span><i class="legend-return"></i>New finding</span>' : ''}
-        ${warnings.size ? '<span>'+icon('triangle-alert')+' Watch</span>' : ''}</div>
+      </div>
     </section>
     <aside class="city-news">${fixture ? '' : postingCable()}${latest ? findingNotice(latest, 'desk-finding-title')
       // The predecessor's handover note is a plain typed office memorandum, signed in his own hand.
@@ -325,7 +323,7 @@ function station() {
 }
 
 // The framed pictures hang on a picture wire from a nail: the wire runs up from behind the frame's top rail.
-const bannerHanger = '<span class="banner-hanger" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wire-shadow" d="M0 100 L50 9 L100 100"/><path class="wire" d="M0 100 L50 6 L100 100"/><path class="wire-twist" d="M0 100 L50 6 L100 100"/></svg><i class="banner-nail"></i></span>';
+const bannerHanger = '<span class="banner-hanger" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wire-shadow" d="M0 100 L50 3 L100 100"/><path class="wire" d="M0 100 L50 0 L100 100"/><path class="wire-twist" d="M0 100 L50 0 L100 100"/></svg><i class="banner-nail"></i></span>';
 function sectorPage(id) {
   const sector = getSector(id);
   const assigned = view.agents.filter(a => a.sectorId === id);
@@ -1081,7 +1079,7 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
-  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + bookingSlip()}${storageMessage}${detail ? (fixture ? btn('back', '', 'Back', 'back-link') : btn('back', '', icon('arrow-left')+'<span>Back</span>', 'back-block')) : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
+  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + (detail ? btn('back', '', icon('arrow-left')+'<span>Back</span>', 'back-block') : '') + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
   if (scrollTop) window.scrollTo(0, scrollTop);
@@ -1196,7 +1194,7 @@ app.addEventListener('click', async event => {
       const received = view.reports.filter(r => r.opened === view.day).length;
       const findings = view.reports.filter(r => r.outcome?.day === view.day).length;
       notice.textContent = `Day ${view.day} begins · ${dateOf(view.day)} · ${countLabel(received, 'new report')} · ${countLabel(findings, 'finding')}`;
-      (app.querySelector('.planner-page') ?? app.querySelector('.station-strip')).after(notice);
+      (app.querySelector('.planner-row') ?? app.querySelector('.station-strip')).after(notice);
       announcement.textContent = notice.textContent;
       break;
     }

@@ -51,9 +51,9 @@ button,a,summary,select {touch-action:manipulation}
 :where(a,button,select,summary,[tabindex]):focus-visible {outline:3px solid #aa6620;outline-offset:2px}
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus,.receipt-mark[tabindex="-1"]:focus {outline:none}
 svg {width:18px;height:18px;flex:none;stroke-width:1.65;vertical-align:middle}
-small,.eyebrow,.section-meta,.registry-line,.row-foot,.atlas-heading,.dock-heading,.file-heading>p,.station-strip,.main-nav,.text-link,.back-link,.panel-link,.button,.select-label,dt,.agent-row-main>small,.map-caption,.manual-link,.storage-notice,.return-notice {font-family:var(--type)}
+small,.eyebrow,.section-meta,.registry-line,.row-foot,.atlas-heading,.dock-heading,.file-heading>p,.station-strip,.main-nav,.text-link,.back-link,.panel-link,.button,.select-label,dt,.agent-row-main>small,.manual-link,.storage-notice,.return-notice {font-family:var(--type)}
 small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
-.eyebrow,.section-meta,.registry-line,.row-foot,.dock-heading,.map-caption {font-size:.78rem;line-height:1.35}
+.eyebrow,.section-meta,.registry-line,.row-foot,.dock-heading {font-size:.78rem;line-height:1.35}
 .eyebrow,.section-meta {letter-spacing:.095em;text-transform:uppercase}
 .eyebrow {font-weight:bold;color:var(--muted);display:block}
 .sr-only,.skip-link:not(:focus) {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -131,10 +131,6 @@ small,.section-meta,.row-foot,.file-heading>p {color:var(--muted)}
 .pin-code {position:relative;display:grid;place-items:center;background:var(--pin);border:1px solid #faf2d7;border-radius:50%;width:25px;height:25px;color:#fff3ce;font:bold .8rem/1 var(--serif);z-index:1}
 .pin-name {display:flex;align-items:center;gap:2px;white-space:nowrap;background:#faf4ddf5;padding:3px 6px 2px;border:1px solid var(--pin);border-radius:2px;color:#262e27;font:700 clamp(.7rem,1vw,.83rem)/1.1 var(--type)}
 .pin-name svg {width:13px;height:13px;color:var(--red)}
-.map-caption {display:flex;flex-wrap:wrap;align-items:center;gap:9px 19px;padding:9px 12px;border:1px solid #a4aa96;border-top:0;background:#f4f1e2}
-.map-caption>span {display:flex;align-items:center;gap:6px}
-.legend-pin {height:9px;width:9px;border-radius:50%;background:#304939}
-.legend-pin.active {background:#903e2c;border-radius:1px}
 .map-pin.has-reports .pin-code {border-radius:2px}
 .routing-panel {grid-area:tray;position:relative;border-top:4px solid var(--pine);}
 .routing-panel .panel-heading {padding-block:7px;background:#e8dcc0}
@@ -403,7 +399,6 @@ th {font-weight:400}
   .atlas-heading {padding:8px 12px}
   .sector-map {aspect-ratio:1.85}
   .file-heading {padding:18px 0 15px}
-  .map-caption {padding:7px 10px}
   .panel-heading {padding:13px 16px}
   .field-grid {gap:10px}
 }
@@ -426,7 +421,7 @@ th {font-weight:400}
 
 .file-index {display:flex;gap:12px;align-items:center;margin:0 0 6px;font:700 .82rem/1.3 var(--type)}
 .request-mark {font-size:.73rem;letter-spacing:.065em;line-height:1.2;text-transform:uppercase;color:var(--red);border:1px solid currentColor;padding:3px 5px 1px;font-weight:bold}
-.return-dot,.legend-return {display:inline-block;width:10px;height:10px;background:#ead291;border:2px solid #524a31;transform:rotate(45deg)}
+.return-dot {display:inline-block;width:10px;height:10px;background:#ead291;border:2px solid #524a31;transform:rotate(45deg)}
 .return-dot {position:absolute;top:-3px;right:-5px}
 .sector-return {border-left:3px solid #9f8b53;padding:8px 16px;margin-bottom:15px;background:#eeeada}
 .sector-return p {margin-top:6px}
@@ -489,7 +484,6 @@ th {font-weight:400}
 }
 .map-panel {--station-frame:url('./art/interface/survey-frame.svg');background:var(--deep);padding:12px}
 .atlas-heading {border:0;padding-inline:18px}
-.map-caption {background:#dce2d0;border-color:#81917b}
 .panel-link,.register-head {background:#dbe2d0;border-block:0}
 .routing-panel,.personnel-index,.register-panel,.appointment,.handler-profile,.hq-dispatch .queue-panel {border-top:1px solid var(--frame)}
 .registry-line {align-items:baseline}
@@ -637,6 +631,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background:transparent;
 }
 .routing-panel,.tractor-feed {align-self:start;min-width:0;padding:0;border:0}
+/* A little shadow lifts the feed off the desk; it follows the torn edges and punch holes. */
+:is(.routing-panel,.tractor-feed) {filter:drop-shadow(0 1px 1.5px #2a241a40)}
 /* No colour in tractor feed: the ink on each leaf is greyed, filtering only the small row contents to keep layers small. */
 :is(.routing-panel,.tractor-feed) > * > :not(.report-row-main),:is(.routing-panel,.tractor-feed,.report-folder .claim-section) .report-row-main > *,.report-folder .claim-section > :not(.report-row-main) {filter:grayscale(1)}
 :is(.routing-panel,.tractor-feed) > .panel-link {color:#474747}
@@ -1366,7 +1362,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   .crt-key {max-width:64px; padding-inline:4px; letter-spacing:.03em; overflow-wrap:normal}
 }
 /* The sector map is mounted on an enamel street plaque: domed pine enamel, a cream inset rule with notched corners. */
-:is(.map-panel.enamel-sign,.enamel-plaque,.map-caption.enamel-legend) {
+:is(.map-panel.enamel-sign,.enamel-plaque) {
   clip-path:none; border-radius:16px; padding:24px;
   background:
     radial-gradient(circle at 20% 15%,#ffffff0f,transparent 60%),
@@ -1375,7 +1371,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
     0 0 0 1px #0a1611,0 3px 0 1px #0a1611,0 6px 10px #2a241a4d;
   margin-bottom:4px;
 }
-:is(.map-panel.enamel-sign,.enamel-plaque,.map-caption.enamel-legend)::before {
+:is(.map-panel.enamel-sign,.enamel-plaque)::before {
   /* Drawn with gradients, not an image, so Safari never has to re-decode it while scrolling. */
   --rule:#eadfbf;
   inset:10px; border:0; border-image:none;
@@ -1391,18 +1387,16 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .enamel-sign .atlas-heading {background:none; padding:6px 10px 12px}
 .enamel-sign .sector-map {border:0; border-radius:3px 3px 0 0; box-shadow:0 0 0 1px #0e1f19}
-.enamel-sign .map-caption {border:0; border-radius:0 0 3px 3px; box-shadow:0 0 0 1px #0e1f19; background:#e4e3cf}
 @media (max-width:540px) {
   :is(.map-panel.enamel-sign,.enamel-plaque) {padding:19px; border-radius:13px}
   :is(.map-panel.enamel-sign,.enamel-plaque)::before {inset:8px}
   .enamel-sign .atlas-heading {padding:4px 8px 10px}
 }
-/* Sign lettering, not typewriter: condensed sans for the plaque's small type, pins and legend. */
-:is(.enamel-sign,.tacked-panel) :is(.eyebrow,.north-mark,.pin-name,.map-caption) {font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+/* Sign lettering, not typewriter: condensed sans for the plaque's small type and pins. */
+:is(.enamel-sign,.tacked-panel) :is(.eyebrow,.north-mark,.pin-name) {font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
 .enamel-sign .eyebrow {font-weight:600; font-size:.74rem; letter-spacing:.16em; text-transform:uppercase}
 :is(.enamel-sign,.tacked-panel) .north-mark {font-weight:600; font-size:.8rem}
 :is(.enamel-sign,.tacked-panel) .pin-name {font-weight:600; font-size:clamp(.74rem,1.05vw,.86rem); letter-spacing:.02em; padding-top:2px}
-.enamel-sign .map-caption {font-weight:500; font-size:.84rem; letter-spacing:.02em}
 .enamel-sign .pin-code {font:600 .74rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.05em; text-indent:.05em}
 @media (max-width:540px) {.enamel-sign .pin-code {font-size:.68rem; letter-spacing:.04em; text-indent:.04em}}
 /* Navigation tabs are lithograph tickets: sage when closed, red for the open page, with side notches,
@@ -1455,8 +1449,12 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 }
 .back-block svg {width:16px; height:16px; flex:none}
 .back-block::after {content:''; position:absolute; inset:-4px -2px}
+.planner-row .back-block::after {inset:-10px -4px}
 .back-block span {padding-top:1px}
-.back-block+.file-heading {padding-top:0}
+/* Beside the planner slip, Back is a compact key the height of the slip's visible strip. */
+.planner-row .back-block {flex:none; min-height:0; height:24px; margin:0 0 2px; padding:0 9px 0 7px; gap:5px; border-radius:7px; font-size:.8rem; letter-spacing:.07em}
+.planner-row .back-block svg {width:13px; height:13px}
+.planner-row:has(.back-block) .planner-page {padding-bottom:10px}
 .back-block:active {transform:translateY(1px); box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #5a1f14,0 .5px 0 1px #5a1f14,0 1px 3px #2a241a33}
 .back-block:focus-visible {outline:3px solid #b36020; outline-offset:2px}
 @media (hover:hover) {.back-block:hover {filter:brightness(1.06)}}
@@ -1566,7 +1564,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 @media (hover:hover) {.review-key:not(:disabled):hover {filter:none; background:#1d2a230d}}
 .appointment .question-key {font-size:1.1rem; min-height:38px; margin-top:10px}
 /* The day notice is a strip of ticker tape run out from the left edge of the screen and torn off where the text ends. */
-.planner-page + .return-notice {
+.planner-row + .return-notice {
   --bleed:max(0px,calc((100vw - 100%) / 2));
   width:fit-content; max-width:calc(100% + var(--bleed)); margin:12px 0 4px calc(-1 * var(--bleed));
   padding:6px 26px 5px calc(var(--bleed) + 2px);
@@ -1579,8 +1577,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   font:400 13px/1.2 "Teletype","Courier Prime",monospace; letter-spacing:.06em; text-transform:uppercase;
   clip-path:polygon(0 0,100% 0,calc(100% - 4px) 14%,calc(100% - 1px) 27%,calc(100% - 6px) 41%,calc(100% - 2px) 55%,calc(100% - 7px) 68%,calc(100% - 3px) 82%,calc(100% - 5px) 92%,100% 100%,0 100%);
 }
-@media (max-width:540px) {.planner-page + .return-notice {font-size:9.5px; letter-spacing:0; padding:6px 15px 5px calc(var(--bleed) + 2px)}}
-.planner-page + .return-notice + .file-heading {padding-top:4px}
+@media (max-width:540px) {.planner-row + .return-notice {font-size:9.5px; letter-spacing:0; padding:6px 15px 5px calc(var(--bleed) + 2px)}}
+.planner-row + .return-notice + .file-heading {padding-top:4px}
 /* The tab and its selector run on one line: the dark label tab ends where the dropdown begins. */
 .paper-pick {display:flex; align-items:stretch}
 .paper-pick > label {display:flex; align-items:center; flex:none; padding:2px 10px 0; white-space:nowrap}
@@ -1600,8 +1598,10 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .desk-paper .paper-due {display:block; font:12.5px/16px var(--font-typed); color:var(--ink-form); text-transform:none; letter-spacing:0}
 /* Tomorrow's bookings: one line of the station planner, a slip tucked under the console. */
 .station-strip.crt-strip {position:relative; z-index:2}
+/* The slip keeps its right edge under the console; Back sits to its left on the same row, below the console. */
+.planner-row {display:flex; align-items:flex-end; justify-content:flex-end; gap:8px; max-width:min(360px, calc(100% - 16px)); margin:-16px auto 14px}
 .planner-page {
-  position:relative; z-index:1; display:flex; align-items:baseline; gap:9px; max-width:min(360px, calc(100% - 16px)); margin:-16px auto 14px; padding:20px 10px 6px;
+  position:relative; z-index:1; display:flex; align-items:baseline; gap:9px; flex:0 1 300px; min-width:0; padding:20px 10px 6px;
   background:#fbf7ea var(--bond); color:#2b3a67; box-shadow:0 1px 2px #483a2542,0 3px 8px #483a2524;
 }
 .planner-page::before {content:''; position:absolute; inset:0 0 auto; height:16px; background:linear-gradient(#483a2538,transparent); pointer-events:none}
@@ -1618,8 +1618,7 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 
 /* The surveillance team on the city map: a camera badge on its post, a pencilled arrow while a move is ordered. */
 .team-mark {position:absolute; top:-9px; left:-12px; display:grid; place-items:center; width:19px; height:19px; border-radius:50%; background:#1d1d1b; border:1.5px solid #faf2d7; color:#f3ead0}
-.team-mark svg,.legend-team svg {width:11px; height:11px; fill:currentColor; fill-rule:evenodd}
-.legend-team {display:grid; place-items:center; width:15px; height:15px; border-radius:50%; background:#1d1d1b; color:#f3ead0}
+.team-mark svg {width:11px; height:11px; fill:currentColor; fill-rule:evenodd}
 .team-route {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; filter:drop-shadow(0 0 1.5px #fff8e6)}
 .team-route path {fill:none; stroke:#b3261e; stroke-width:2.5px; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round}
 .team-route .route-line {stroke-dasharray:7 5}
@@ -2348,7 +2347,6 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .record-form .record-leaves {margin:12px 0 0}
 .bureau-form .torn-leaves {margin:12px 0 0; gap:10px}
 .bureau-form .record-leaves .torn-leaves {margin:0}
-.bureau-form .torn-leaf {filter:drop-shadow(0 1px 1.5px #2a241a40)}
 /* A printed caption between groups of leaves on a register form. */
 .bf-section {margin:14px 0 0; font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase; color:var(--print)}
 .bf-section + .torn-leaves {margin-top:6px}
@@ -2539,7 +2537,9 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   --il:7.75%; --it:14%; --ir:92.7%; --ib:87.4%;    /* inner edge of the frame, where the mat begins */
   position:relative; isolation:isolate; margin:0 0 18px;
 }
-.framed-banner {--hang:clamp(14px,2.6vw,24px); margin-top:calc(var(--hang) + 4px)}
+/* The wire peaks at the top of the hanger, where the nail is centred; the clearance above the picture is measured
+   from the nail's head: two nail heads of wall between it and whatever sits above. */
+.framed-banner {--hang:clamp(14px,2.6vw,24px); --nail:7.5px; margin-top:calc(var(--hang) + var(--nail) / 2 + 2 * var(--nail))}
 .banner-hanger {position:absolute; z-index:0; left:50%; width:calc(var(--hang) * 5.6); translate:-50% 0; bottom:calc(100% - 2.4%); height:calc(var(--hang) + 2.4%); pointer-events:none}
 .banner-hanger svg {display:block; width:100%; height:100%; overflow:visible}
 .banner-hanger path {fill:none; vector-effect:non-scaling-stroke; stroke-linejoin:round}
@@ -2548,7 +2548,7 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .banner-hanger .wire-twist {stroke:#cfc9b8; stroke-width:.5px; stroke-dasharray:1 2}
 /* A round-headed nail driven into the wall, the wire hooked over it; light from the upper left. */
 /* A flat nail head: an even steel face with a bevelled rim, catching the light along its upper-left edge. */
-.banner-nail {position:absolute; left:50%; top:calc(6% - 3.75px); width:7.5px; height:7.5px; margin-left:-3.75px; border-radius:50%;
+.banner-nail {position:absolute; left:50%; top:calc(var(--nail) / -2); width:var(--nail); height:var(--nail); margin-left:calc(var(--nail) / -2); border-radius:50%;
   background:linear-gradient(135deg, #a7a397, #85827a 55%, #6e6b63);
   box-shadow:inset .8px .8px 0 #d8d4c8aa, inset -.8px -.8px 0 #3e3c3588, 0 0 0 .5px #2b2924, 1.2px 1.8px 1.5px #0b1a1455}
 .framed-banner .plaque-art {position:relative; z-index:1; height:auto; filter:drop-shadow(0 1px 1px #0b1a1499) drop-shadow(0 6px 7px #0b1a1466) drop-shadow(0 16px 22px #0b1a1440)}
@@ -2611,15 +2611,6 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   box-sizing:border-box; width:34px; height:34px; min-width:0; padding:0; place-content:center; border-radius:50%;
   background:#efe2bfe6; box-shadow:0 0 0 1px #1f2a2266; font-size:.68rem}
 .tacked-map .north-mark svg {width:11px; height:14px}
-/* The legend is a small enamel plate under the plan: the same pine enamel and notched cream rule as the plaques. */
-.map-caption.enamel-legend {position:relative; margin-top:14px; padding:15px 20px; border:0; border-radius:10px; color:#f3ead3; font-weight:500; font-size:.84rem; letter-spacing:.02em}
-.map-caption.enamel-legend::before {content:""; position:absolute; inset:6px; pointer-events:none}
-.map-caption.enamel-legend > span {position:relative; z-index:1}
-.enamel-legend .legend-pin {background:#7fa58c; box-shadow:0 0 0 1px #f3ead3aa}
-.enamel-legend .legend-pin.active {background:#c4583d}
-.enamel-legend .legend-team {background:#f3ead3; color:#1d382f}
-.enamel-legend .legend-return {border-color:#f3ead3}
-.enamel-legend > span > svg {color:#e8b85f}
 
 /* The posting order on the desk: a cypher telegram with its handover date, then the way to the closing report. */
 .posting-due {margin:8px 0 16px; font:13px/18px var(--typewriter); color:var(--ink)}

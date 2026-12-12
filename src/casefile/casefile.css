@@ -207,7 +207,6 @@ legend { padding:0; }
 .has-reports .pin-code { background:#813224; }
 .pin-name { font:13px/1.2 var(--printed); background:#f5edd8; padding:0 2px; }
 .pin-name svg { display:inline; width:13px; height:13px; }
-.map-caption { display:grid; font-size:13px; }
 .map-key { color:var(--red); }
 [data-object="memorandum"]::before { content:'Veyr station'; display:block; font:700 14px var(--printed); text-transform:uppercase; margin-bottom:9px; }
 .agent-list { margin:12px 0 2px; }
