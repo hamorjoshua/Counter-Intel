@@ -1475,7 +1475,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   transform:var(--key-down);
   box-shadow:var(--key-shadow);
 }
-.back-block:disabled {filter:grayscale(.65)}
+.back-block:disabled {opacity:1}
+.back-block:disabled .key-cap {filter:grayscale(1) brightness(.9); color:#747474}
 .back-block:focus-visible {outline:3px solid #b36020; outline-offset:3px}
 .planner-row:has(.back-block) .planner-page {padding-bottom:10px}
 /* Sector reporting: each entry is a separate leaf torn off the feed at its perforations. */
