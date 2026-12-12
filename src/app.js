@@ -990,6 +990,7 @@ function debugPage() {
     ${ops([['post-mole', 'Order: source caught'], ['post-deadline', 'Order: end of tour'], ['post-recall', 'Order: recall'], ['handover', 'Hand over today'], ['clear-posting', 'Clear order'], ['report', 'Open closing report']])}
     <h3>Cities</h3>
     <ul class="debug-list">${CITIES.map(c => `<li>${escape(c.name)} · ${c.open ? 'open' : c.pack ? 'debug preview' : 'not built'}${c.id === campaign.cityId ? ' · current' : ''}${campaign.closed.some(r => r.cityId === c.id) ? ' · closed' : ''}</li>`).join('')}</ul>
+    ${ops(CITIES.filter(c => c.pack && c.id !== campaign.cityId).map(c => ['city:' + c.id, 'Start in ' + c.name]))}
     <h3>Saves</h3>
     ${ops([['export', 'Export saves'], ['import', 'Import saves'], ['reset-city', 'New station in this city'], ['reset-campaign', 'Reset whole campaign']])}
     <textarea id="debug-save" class="debug-save" rows="5" spellcheck="false" aria-label="Save data"></textarea>
@@ -1036,6 +1037,19 @@ async function debugAction(op) {
       if (!campaign.posting) setPosting('deadline');
       location.hash = '#posting/preview';
       break;
+    // Jump straight to another city, skipping the posting. An existing save there is kept; otherwise a fresh station opens.
+    case op.startsWith('city:') && op: {
+      const target = cityById(op.slice(5));
+      if (!target?.pack || target.id === campaign.cityId) break;
+      const next = {...campaign, cityId: target.id, preview: !target.open, posting: null};
+      try {
+        const saved = localStorage.getItem(target.saveKey);
+        storePosting(next, saved ? JSON.parse(saved) : simulationFor(target.pack).newGame());
+      } catch { announcement.textContent = 'Could not open ' + target.name + '.'; break; }
+      location.hash = '#station';
+      location.reload();
+      break;
+    }
     case 'export': box.value = JSON.stringify({campaign, station: state}); box.select(); announcement.textContent = 'Saves exported.'; break;
     case 'import':
       try {
