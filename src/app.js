@@ -31,10 +31,10 @@ const SAVE_KEY = fixture?.saveKey ?? cityById(campaign.cityId).saveKey;
 useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
 const tabs = [
-  ['station', 'Desk', 'landmark'],
-  ['reports', 'Register', 'register'],
-  ['agents', 'Agents', 'users-round'],
-  ['hq', 'Headquarters', 'headquarters'],
+  ['station', 'Desk'],
+  ['reports', 'Register'],
+  ['agents', 'Agents'],
+  ['hq', 'Headquarters'],
 ];
 const fixturePins = [[50, 48], [49, 13], [20, 33], [81, 32], [20, 75], [71, 79]];
 // The station's survey is a folded street plan tacked to the enamel: the same districts, measured on that sheet.
@@ -148,13 +148,20 @@ function header(page) {
         <a href="#reference" class="binding-tab" aria-label="Standing orders" ${active==='reference'?'aria-current="page"':''}>Standing orders</a>
       </nav>
     </div></header>`;
+  // The whole header is rebuilt on render. Only move tickets when the section changes.
+  const previous = app.querySelector('.site-header [aria-current]')?.hash.slice(1);
+  const changed = previous && previous !== active;
   return `<a class="skip-link" data-action="skip" href="#desk-content">Skip to desk</a>
     <header class="site-header"><div class="header-inner">
       <a href="#station" class="wordmark" aria-label="Counterintel station desk">
         <img class="wordmark-icon" src="${stationCompass}" alt="" width="44" height="44"><span>Counterintel</span>
       </a>
       <nav class="main-nav" aria-label="Station navigation">
-        ${tabs.map(([pageId, title, glyph]) => `<a href="#${pageId}" class="nav-button ${pageId === active ? 'active' : ''}" ${pageId === active ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${title}</span></a>`).join('')}
+        ${tabs.map(([id, title]) => {
+          const motion = changed && id === active ? ' lifting' : changed && id === previous ? ' settling' : '';
+          return `<a href="#${id}" class="nav-button${motion}" ${id === active ? 'aria-current="page"' : ''}>
+            <span aria-hidden="true" class="ticket-art"></span><span>${title}</span></a>`;
+        }).join('')}
       </nav>
       <a class="manual-link" href="#reference" aria-label="Operations manual" title="Operations manual" ${page === 'reference' ? 'aria-current="page"' : ''}>${icon('book-open')}</a>
     </div></header>`;
@@ -1079,7 +1086,7 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
-  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', icon('arrow-left')+'<span>Back</span>', 'back-block', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
+  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', '<span class="back-key">'+icon('arrow-left')+'Back</span>', 'back-block', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
   if (scrollTop) window.scrollTo(0, scrollTop);
@@ -1135,9 +1142,20 @@ app.addEventListener('click', async event => {
   if (!control) return;
   const {action, value} = control.dataset;
   switch (action) {
-    case 'back':
+    case 'back': {
+      // Changing the route replaces the button, so let the key spring up first.
+      const key = control.querySelector('.back-key');
+      if (key && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (key.getAnimations().length) return;
+        const release = key.animate([
+          {transform:'var(--key-down)', boxShadow:'var(--key-shadow)', offset:0},
+        ], {duration: 115, easing: 'cubic-bezier(.2, .85, .35, 1.45)'});
+        await release.finished;
+        if (!control.isConnected) return;
+      }
       history.back();
       break;
+    }
     case 'planner-note': {
       const shown = control.getAttribute('aria-expanded') === 'true';
       control.setAttribute('aria-expanded', String(!shown));

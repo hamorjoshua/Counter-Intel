@@ -366,7 +366,7 @@ th {font-weight:400}
 .contents-return {background:none;padding:0;margin-top:8px}
 @media (hover:hover) {
   .report-row:hover,.agent-row:has(a:hover),.panel-link:hover {background:#eae9d9}
-  .nav-button:hover,.manual-link:hover {background:#ffffff13}
+  .manual-link:hover {background:#ffffff13}
   .map-pin:hover .pin-name {background:white;text-decoration:underline}
 }
 @media (max-width:760px) {
@@ -375,9 +375,6 @@ th {font-weight:400}
   .wordmark-icon {width:44px;height:38px}
   .manual-link {border:0;grid-area:1/2}
   .main-nav {grid-column:1/-1;margin:0;justify-content:space-between;border-top:1px solid #657467}
-  .nav-button {flex:1;padding:0 5px;font-size:.88rem;gap:5px}
-  .nav-button svg {width:15px;height:15px}
-  .nav-button[aria-current] {border-inline-color:transparent}
   .desk-layout {grid-template-columns:1fr;grid-template-areas:'map' 'tray' 'news';gap:16px}
   .personnel-work,.hq-ledgers,.hq-dispatch,.manual-book {display:block}
   .manual-index {position:static}
@@ -405,7 +402,6 @@ th {font-weight:400}
 @media (max-width:425px) {
   .header-inner,.shell {padding-inline:12px}
   .main-nav {margin-inline:-5px}
-  .nav-button {font-size:.81rem;gap:4px}
   .panel-heading,.file-section-heading {gap:5px}
   .report-row {padding:13px 15px}
   .map-panel {padding:5px}
@@ -426,10 +422,6 @@ th {font-weight:400}
 .sector-return {border-left:3px solid #9f8b53;padding:8px 16px;margin-bottom:15px;background:#eeeada}
 .sector-return p {margin-top:6px}
 .field-grid+.field-grid {margin-top:14px}
-@media (max-width:375px) {
-  .nav-button {font-size:.8rem}
-  .nav-button svg {display:none}
-}
 .grade-field {container-type:inline-size}
 @container (max-width:263px) {
   .grades {grid-template-columns:repeat(3,minmax(44px,1fr))}
@@ -454,12 +446,11 @@ th {font-weight:400}
 .nav-button {min-height:46px}
 @media (min-width:761px) and (max-width:900px) {
   .header-inner {padding-inline:16px;column-gap:12px}
-  .nav-button {padding-inline:8px;gap:5px}
+  .nav-button {gap:5px}
 }
-.nav-button svg,.manual-link svg {color:var(--brass)}
+.manual-link svg {color:var(--brass)}
 .manual-link[aria-current] {background:#e6d4a6;color:var(--deep)}
-.nav-button[aria-current] {background:#e6d4a6;color:var(--deep)}
-.nav-button[aria-current] svg,.manual-link[aria-current] svg {color:var(--pine)}
+.manual-link[aria-current] svg {color:var(--pine)}
 .station-title {display:grid;grid-template-columns:auto 1fr;column-gap:15px;align-items:center;padding-block:clamp(17px,2.5vw,30px)}
 .station-title h1 {font-weight:700;color:var(--pine)}
 .station-title p {grid-column:1/-1}
@@ -530,22 +521,20 @@ th {font-weight:400}
 .grades label:has(:checked) {background:var(--engraving),var(--pine);color:#fff0ca;outline:1px solid var(--brass);outline-offset:-4px}
 
 /* The 12px image slices keep the outer SVG steps at 4px and 7px at every size. */
-:is(.button,.undo-filing,.strip-control,.manual-link,.nav-button[aria-current],.map-panel,.file-heading.personnel-heading,.district-heading) {
+:is(.button,.undo-filing,.strip-control,.manual-link,.map-panel,.file-heading.personnel-heading,.district-heading) {
   position:relative;border:0;box-shadow:none;
   clip-path:polygon(7px 0,calc(100% - 7px) 0,calc(100% - 7px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 7px,100% 7px,
     100% calc(100% - 7px),calc(100% - 4px) calc(100% - 7px),calc(100% - 4px) calc(100% - 4px),calc(100% - 7px) calc(100% - 4px),calc(100% - 7px) 100%,
     7px 100%,7px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 7px),0 calc(100% - 7px),0 7px,4px 7px,4px 4px,7px 4px);
 }
-:is(.button,.undo-filing,.strip-control,.manual-link,.nav-button[aria-current],.map-panel,.personnel-heading,.district-heading)::before {
+:is(.button,.undo-filing,.strip-control,.manual-link,.map-panel,.personnel-heading,.district-heading)::before {
   content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border:12px solid transparent;
   border-image:var(--station-frame,url('./art/interface/cartouche.svg')) 12 stretch;
 }
-.button,.undo-filing,.strip-control,.manual-link,.nav-button[aria-current] {
+.button,.undo-filing,.strip-control,.manual-link {
   font-family:"Libre Caslon Text Variable",Caslon,Georgia,serif;
   font-weight:600;
 }
-/* Every station tab is set in the same Caslon; the open tab is heavier. */
-.nav-button {font-family:"Libre Caslon Text Variable",Caslon,Georgia,serif}
 .button,.undo-filing {background:#f1efdf;color:var(--pine);padding:9px 15px}
 .button.primary {background:var(--engraving),#335042;color:#fff3d4}
 .filing-choices .button.primary,.undo-filing,.strip-control {background:#ebd8a7;color:#29382c}
@@ -561,10 +550,10 @@ th {font-weight:400}
 }
 .grades label:has(:focus-visible) {outline:3px solid #aa6620;outline-offset:1px;z-index:1}
 /* Recolor the existing frame for keyboard focus, including the icon-only manual. */
-:is(.button,.undo-filing,.strip-control,.manual-link,.nav-button[aria-current]):focus-visible {
+:is(.button,.undo-filing,.strip-control,.manual-link):focus-visible {
   outline:0;background:#fff3c8;color:#17281e;text-decoration:underline;
 }
-:is(.button,.undo-filing,.strip-control,.manual-link,.nav-button[aria-current]):focus-visible::before {filter:brightness(.48)}
+:is(.button,.undo-filing,.strip-control,.manual-link):focus-visible::before {filter:brightness(.48)}
 .filter-button:focus-visible {outline:3px solid #b36020;outline-offset:1px}
 @media (hover:hover) {
   .button:not(:disabled):hover,.undo-filing:hover,.filter-button:hover {text-decoration:underline;text-underline-offset:3px}
@@ -572,7 +561,6 @@ th {font-weight:400}
 @media (max-width:760px) {
   .main-nav {margin-inline:0;border-bottom:0}
   .nav-button {flex:1 1 auto;min-height:48px;flex-direction:column;gap:2px;line-height:1.1}
-  .nav-button svg {display:block;width:16px;height:16px}
   .wordmark {width:100%}
   .wordmark::after {content:'';flex:1;height:4px;border-block:1px solid #849078;margin-left:8px}
   .header-inner {column-gap:8px}
@@ -1399,29 +1387,67 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 :is(.enamel-sign,.tacked-panel) .pin-name {font-weight:600; font-size:clamp(.74rem,1.05vw,.86rem); letter-spacing:.02em; padding-top:2px}
 .enamel-sign .pin-code {font:600 .74rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.05em; text-indent:.05em}
 @media (max-width:540px) {.enamel-sign .pin-code {font-size:.68rem; letter-spacing:.04em; text-indent:.04em}}
-/* Navigation tabs are lithograph tickets: sage when closed, red for the open page, with side notches,
-   an inner rule and a hard offset print shadow. The ticket is drawn on ::before so its mask spares the shadow. */
+/* Printed admission tickets. Keep the notches in the card and the shadow outside it. */
 .main-nav {gap:8px; padding-block:8px}
-.main-nav .nav-button,.main-nav .nav-button[aria-current] {
-  isolation:isolate; clip-path:none; background:none; margin:0; padding-inline:clamp(14px,1.6vw,22px);
-  color:#1d352d; filter:drop-shadow(2px 2px 0 #0d1c17);
+.main-nav .nav-button {
+  --stock:#9ed7db;
+  --rest:drop-shadow(0 .5px .6px #050d0a70);
+  --lift:drop-shadow(0 2px 1.6px #040b088c);
+  isolation:isolate; padding-inline:clamp(14px,1.6vw,22px);
+  font:400 clamp(.8rem,3.6vw,.91rem)/1.05 "League Gothic",sans-serif;
+  letter-spacing:.085em; text-transform:uppercase;
+  color:#162f27; filter:var(--rest); white-space:nowrap;
 }
-.main-nav .nav-button::before,.main-nav .nav-button[aria-current]::before {
-  content:''; position:absolute; inset:0; z-index:-1; border:0; border-image:none; filter:none; pointer-events:none;
-  background:#93b4a1;
-  -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;
-  mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;
+.main-nav .nav-button::before {
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(160deg,#fff7db14,transparent 45%,#5329120d),
+    var(--stock) url('./art/paper/bristol.webp') center var(--grain,24%) / 180px;
+  background-blend-mode:normal,multiply;
+  -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 91%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 91%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 5px at 0 50%,#0000 91%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 91%,#000) right/51% 100% no-repeat;
 }
-.main-nav .nav-button::after {content:''; position:absolute; inset:4px 9px; border:1px solid currentColor; opacity:.5; pointer-events:none}
-.main-nav .nav-button svg {color:currentColor}
-.main-nav .nav-button[aria-current] {color:#f8e9cc; font-weight:600}
-.main-nav .nav-button[aria-current]::before {background:#b0452f}
-.main-nav .nav-button:focus-visible {outline:2px solid #f0d58f; outline-offset:3px; background:none; color:inherit}
-@media (hover:hover) {.main-nav .nav-button:not([aria-current]):hover {background:none} .main-nav .nav-button:not([aria-current]):hover::before {background:#a5c3b1}}
+.nav-button::after {
+  content:''; position:absolute; inset:4px 8px; pointer-events:none;
+  border:1px solid currentColor; opacity:.51; background:url('./art/paper/bristol.webp') center var(--grain,24%) / 115% 150%;
+  mix-blend-mode:multiply;
+}
+.main-nav .nav-button[aria-current] {
+  --stock:#be4936; color:#fff3ce; transform:translateY(-2px); filter:var(--lift);
+}
+.nav-button[aria-current]::after {mix-blend-mode:normal; background:none; opacity:.72}
+/* A single transparent print sheet takes the ink colour of each ticket. */
+.ticket-art {
+  flex:none; width:24px; height:24px; background:currentColor;
+  -webkit-mask:url('./art/interface/ticket-illustrations.webp') var(--cell,0 0) / 200% 200% no-repeat;
+  mask:url('./art/interface/ticket-illustrations.webp') var(--cell,0 0) / 200% 200% no-repeat;
+}
+.nav-button[href="#reports"] {--cell:100% 0; --grain:43%}
+.nav-button[href="#agents"] {--cell:0 100%; --grain:64%}
+.nav-button[href="#hq"] {--cell:100% 100%; --grain:82%}
+.nav-button[href="#reports"] .ticket-art {transform:translateY(-1px)}
+.main-nav .nav-button:focus-visible {outline:2px solid #f0d58f; outline-offset:3px}
+@media (hover:hover) {
+  .main-nav .nav-button:not([aria-current]):hover {background:none; --stock:#bbe3db}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .nav-button.lifting {animation:lift-ticket .19s ease-out}
+  .nav-button.settling {animation:lift-ticket .15s ease-in reverse}
+  @keyframes lift-ticket {
+    from {transform:translateY(0); filter:var(--rest)}
+    to {transform:translateY(-2px); filter:var(--lift)}
+  }
+}
+@media (min-width:761px) and (max-width:820px) {
+  .main-nav {gap:6px}
+  .main-nav .nav-button {padding-inline:12px}
+  .ticket-art {width:21px; height:21px}
+}
 @media (max-width:760px) {
-  .main-nav {gap:6px; padding:2px 8px 10px; border-top:0}
-  .main-nav .nav-button,.main-nav .nav-button[aria-current] {padding-inline:6px; min-height:52px}
-  .main-nav .nav-button::after {inset:4px 7px}
+  .main-nav {gap:clamp(4px,1.45vw,7px); padding:4px clamp(0px,10vw - 32px,8px) 8px}
+  .main-nav .nav-button {
+    min-height:54px; padding-inline:9px; gap:3px;
+  }
+  .nav-button::after {inset:4px 7px}
 }
 /* The manual is a brass-rimmed enamel push button: cream face, raised rim, a ledge that sinks when it is the open page. */
 .site-header .manual-link {
@@ -1439,29 +1465,38 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   box-shadow:inset 0 0 0 1.5px #6d5d39,inset 0 2px 4px #6d5d3955,0 0 0 3px #c4ae76,0 0 0 4px #5f5133,0 1.5px 0 2px #4f4329,0 3px 5px 1px #0005;
 }
 .site-header .manual-link:focus-visible {outline:2px solid #f0d58f; outline-offset:7px; text-decoration:none}
-/* Back is a flat woodblock-print block: red, cream condensed capitals, a plain arrow. */
+/* The brass bezel and the dark socket stay fixed while the ivory key travels. */
 .back-block {
-  position:relative; display:inline-flex; align-items:center; gap:8px; min-height:36px; margin-block:12px 16px; padding:0 15px 0 12px;
-  border:0; border-radius:9px; color:#f6e9cf; cursor:pointer; margin-bottom:19px;
-  background:radial-gradient(circle at 20% 15%,#ffffff12,transparent 60%),linear-gradient(#ad4630,#a1402b);
-  box-shadow:inset 0 1px 0 #ffffff33,inset 0 -1px 0 #00000026,0 0 0 1px #5a1f14,0 1.5px 0 1px #5a1f14,0 3px 5px #2a241a33;
-  font:600 1rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.08em; text-transform:uppercase;
+  position:relative; flex:none; isolation:isolate; appearance:none; padding:3px 4px 6px;
+  border-radius:7px; background:linear-gradient(125deg,#93682e,#f7da97 15%,#ae8247 38%,#eaca89 75%,#91632c);
+  box-shadow:inset 0 1px 1px #fff1c3,0 0 0 1px #785626,0 1.5px 0 1px #573a19,0 3px 5px #2a241a66;
+  color:#18362c; font:600 .8rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  letter-spacing:.07em; text-transform:uppercase; user-select:none; -webkit-user-select:none;
+  -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
 }
-.back-block svg {width:16px; height:16px; flex:none}
-.back-block::after {content:''; position:absolute; inset:-4px -2px}
-.planner-row .back-block::after {inset:-10px -4px}
-.back-block span {padding-top:1px}
-/* Beside the planner slip, Back is a compact key the height of the slip's visible strip. */
-.planner-row .back-block {flex:none; min-height:0; height:24px; margin:0 0 2px; padding:0 9px 0 7px; gap:5px; border-radius:7px; font-size:.8rem; letter-spacing:.07em}
-.planner-row .back-block svg {width:13px; height:13px}
+.back-block::before {
+  content:''; position:absolute; inset:2px; border-radius:5px; background:#241c10;
+  box-shadow:0 1px 0 #fff3c980,inset 0 2px 2px #100c07;
+}
+/* Extend the hit area above and below the bezel without moving the planner. */
+.back-block::after {content:''; position:absolute; inset:-8px -4px}
+.back-key {
+  --key-down:translateY(3px);
+  --key-shadow:inset 0 2px 3px #67401766,inset 0 -1px 1px #b39764;
+  position:relative; display:flex; align-items:center; justify-content:center; gap:5px;
+  height:20px; padding:0 8px; border-radius:4px; pointer-events:none;
+  background:linear-gradient(#fff9e8,#f6e9cb 70%,#e8d5ae);
+  box-shadow:inset 1px 1px 1px #fff, inset -1px -1px 1px #bf9b66,0 2px 0 #bb965e,0 3px 0 #785934;
+  text-shadow:0 1px #fffaed;
+}
+.back-key svg {width:15px; height:15px}
+.back-block:is(.is-down,:focus-visible:active) .back-key {
+  transform:var(--key-down);
+  box-shadow:var(--key-shadow);
+}
+.back-block:disabled {filter:grayscale(.65)}
+.back-block:focus-visible {outline:3px solid #b36020; outline-offset:3px}
 .planner-row:has(.back-block) .planner-page {padding-bottom:10px}
-/* With nowhere to go back to, the key stays in place but greyed: flat putty enamel, unlit, unpressable. */
-.back-block:disabled {cursor:default; color:#f1ede2; filter:none;
-  background:linear-gradient(#a9a69b,#a19e93);
-  box-shadow:inset 0 1px 0 #ffffff2e,0 0 0 1px #7d7a70,0 1.5px 0 1px #7d7a70}
-.back-block:not(:disabled):active {transform:translateY(1px); box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #5a1f14,0 .5px 0 1px #5a1f14,0 1px 3px #2a241a33}
-.back-block:focus-visible {outline:3px solid #b36020; outline-offset:2px}
-@media (hover:hover) {.back-block:not(:disabled):hover {filter:brightness(1.06)}}
 /* Sector reporting: each entry is a separate leaf torn off the feed at its perforations. */
 .torn-leaves {display:grid; gap:14px; margin:0 12px}
 .torn-leaf {position:relative}

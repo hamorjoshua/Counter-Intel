@@ -32,6 +32,19 @@ test('detail screens use the same history as the browser', async t => {
   }
   await page.goto(url + '#station');
   await page.locator('a[href^="#sector/"]').first().tap();
+  await page.locator('main[data-page="sector"]').waitFor();
+  // A held touch must depress only the cap, even before a browser synthesizes a click.
+  const touch = await context.newCDPSession(page);
+  const cap = back.locator('.back-key');
+  const bezel = await back.boundingBox();
+  const raised = await cap.boundingBox();
+  const point = {x:bezel.x + bezel.width/2, y:bezel.y + bezel.height/2};
+  await touch.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[point]});
+  assert.ok((await cap.boundingBox()).y > raised.y);
+  assert.deepEqual(await back.boundingBox(), bezel);
+  await touch.send('Input.dispatchTouchEvent', {type:'touchCancel', touchPoints:[]});
+  assert.deepEqual(await cap.boundingBox(), raised);
+  await touch.detach();
   await backTo('#station');
 
   for (const source of ['#station', '#reports/all', '#agent/folio', '#hq']) {
