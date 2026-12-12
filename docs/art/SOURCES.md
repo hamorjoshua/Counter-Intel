@@ -38,6 +38,7 @@ The live station uses original ImageGen illustrations in `src/station/art/`. The
 
 | Plate | Use in the station |
 | --- | --- |
+| [Private notebook lettering](../../src/station/art/notebook/) | ImageGen used the handwritten review checkbox study to produce matching navy ink and red pencil sheets. The 37 transparent WebP pieces cover Veyr’s names, entries, action labels, referral wording, date characters and marks. The manifest lists each height and offset below the writing line in em. The checkbox and tick are separate so the lettering stays still when marked. |
 | [Embassy desk buzzer](../../src/station/art/interface/embassy-bell.webp) | ImageGen produced the dark wood housing, brass trim and black Bakelite button. The station’s cotton paper carries the live Special Elite label. The button moves independently of its bezel. |
 | [Navigation tickets](../../src/station/art/interface/ticket-illustrations.webp) | ImageGen produced the desk lamp, ledger, agent and ministry as a single transparent sheet. Each ticket uses one quarter of the sheet as an ink mask over the station’s Bristol stock. The labels use live text set in League Gothic capitals. |
 | City survey | A full-bleed aerial print under six interactive district markers. Current reports, warnings and findings supply the markings. |

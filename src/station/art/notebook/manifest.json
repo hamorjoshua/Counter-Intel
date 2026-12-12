@@ -1,0 +1,187 @@
+{
+  "0": {
+    "text": "0",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "1": {
+    "text": "1",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "2": {
+    "text": "2",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "3": {
+    "text": "3",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "4": {
+    "text": "4",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "5": {
+    "text": "5",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "6": {
+    "text": "6",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "7": {
+    "text": "7",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "8": {
+    "text": "8",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "9": {
+    "text": "9",
+    "heightEm": 1,
+    "belowBaselineEm": 0
+  },
+  "and-withdraw-agent": {
+    "text": "and withdraw agent",
+    "heightEm": 1.51,
+    "belowBaselineEm": 0.52
+  },
+  "arrow": {
+    "text": "→",
+    "heightEm": 0.43,
+    "belowBaselineEm": -0.15
+  },
+  "box": {
+    "text": "empty box",
+    "heightEm": 0.87,
+    "belowBaselineEm": 0
+  },
+  "clear-suspicion": {
+    "text": "Clear suspicion",
+    "heightEm": 1.35,
+    "belowBaselineEm": 0.37
+  },
+  "dot": {
+    "text": "·",
+    "heightEm": 0.16,
+    "belowBaselineEm": -0.32
+  },
+  "ends-contact": {
+    "text": "ends contact.",
+    "heightEm": 0.9,
+    "belowBaselineEm": 0.01
+  },
+  "folio": {
+    "text": "FOLIO",
+    "heightEm": 0.88,
+    "belowBaselineEm": 0
+  },
+  "i": {
+    "text": "i",
+    "heightEm": 0.83,
+    "belowBaselineEm": 0
+  },
+  "linnet": {
+    "text": "LINNET",
+    "heightEm": 0.88,
+    "belowBaselineEm": 0
+  },
+  "mark-for-review": {
+    "text": "Mark for review",
+    "heightEm": 1.35,
+    "belowBaselineEm": 0.38
+  },
+  "moth": {
+    "text": "MOTH",
+    "heightEm": 0.88,
+    "belowBaselineEm": 0
+  },
+  "no-agent": {
+    "text": "No agent under review",
+    "heightEm": 1.4,
+    "belowBaselineEm": 0.46
+  },
+  "no-entry": {
+    "text": "No entry for this agent",
+    "heightEm": 1.4,
+    "belowBaselineEm": 0.46
+  },
+  "period": {
+    "text": ".",
+    "heightEm": 0.18,
+    "belowBaselineEm": 0
+  },
+  "refer-to-headquarters": {
+    "text": "Refer to headquarters",
+    "heightEm": 1.4,
+    "belowBaselineEm": 0.47
+  },
+  "referral-permanently": {
+    "text": "Referral permanently",
+    "heightEm": 1.38,
+    "belowBaselineEm": 0.5
+  },
+  "resume-contact": {
+    "text": "Resume contact",
+    "heightEm": 1.05,
+    "belowBaselineEm": 0.03
+  },
+  "rook": {
+    "text": "ROOK",
+    "heightEm": 0.88,
+    "belowBaselineEm": 0
+  },
+  "seam": {
+    "text": "SEAM",
+    "heightEm": 0.88,
+    "belowBaselineEm": 0
+  },
+  "suspend-contact": {
+    "text": "Suspend contact",
+    "heightEm": 1.35,
+    "belowBaselineEm": 0.37
+  },
+  "tick": {
+    "text": "red pencil check mark",
+    "heightEm": 1.1,
+    "belowBaselineEm": 0
+  },
+  "under-review-lower": {
+    "text": "under review",
+    "heightEm": 0.98,
+    "belowBaselineEm": 0.02
+  },
+  "under-review": {
+    "text": "Under review",
+    "heightEm": 1,
+    "belowBaselineEm": 0.02
+  },
+  "underline": {
+    "text": "pencil underline",
+    "heightEm": 0.095,
+    "belowBaselineEm": -0.25
+  },
+  "v": {
+    "text": "v",
+    "heightEm": 0.6,
+    "belowBaselineEm": 0
+  },
+  "wick": {
+    "text": "WICK",
+    "heightEm": 0.88,
+    "belowBaselineEm": 0
+  },
+  "x": {
+    "text": "x",
+    "heightEm": 0.6,
+    "belowBaselineEm": 0
+  }
+}
