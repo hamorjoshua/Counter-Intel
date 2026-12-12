@@ -50,3 +50,7 @@ The live station uses original ImageGen illustrations in `src/station/art/`. The
 The cutouts retain transparency between objects and around the carved marks. Each has a clear outer margin. The browser typesets dates, testimony, document provenance and decisions as selectable text.
 
 With stamp sound enabled, a held assessment uses the original rubber stamp recording. A cable adds three short synthesized teleprinter impacts to the same strike in `src/station/art/cable-strike.wav`.
+
+## Station maps
+
+The Kesselbrück and Courlevin plans, folded maps and transparent titles in `src/station/art/` are original ImageGen illustrations encoded as WebP. The folded versions use Veyr’s map as a paper reference. District labels are placed by the game.

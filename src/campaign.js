@@ -12,8 +12,8 @@ const CAMPAIGN_VERSION = 1;
 // Cities not yet built are listed but closed: a posting to one waits until it opens.
 export const CITIES = [
   { pack: veyr, id: 'veyr', name: 'Veyr', season: 'Autumn 1951', saveKey: 'counterintel-veyr-station-v1', open: true },
-  { pack: winter, id: 'winter', name: 'The winter city', season: 'Winter', saveKey: 'counterintel-winter-station-v1', open: false },
-  { pack: third, id: 'third', name: 'The occupied town', season: 'Undecided', saveKey: 'counterintel-third-station-v1', open: false },
+  { pack: winter, id: 'winter', name: winter.station.name, season: 'Winter', saveKey: 'counterintel-winter-station-v1', open: false },
+  { pack: third, id: 'third', name: third.station.name, season: 'Spring 1952', saveKey: 'counterintel-third-station-v1', open: false },
 ];
 
 export const POSTING = {

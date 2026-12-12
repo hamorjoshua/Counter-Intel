@@ -61,7 +61,7 @@ Shown on leaving. The player finally sees the whole picture, but cannot go back 
 - **Turning during handover.** Should the Directorate keep trying to turn a second agent during the handover days? It would keep the last three days tense, but a successor turned on day two of handover is one the player has no chance to find.
 - **The carried person.** Handler or letter of introduction, and what either does in practice.
 - **Trust scaling.** How far the carried figure is scaled, and how hard the deadline and recall terms bite.
-- **The occupied town.** Who the invader is and when the war that let them in happened, given that Veyr is 1951. What the mole is among the resistance agents: presumably an informer for the occupier. Whether the inversion needs new mechanics (being hunted, losing safe houses), and if so what they are.
+- **The occupied town.** The [Courlevin sheet](../courlevin-naming-sheet.md) places the Orsannais invasion in February 1952. What the mole is among the resistance agents: presumably an informer for the occupier. Whether the inversion needs new mechanics (being hunted, losing safe houses), and if so what they are.
 
 ## Implementation notes
 

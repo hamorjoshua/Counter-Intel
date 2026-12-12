@@ -78,8 +78,8 @@ test('city packs have distinct records, complete maps and matching station art',
         for (const kind of ['aerial', 'street']) checkArt('../../../public/surveillance/' + file.id + '-' + side + '-' + kind + '.webp');
       }
     }
-    if (!open && !DOSSIERS.length) continue; // Empty debug stations use text labels.
     for (const file of [art.plan, art.folded, art.title]) checkArt(file);
+    if (!open && !DOSSIERS.length) continue; // Preview agents and districts use text labels.
     for (const agent of AGENTS) {
       assert.ok(DOSSIERS.some(d => d.agentId === agent.id));
       assert.ok(pack.postingsByAgent.has(agent.id));

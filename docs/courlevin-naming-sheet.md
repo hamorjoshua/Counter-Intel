@@ -2,6 +2,8 @@
 
 Third posting · Spring 1952 · Draft for review
 
+The Orsannais army came in from the south six weeks ago. From the bridge you can see straight through the houses on the approach road. In one of them a staircase still climbs three floors to a strip of blue wallpaper. Turn round and the apricot trees are in flower under the bluff.
+
 When the shelling stopped, someone painted the house numbers on the kerbstones. For a few weeks you could walk the length of the rue des Roses and see where every front door had been.
 
 In March the town received a consignment of blue enamel numbers from Orsanne. The surveyor started again at the other end of the street. The postwoman now asks whether you mean the number on the ground or the number on the wall.
@@ -12,7 +14,7 @@ In March the town received a consignment of blue enamel numbers from Orsanne. Th
 
 **Kurlingen** is the name in the land books of **Ehrenmark**, the German-speaking country to which the town still legally belongs under the Monteluce Protocol. Most families here speak French at home. A weaver might reckon a length of silk in French, write an invoice in German and swear at the loom in a valley dialect that embarrasses her grandchildren.
 
-**The Republic of Orsanne**, across the ridge, speaks French too. Its school atlases have always shown Courlevin inside a dotted line. The occupation authorities call the arrival of their army **the Return**. On the first anniversary the town band played the old market march. Both governments knew it by different words.
+**The Republic of Orsanne**, across the ridge, speaks French too. Its school atlases have always shown Courlevin inside a dotted line. The occupation authorities call the arrival of their army **the Return**. When the first trucks crossed the bridge the town band played the old market march. Both governments knew it by different words.
 
 Use **Courlevin** in Bureau prose and on the town plan. **Kurlingen** belongs on old deeds, rail consignments, pension books and the porcelain nameboard that survived at the station. Keep the spelling a person used when signing a paper. A signature in German can be the only one a French-speaking pensioner learnt to write.
 
@@ -20,11 +22,10 @@ Use **Courlevin** in Bureau prose and on the town plan. **Kurlingen** belongs on
 
 Proposed chronology for the two new postings. The western lake district around [Kesselbrück](kesselbrueck-naming-sheet.md) and the Sève valley are parts of the same country. Their settlements after the war were quite different.
 
-- **Autumn 1948.** As the Ehrenmark government withdrew its forces from the valley, Orsanne crossed the frontier under a temporary agreement to receive returning civilians. Thousands were still living in camps on the other side of the ridge.
-- **February 1949.** Fighting resumed over the railway junction. Shells struck the old town from both heights. An air raid on the goods yard took the roof off the weaving shed and flattened the lower half of the rue des Roses. The two official histories give different dates for the raid. The silk mill paid its last full shift on 16 February.
-- **April 1949.** The **Monteluce Protocol** left Orsanne administering the valley until a vote on its future. Ardesia, Corvenia and Dalvia witnessed the agreement. Orsanne took responsibility for compiling the electoral roll.
-- **Winter 1951–52.** The occupation office published the first list of residents. It accepted a lease on a standing house as proof of residence. People whose houses had gone were invited to apply in person at their former address.
-- **Spring 1952.** The Allied witnesses expect a certified roll before the summer conference. No date has been set for the vote. The apricot trees are flowering inside the empty houses.
+- **January 1952.** Ehrenmark and Orsanne opened the southern road to families returning from camps across the frontier.
+- **February 1952.** Orsanne invaded. Its aircraft bombed the goods yard and the Vautrin Silk Works. Shelling gutted the houses along the southern approach to the Pont des Maraîchers. The mill paid its last full shift on 16 February. Two days later Orsannais troops crossed the bridge and requisitioned the district court.
+- **March 1952.** The **Monteluce Protocol** left Orsanne administering the valley until a vote on its future. Ardesia, Corvenia and Dalvia witnessed the agreement. Orsanne took responsibility for compiling the electoral roll. Its first notice accepted a lease on a standing house as proof of residence. People whose houses had gone were invited to apply in person at their former address.
+- **April 1952.** The Allied witnesses expect a certified roll before the summer conference. No date has been set for the vote. Army trucks are still bringing in desks and filing cabinets.
 
 The question at dinner is often “Who gets to come home?” Two people can want the same flag over the mairie and still quarrel over the answer.
 
@@ -40,7 +41,7 @@ The player remains the unnamed head of station of the **Overseas Research Bureau
 | Nathan Cole | SHUTTLE, FINCH | Worked for the Ardesian relief delegation |
 | Margot Eber | SLATE, VESPER | Translated pension applications for displaced railway families |
 
-> CARROW STREET FOR COURLEVIN. Take over from Marr at Maison Béraud. The Valley Council asks us to place its account of the missing households before the signatories at Monteluce. Send what you can establish. CORAM.
+> CARROW STREET FOR COURLEVIN. Take over from Marr at Maison Béraud. Establish which buildings the occupying army has taken over and where the tenants went. Check their names against the first roll. CORAM.
 
 ### The occupation
 
@@ -59,15 +60,17 @@ The player remains the unnamed head of station of the **Overseas Research Bureau
 - **Emil Schott**, retired stationmaster, wants the old Ehrenmark guarantee of railway pensions honoured. His branch of the Council meets in French. His daughter translates his letters into German.
 - **Jeanne Béraud** lends the Bureau the rooms. She also alters uniforms for the prefecture. Her mother’s old customers still send her measurements from the camps.
 
-The **Union for the Return** campaigns openly for annexation. **Madeleine Jost**, its secretary, and Carrel organised the first cellar kitchens together. They still divide the cost of the flour for the anniversary meal. The Union has asked Faure to admit displaced voters too.
+The **Union for the Return** campaigns openly for annexation. **Madeleine Jost**, its secretary, and Carrel organised the first cellar kitchens together. They still divide the cost of the flour for the cellar kitchens. The Union has asked Faure to admit displaced voters too.
 
 ## 4. The six districts
 
-The Sève flows from west to east. On the north bank, follow the river from the railway through the mill to the old market. Above them are the school and the quarries. The orchards lie across the river.
+The Sève flows west to east. Draw the town looking north from the road the invading army took. The first thing the player sees should be the gutted south bank. Keep the broken façades, bomb craters and exposed rooms large in the foreground. Leave a lane through the rubble for the occupation trucks. Across the Pont des Maraîchers the army’s colours hang over the market. Behind the roofs, the bluff shelters the orchards.
+
+The six resistance contacts see different parts of the occupation. A family missing from the roll may still collect school meals, sleep in the cooperative hall and have luggage waiting at the station. Carrow Street needs to know which absences the army itself caused.
 
 ### I · La Gare — FINCH
 
-West end. The **Hôtel du Départ** now sells coffee through its cloakroom window. The **Kurlingen** nameboard is set into the east wall of the booking hall. The new **COURLEVIN** sign hangs over the door. Both appear in photographs of arriving trains.
+North bank, west of the bridge. The **Hôtel du Départ** now sells coffee through its cloakroom window. The **Kurlingen** nameboard is set into the east wall of the booking hall. The new **COURLEVIN** sign hangs over the door. Both appear in photographs of arriving trains.
 
 **FINCH**, left-luggage attendant. Handler **N. Cole**. His sister came home on a family ticket with four children and an unfamiliar surname. The Office of Return counted her as a visitor. He joined the Council to get the railway to recognise family tickets as proof of arrival. His subjects are **Baggage receipts** and **Passenger lists**. He can describe a trunk he lifted. He often has to ask who travelled with it.
 
@@ -75,15 +78,15 @@ West end. The **Hôtel du Départ** now sells coffee through its cloakroom windo
 
 ### II · Les Soies — SHUTTLE
 
-The **Vautrin Silk Works** stretches along the millrace. The **passage des Tisserands** cuts through the workers’ cottages behind it. Half the weaving shed has a new glazed roof. On bright days the women ask to change sides at noon.
+East of the market, the **Vautrin Silk Works** stretches along the north bank. The **passage des Tisserands** cuts through the workers’ cottages behind it. Rain comes through the missing roof of the weaving shed. The women have carried the pattern cards upstairs at Maison Béraud.
 
 **SHUTTLE**, pattern cutter. Handler **N. Cole**. She reads the punched cards for the Jacquard looms and can recognise the prefecture’s laurel border from the first turn. She joined Fournier’s committee when the owners claimed the missing roof made a full wage impossible. Her subjects are **Mill orders** and **Hiring**. She knows the length ordered. She learns the size of the shift from a forewoman.
 
-**Hélène Vautrin** owns the works. She advanced three months’ wages after the raid and still deducts a little on Fridays. **Fournier** keeps the old wage envelopes in a biscuit tin at the mutual society.
+**Hélène Vautrin** owns the works. She advanced a month’s wages after the raid and has begun deducting a little on Fridays. **Fournier** keeps the old wage envelopes in a biscuit tin at the mutual society.
 
 ### III · Les Halles — RULE
 
-The river bend. **Place des Halles** contains the covered market, the mairie and the district court. The **rue des Roses** runs from the mairie down to the water. The old numbering began at the river. The blue plates begin at the mairie.
+North end of the bridge. **Place des Halles** contains the covered market, the mairie and the district court. The **rue des Roses** runs south from the bridge between two rows of gutted houses. The old numbering began at the river. The blue plates begin at the southern edge of town.
 
 **RULE**, assistant to the town surveyor. Handler **C. Duret**. He painted the first kerbstone numbers with his father’s signwriting brush. He wants the Council to preserve the old street book because the compensation office has started paying by frontage. His subjects are **Plots and boundaries** and **Residence rulings**. He knows when two entrances serve one building. Faure decides how many households it contains.
 
@@ -93,7 +96,7 @@ The river bend. **Place des Halles** contains the covered market, the mairie and
 
 On the first terrace. **École des Filles** now takes every child in town in two sittings. The former boys’ school houses the **Office of Return**. Both buildings share the **préau**, a roofed playground where families wait for appointments.
 
-**SLATE**, school meals clerk. Handler **M. Eber**. She joined the resistance when the administration asked the headmistress to strike absent children off the milk allowance. She has spent three winters carrying soup to one pupil’s grandmother. Her subjects are **Meal rolls** and **Enrolment**. She can count portions precisely. A child may collect two for a sibling on the other shift.
+**SLATE**, school meals clerk. Handler **M. Eber**. She joined the resistance when the administration asked the headmistress to strike absent children off the milk allowance. Since the invasion she has carried soup to one pupil’s grandmother. Her subjects are **Meal rolls** and **Enrolment**. She can count portions precisely. A child may collect two for a sibling on the other shift.
 
 **Mlle Alice Henry**, headmistress, taught German under the old administration and French under the new one. **Jost** runs the evening class for adults who speak French and want to learn to write it. The class uses forms rejected next door.
 
@@ -107,7 +110,7 @@ At the top of the bluff. The pink stone of the **Roche Haute quarry** went into 
 
 ### VI · Les Vergers — QUINCE
 
-South bank. The **Pont des Maraîchers** meets the road to the orchards. The **Saint-Loup Fruit Cooperative** has a press house, a bottling shed and a hall hired for wedding breakfasts. The far end of the hall still contains twelve beds.
+Beyond the north-bank houses, the lane from the **Pont des Maraîchers** ends in a sheltered fold of the bluff. The orchard walls still carry last summer’s whitewash. The **Saint-Loup Fruit Cooperative** has a press house, a bottling shed and a hall hired for wedding breakfasts. The far end of the hall still contains twelve beds.
 
 **QUINCE**, cooperative bookkeeper. Handler **C. Duret**. She can reconstruct a winter’s rent from the jars a family put by against it. Her parents’ trees stand inside a parcel marked vacant on the prefect’s plan. She wants the growers to speak for themselves at Monteluce. Her subjects are **Orchard leases** and **Relief housing**. She pays the pickers. The mairie assigns the beds.
 
@@ -121,7 +124,7 @@ South bank. The **Pont des Maraîchers** meets the road to the orchards. The **S
 | A household | The surveyor counts a separate entrance. | SLATE can have three families collecting meals from the same address. |
 | The list | At Saint-Loup it means the names to be read aloud. | At the court it means people entitled to vote. Some families fear that speaking a name in church will count as applying. |
 | The French class | Jost teaches written French to adults on Tuesday evenings. | The morning school register uses the same words for a class of children. |
-| A vacant plot | Kieffer found no standing house when he surveyed it. | The cooperative may have paid a tenant for the fruit every year since the raid. |
+| A vacant plot | Kieffer found no standing house when he surveyed it. | The cooperative may have paid a tenant for the fruit this spring. |
 
 ## 6. House usage
 
