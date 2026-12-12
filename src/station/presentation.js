@@ -86,13 +86,12 @@ export function presentStation({app,route,view}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
   // Touch browsers can defer :active until after the finger lifts.
-  const back = main.querySelector('.back-block:enabled');
-  if (back) {
-    back.onpointerdown = event => {
-      if (event.isPrimary && event.button === 0) back.classList.add('is-down');
+  for (const key of app.querySelectorAll('.mechanical-key:not(:disabled)')) {
+    key.onpointerdown = event => {
+      if (event.isPrimary && event.button === 0) key.classList.add('is-down');
     };
-    back.onpointerup = back.onpointercancel = back.onpointerleave = event => {
-      if (event.isPrimary) back.classList.remove('is-down');
+    key.onpointerup = key.onpointercancel = key.onpointerleave = event => {
+      if (event.isPrimary) key.classList.remove('is-down');
     };
   }
   const title = main.querySelector('h1');
