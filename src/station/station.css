@@ -631,6 +631,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background:transparent;
 }
 .routing-panel,.tractor-feed {align-self:start;min-width:0;padding:0;border:0}
+/* A little shadow lifts the feed off the desk; it follows the torn edges and punch holes. */
+:is(.routing-panel,.tractor-feed) {filter:drop-shadow(0 1px 1.5px #2a241a40)}
 /* No colour in tractor feed: the ink on each leaf is greyed, filtering only the small row contents to keep layers small. */
 :is(.routing-panel,.tractor-feed) > * > :not(.report-row-main),:is(.routing-panel,.tractor-feed,.report-folder .claim-section) .report-row-main > *,.report-folder .claim-section > :not(.report-row-main) {filter:grayscale(1)}
 :is(.routing-panel,.tractor-feed) > .panel-link {color:#474747}
@@ -2339,7 +2341,6 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .record-form .record-leaves {margin:12px 0 0}
 .bureau-form .torn-leaves {margin:12px 0 0; gap:10px}
 .bureau-form .record-leaves .torn-leaves {margin:0}
-.bureau-form .torn-leaf {filter:drop-shadow(0 1px 1.5px #2a241a40)}
 /* A printed caption between groups of leaves on a register form. */
 .bf-section {margin:14px 0 0; font:600 8.5px/11px var(--font-form); letter-spacing:.09em; text-transform:uppercase; color:var(--print)}
 .bf-section + .torn-leaves {margin-top:6px}
