@@ -67,6 +67,8 @@ Shown on leaving. The player finally sees the whole picture, but cannot go back 
 
 ## Implementation notes
 
+For what a new city must supply, what is still hard-wired to Veyr and the order to build it in, see [Adding a city](adding-a-city.md).
+
 ### Saves
 
 - Add a campaign layer, stored separately from each city's save, under `counterintel-campaign-v1`.
