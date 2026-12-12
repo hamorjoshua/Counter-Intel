@@ -64,7 +64,7 @@ The **Union for the Return** campaigns openly for annexation. **Madeleine Jost**
 
 ## 4. The six districts
 
-The Sève flows west to east. Draw the town looking north from the road the invading army took. The first thing the player sees should be the gutted south bank. Keep the broken façades, bomb craters and exposed rooms large in the foreground. Leave a lane through the rubble for the occupation trucks. Across the Pont des Maraîchers the army’s colours hang over the market. Behind the roofs, the bluff shelters the orchards.
+The Sève flows west to east. Use the same high bird’s-eye view and uniform scale as Veyr and Kesselbrück. Trace the invasion from the southern edge of the plan. The worst damage follows the southern approach to the bridge. On the north bank only the riverfront took a hit. The mill lost its river wall and part of the shed roof. Below Saint-Loup, several houses still have their roofs but you can see into the ground-floor rooms from the water. One street inland the tiles are intact. Across the river the army’s colours hang over the market. Behind the mill, the bluff shelters the orchards.
 
 The six resistance contacts see different parts of the occupation. A family missing from the roll may still collect school meals, sleep in the cooperative hall and have luggage waiting at the station. Carrow Street needs to know which absences the army itself caused.
 
@@ -78,7 +78,7 @@ North bank, west of the bridge. The **Hôtel du Départ** now sells coffee throu
 
 ### II · Les Soies — SHUTTLE
 
-East of the market, the **Vautrin Silk Works** stretches along the north bank. The **passage des Tisserands** cuts through the workers’ cottages behind it. Rain comes through the missing roof of the weaving shed. The women have carried the pattern cards upstairs at Maison Béraud.
+The **Vautrin Silk Works** stands on the north quay just upstream of the **Pont des Maraîchers**. The mill spillway empties directly into the Sève at the upstream end of the weaving shed. From the bridge you can see the looms through the broken river wall. The **passage des Tisserands** cuts through the workers’ cottages behind it. Rain comes through the missing roof of the weaving shed. The women have carried the pattern cards upstairs at Maison Béraud.
 
 **SHUTTLE**, pattern cutter. Handler **N. Cole**. She reads the punched cards for the Jacquard looms and can recognise the prefecture’s laurel border from the first turn. She joined Fournier’s committee when the owners claimed the missing roof made a full wage impossible. Her subjects are **Mill orders** and **Hiring**. She knows the length ordered. She learns the size of the shift from a forewoman.
 
@@ -86,7 +86,7 @@ East of the market, the **Vautrin Silk Works** stretches along the north bank. T
 
 ### III · Les Halles — RULE
 
-North end of the bridge. **Place des Halles** contains the covered market, the mairie and the district court. The **rue des Roses** runs south from the bridge between two rows of gutted houses. The old numbering began at the river. The blue plates begin at the southern edge of town.
+In the centre of town, uphill from the bridge. **Place des Halles** contains the covered market, the mairie and the district court. The **rue des Roses** runs south from the bridge between two rows of gutted houses. The old numbering began at the river. The blue plates begin at the southern edge of town.
 
 **RULE**, assistant to the town surveyor. Handler **C. Duret**. He painted the first kerbstone numbers with his father’s signwriting brush. He wants the Council to preserve the old street book because the compensation office has started paying by frontage. His subjects are **Plots and boundaries** and **Residence rulings**. He knows when two entrances serve one building. Faure decides how many households it contains.
 
@@ -102,7 +102,7 @@ On the first terrace. **École des Filles** now takes every child in town in two
 
 ### V · La Carrière — VESPER
 
-At the top of the bluff. The pink stone of the **Roche Haute quarry** went into the court, the railway hotel and the spring above **Saint-Loup**. The quarrymen’s **Mutual Society** now runs its dispensary in the parish hall. The church clock has only one hand.
+From the green around Saint-Loup the district climbs to the top of the bluff. The pink stone of the **Roche Haute quarry** went into the court, the railway hotel and the spring above **Saint-Loup**. The quarrymen’s **Mutual Society** now runs its dispensary in the parish hall. The church clock has only one hand.
 
 **VESPER**, dispensary porter. Handler **M. Eber**. He knows the weight of a full oxygen cylinder from the stairs. His wife paid into the society for twenty years before the prefecture suspended her pension. He wants the Council to keep the old membership books in town. His subjects are **Dispensary issues** and **Medical certification**. He carries sealed certificates. He knows who signed the receipt.
 
