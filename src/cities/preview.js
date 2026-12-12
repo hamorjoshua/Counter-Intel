@@ -1,20 +1,20 @@
 import { defineCity } from './pack.js';
 
 // Keep preview IDs stable so a debug posting survives a reload.
-export function previewCity({ id, epoch, station, districts, map, pins, codename, bio, manual }) {
+export function previewCity({ id, epoch, station, districts, map, pins, agents, manual }) {
   const SECTORS = districts.map(([name, description], index) => ({
     id: id + '-sector-' + (index + 1),
     name, shortName: name, description,
   }));
-  const AGENTS = SECTORS.map((sector, index) => ({
-    id: id + '-agent-' + (index + 1), sectorId: sector.id, codename: codename + ' ' + (index + 1),
-    access: sector.name, motive: 'Unknown', handler: 'Unassigned', bio,
+  const AGENTS = agents.map(({ subjects, ...agent }, index) => ({
+    id: id + '-agent-' + (index + 1), sectorId: SECTORS[index].id, ...agent,
   }));
 
   return defineCity({
     id, epoch, station,
     AGENTS, SECTORS, DOSSIERS: [],
-    desks: Object.fromEntries(AGENTS.map(agent => [agent.id, ['District', 'Other offices', '']])),
+    legacySubjects: ['District', 'Other offices'],
+    desks: Object.fromEntries(AGENTS.map((agent, i) => [agent.id, [...agents[i].subjects, '']])),
     losses: Object.fromEntries(AGENTS.map(agent => [agent.id, [
       'Contact lost.', 'Contact lost.', 'The inquiry confirmed the referral.', 'The inquiry cleared the agent.',
     ]])),

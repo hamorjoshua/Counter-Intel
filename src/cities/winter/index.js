@@ -1,3 +1,4 @@
+import agents from './agents.js';
 import { previewCity } from '../preview.js';
 
 export default previewCity({
@@ -13,13 +14,13 @@ export default previewCity({
     ['Waschgrund', 'Sheets from the hotels hang outside the laundry.'],
     ['Satzhof', 'The tram runs past the printing works.'],
   ],
-  codename: 'WINTER', bio: 'File pending.',
+  agents,
   station: {
-    name: 'Kesselbrück', mapTitle: 'Kesselbrück', handover: 'the duty officer', service: 'Network',
+    name: 'Kesselbrück', mapTitle: 'Kesselbrück', handover: 'the duty officer', service: 'Sunday Committee',
     cover: 'Kesselbrück station',
-    predecessor: 'A. Lowther',
-    memo: 'Before I left, the underground network quoted a passage from one of our cables.',
-    openingWire: 'CARROW STREET FOR KESSELBRÜCK. Station open for inspection. No reports received. CORAM.',
+    predecessor: 'Ruth Calder',
+    memo: 'Pike has two counts of the families upstairs at the laundry. Both are signed. Read them before you decide how many loaves have gone missing.',
+    openingWire: 'CARROW STREET FOR KESSELBRUECK. Take over Winter Relief claims at Badplatz 4. Find out how the Sunday Committee came by the January bread figures three days before the mayor. CORAM.',
   },
-  manual: 'Kesselbrück is a debug preview. Its six districts are awaiting their first reports.',
+  manual: 'The Allied Winter Relief Mission pays for the public bakehouse. The Orangerie has a guarantee of fresh rolls every morning. One van carries both orders. The Sunday Committee, the local Marxist underground, publishes the accounts in The Seventh Day.',
 });

@@ -7,17 +7,30 @@ import test from 'node:test';
 
 const { AGENTS, DOSSIERS, SECTORS } = veyr;
 
-test('each sector has a named agent with access, a reason for reporting and a handler', () => {
-  assert.equal(SECTORS.length, 6);
-  assert.equal(AGENTS.length, 6);
-  assert.equal(new Set(AGENTS.map(agent => agent.codename)).size, AGENTS.length);
-  assert.deepEqual(new Set(AGENTS.map(agent => agent.sectorId)), new Set(SECTORS.map(sector => sector.id)));
-  for (const agent of AGENTS) {
-    for (const field of ['access', 'motive', 'handler', 'bio']) {
-      assert.ok(agent[field]?.trim(), `${agent.codename} needs ${field}`);
+for (const { pack } of CITIES.filter(city => city.pack)) {
+  test(pack.id + ' has a named agent with two subjects in each district', () => {
+    const { AGENTS, SECTORS } = pack;
+    assert.equal(new Set(AGENTS.map(agent => agent.codename)).size, 6);
+    assert.deepEqual(new Set(AGENTS.map(agent => agent.sectorId)), new Set(SECTORS.map(sector => sector.id)));
+    for (const agent of AGENTS) {
+      for (const field of ['codename', 'access', 'motive', 'handler', 'bio']) {
+        assert.ok(agent[field]?.trim(), agent.id + ' needs ' + field);
+      }
+      assert.equal(Object.keys(pack.subjectGrades(agent.id)).length, 2);
     }
-  }
-});
+  });
+
+  if (pack.legacySubjects) test(pack.id + ' retains both grades from an early preview', () => {
+    const sim = simulationFor(pack);
+    const state = sim.newGame(0, 7);
+    for (const person of Object.values(state.network)) person.grades = { District: 'B', 'Other offices': 'D' };
+    const restored = sim.restoreGame(JSON.stringify(state));
+    for (const { id } of pack.AGENTS) {
+      const [near, far] = pack.desks[id];
+      assert.deepEqual(restored.network[id].grades, { [near]: 'B', [far]: 'D' });
+    }
+  });
+}
 
 test('each agent can report on people and movements, with readings for both sides of every claim', () => {
   const seenLines = new Set();

@@ -6,7 +6,7 @@ How to build the second and third cities. Read `city-postings.md` first: it says
 
 The campaign and city loader work. Each entry in `CITIES` in `src/campaign.js` has a save key. A city with a pack can be opened from the debug menu with its "Start in" button, or reached through a forced debug posting. Ordinary postings wait until the city is marked `open: true`.
 
-Veyr is playable. Kesselbrück and Courlevin each have a debug pack with a city plan, a folded desk map, title lettering, six named districts, six placeholder agents and no dossiers.
+Veyr is playable. Kesselbrück and Courlevin each have a debug pack with a city plan, a folded desk map, title lettering, six named districts, six agent files with two reporting subjects apiece and no dossiers.
 
 The [Veyr naming sheet](../veyr-naming-sheet.md) sets out the Bureau and the four powers. The draft sheets for [Kesselbrück](../kesselbrueck-naming-sheet.md) and [Courlevin](../courlevin-naming-sheet.md) propose local names, people and a shared history for review.
 

@@ -1,3 +1,4 @@
+import agents from './agents.js';
 import { previewCity } from '../preview.js';
 
 export default previewCity({
@@ -13,7 +14,7 @@ export default previewCity({
     ['La Carrière', 'The quarrymen have opened a dispensary beside Saint-Loup.'],
     ['Les Vergers', 'Under the bluff the apricots are flowering. Families from the south bank sleep in the cooperative hall.'],
   ],
-  codename: 'CONTACT', bio: 'Member of the local resistance.',
+  agents,
   station: {
     name: 'Courlevin', mapTitle: 'Courlevin', handover: 'the duty officer',
     service: 'Territorial Service', cover: 'Safe house',

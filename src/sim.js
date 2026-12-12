@@ -794,6 +794,16 @@ export function simulationFor(pack) {
     } catch {
       throw new TypeError('The station file could not be read.');
     }
+    // Early previews stored the two grades under generic desk names.
+    if (pack.legacySubjects) {
+      for (const id of agentIds) {
+        const grades = state?.network?.[id]?.grades;
+        if (grades && pack.legacySubjects.every(key => Object.hasOwn(grades, key))) {
+          state.network[id].grades = Object.fromEntries(Object.keys(subjectGrades(id))
+            .map((subject, i) => [subject, grades[pack.legacySubjects[i]]]));
+        }
+      }
+    }
     if (![OLD_VERSION, SAVE_VERSION].includes(state?.version) || !Number.isFinite(state.savedAt) || !Number.isInteger(state.day) || state.day < 1 ||
         !Number.isInteger(state.seed) || !Number.isInteger(state.nextNumber) || !agentIds.includes(state.doubleAgent) ||
         !Array.isArray(state.rotation) || state.rotation.length !== agentIds.length ||
