@@ -1392,8 +1392,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .main-nav {gap:8px; padding-block:8px}
 .main-nav .nav-button {
   --stock:#9ed7db;
-  --rest:drop-shadow(0 1px 0 #6c604e) drop-shadow(1px 2px 1px #050d0ac4);
-  --lift:drop-shadow(0 1px 0 #6c4932) drop-shadow(1px 4px 2px #040b08db);
+  --rest:drop-shadow(0 .5px .6px #050d0a70);
+  --lift:drop-shadow(0 2px 1.6px #040b088c);
   isolation:isolate; padding-inline:clamp(14px,1.6vw,22px);
   color:#162f27; filter:var(--rest); white-space:nowrap;
 }
@@ -1402,7 +1402,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   background:linear-gradient(160deg,#fff7db14,transparent 45%,#5329120d),
     var(--stock) url('./art/paper/bristol.webp') center var(--grain,24%) / 180px;
   background-blend-mode:normal,multiply;
-  box-shadow:inset 0 1px #fffae678,inset 0 -1px #4a290f44,inset 0 0 4px #49271038;
   -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 91%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 91%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle 5px at 0 50%,#0000 91%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 91%,#000) right/51% 100% no-repeat;
 }
