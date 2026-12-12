@@ -1,7 +1,7 @@
 import {canUndoFiling,FILING_UNDO_MS} from '../sim.js';
 import {element} from '../casefile/paper.js';
 
-const portraits = import.meta.glob('./art/{folio,rook,seam,moth,linnet,wick}.webp', {eager:true, import:'default', query:'?url'});
+const portraits = import.meta.glob('./art/*.webp', {eager:true, import:'default', query:'?url'});
 const prints = import.meta.glob('./art/prints/*.webp', {eager:true, import:'default', query:'?url'});
 const plaques = import.meta.glob('./art/plaques/*.webp', {eager:true, import:'default', query:'?url'});
 
@@ -10,6 +10,7 @@ const photographs = import.meta.glob('./art/photographs/*.webp', {eager:true, im
 // Captions come from the authored personnel and evidence records.
 export function photographicPrint(plate, caption, personnel = false) {
   const url = photographs['./art/photographs/'+plate+'.webp'];
+  if (!url) return '';
   return `<figure class="photo-print ${personnel ? 'id-photo' : 'case-photo'}">
     <img src="${url}" alt="" decoding="sync" width="${personnel ? 300 : 480}" height="${personnel ? 360 : 320}">
     ${caption ? '<figcaption>'+caption+'</figcaption>' : ''}</figure>`;
@@ -27,7 +28,8 @@ export function illustration(name, className = '') {
 }
 
 // Illustrations painted onto the enamel header plaques of the sector and agent pages.
-export function plaqueArt(name, className = '') {
+export function plaqueArt(name, className = '', label = '') {
+  if (!plaques['./art/plaques/'+name+'.webp']) return `<span>${label}</span>`;
   return `<img class="plaque-art ${className}" src="${plaques['./art/plaques/'+name+'.webp']}" alt="" decoding="async" draggable="false">`;
 }
 

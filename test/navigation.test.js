@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { chromium } from 'playwright-core';
 
-test('detail screens use the same history as the browser', async t => {
+async function startBrowser(t) {
   const server = await createServer({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
   await server.listen();
   t.after(() => server.close());
@@ -14,6 +14,48 @@ test('detail screens use the same history as the browser', async t => {
     (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath());
   const browser = await chromium.launch({ executablePath });
   t.after(() => browser.close());
+  return { browser, url };
+}
+
+test('a forced posting opens an independent winter station and restores it on reload', async t => {
+  const { browser, url } = await startBrowser(t);
+  const page = await browser.newPage();
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(url + '#debug');
+  const debug = action => page.locator(`[data-action="debug"][data-value="${action}"]`).click();
+  await page.locator('#debug-trust').fill('4');
+  await debug('trust');
+  await debug('post-deadline');
+  await debug('handover');
+  await debug('report');
+  await page.locator('[data-action="take-posting"]').click();
+  await page.locator('[data-sector="winter-sector-1"]').waitFor();
+  assert.equal(await page.locator('[data-sector]').count(), 6);
+  const save = city => page.evaluate(id => JSON.parse(localStorage.getItem('counterintel-' + id + '-station-v1')), city);
+  assert.match(await page.locator('main').textContent(), /1 Jan 1952/);
+  const winter = await save('winter');
+  assert.equal(winter.day, 1);
+  assert.equal(winter.trust, 2);
+  assert.deepEqual(winter.files, []);
+  assert.equal((await save('veyr')).trust, 4);
+  await page.locator('[data-action="advance"]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('counterintel-winter-station-v1')).day === 2);
+  await page.reload();
+  await page.locator('[data-sector="winter-sector-1"]').waitFor();
+  assert.equal((await save('winter')).day, 2);
+  for (const route of ['sector/winter-sector-1', 'agents', 'agent/winter-agent-1', 'hq', 'reference', 'reports']) {
+    await page.goto(url + '#' + route);
+    await page.locator(`main[data-page="${route.split('/')[0]}"]`).waitFor();
+    assert.doesNotMatch(await page.locator('main').textContent(), /Veyr|Lesovian|undefined/i);
+    assert.equal(await page.locator('img[src="undefined"]').count(), 0);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('detail screens use the same history as the browser', async t => {
+  const { browser, url } = await startBrowser(t);
   const save = JSON.parse(await readFile(new URL('../docs/ui/saves/day-1.json', import.meta.url)));
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true });
   context.setDefaultTimeout(6000);

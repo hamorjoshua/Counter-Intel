@@ -1,9 +1,11 @@
-import { DOSSIERS } from '../src/content.js';
+import veyr from '../src/cities/veyr/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import { advanceDay, assessReport, commissionCheck, meetAgent, newGame, stationView } from '../src/sim.js';
 import { CHECK_ACCURACY } from '../src/provenance.js';
+
+const { DOSSIERS } = veyr;
 
 function posterior(prior, observations) {
   let odds = prior / (100 - prior);

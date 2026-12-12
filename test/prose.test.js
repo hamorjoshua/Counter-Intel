@@ -1,9 +1,9 @@
+import veyr from '../src/cities/veyr/index.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DOSSIERS, AGENTS } from '../src/content.js';
-import { sourceAccount, answerText } from '../src/accounts.js';
-import { losses } from '../src/personnel-copy.js';
 import { newGame, advanceDay, stationView, meetAgent } from '../src/sim.js';
+
+const { DOSSIERS, AGENTS, sourceAccount, answerText, losses } = veyr;
 
 const seam = /Their words were|\bDay \d+:|A duplicate receipt went to|listed these papers among the enclosures|The petitioner had to buy a certified replacement|The papers have come back after the earlier loss/i;
 

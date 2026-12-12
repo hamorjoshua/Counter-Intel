@@ -1,0 +1,110 @@
+// These witnesses describe the same proposition from a different workplace.
+// The subject belongs to the witness, even when the first report is hearsay.
+export const witnesses = {
+  coach: ['folio', 'Court papers',
+    "I had to leave the coach number blank on eleven releases until the rail clerk rang.",
+    "The release slips on my machine had a box for a driver’s initials. Nothing for a guard.",
+    "The release clerk asked me which coach number went on the hospital slips.",
+    "The typist at the next desk said the hospital slips all called for a driver’s initials."],
+  escort: ['folio', 'Court papers',
+    "I had to rule a second signature line for the Directorate officer under the guard’s name.",
+    "The platform copies came back to me for Sister Thal’s initials alone.",
+    "The carbon clerk said the Directorate officer needed a line of his own below the guard.",
+    "The release clerk told me one line for Sister Thal was all the ward had asked for."],
+  letters: ['wick', 'Carriage work',
+    "There was censor’s lead on the remand bag. It marked my glove when I lifted it onto the van.",
+    "I adjusted the ordinary delivery rack to clear the ties on the remand sacks.",
+    "The van man said he had got grey lead from the censor’s seal on his cuff.",
+    "The van man told me he had put the remand bags in the ordinary rack."],
+  petitions: ['folio', 'Court papers',
+    "I had to leave the right corner of each petition clear for the commission stamp.",
+    "I typed a single figure for the hill and put the family names back in our drawer.",
+    "The filing girl asked me how much room the family commission stamp took.",
+    "The typist on petitions said the hill wanted one figure and no enclosures."],
+  counsel: ['linnet', 'Words in session',
+    "I gave the usher the chair’s word for outside. He carried Mr Ashby’s stool into the passage.",
+    "The chair asked me to give Mr Ashby his turn before the interpreter changed.",
+    "My relief told me the usher had asked twice whether outside included Mr Ashby.",
+    "My relief said she had interpreted a question put directly to Ardesian counsel."],
+  dining: ['linnet', 'Words in session',
+    "I spelt the Rosenfeld street name aloud to the Allied secretary for the luncheon card.",
+    "The invitation I translated gave the turn by Haus Kepler for the drivers.",
+    "The Allied secretary asked my relief how to say the Rosenfeld address to his driver.",
+    "My relief told me the dinner card gave the turning below Haus Kepler."],
+  allotment: ['folio', 'Court papers',
+    "I typed a Rosenfeld house number beside each witness’s allowance for a bed.",
+    "The court bursar made me enter hostel beds where the witnesses’ fares came due.",
+    "The allowance clerk said the Rosenfeld house numbers had to go on the bed vouchers.",
+    "The hostel clerk asked the other typist for the witnesses’ bed vouchers."],
+  delegate: ['seam', 'Household work',
+    "I put Dr Malin’s napkin in the ring with the delegates’ crest.",
+    "I laid Dr Malin’s cover at the side table where the secretaries ate.",
+    "The upstairs girl said Dr Malin had been given a delegate’s napkin ring.",
+    "The maid who cleared the small table told me Dr Malin had eaten there with the staff."],
+  furnace: ['rook', 'Pay accounts',
+    "The freight voucher had Veyr glassworks on it. I paid the extra cartage from our quay.",
+    "I returned the Veyr cartage money. The inland glass account took the whole charge.",
+    "Imhof, on the relief wicket, said the Veyr glass consignment had cost an extra cart from the quay.",
+    "The freight clerk told me he had charged the glass carriage inland again."],
+  auditor: ['moth', 'Appointments',
+    "I had to take two men off the motor shift for the quay audit. Both passes had prisoners’ numbers.",
+    "The men kept their places on the motor shift. The foreman tore up the quay passes.",
+    "The shift clerk told me the auditor had called two men away by their old prison numbers.",
+    "The timekeeper said he had put the men back on shift when the quay passes came back unused."],
+  mailbags: ['folio', 'Court papers',
+    "I copied the Pravsk censor’s stamp number onto the receipt for the railway sack.",
+    "I made out the railway receipt to the local postman. He signed with my pencil.",
+    "The post clerk said the rail receipt carried the Pravsk censor’s stamp number.",
+    "The copying girl told me it was the local postman who signed for the railway sack."],
+};
+
+export const cityLinks = {
+  hearing: ['wick','escort'], escort: ['folio','hearing'], letters: ['wick','mailbags'], mailbags: ['folio','letters'],
+  admission: ['seam','allotment'], 'witness-coach': ['seam','allotment'],
+  saloon: ['seam','dining'], board: ['linnet','borderboard'],
+  petition: ['linnet','petitions'], petitions: ['folio','petition'], counsel: ['seam','allotment',-1],
+  allotment: ['folio','counsel',-1], dining: ['linnet','borderboard',-1], borderboard: ['seam','dining',-1],
+  delegate: ['seam','dining'], paychest: ['moth','records'], records: ['rook','paychest'],
+  auditor: ['moth','records'], furnace: ['rook','auditor'], coach: ['folio','effects'], effects: ['wick','coach'],
+};
+
+// The endpoint tells what the service obtained. Earlier offices preserve
+// the trail in their own findings even if the endpoint was elsewhere.
+export const offices = {
+  hearing: ['the remand panel', 'The panel gave Captain Orlik the remand schedule.'],
+  escort: ['the receiving ward', 'The escort kept the signed platform receipts for Kalkgasse.'],
+  letters: ['the remand mailroom', 'The prison office retained the families’ enclosures for review.'],
+  mailbags: ['the railway mail clerk', 'The railway receipt traced the missing letters to Pravsk. The censor kept the list of senders.'],
+  petition: ['the court petition counter', 'The Directorate took Brandl’s outstanding case list.'],
+  petitions: ['the family commission', 'The commission surrendered the appeals. The families lost their hearing in Veyr.'],
+  counsel: ['the exchange court', 'Kostrin kept the hearing papers beyond Ardesian counsel’s reach.'],
+  allotment: ['the Rosenfeld lodging clerk', 'The housing office took possession of the witness register.'],
+  dining: ['the delegation house', 'The delegation handed the Directorate its commissioners’ guest list.'],
+  borderboard: ['the boundary session', 'The Directorate collected the attendance sheets after the sitting.'],
+  delegate: ['the exchange delegation', 'Dr Malin signed for the delegation’s pending briefs.'],
+  paychest: ['the quay cashier', 'The Directorate obtained the names on the disputed wage roll.'],
+  records: ['the works registry', 'The personnel clerk released the former workers’ addresses to the Directorate.'],
+  auditor: ['the quay auditor', 'The audit office retained the former prisoners’ allowance receipts.'],
+  furnace: ['the glass order desk', 'The works pay office surrendered the shift roll for the glass order.'],
+  coach: ['the hospital coach office', 'The Lesovian clerk collected the hospital party’s release list.'],
+  effects: ['the property depot', 'The Brandhof clerk kept the collection addresses with the internees’ receipts.'],
+  admission: ['the crossing inspector’s hearing', 'The Directorate collected Moser’s signed testimony.'],
+  'witness-coach': ['the railway inquiry desk', 'The Directorate obtained the witness’s transfer papers.'],
+  saloon: ['the inspection train office', 'The inspection secretary delivered the visitors’ register.'],
+  board: ['the river board', 'Commander Vorel took the river board’s pending briefs.'],
+};
+
+export function destinationOffice(id) {
+  const officesByClerk = {
+    allotment: 'the Rosenfeld lodging office', mailbags: 'the railway mail office',
+    paychest: 'the quay pay office', auditor: 'the quay audit office',
+  };
+  return officesByClerk[id] ?? offices[id][0];
+}
+
+export const receipts = {
+  'mailbags/letters': 'The rail office sent the remand clerk a list of enclosures.',
+  'counsel/allotment': 'A duplicate of the appeal bundle went to the lodging clerk in Rosenfeld.',
+  'auditor/furnace': 'The quay cashier sent a duplicate wage roll to the works.',
+  'petition/petitions': 'The court copied the list to the family commission.',
+};

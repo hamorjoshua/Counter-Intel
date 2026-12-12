@@ -1,6 +1,6 @@
 import {hasGrade, recordGrade, readCable} from './action-sheet.js';
 import {icon} from '../icons.js';
-import {SECTORS} from '../content.js';
+import { station, SECTORS } from '../current-city.js';
 import {orders} from './standing-orders.js';
 import {dateOf,reportTiming,filingDeadline,lastFilingDay} from '../filing-deadline.js';
 import {element, mark, stamp, typePapers} from './paper.js';
@@ -69,7 +69,7 @@ function stockRoute(root,page,view) {
     const memo = element('aside','');
     mark(memo,'memorandum');
     memo.append(element('span','letterhead','Handover memorandum'),
-      element('p','typescript','Before I left, the Lesovian Directorate quoted a passage from one of our cables.'),
+      element('p','typescript',`Before I left, ${station.adversary} quoted a passage from one of our cables.`),
       element('small','typescript','A. Lowther, outgoing head of station · '+dateOf(1)));
     root.append(memo);
     officeLine(root.querySelector('.panel-heading').parentElement,'Registry / desk copy',dateOf(view.day));
@@ -97,7 +97,7 @@ function stockRoute(root,page,view) {
       (deadline != null ? ' BY '+dateOf(deadline).replace(/ \d{4}$/,'') : ' ON RECEIPT')+' STOP '+request.claim.replace(/[.!?]$/,'')+' STOP').toUpperCase() : 'NIL REQUESTS STOP';
     const heading = element('h2','','Received message');
     const address = element('div','message-address');
-    for (const [label,value] of [['From','Headquarters'],['To','Veyr station'],['Date',dateOf(request?.opened ?? view.day)]]) {
+    for (const [label,value] of [['From','Headquarters'],['To',`${station.name} station`],['Date',dateOf(request?.opened ?? view.day)]]) {
       const line = element('div','');
       line.append(element('small','',label),element('span','typescript',value));
       address.append(line);

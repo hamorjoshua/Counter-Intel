@@ -7,14 +7,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { DOSSIERS, SECTORS } from '../../../src/content.js';
-import { surveillanceCopy } from '../../../src/surveillance-copy.js';
-import { extraSurveillance } from '../../../src/dossiers-extra.js';
+import veyr from '../../../src/cities/veyr/index.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '..', 'surveillance-images.md');
 const data = JSON.parse(readFileSync(join(HERE, 'brief-data.json'), 'utf8'));
-const copy = { ...surveillanceCopy, ...extraSurveillance };
+const { DOSSIERS, SECTORS, surveillanceCopy: copy } = veyr;
 
 // ---------------------------------------------------------------- vocabulary
 

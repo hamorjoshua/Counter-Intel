@@ -2,31 +2,29 @@ import {privateNotebook} from './station/notebook.js';
 import {escape} from './casefile/paper.js';
 import {reportPapers, comparePapers, typed} from './station/report-papers.js';
 import {plaqueArt, photographicPrint, presentStation, surveillancePrint, playFileStamp, soundControl, toggleSound} from './station/presentation.js';
-import cityPlan from './station/art/veyr.webp';
-import foldedPlan from './station/art/veyr-folded.webp';
-import veyrTitle from './station/art/veyr-title.webp';
 import {tradePrint} from './station/trade-prints.js';
 import {useMarkStore, clearMarks, readCable} from './casefile/action-sheet.js';
 import {confirmAction} from './casefile/present.js';
-import manual from '../OPERATIONS.md?raw';
+import operations from '../OPERATIONS.md?raw';
 import { dateOf, expectedReturn, filingDeadline, lastFilingDay, reportTiming } from './filing-deadline.js';
 import { likelihoodRatio } from './provenance.js';
 import { icon } from './icons.js';
-import { SECTORS } from './content.js';
+import { initialCampaign, pack, station, SECTORS } from './current-city.js';
+import { simulationFor } from './sim.js';
 import {
-  newGame, restoreGame, stationView, advanceDay, assessReport, undoFiling,
-  meetAgent, commissionCheck, moveTeam, gradeAgent, noteSuspect, handleSuspect,
-} from './sim.js';
-import {
-  CAMPAIGN_KEY, CITIES, POSTING, cityById, nextCity, restoreCampaign, newCampaign, postingReason, stationReady,
+  canTakePosting,
+  CAMPAIGN_KEY, CITIES, POSTING, cityById, nextCity, restoreCampaign, postingReason, stationReady,
   orderPosting, handedOver, closingReport, takePosting,
 } from './campaign.js';
 
 const app = document.querySelector('#app');
 const fixture = app.stationFixture;
-// The campaign file says which city the station is in; each city keeps its own station save.
-let campaign = newCampaign();
-if (!fixture) try { campaign = restoreCampaign(localStorage.getItem(CAMPAIGN_KEY)); } catch {}
+let campaign = initialCampaign;
+const {
+  newGame, restoreGame, stationView, advanceDay, assessReport, undoFiling,
+  meetAgent, commissionCheck, moveTeam, gradeAgent, noteSuspect, handleSuspect,
+} = simulationFor(pack);
+const { openingWire } = station;
 const SAVE_KEY = fixture?.saveKey ?? cityById(campaign.cityId).saveKey;
 useMarkStore(SAVE_KEY);
 const announcement = document.querySelector('#announcement');
@@ -36,10 +34,10 @@ const tabs = [
   ['agents', 'Agents'],
   ['hq', 'Headquarters'],
 ];
-const fixturePins = [[50, 48], [49, 13], [20, 33], [81, 32], [20, 75], [71, 79]];
-// The station's survey is a folded street plan tacked to the enamel: the same districts, measured on that sheet.
-const foldedPins = [[50, 48], [49, 18], [21, 35], [80, 34], [21, 71], [70, 74]];
-const PLAN_ASPECT = 512 / 353;
+const maps = import.meta.glob('./station/art/*.webp', { eager: true, import: 'default', query: '?url' });
+const { pins: fixturePins, foldedPins, aspect: PLAN_ASPECT } = pack.art;
+const plan = maps['./station/art/' + (fixture ? pack.art.plan : pack.art.folded)];
+const titleArt = maps['./station/art/' + pack.art.title];
 const pinPositions = fixture ? fixturePins : foldedPins;
 const sectorNumbers = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const grades = {
@@ -90,6 +88,21 @@ let wordmarkTaps = [];
 function saveCampaign() {
   if (fixture) return;
   try { localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign)); } catch {}
+}
+
+// Write the destination before switching the campaign pointer. Restore any
+// existing station if the browser runs out of space during the second write.
+function storePosting(nextCampaign, nextState) {
+  const key = cityById(nextCampaign.cityId).saveKey;
+  const previous = localStorage.getItem(key);
+  localStorage.setItem(key, JSON.stringify(nextState));
+  try {
+    localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(nextCampaign));
+  } catch (error) {
+    if (previous === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, previous);
+    throw error;
+  }
 }
 
 // Headquarters reviews the station each time it changes: a posting order, once given, stands until it is taken up.
@@ -197,6 +210,7 @@ function strip() {
     <button type="button" class="crt-key" data-action="advance">Advance day</button></div></div></div>`;
 }
 
+const manual = pack.manual(operations);
 const manualSections = manual.trim().split(/^## /m).slice(1).map(section => {
   const [title, ...paragraphs] = section.trim().split(/\n\s*\n/);
   return {title, id: title.toLowerCase().replace(/^the /, '').split(' ')[0], paragraphs};
@@ -211,7 +225,7 @@ function referencePage() {
     `<section id="manual-${id}" class="panel panel-body manual-chapter"><header><span class="section-number">§ ${i+1}</span>
       <h2 tabindex="-1">${escape(title)}</h2></header>${paragraphs.map(p => '<p>'+escape(p).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
       ${fixture ? '' : btn('contents','','↑ Contents','text-link contents-return')}</section>`).join('');
-  return pageHeading('Operations manual', 'Overseas Research Bureau · Veyr station') +
+  return pageHeading('Operations manual', `Overseas Research Bureau · ${station.name} station`) +
     (fixture ? '' : `<div class="manual-reset">${btn('reset', '', 'Start a new station', 'button')}${link('debug', undefined, 'Debug menu', 'button secondary')}</div>`) +
     `<div class="manual-book"><nav class="manual-index" aria-label="Manual sections"><h2 tabindex="-1">Contents</h2>${contents}</nav>
     <div class="manual-pages">${chapters}</div></div>`;
@@ -253,7 +267,6 @@ function filingOrder(a,b) {
 }
 
 // Carrow Street’s first wire to the new head of station. It stays on the wire until the first finding.
-const openingWire = 'CARROW STREET FOR VEYR. You take over the station today under Restitution Branch cover at Hallergasse 9. Ward, Reiss and Vale hand you six agents in Lesovian-run offices, and the Lesovian Directorate has turned one of them. CORAM.';
 
 function deskBrief(open) {
   const lessons = [
@@ -279,7 +292,7 @@ function bookingSlip() {
   const b = view.bookings;
   const agentName = id => view.agents.find(a => a.id === id).codename;
   const sectorName = id => SECTORS.find(s => s.id === id).name;
-  const date = new Date(Date.UTC(1951, 10, 18 + view.day + 1));
+  const date = new Date(pack.epoch + (view.day + 1) * 86400000);
   const weekday = date.toLocaleDateString('en-GB', {weekday: 'long', timeZone: 'UTC'});
   const month = date.toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
   const title = id => view.reports.find(r => r.id === id)?.title;
@@ -296,7 +309,7 @@ function bookingSlip() {
 }
 
 const northMark = '<span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span>';
-function station() {
+function stationPage() {
   const open = view.reports.filter(r => !r.decision).sort(filingOrder);
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
   const returns = new Set(view.reports.filter(r => r.outcome && r.outcome.day >= view.day-1).map(r => r.sectorId));
@@ -307,9 +320,11 @@ function station() {
       ${deskBrief(open)}
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
-    <section class="panel map-panel${fixture ? '' : ' tacked-panel'}"><div class="atlas-heading"><div>${fixture ? '<span class="eyebrow">Sector survey</span><h2>City of Veyr</h2>' : '<h2 class="map-title"><img src="'+veyrTitle+'" alt="City of Veyr" width="1200" height="267" decoding="sync"></h2>'}</div>
+    <section class="panel map-panel${fixture ? '' : ' tacked-panel'}"><div class="atlas-heading"><div>${fixture || !titleArt
+      ? `<span class="eyebrow">Sector survey</span><h2>City of ${station.name}</h2>`
+      : `<h2 class="map-title"><img src="${titleArt}" alt="City of ${station.name}" width="1200" height="267" decoding="sync"></h2>`}</div>
       ${fixture ? northMark : ''}</div>
-      <div class="sector-map${fixture ? '' : ' tacked-map'}"><img class="map-art" src="${fixture ? cityPlan : foldedPlan}" alt="" decoding="sync" fetchpriority="high">${fixture ? '' : northMark}
+      <div class="sector-map${fixture ? '' : ' tacked-map'}" ${fixture ? '' : `style="aspect-ratio:${PLAN_ASPECT}"`}>${plan ? `<img class="map-art" src="${plan}" alt="" decoding="sync" fetchpriority="high">` : '<div class="map-art" style="background:#c4ccad"></div>'}${fixture ? '' : northMark}
         ${SECTORS.map((sector, i) => {
           const first = open.find(r => r.sectorId === sector.id);
           const warning = warnings.has(sector.id);
@@ -325,7 +340,7 @@ function station() {
       // The predecessor's handover note is a plain typed office memorandum, signed in his own hand.
       : `<section class="plain-memo" aria-labelledby="handover-title"><h2 id="handover-title" class="pm-title">Memorandum</h2>
         <dl class="pm-head"><dt>To:</dt><dd>Head of Station</dd><dt>From:</dt><dd>A. Lowther</dd><dt>Date:</dt><dd>${dateOf(1)}</dd><dt>Subject:</dt><dd>Handover</dd></dl>
-        <p class="pm-body">Before I left, the Lesovian Directorate quoted a passage from one of our cables.</p>
+        <p class="pm-body">Before I left, ${station.adversary} quoted a passage from one of our cables.</p>
         <span class="pm-sign">A. Lowther</span></section>`}</aside></div>`;
 }
 
@@ -338,8 +353,8 @@ function sectorPage(id) {
   const latest = reports.filter(r => r.sectorId === id && r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
   const finding = latest ? findingNotice(latest, 'sector-finding-title') : '';
   const i = SECTORS.indexOf(sector);
-  const districtHeading = `<header class="framed-banner">${bannerHanger}<div class="sr-only"><span class="plaque-eyebrow"><span>Veyr ·</span> <span>Sector ${sectorNumbers[i]}</span></span>
-    <h1 class="sr-only" tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id)}</header>${teamKey(sector)}`;
+  const districtHeading = `<header class="framed-banner">${bannerHanger}<div class="sr-only"><span class="plaque-eyebrow"><span>${station.name} ·</span> <span>Sector ${sectorNumbers[i]}</span></span>
+    <h1 class="sr-only" tabindex="-1">${escape(sector.name)}</h1></div>${plaqueArt('sector-'+sector.id, '', escape(sector.name))}</header>${teamKey(sector)}`;
   // Parked (see docs/design/parked.md): the sector description, set beneath the plaque as
   // <p class="plaque-caption">${escape(sector.description)}</p>, is held back until we decide where it belongs.
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
@@ -354,7 +369,7 @@ function sectorPage(id) {
 function sectorRegister(reports) {
   const open = reports.filter(r => !r.decision).sort(filingOrder);
   const filed = reports.filter(r => r.decision);
-  return bureauForm('sector-form', 'sector-register-title', 'Veyr Station · Registry', 'Sector Reporting', 'Form R 5',
+  return bureauForm('sector-form', 'sector-register-title', `${station.name} Station · Registry`, 'Sector Reporting', 'Form R 5',
     bfCell('Reports received', String(reports.length), 'bf-tally') + bfCell('Awaiting decision', String(open.length), 'bf-tally') + bfCell('Filed', String(filed.length), 'bf-tally'),
     (open.length ? '<p class="bf-section">Awaiting decision</p>' + tornLeaves(open) : '')
     + (filed.length ? '<p class="bf-section">Filed</p>' + tornLeaves(filed) : ''));
@@ -418,19 +433,19 @@ function registerForm(key, reports) {
   const count = (label, n, cls = 'bf-tally') => bfCell(label, String(n), cls);
   const leaves = list => list.length ? tornLeaves(list, {register:true}) : '';
   const forms = {
-    all: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'General Register', 'Form R 1',
+    all: () => bureauForm('register-form', 'register-title', `${station.name} Station · Registry`, 'General Register', 'Form R 1',
       count('Received', reports.length) + count('Awaiting decision', reports.filter(r => !r.decision).length) + count('Findings', reports.filter(r => r.outcome).length),
       leaves(reports)),
-    open: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'Awaiting Decision', 'Form R 2',
+    open: () => bureauForm('register-form', 'register-title', `${station.name} Station · Registry`, 'Awaiting Decision', 'Form R 2',
       count('Reports', reports.length) + count('Due today', reports.filter(r => lastFilingDay(r) === view.day).length) + count('HQ requests', reports.filter(requested).length),
       leaves(reports)),
-    pending: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'Reports Filed', 'Form R 4',
+    pending: () => bureauForm('register-form', 'register-title', `${station.name} Station · Registry`, 'Reports Filed', 'Form R 4',
       count('Filed', reports.length) + count('Cabled', reports.filter(r => r.decision?.disposition === 'send').length) + count('Held at station', reports.filter(r => r.decision?.disposition !== 'send').length),
       leaves(reports)),
-    settled: () => bureauForm('register-form', 'register-title', 'Veyr Station · Registry', 'Register of Findings', 'Form R 6',
+    settled: () => bureauForm('register-form', 'register-title', `${station.name} Station · Registry`, 'Register of Findings', 'Form R 6',
       count('Findings', reports.length) + count('Confirmed', reports.filter(r => r.outcome.truth).length) + count('Contradicted', reports.filter(r => !r.outcome.truth).length),
       leaves(reports)),
-    outgoing: () => bureauForm('register-form', 'register-title', 'Veyr Station · Cipher Office', 'Outgoing Cables', 'Form C 9',
+    outgoing: () => bureauForm('register-form', 'register-title', `${station.name} Station · Cipher Office`, 'Outgoing Cables', 'Form C 9',
       count('Cables sent', reports.length) + count('Awaiting finding', reports.filter(r => !r.outcome).length) + count('Findings', reports.filter(r => r.outcome).length),
       leaves(reports)),
   };
@@ -523,7 +538,7 @@ function reportPage(id) {
     <h1 tabindex="-1">${escape(r.title)}</h1><p>${topicName(r.topic)} · Received ${dateOf(r.opened)}</p></header>`;
   if (!fixture) {
     return `${heading}<article class="panel file-sheet report-folder">
-      ${bureauForm('claim-form', 'claim-title', 'Veyr Station · Registry', 'Claim Under Review', 'Form R 3',
+      ${bureauForm('claim-form', 'claim-title', `${station.name} Station · Registry`, 'Claim Under Review', 'Form R 3',
         bfCell('Report no.', ref(r.id)) + bfCell('Sector', getSector(r.sectorId).name) + bfCell('Date of event', r.eventDay ? dateOf(r.eventDay) : '—'),
         `<div class="torn-leaves"><div class="tractor-feed torn-leaf"><div class="report-row printed-report">${reportRowContent(r, { leadWithDeadline:true, printout:true })}</div></div></div>`)}
       ${outcomeText(r)}${reportPapers(r, view, signs(r), grades)}
@@ -720,21 +735,21 @@ function agentPage(id) {
       `<div><small>Day ${r.opened} · ${escape(r.topic)}</small><strong>${escape(r.title)}</strong><small>${reportTiming(r, view.day)}</small></div>${verdict(r)}`, 'record-row')).join('')}</div>` : ''}
     </section>`
     // The record form carries the totals; the settled reports' tractor-feed leaves lie on it below them.
-    : `<div class="record-stack">${bureauForm('record-form', 'record-title', 'Veyr Station · Personnel Registry', 'Record of Reporting', 'Form P 6',
+    : `<div class="record-stack">${bureauForm('record-form', 'record-title', `${station.name} Station · Personnel Registry`, 'Record of Reporting', 'Form P 6',
       `${['Settled reports', 'Borne out', 'Contradicted'].map((label, i) => `<div class="bf-cell bf-tally"><span class="bf-label">${label}</span><span class="bf-typed">${typed(String([a.record.total, a.record.correct, a.record.total - a.record.correct][i]))}</span></div>`).join('')}`,
       settledReports.length ? `<div class="record-leaves">${tornLeaves(settledReports, {statusFor: verdict})}</div>` : '')}</div>`;
   const unsettled = reports.filter(r => !r.outcome);
   // A Bureau form with the separated tractor-feed leaves lying on it, each led by its claim as on the desk.
   const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${unsettled.length ? reportRows(unsettled) : empty('No open reports')}</section>`
-    : bureauForm('unsettled-form', 'unsettled-title', 'Veyr Station · Personnel Registry', 'Unsettled Reports', 'Form P 7',
+    : bureauForm('unsettled-form', 'unsettled-title', `${station.name} Station · Personnel Registry`, 'Unsettled Reports', 'Form P 7',
       bfCell('Reports awaiting a finding', String(unsettled.length), 'bf-tally bf-span3'), unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : '');
-  const dossier = bureauForm('particulars-form', 'handler-file-title', 'Veyr Station · Personnel Registry', 'Personal Particulars', 'Form P 1',
+  const dossier = bureauForm('particulars-form', 'handler-file-title', `${station.name} Station · Personnel Registry`, 'Personal Particulars', 'Form P 1',
     `${cell('Cryptonym', a.codename)}${cell('File no.', fileCode)}${cell('Sector', getSector(a.sectorId).name)}
     <div class="bf-cell bf-photo"><span class="bf-label">Photograph</span>${photographicPrint(a.id, '', true)}</div>
     <div class="bf-stack">${cell('Handler', a.handler)}${cell('Motive on file', a.motive)}${cell('Closest access', a.primarySubject)}</div>
     <div class="bf-cell bf-span3"><span class="bf-label">Background</span><p class="bf-typed bf-statement">${typed(a.bio)}</p></div>`);
-  const worksheet = bureauForm('grading-form', 'assessment-title', 'Veyr Station · Assessment Section', 'Source Grading', 'Form P 3',
+  const worksheet = bureauForm('grading-form', 'assessment-title', `${station.name} Station · Assessment Section`, 'Source Grading', 'Form P 3',
     `${cell('Source', a.codename, 'bf-span2')}${cell('File no.', fileCode)}
     ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
     <div class="bf-cell bf-span3 bf-key"><span class="bf-label">Reliability of source</span><span class="bf-keys">${Object.entries(grades).map(([g,label]) => `<span><b>${g}</b> ${escape(label)}</span>`).join('')}</span></div>`);
@@ -761,7 +776,7 @@ function agentPage(id) {
     <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
   return `<div class="dossier-page"><header class="framed-banner">${bannerHanger}<div class="sr-only"><span class="plaque-eyebrow"><span>Agent file ·</span> <span>${escape(getSector(a.sectorId).name)}</span></span>
-    <h1 class="sr-only" tabindex="-1">${escape(a.codename.charAt(0) + a.codename.slice(1).toLowerCase())}</h1></div>${plaqueArt('agent-'+a.id)}</header>
+    <h1 class="sr-only" tabindex="-1">${escape(a.codename.charAt(0) + a.codename.slice(1).toLowerCase())}</h1></div>${plaqueArt('agent-'+a.id, '', escape(a.codename))}</header>
     <div class="personnel-work">${appointment}${dossier}</div><div class="personnel-work">${worksheet}${record}</div>
     <div class="personnel-work">${notebook}${reportsPanel}</div></div>`;
 }
@@ -784,16 +799,16 @@ function hqPage() {
     request.decision.disposition === 'send' ? 'Cable filed' : 'Held at station';
   const requestStamp = !request ? '' : `<span class="paper-stamp ${request.decision ? '' : 'adverse'}">${escape(cableState)}</span>`;
   const cable = fixture ? `<section class="hq-cable"><header class="wire-heading"><div><span class="eyebrow">Correspondence</span>
-    <h2>Headquarters wire</h2><span class="wire-address">Carrow Street → Veyr station</span></div>
+    <h2>Headquarters wire</h2><span class="wire-address">Carrow Street → ${station.name} station</span></div>
     </header>${view.reports.some(r => r.outcome) ? '' : `<div class="wire-message"><div class="registry-line"><span>${dateOf(1)}</span><strong class="wire-state">Opening wire</strong></div>
     <p>${openingWire}</p></div>`}<div class="wire-message"><div class="registry-line">
     <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
     <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`
     : `<section class="hq-wire" aria-label="Headquarters wire">
       ${view.reports.some(r => r.outcome) ? '' : telegram('wire-opening', 1, 1, openingWire, 'ROUTINE', '')}
-      ${request ? telegram('wire-request', request.opened, 1 + request.opened, 'Carrow Street for Veyr. Assess '+ref(request.id)+', '+request.title+'. '+request.claim+' Coram.', 'IMMEDIATE', requestStamp,
+      ${request ? telegram('wire-request', request.opened, 1 + request.opened, `Carrow Street for ${station.name}. Assess `+ref(request.id)+', '+request.title+'. '+request.claim+' Coram.', 'IMMEDIATE', requestStamp,
           link('report', request.id, 'Open '+escape(ref(request.id))+' '+icon('arrow-right'), 'tg-link'))
-        : telegram('wire-clear', view.day, 1 + view.day, 'Carrow Street for Veyr. Nothing further. Coram.', 'ROUTINE', '<span class="paper-stamp">Line clear</span>')}</section>`;
+        : telegram('wire-clear', view.day, 1 + view.day, `Carrow Street for ${station.name}. Nothing further. Coram.`, 'ROUTINE', '<span class="paper-stamp">Line clear</span>')}</section>`;
   if (!fixture) {
     // The two HQ ledgers come in over the wire and show on a 1951 phosphor display.
     const trust = Math.max(-10, Math.min(10, hq.trust));
@@ -817,12 +832,12 @@ function hqPage() {
       ${monitor('crt-assessment', 'Reporting assessment', 'headquarters', assessment)}
       ${monitor('crt-calibration', 'Grade calibration', 'grades', calibration + (ungraded ? `<p class="crt-line">Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''))}
     </div><div class="hq-dispatch">
-      ${bureauForm('dispatch-form', 'outgoing-title', 'Veyr Station · Cipher Office', 'Register of Outgoing Cables', 'Form C 9',
+      ${bureauForm('dispatch-form', 'outgoing-title', `${station.name} Station · Cipher Office`, 'Register of Outgoing Cables', 'Form C 9',
         bfCell('Cables sent', String(sent.length), 'bf-tally') + bfCell('Awaiting findings', String(pending.length), 'bf-tally') + bfCell('Findings received', String(settled.length), 'bf-tally'),
         (pending.length ? '<p class="bf-section">Awaiting findings</p>' + tornLeaves(pending) : '')
         + (settled.length ? '<p class="bf-section">Latest findings</p>' + tornLeaves(settled.slice(0, 10)) : '')
         + (settled.length > 10 ? link('reports', 'outgoing', 'All outgoing cables in the Report <span class="nowrap">register'+icon('arrow-right')+'</span>', 'folder-link') : ''))}
-      ${bureauForm('dispatch-form', 'copies-title', 'Veyr Station · Registry', 'Station Copies Held', 'Form R 3',
+      ${bureauForm('dispatch-form', 'copies-title', `${station.name} Station · Registry`, 'Station Copies Held', 'Form R 3',
         bfCell('Reports held at station', String(held.length), 'bf-tally bf-span3'), held.length ? tornLeaves(held) : '')}</div>`;
   }
   return `${pageHeading('Headquarters')}<div class="hq-ledgers">
@@ -886,7 +901,7 @@ function telegram(id, day, serial, text, precedence, stamp, extra = '') {
     <div class="tg-class">Secret</div>
     <header class="tg-head"><div><small>Overseas Research Bureau</small><h2 id="${id}">Cypher Telegram</h2></div><span>Form T 1</span></header>
     <div class="tg-strip"><span><i>Precedence</i>${precedence}</span><span><i>Date–time group</i>${dtg}</span><span><i>No.</i>CS/${String(400 + serial * 13)}</span></div>
-    <div class="tg-strip tg-route"><span><i>From</i>CARROW STREET</span><span><i>To</i>VEYR</span><span><i>Groups</i>GR ${words.split(' ').length}</span></div>
+    <div class="tg-strip tg-route"><span><i>From</i>CARROW STREET</span><span><i>To</i>${station.name.toUpperCase()}</span><span><i>Groups</i>GR ${words.split(' ').length}</span></div>
     <div class="tg-text"><i>Text</i><p>${lines.map((line, i) => `<span class="tg-tape" style="--tilt:${[-.4,.3,-.2,.5,-.5,.2][i % 6]}deg;--shift:${[0,2,-1,1,3,-1][i % 6]}px">${escape(line)}</span>`).join('')}</p></div>
     ${stamp ? `<div class="tg-foot">${stamp}</div>` : ''}
     <div class="tg-class">Secret</div>
@@ -903,7 +918,7 @@ function stationSettings() {
     ${btn('reset', '', 'Replace file and start a new station')}</details>`;
 }
 
-const postingReasons = { mole: 'Directorate source caught', deadline: 'End of tour', recall: 'Recalled to Carrow Street' };
+const postingReasons = { mole: `${station.service} source caught`, deadline: 'End of tour', recall: 'Recalled to Carrow Street' };
 
 // Headquarters' posting order comes by cable like any other: it stands on the desk until the station is handed over,
 // and then carries the way to the closing report.
@@ -913,9 +928,9 @@ function postingCable() {
   const caught = view.agents.find(a => a.referral === 'confirmed');
   const by = dateOf(order.leaveDay);
   const text = {
-    mole: `Carrow Street for Veyr. Your referral of ${caught?.codename ?? 'the Directorate source'} is confirmed. You are posted to a new station. Hand over Veyr by ${by} and send your closing report. Coram.`,
-    deadline: `Carrow Street for Veyr. Your tour at Veyr ends. You are posted to a new station. Hand over by ${by} and send your closing report. Coram.`,
-    recall: `Carrow Street for Veyr. You are recalled to Carrow Street pending review. Hand the station to Ward by ${by} and send your closing report. Coram.`,
+    mole: `Carrow Street for ${station.name}. Your referral of ${caught?.codename ?? `the ${station.service} source`} is confirmed. You are posted to a new station. Hand over ${station.name} by ${by} and send your closing report. Coram.`,
+    deadline: `Carrow Street for ${station.name}. Your tour at ${station.name} ends. You are posted to a new station. Hand over by ${by} and send your closing report. Coram.`,
+    recall: `Carrow Street for ${station.name}. You are recalled to Carrow Street pending review. Hand the station to ${station.handover} by ${by} and send your closing report. Coram.`,
   }[order.reason];
   const done = handedOver(campaign, view.day);
   const left = order.leaveDay - view.day;
@@ -933,14 +948,14 @@ function postingPage(value) {
   const next = nextCity(report.cityId);
   const item = text => `<li>${typed(text)}</li>`;
   const sources = report.moles.map(m => `${m.codename} · ${m.caught ? 'referred and confirmed' : 'never caught'}${m.successor ? ' · turned during your tour' : ''}`);
-  const agents = report.agents.map(a => `${a.codename}${a.directorate ? ' (Directorate)' : ''} · ${a.standing} · ${a.correct} of ${countLabel(a.total, 'account')} borne out`);
+  const agents = report.agents.map(a => `${a.codename}${a.directorate ? ` (${station.service})` : ''} · ${a.standing} · ${a.correct} of ${countLabel(a.total, 'account')} borne out`);
   const form = bureauForm('closing-report', 'closing-title', 'Overseas Research Bureau · Carrow Street', 'Closing Report', 'Form S 9',
     bfCell('Station', city.name) + bfCell('Tenure', `Day 1 to day ${report.lastDay}`) + bfCell('Posting', postingReasons[report.reason] ?? 'Not yet ordered')
-    + `<div class="bf-cell bf-span3"><span class="bf-label">Directorate source</span><ul class="bf-list">${sources.map(item).join('')}</ul></div>`
+    + `<div class="bf-cell bf-span3"><span class="bf-label">${station.service} source</span><ul class="bf-list">${sources.map(item).join('')}</ul></div>`
     + bfCell('Cables sent', String(report.cables.sent), 'bf-tally') + bfCell('Borne out', String(report.cables.correct), 'bf-tally') + bfCell('Contradicted', String(report.cables.incorrect), 'bf-tally')
     + `<div class="bf-cell bf-span3"><span class="bf-label">The network at handover</span><ul class="bf-list">${agents.map(item).join('')}</ul></div>`
     + bfCell('Standing with headquarters', trustOnScale(report.trust)) + bfCell('Carried to the next station', trustOnScale(report.carried)) + bfCell('Held at station', String(report.cables.held)),
-    `<div class="posting-take">${next?.open ? btn('take-posting', '', 'Take up the posting to ' + escape(next.name), 'button')
+    `<div class="posting-take">${canTakePosting(campaign) ? btn('take-posting', '', 'Take up the posting to ' + escape(next.name), 'button')
       : `<p>${next ? escape(next.name) + ' is not yet open. ' + escape(city.name) + ' stays in your hands until it is.' : 'This was the last station.'}</p>`}</div>`,
     'Carrow Street Press · 1m · 9/51');
   return `${pageHeading('Closing report')}${value === 'preview' && !handedOver(campaign, view.day) ? '<p class="storage-notice">Debug preview: the station has not been handed over.</p>' : ''}<div class="closing-page">${form}</div>`;
@@ -961,7 +976,7 @@ function debugPage() {
       ${row('City', escape(cityById(campaign.cityId).name) + ' · ' + escape(SAVE_KEY))}
       ${row('Day', String(view.day) + ' · ' + escape(dateOf(view.day)))}
       ${row('Trust', escape(trustOnScale(view.hq.trust)))}
-      ${row('Directorate source', debugReveal ? escape(mole.codename) + (state.handler?.successor ? ' (successor)' : '') : '<i>hidden</i>')}
+      ${row(`${station.service} source`, debugReveal ? escape(mole.codename) + (state.handler?.successor ? ' (successor)' : '') : '<i>hidden</i>')}
       ${row('Ready for posting', stationReady(view) ? 'Yes' : 'No')}
     </dl>
     <ul class="debug-list">${agents}</ul>
@@ -974,7 +989,7 @@ function debugPage() {
     </dl>
     ${ops([['post-mole', 'Order: source caught'], ['post-deadline', 'Order: end of tour'], ['post-recall', 'Order: recall'], ['handover', 'Hand over today'], ['clear-posting', 'Clear order'], ['report', 'Open closing report']])}
     <h3>Cities</h3>
-    <ul class="debug-list">${CITIES.map(c => `<li>${escape(c.name)} · ${c.open ? 'open' : 'not built'}${c.id === campaign.cityId ? ' · current' : ''}${campaign.closed.some(r => r.cityId === c.id) ? ' · closed' : ''}</li>`).join('')}</ul>
+    <ul class="debug-list">${CITIES.map(c => `<li>${escape(c.name)} · ${c.open ? 'open' : c.pack ? 'debug preview' : 'not built'}${c.id === campaign.cityId ? ' · current' : ''}${campaign.closed.some(r => r.cityId === c.id) ? ' · closed' : ''}</li>`).join('')}</ul>
     <h3>Saves</h3>
     ${ops([['export', 'Export saves'], ['import', 'Import saves'], ['reset-city', 'New station in this city'], ['reset-campaign', 'Reset whole campaign']])}
     <textarea id="debug-save" class="debug-save" rows="5" spellcheck="false" aria-label="Save data"></textarea>
@@ -983,7 +998,12 @@ function debugPage() {
 
 async function debugAction(op) {
   const advance = n => { let next = state; for (let i = 0; i < n; i++) next = advanceDay(next); return next; };
-  const setPosting = reason => { campaign = orderPosting({...campaign, posting: null}, view, reason); saveCampaign(); render(); };
+  const setPosting = reason => {
+    campaign = orderPosting({...campaign, posting: null}, view, reason);
+    campaign.posting.debug = true;
+    saveCampaign();
+    render();
+  };
   const box = app.querySelector('#debug-save');
   switch (op) {
     case 'reveal': debugReveal = !debugReveal; render(); break;
@@ -1020,10 +1040,17 @@ async function debugAction(op) {
     case 'import':
       try {
         const data = JSON.parse(box.value);
-        const restored = restoreGame(JSON.stringify(data.station), Date.now());
-        campaign = restoreCampaign(JSON.stringify(data.campaign));
-        saveCampaign();
-        if (cityById(campaign.cityId).saveKey !== SAVE_KEY) { localStorage.setItem(cityById(campaign.cityId).saveKey, JSON.stringify(restored)); location.reload(); break; }
+        const imported = restoreCampaign(JSON.stringify(data.campaign));
+        const target = cityById(imported.cityId);
+        if (!data.station || imported.cityId !== data.campaign?.cityId) throw new Error('Invalid campaign');
+        const restored = simulationFor(target.pack).restoreGame(JSON.stringify(data.station));
+        storePosting(imported, restored);
+        if (target.saveKey !== SAVE_KEY) {
+          location.reload();
+          break;
+        }
+        campaign = imported;
+        protectedSave = false;
         update(restored, 'Saves imported.');
       } catch { announcement.textContent = 'Those saves could not be read.'; }
       break;
@@ -1070,7 +1097,7 @@ function render(initial = false) {
   }
   const previousFocus = document.activeElement;
   const samePage = location.hash === lastRoute;
-  const pages = {station, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage, posting: postingPage, debug: debugPage};
+  const pages = {station: stationPage, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage, posting: postingPage, debug: debugPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
@@ -1264,8 +1291,20 @@ app.addEventListener('click', async event => {
     case 'take-posting': {
       const {campaign: next, moved, next: city} = takePosting(campaign, closingReport(state, view, campaign));
       if (!moved) { announcement.textContent = (city ? city.name + ' is not yet open.' : 'This was the last station.'); break; }
+      const fresh = simulationFor(city.pack).newGame();
+      fresh.trust = next.carried.trust;
+      try {
+        if (restoreCampaign(localStorage.getItem(CAMPAIGN_KEY)).cityId !== campaign.cityId) {
+          location.reload();
+          break;
+        }
+        storePosting(next, fresh);
+        clearMarks(city.saveKey);
+      } catch {
+        announcement.textContent = 'Could not save the new posting.';
+        break;
+      }
       campaign = next;
-      saveCampaign();
       location.hash = '#station';
       location.reload();
       break;
@@ -1319,6 +1358,16 @@ app.addEventListener('submit', event => {
 
 window.addEventListener('hashchange', () => render());
 window.addEventListener('storage', event => {
+  if (!fixture && event.key === CAMPAIGN_KEY) {
+    const next = restoreCampaign(event.newValue);
+    if (next.cityId !== campaign.cityId) {
+      location.reload();
+      return;
+    }
+    campaign = next;
+    render();
+    return;
+  }
   if (event.key !== SAVE_KEY || !event.newValue) return;
   try {
     const saved = localStorage.getItem(SAVE_KEY);

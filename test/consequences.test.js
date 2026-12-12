@@ -1,13 +1,12 @@
-import { sourceAccount } from '../src/accounts.js';
-import { petitions as petitionCopy } from '../src/finding-copy.js';
+import veyr from '../src/cities/veyr/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DOSSIERS } from '../src/content.js';
-import { assignment, dossierCopy } from '../src/assignments.js';
 import {
   newGame, advanceDay, assessReport, gradeAgent, handleSuspect, meetAgent,
   noteSuspect, restoreGame, stationView,
 } from '../src/sim.js';
+
+const { sourceAccount, petitionCopy, DOSSIERS, assignment, dossierCopy } = veyr;
 
 function until(state, day) {
   while (state.day < day) state = advanceDay(state);

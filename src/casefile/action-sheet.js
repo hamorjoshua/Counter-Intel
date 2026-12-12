@@ -22,10 +22,11 @@ export function hasGrade(agent,subject,letter) {
 export function recordGrade(control) {
   mark(control.dataset.gradeAgent+'/'+control.dataset.subject,control.value);
 }
-export function clearMarks() {
+export function clearMarks(saveKey) {
+  const target = saveKey ? saveKey + '/marks/' : prefix;
   memory.clear();
   try {
-    Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith(target)).forEach(k => localStorage.removeItem(k));
   } catch {}
 }
 export function fillAction(sheet, main, r, fields) {

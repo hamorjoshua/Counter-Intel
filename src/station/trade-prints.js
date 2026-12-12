@@ -26,5 +26,6 @@ const devices = {
 };
 
 export function tradePrint(id) {
+  if (!devices[id]) return '';
   return `<svg class="trade-print" viewBox="0 0 86 48" fill="currentColor" aria-hidden="true" focusable="false">${devices[id]}</svg>`;
 }

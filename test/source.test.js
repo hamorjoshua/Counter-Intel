@@ -1,11 +1,10 @@
-import { relayed } from '../src/relayed.js';
+import veyr from '../src/cities/veyr/index.js';
 import test from 'node:test';
-import { DOSSIERS } from '../src/content.js';
-import { witnesses } from '../src/city.js';
-import { access } from '../src/accounts.js';
 import assert from 'node:assert/strict';
 import { newGame, advanceDay, assessReport, commissionCheck, gradeAgent, meetAgent, moveTeam, stationView, restoreGame } from '../src/sim.js';
 import { meetFresh } from './meetings.js';
+
+const { relayed, DOSSIERS, witnesses, access } = veyr;
 
 test('honest observations within access outperform relayed accounts and the public breakdown matches settled files', () => {
   let near = 0, nearRight = 0, far = 0, farRight = 0;

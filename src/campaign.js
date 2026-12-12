@@ -1,3 +1,6 @@
+import veyr from './cities/veyr/index.js';
+import winter from './cities/winter/index.js';
+
 // The campaign: the cities a career passes through, in order, one way only. Each city keeps its own station save;
 // the campaign file records where the station is now, any posting order from headquarters, and the closing
 // reports of the cities already left. Nothing here touches the DOM, so the rules can be tested on their own.
@@ -7,8 +10,8 @@ const CAMPAIGN_VERSION = 1;
 
 // Cities not yet built are listed but closed: a posting to one waits until it opens.
 export const CITIES = [
-  { id: 'veyr', name: 'Veyr', season: 'Autumn 1951', saveKey: 'counterintel-veyr-station-v1', open: true },
-  { id: 'winter', name: 'The winter city', season: 'Winter', saveKey: 'counterintel-winter-station-v1', open: false },
+  { pack: veyr, id: 'veyr', name: 'Veyr', season: 'Autumn 1951', saveKey: 'counterintel-veyr-station-v1', open: true },
+  { pack: winter, id: 'winter', name: 'The winter city', season: 'Winter', saveKey: 'counterintel-winter-station-v1', open: false },
   { id: 'third', name: 'The third city', season: 'Undecided', saveKey: 'counterintel-third-station-v1', open: false },
 ];
 
@@ -23,6 +26,14 @@ export const POSTING = {
 export const cityById = id => CITIES.find(city => city.id === id);
 export const nextCity = id => CITIES[CITIES.findIndex(city => city.id === id) + 1] ?? null;
 
+function canEnter(city, preview) {
+  return Boolean(city?.pack && (city.open || preview === true));
+}
+
+export function canTakePosting(campaign) {
+  return Boolean(campaign.posting && canEnter(nextCity(campaign.cityId), campaign.posting.debug));
+}
+
 export function newCampaign() {
   return { version: CAMPAIGN_VERSION, cityId: CITIES[0].id, posting: null, closed: [], carried: null };
 }
@@ -31,7 +42,7 @@ export function restoreCampaign(json) {
   if (!json) return newCampaign();
   try {
     const campaign = JSON.parse(json);
-    if (campaign?.version !== CAMPAIGN_VERSION || !cityById(campaign.cityId)?.open || !Array.isArray(campaign.closed)) return newCampaign();
+    if (campaign?.version !== CAMPAIGN_VERSION || !canEnter(cityById(campaign.cityId), campaign.preview) || !Array.isArray(campaign.closed)) return newCampaign();
     const posting = campaign.posting;
     if (posting && (posting.cityId !== campaign.cityId || !['mole', 'deadline', 'recall'].includes(posting.reason) ||
         !Number.isInteger(posting.ordered) || !Number.isInteger(posting.leaveDay))) campaign.posting = null;
@@ -65,7 +76,7 @@ export const handedOver = (campaign, day) => Boolean(campaign.posting) && day >=
 export function closingReport(state, view, campaign) {
   const confirmed = view.agents.filter(agent => agent.referral === 'confirmed').map(agent => agent.id);
   const moles = [...new Set([...confirmed, state.doubleAgent])];
-  const standing = agent => agent.referral === 'confirmed' ? 'Referred · Directorate source'
+  const standing = agent => agent.referral === 'confirmed' ? `Referred · ${cityById(campaign.cityId).pack.station.service} source`
     : agent.referral === 'cleared' ? 'Referred · cleared by inquiry' : agent.suspended ? 'Suspended'
     : agent.loss ? 'Lost to the station' : 'Active';
   return {
@@ -87,9 +98,9 @@ export function closingReport(state, view, campaign) {
 // is open. Until then the order stands and the current city stays in the station's hands.
 export function takePosting(campaign, report) {
   const next = nextCity(campaign.cityId);
-  if (!campaign.posting || !next?.open) return { campaign, moved: false, next };
+  if (!canTakePosting(campaign)) return { campaign, moved: false, next };
   return {
-    campaign: { ...campaign, cityId: next.id, posting: null, closed: [...campaign.closed, report], carried: { trust: report.carried, from: campaign.cityId } },
+    campaign: { ...campaign, cityId: next.id, preview: !next.open, posting: null, closed: [...campaign.closed, report], carried: { trust: report.carried, from: campaign.cityId } },
     moved: true, next,
   };
 }

@@ -1,9 +1,11 @@
+import { pack } from './current-city.js';
+
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
 
 export function dateOf(day) {
-  return dateFormat.format(new Date(Date.UTC(1951, 10, 18 + day)));
+  return dateFormat.format(new Date(pack.epoch + day * 86400000));
 }
 
 const shortDate = day => dateOf(day).split(' ').slice(0, 2).join(' ');

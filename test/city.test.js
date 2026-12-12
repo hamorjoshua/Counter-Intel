@@ -1,10 +1,10 @@
+import veyr from '../src/cities/veyr/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assignment } from '../src/assignments.js';
-import { DOSSIERS } from '../src/content.js';
-import { cityLinks, cityService, nextStep, settleStep } from '../src/city.js';
 import { advanceDay, assessReport, handleSuspect, meetAgent, newGame, noteSuspect, restoreGame, sharedRisk, stationView } from '../src/sim.js';
 import { meetFresh } from './meetings.js';
+
+const { assignment, DOSSIERS, cityLinks, cityService, nextStep, settleStep } = veyr;
 
 test('a settled remand panel moves the railway estimate with a traceable reference', () => {
   const files = DOSSIERS.filter(d => d.id === 'escort');

@@ -863,24 +863,3 @@ export const surveillanceCopy = {
     },
   },
 };
-
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
-
-// A continuing assignment: the item is made ready for `next` (for) or kept for
-// `current` (against). Places may be rooms or people, so the copy stays general.
-export function postingCopy(item, current, next) {
-  return {
-    photograph: {
-      for: ['07:50 — ' + item + ', being made ready', '07:58 — marked for ' + next, '08:20 — nothing laid for ' + current],
-      against: ['07:50 — ' + item + ', being made ready', '07:58 — kept for ' + current, '08:20 — nothing sent to ' + next],
-    },
-    aerial: {
-      for: { mark: capital(item) + ', approaches', note: 'Callers and vehicles have gathered on the side used by ' + next + '. The side used by ' + current + ' is quiet beside the last sortie.' },
-      against: { mark: capital(item) + ', approaches', note: 'Movement as on the last sortie: the side used by ' + current + ' is busy, and nothing gathers on the side used by ' + next + '.' },
-    },
-    intercept: {
-      for: [['MALE 1', 'About the ' + item + '.'], ['MALE 2', 'Go on.'], ['MALE 1', 'It goes to ' + next + ' this time.'], ['MALE 2', 'Not ' + current + '?'], ['MALE 1', 'Not this time. It will be in the register.']],
-      against: [['MALE 1', 'The ' + item + '?'], ['MALE 2', capital(current) + ', same as before.'], ['MALE 1', 'Nothing for ' + next + '?'], ['MALE 2', 'Nobody has said so to me. [line clicks]']],
-    },
-  };
-}

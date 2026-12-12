@@ -1,6 +1,6 @@
 import {fillAction} from './action-sheet.js';
 import {dateOf, lastFilingDay, filingDeadline} from '../filing-deadline.js';
-import {SECTORS} from '../content.js';
+import { station, SECTORS } from '../current-city.js';
 import {element, mark, seedOf, stamp, typed} from './paper.js';
 
 const entry = (label,value) => {
@@ -81,7 +81,7 @@ function makePapers(main,r,view) {
   const agent = id => view.agents.find(a => a.id === id);
   const source = agent(r.agentId);
   const d = r.decision;
-  const action = add('action','action-form','action-paper','Report Action Sheet','Veyr station  /  Registry','');
+  const action = add('action','action-form','action-paper','Report Action Sheet',`${station.name} station  /  Registry`,'');
   action.id = 'assessment';
   const fileBy=lastFilingDay(r);
   action.querySelector('.paper-head').append(element('div','action-particulars','Source: '+source.codename+' · '+r.subject),
@@ -92,7 +92,7 @@ function makePapers(main,r,view) {
   action.append(claim);
   fillAction(action,main,r,fields);
 
-  const welfare = add('welfare','petition','welfare-paper','Welfare Office Minute','Welfare office  /  Veyr','/W');
+  const welfare = add('welfare','petition','welfare-paper','Welfare Office Minute',`Welfare office  /  ${station.name}`,'/W');
   welfare.append(fields([['To','Head of station'],['Re',r.title]]));
   if (r.petitionText === 'Two applicants need to know whether to give their papers to Ardesian counsel.') {
     welfare.append(paragraph('Two applicants have asked me whether they should entrust their papers to Ardesian counsel.'),
@@ -104,7 +104,7 @@ function makePapers(main,r,view) {
 
   function contact(person,account,second) {
     const key = second ? 'second' : 'contact';
-    const sheet = add(key,second?'witness':'carbon-account','contact-paper'+(second?' second-carbon':''),'Contact Report','Veyr station  /  Field section',second?'/C.2':'/C.1');
+    const sheet = add(key,second?'witness':'carbon-account','contact-paper'+(second?' second-carbon':''),'Contact Report',`${station.name} station  /  Field section`,second?'/C.2':'/C.1');
     sheet.dataset.tab = 'Contact Report · '+person.codename;
     sheet.append(element('p','subject-line typescript','Meeting with '+person.codename+', '+dateOf(r.opened)),
       fields([['Subject',account.subject],['Means of knowledge',account.kind]]),
@@ -129,7 +129,7 @@ function makePapers(main,r,view) {
   for (const [i,e] of evidence.entries()) {
     const ledger = e.source === 'Bar association expenses';
     const sheet = add('record-'+seedOf([e.family,e.source,e.day,e.echo].join('/')),'documents',ledger ? 'ledger-paper' : e.echo ? 'copy-paper' : 'extract-paper',
-      ledger ? 'Expense Ledger' : e.echo ? 'Registry Copy' : 'Certified Extract',ledger ? 'Veyr Bar Association' : 'Registry  /  Certified copies','/E.'+(i+1),e.day);
+      ledger ? 'Expense Ledger' : e.echo ? 'Registry Copy' : 'Certified Extract',ledger ? `${station.name} Bar Association` : 'Registry  /  Certified copies','/E.'+(i+1),e.day);
     sheet.dataset.tab = ledger ? 'Expense Ledger' : sheet.getAttribute('aria-label')+' · '+(i+1);
     sheet.append(fields([['Register',e.source],['Extract for',r.id]]));
     if (ledger) {
@@ -150,7 +150,7 @@ function makePapers(main,r,view) {
     sheet.append(sign('Registry','Certified station copy · enclosure '+(i+1)));
   }
 
-  const assess = add('assessment-form','grading-sheet','assessment-paper','Source Assessment','Veyr station  /  Assessment section','/A',d?.day ?? view.day);
+  const assess = add('assessment-form','grading-sheet','assessment-paper','Source Assessment',`${station.name} station  /  Assessment section`,'/A',d?.day ?? view.day);
   const values = [...main.querySelectorAll('.grading-sheet dd')].map(el => el.textContent);
   assess.append(fields([['Source',source.codename+' / '+r.subject],['Standing grade',values[0]],['Credibility',values[1]],['Prior estimate',values[2]]]));
   if (values[3]) assess.append(fields([['Document odds at assessment',values[3].replace('→','=')]]));
@@ -192,7 +192,7 @@ function makePapers(main,r,view) {
   if (!r.remark && !r.answer?.remark && !r.warning) warn.append(paragraph('No observation lodged against this file.'),sign('Registry','Nil return · station security'));
   if (r.outcome) {
     const ret = add('return','finding','return-paper finding','Headquarters Return','Headquarters  /  Correspondence','/HQ',r.outcome.day);
-    ret.append(fields([['To','Veyr station'],['Subject',r.title]]),stamp(r.outcome.truth?'Confirmed':'Contradicted'),paragraph(r.outcome.detail),sign('H.Q.','Communications office · attach to '+r.id));
+    ret.append(fields([['To',`${station.name} station`],['Subject',r.title]]),stamp(r.outcome.truth?'Confirmed':'Contradicted'),paragraph(r.outcome.detail),sign('H.Q.','Communications office · attach to '+r.id));
   }
   return papers;
 }
