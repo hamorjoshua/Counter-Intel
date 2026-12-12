@@ -86,13 +86,32 @@ export function presentStation({app,route,view}) {
   const main = app.querySelector('main');
   main.dataset.page = route.page;
   // Touch browsers can defer :active until after the finger lifts.
-  for (const key of app.querySelectorAll('.mechanical-key:not(:disabled)')) {
+  for (const key of app.querySelectorAll('.mechanical-key:not(:disabled), .crt-key')) {
     key.onpointerdown = event => {
-      if (event.isPrimary && event.button === 0) key.classList.add('is-down');
+      if (!event.isPrimary || event.button !== 0) return;
+      key.classList.remove('afterglow');
+      key.classList.add('is-down');
     };
     key.onpointerup = key.onpointercancel = key.onpointerleave = event => {
       if (event.isPrimary) key.classList.remove('is-down');
     };
+  }
+  // Enter normally clicks on keydown and repeats. Advance once on release, like Space.
+  const advance = main.querySelector('.crt-key');
+  if (advance) {
+    advance.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') advance.classList.remove('afterglow');
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      if (!event.repeat) advance.classList.add('enter-down');
+    };
+    advance.onkeyup = event => {
+      if (event.key === 'Enter' && advance.classList.contains('enter-down')) {
+        advance.classList.remove('enter-down');
+        advance.click();
+      }
+    };
+    advance.onblur = () => advance.classList.remove('enter-down');
   }
   const title = main.querySelector('h1');
   // Pages whose title is for screen readers only keep it hidden.
