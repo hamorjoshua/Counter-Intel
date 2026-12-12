@@ -6,7 +6,7 @@ How to build the second and third cities. Read `city-postings.md` first: it says
 
 The campaign and city loader work. Each entry in `CITIES` in `src/campaign.js` has a save key. A city with a pack can be tested through a forced debug posting. Ordinary postings wait until the city is marked `open: true`.
 
-Veyr is playable. Winter has a debug pack with six districts, six agents and no dossiers. Its names and calendar are placeholders. City three is chosen: an occupied French-speaking town in a German-style country, where the Bureau works with the resistance (`city-postings.md`). It has no pack yet, and its open questions are listed there.
+Veyr is playable. Winter has a debug pack with six districts, six agents and no dossiers. Its names and calendar are placeholders. City three is chosen: an occupied French-speaking town in a German-style country, where the Bureau works with the resistance (`city-postings.md`). Its debug pack uses a provisional calendar and six numbered resistance contacts. The chronology, invader, mole’s role and mechanics remain open.
 
 ## What a city supplies
 
@@ -34,7 +34,7 @@ Veyr's content lives in `src/cities/veyr/`. The table uses paths relative to tha
 
 ### Station text
 
-The pack's `station` supplies the station name, cover, opening wire, handover officer and adversary names for the forms, telegrams and reports. Carrow Street, the Bureau and the form numbers stay the same in every city: it is always the Bureau, even in the occupied town, where it works through the resistance.
+The pack’s `station` supplies the station name, map title, cover, opening wire, predecessor, handover memo, handover officer and adversary label for the forms, telegrams and reports. Carrow Street, the Bureau and the form numbers stay the same in every city: it is always the Bureau, even in the occupied town, where it works through the resistance.
 
 ### Art
 
@@ -57,7 +57,7 @@ The casefile stock (`src/casefile/art/`: paper, folders, staples, stamps) is sha
 
 Use `defineCity` in `src/cities/<id>/index.js` and register the pack in `CITIES`. Keep the city closed during development. The shared rules build indexes from the pack. `simulationFor(pack)` supplies the station actions, and `src/current-city.js` selects the pack for the page. The original exports of `src/sim.js` still run Veyr for scripts and fixtures.
 
-To test the winter preview, open `#debug` in Veyr, choose **Order: end of tour**, **Hand over today**, **Open closing report**, then **Take up the posting to The winter city**. The posting advances the campaign and creates a new station with the carried trust. Use a test save for this. Reload and check that the winter station resumes. Run `npm test` to check pack content, saves and the browser transition.
+To test the winter preview, open `#debug` in Veyr, choose **Order: end of tour**, **Hand over today**, **Open closing report**, then **Take up the posting to The winter city**. The posting advances the campaign and creates a new station with the carried trust. Use a test save for this. Reload and check that the winter station resumes. Repeat the same steps from winter to reach the occupied town. The third station ends with a closing report. Run `npm test` to check pack content, saves and the browser transition.
 
 ### 2. Design the city
 

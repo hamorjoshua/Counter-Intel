@@ -1,4 +1,5 @@
 import veyr from './cities/veyr/index.js';
+import third from './cities/third/index.js';
 import winter from './cities/winter/index.js';
 
 // The campaign: the cities a career passes through, in order, one way only. Each city keeps its own station save;
@@ -12,7 +13,7 @@ const CAMPAIGN_VERSION = 1;
 export const CITIES = [
   { pack: veyr, id: 'veyr', name: 'Veyr', season: 'Autumn 1951', saveKey: 'counterintel-veyr-station-v1', open: true },
   { pack: winter, id: 'winter', name: 'The winter city', season: 'Winter', saveKey: 'counterintel-winter-station-v1', open: false },
-  { id: 'third', name: 'The third city', season: 'Undecided', saveKey: 'counterintel-third-station-v1', open: false },
+  { pack: third, id: 'third', name: 'The occupied town', season: 'Undecided', saveKey: 'counterintel-third-station-v1', open: false },
 ];
 
 export const POSTING = {

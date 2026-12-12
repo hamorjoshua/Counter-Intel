@@ -321,8 +321,8 @@ function stationPage() {
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
     <section class="panel map-panel${fixture ? '' : ' tacked-panel'}"><div class="atlas-heading"><div>${fixture || !titleArt
-      ? `<span class="eyebrow">Sector survey</span><h2>City of ${station.name}</h2>`
-      : `<h2 class="map-title"><img src="${titleArt}" alt="City of ${station.name}" width="1200" height="267" decoding="sync"></h2>`}</div>
+      ? `<span class="eyebrow">Sector survey</span><h2>${escape(station.mapTitle)}</h2>`
+      : `<h2 class="map-title"><img src="${titleArt}" alt="${escape(station.mapTitle)}" width="1200" height="267" decoding="sync"></h2>`}</div>
       ${fixture ? northMark : ''}</div>
       <div class="sector-map${fixture ? '' : ' tacked-map'}" ${fixture ? '' : `style="aspect-ratio:${PLAN_ASPECT}"`}>${plan ? `<img class="map-art" src="${plan}" alt="" decoding="sync" fetchpriority="high">` : '<div class="map-art" style="background:#c4ccad"></div>'}${fixture ? '' : northMark}
         ${SECTORS.map((sector, i) => {
@@ -339,9 +339,9 @@ function stationPage() {
     <aside class="city-news">${fixture ? '' : postingCable()}${latest ? findingNotice(latest, 'desk-finding-title')
       // The predecessor's handover note is a plain typed office memorandum, signed in his own hand.
       : `<section class="plain-memo" aria-labelledby="handover-title"><h2 id="handover-title" class="pm-title">Memorandum</h2>
-        <dl class="pm-head"><dt>To:</dt><dd>Head of Station</dd><dt>From:</dt><dd>A. Lowther</dd><dt>Date:</dt><dd>${dateOf(1)}</dd><dt>Subject:</dt><dd>Handover</dd></dl>
-        <p class="pm-body">Before I left, ${station.adversary} quoted a passage from one of our cables.</p>
-        <span class="pm-sign">A. Lowther</span></section>`}</aside></div>`;
+        <dl class="pm-head"><dt>To:</dt><dd>Head of Station</dd><dt>From:</dt><dd>${escape(station.predecessor)}</dd><dt>Date:</dt><dd>${dateOf(1)}</dd><dt>Subject:</dt><dd>Handover</dd></dl>
+        <p class="pm-body">${escape(station.memo)}</p>
+        <span class="pm-sign">${escape(station.predecessor)}</span></section>`}</aside></div>`;
 }
 
 // The framed pictures hang on a picture wire from a nail: the wire runs up from behind the frame's top rail.
@@ -927,9 +927,10 @@ function postingCable() {
   if (!order) return '';
   const caught = view.agents.find(a => a.referral === 'confirmed');
   const by = dateOf(order.leaveDay);
+  const transfer = nextCity(order.cityId) ? ' You are posted to a new station.' : '';
   const text = {
-    mole: `Carrow Street for ${station.name}. Your referral of ${caught?.codename ?? `the ${station.service} source`} is confirmed. You are posted to a new station. Hand over ${station.name} by ${by} and send your closing report. Coram.`,
-    deadline: `Carrow Street for ${station.name}. Your tour at ${station.name} ends. You are posted to a new station. Hand over by ${by} and send your closing report. Coram.`,
+    mole: `Carrow Street for ${station.name}. Your referral of ${caught?.codename ?? `the ${station.service} source`} is confirmed.${transfer} Hand over ${station.name} by ${by} and send your closing report. Coram.`,
+    deadline: `Carrow Street for ${station.name}. Your tour at ${station.name} ends.${transfer} Hand over by ${by} and send your closing report. Coram.`,
     recall: `Carrow Street for ${station.name}. You are recalled to Carrow Street pending review. Hand the station to ${station.handover} by ${by} and send your closing report. Coram.`,
   }[order.reason];
   const done = handedOver(campaign, view.day);
@@ -954,7 +955,7 @@ function postingPage(value) {
     + `<div class="bf-cell bf-span3"><span class="bf-label">${station.service} source</span><ul class="bf-list">${sources.map(item).join('')}</ul></div>`
     + bfCell('Cables sent', String(report.cables.sent), 'bf-tally') + bfCell('Borne out', String(report.cables.correct), 'bf-tally') + bfCell('Contradicted', String(report.cables.incorrect), 'bf-tally')
     + `<div class="bf-cell bf-span3"><span class="bf-label">The network at handover</span><ul class="bf-list">${agents.map(item).join('')}</ul></div>`
-    + bfCell('Standing with headquarters', trustOnScale(report.trust)) + bfCell('Carried to the next station', trustOnScale(report.carried)) + bfCell('Held at station', String(report.cables.held)),
+    + bfCell('Standing with headquarters', trustOnScale(report.trust)) + (next ? bfCell('Carried to the next station', trustOnScale(report.carried)) : '') + bfCell('Held at station', String(report.cables.held)),
     `<div class="posting-take">${canTakePosting(campaign) ? btn('take-posting', '', 'Take up the posting to ' + escape(next.name), 'button')
       : `<p>${next ? escape(next.name) + ' is not yet open. ' + escape(city.name) + ' stays in your hands until it is.' : 'This was the last station.'}</p>`}</div>`,
     'Carrow Street Press · 1m · 9/51');
