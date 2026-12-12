@@ -1,3 +1,4 @@
+import {privateNotebook} from './station/notebook.js';
 import {escape} from './casefile/paper.js';
 import {reportPapers, comparePapers, typed} from './station/report-papers.js';
 import {plaqueArt, photographicPrint, presentStation, surveillancePrint, playFileStamp, soundControl, toggleSound} from './station/presentation.js';
@@ -680,22 +681,13 @@ const loneCard = a => `<section class="rolodex rolodex-lone" aria-label="${escap
   <div class="rolodex-tabs"><span class="rolodex-tab" aria-hidden="true" style="--slot:${view.agents.indexOf(a) % 6}">${escape(a.codename)}</span></div>
   ${personnelCard(a)}</section>`;
 
-// The private notebook is shop stationery, not a bureau form: pale blue feint rules, a red margin, and the printed
-// "No." and "Date" blanks of an exercise book, filled in by hand with the station day and the date.
-function notebookHead() {
-  const [d, m, y] = dateOf(view.day).split(' ');
-  const roman = {Jan:'i',Feb:'ii',Mar:'iii',Apr:'iv',May:'v',Jun:'vi',Jul:'vii',Aug:'viii',Sep:'ix',Oct:'x',Nov:'xi',Dec:'xii'}[m] ?? m;
-  return `<div class="notebook-head" aria-hidden="true"><span>No.<b>${view.day}</b></span><span>Date<b>${escape(d + '.' + roman + '.' + String(y).slice(2))}</b></span></div>`;
-}
-
 function agentsPage() {
   const underReview = view.agents.find(a => a.id === view.suspect);
   return `${pageHeading('Agent files')}
     ${fixture ? `<section class="panel personnel-index">${panelTitle('Station network', 'users-round', `<span class="section-meta">${countLabel(view.agents.length, 'agent')}</span>`)}${agentList(view.agents)}</section>` : rolodex(rolodexAgent)}
     ${fixture ? `<aside class="panel notebook-slip" aria-label="Private notebook"><h2>Private notebook</h2>
       ${underReview ? link('agent',underReview.id,escape(underReview.codename)+' · Under review '+icon('arrow-right'),'text-link') : '<p class="typescript">No agent under review</p>'}</aside>`
-    : `<aside class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="sr-only" id="notebook-label">Private notebook</h2>${notebookHead()}
-      <div class="notebook-lines">${underReview ? '<p>'+link('agent',underReview.id,escape(underReview.codename)+' · under review →','notebook-entry')+'</p>' : '<p>No agent under review</p>'}</div></aside>`}`;
+    : privateNotebook(view)}`;
 }
 
 // Parked (see docs/design/parked.md): the agent's access line, set beneath the header plaque as
@@ -757,20 +749,14 @@ function agentPage(id) {
   const assessment = `<section class="panel side-sheet">${panelTitle('Your source assessment', 'clipboard-list', help('grades'))}<div class="panel-body"><p>Grade this agent separately on each subject. Revise the letter when the settled accounts change your opinion. HQ weighs sent cables by the grade and judges it against the eventual finding.</p>
       ${Object.keys(a.grades).map(subject => gradeSelect(a, subject)).join('')}
       </div></section>`;
-  const suspectKey = btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', fixture ? 'button secondary' : 'question-key review-key', Boolean(a.loss && !a.suspicion));
   const watchful = a.suspicion && !a.loss;
-  const suspendKey = watchful ? btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact', fixture ? 'button secondary' : 'question-key review-key') : '';
-  const notebookActions = `${fixture ? suspectKey + suspendKey : '<div class="notebook-keys">' + suspectKey + suspendKey + '</div>'}
-      ${watchful ? `<div class="agent-referral"><p>${fixture ? 'Referral permanently ends contact with '+escape(a.codename)+'.' : 'Referral permanently ends contact.'}</p>
-      ${fixture ? btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')
-        : btn('refer', a.id, '<span>Refer to headquarters and withdraw agent</span>' + icon('arrow-right'), 'question-key referral-key')}</div>` : ''}`;
   const notebook = fixture ? `<section class="panel side-sheet notebook-slip">${panelTitle('Private notebook', 'file-search', help('exposure'))}<div class="panel-body">
       <p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p>
-      ${notebookActions}</div></section>`
-    // The same notebook as the agent files page: a page of shop stationery with pencilled entries.
-    : `<section class="panel notebook-slip private-notebook" aria-labelledby="notebook-label"><h2 class="sr-only" id="notebook-label">Private notebook</h2>${notebookHead()}
-      <div class="notebook-lines"><p>${a.suspicion ? 'Under review' : 'No entry for this agent'}</p></div>
-      <div class="notebook-actions">${notebookActions}</div></section>`;
+      ${btn('suspect', a.id, a.suspicion ? 'Clear suspicion' : 'Mark for review', 'button secondary', Boolean(a.loss && !a.suspicion))}
+      ${watchful ? btn(a.suspended ? 'resume' : 'suspend', a.id, a.suspended ? 'Resume contact' : 'Suspend contact', 'button secondary') +
+        `<div class="agent-referral"><p>Referral permanently ends contact with ${escape(a.codename)}.</p>
+          ${btn('refer', a.id, 'Refer to headquarters and withdraw agent', 'button referral-button')}</div>` : ''}</div></section>`
+    : privateNotebook(view, a);
   if (fixture) return `${pageHeading(a.codename,a.access)}
     <div class="detail-grid"><div class="detail-column">${profile}${record}${reportsPanel}</div>
     <aside class="detail-aside">${appointment}${assessment}${notebook}</aside></div>`;
@@ -1240,9 +1226,12 @@ app.addEventListener('click', async event => {
       }
       break;
     }
-    case 'suspect':
-      update(noteSuspect(state, view.suspect === value ? null : value), 'Private notebook updated.');
+    case 'suspect': {
+      const clear = view.suspect === value;
+      update(noteSuspect(state, clear ? null : value), 'Private notebook updated.');
+      app.querySelector('.review-mark')?.classList.add(clear ? 'erased' : 'just-marked');
       break;
+    }
     case 'question': {
       const file = view.reports.find(r => r.id === value);
       if (!file) break;

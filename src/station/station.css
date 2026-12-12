@@ -1152,8 +1152,8 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 /* The private notebook is a page of shop stationery: pale blue feint rules, a red double margin, and the printed
    "No." and "Date" blanks of an exercise book filled in by hand. No label: the paper says what it is. */
 .panel.private-notebook {
-  /* Caveat at 24/28 sets its baseline 22px into each line, so each rule is lifted 7px to sit just under the letters. */
-  --rule:28px; --rule-offset:-7px; --feint:#8fa9bfa6; --margin-x:40px; --print:#6a86a0;
+  container-type:inline-size;
+  --rule:32px; --rule-offset:0px; --feint:#8fa9bfa6; --margin-x:clamp(24px,8vw,40px); --print:#6a86a0;
   --head:46px; --paper-note:#fbf8ee;
   position:relative; padding:10px 0 0; border:0; border-radius:1px;
   /* The feint rules run the full depth of the page, under the keys too; only the head band above them is bare. */
@@ -1173,32 +1173,41 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   display:flex; justify-content:flex-end; align-items:flex-end; gap:22px; height:calc(var(--head) - 10px); padding:0 18px 4px calc(var(--margin-x) + 18px); box-sizing:border-box;
   font:400 11px/30px Caslon,Georgia,serif; letter-spacing:.06em; color:var(--print);
 }
-.notebook-head span {display:flex; align-items:baseline; gap:6px}
-/* Each blank is a printed rule with the hand-written entry sitting on it. */
+.notebook-head span {display:flex; align-items:flex-end; line-height:1.5; gap:6px}
 .notebook-head b {
-  display:inline-block; min-width:var(--blank, 64px); padding:0 4px; border-bottom:1px solid var(--print);
-  font:400 21px/24px Caveat,cursive; letter-spacing:0; color:#33415a; text-align:center; transform:translateY(1px);
+  display:flex; align-items:flex-end; justify-content:center; gap:.6px; padding:0 4px 2px;
+  min-width:78px; font-size:13px; border-bottom:1px solid var(--print);
 }
-.notebook-head span:first-child b {--blank:34px}
+.notebook-head span:first-child b {min-width:34px}
+.private-notebook img {display:block; flex:none; width:auto; pointer-events:none; user-select:none}
 .notebook-lines {
-  padding:0 18px var(--rule) calc(var(--margin-x) + 14px); min-height:calc(var(--rule) * 3);
-  font:400 24px/var(--rule) Caveat,cursive; color:#33415a;
+  padding:0 12px 24px calc(var(--margin-x) + 15px); min-height:calc(var(--rule) * 3);
+  font:400 clamp(16px,6.8cqw,21px)/1 Caveat,cursive; color:#16294a;
 }
 .notebook-lines p {margin:0}
-/* On a personnel file the notebook's controls sit below the rules. */
-.private-notebook .notebook-actions {padding:4px 18px 20px calc(var(--margin-x) + 14px); display:grid; justify-items:start; gap:12px}
-.private-notebook .notebook-actions:empty {display:none}
-/* Clear and suspend share one row; each key takes half when both are shown. */
-.notebook-keys {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; max-width:440px}
-.notebook-keys .review-key {min-width:0; width:100%; padding:8px 4px; font-size:clamp(.78rem,3.5vw,1.02rem); letter-spacing:.02em; white-space:nowrap}
-.private-notebook .agent-referral p {margin:0 0 10px; font:400 1rem/1.4 "IBM Plex Sans",system-ui,sans-serif; color:#2f3530}
-/* The referral is the notebook's one primary action: a painted rust sign with an arrow. */
-.question-key.referral-key {
-  margin-top:0; min-height:46px; padding:8px 18px; text-align:left;
-  background:repeating-linear-gradient(178deg,#ffffff07 0 2px,transparent 2px 5px,#0000000f 5px 6px,transparent 6px 11px),linear-gradient(#a14a34,#8c3c28);
+.notebook-lines button {display:block; padding:0; background:none; text-align:left; border:0; width:100%; font:inherit}
+.notebook-lines .ink-line {display:flex; gap:.4em; align-items:flex-end; height:var(--rule); padding-bottom:1px}
+.notebook-lines :is(button,a):focus-visible {outline:2px solid #ae6127; outline-offset:2px}
+.notebook-lines :is(button:enabled,a):active {background:#83623212}
+.notebook-lines .notebook-entry {font-size:clamp(15px,6.1cqw,21px); padding-bottom:17px; height:48px; gap:.28em; text-decoration:none}
+.notebook-lines .review-mark, .notebook-lines .contact-action {height:calc(2 * var(--rule)); padding-bottom:var(--rule); gap:.65em}
+.notebook-lines .contact-action {gap:.46em}
+.review-box {position:relative; flex:none}
+.review-box img:last-child {position:absolute; bottom:16%; left:14%; width:1.6em; rotate:-5deg; opacity:0}
+.review-mark[aria-pressed=true] .review-box img:last-child {opacity:1}
+.review-mark.erased .review-box img:last-child {opacity:.07}
+@media (prefers-reduced-motion:no-preference) {
+  .review-mark.just-marked .review-box img:last-child {animation:review-stroke .235s linear both}
 }
-.question-key.referral-key:not(:disabled):active {background:repeating-linear-gradient(178deg,#ffffff06 0 2px,transparent 2px 5px,#0000000d 5px 6px,transparent 6px 11px),#7a3322}
-.notebook-entry {color:inherit; text-decoration:underline; text-decoration-color:#33415a99; text-decoration-thickness:1px; text-underline-offset:1px}
+@keyframes review-stroke {
+  0% {clip-path:inset(0 100% 0 0)}
+  32% {clip-path:inset(0 82% 0 0)}
+  100% {clip-path:inset(0)}
+}
+.agent-referral p .ink-line:last-child {padding-left:.8em}
+.notebook-lines .refer-action {margin-top:var(--rule); width:fit-content; position:relative}
+.refer-action .ink-line:last-child {padding-left:1.6em}
+.refer-action .ink-line:last-child img:last-child {position:absolute; left:1.6em; bottom:-.72em; width:7.3em}
 
 /* The finding lies in the folder as a typed document: cream stock, its own edge and shadow, no rules. */
 .report-folder .finding {
@@ -1589,13 +1598,6 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .question-key:not(:disabled):active {background:repeating-linear-gradient(178deg,#ffffff06 0 2px,transparent 2px 5px,#0000000d 5px 6px,transparent 6px 11px),#152a24}
 .question-key:focus-visible {outline:3px solid #b36020; outline-offset:3px}
 @media (hover:hover) {.question-key:not(:disabled):hover {filter:brightness(1.12)}}
-.review-key {
-  margin-top:0; min-width:180px; min-height:46px; padding:8px 22px; color:#1d2a23; background:transparent;
-  border:2px solid #1d2a23; box-shadow:none;
-  font:600 1.15rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.04em; text-transform:uppercase;
-}
-.review-key:not(:disabled):active {background:#1d2a2314}
-@media (hover:hover) {.review-key:not(:disabled):hover {filter:none; background:#1d2a230d}}
 .appointment .question-key {font-size:1.1rem; min-height:38px; margin-top:10px}
 /* The day notice is a strip of ticker tape run out from the left edge of the screen and torn off where the text ends. */
 .planner-row + .return-notice {
@@ -2631,11 +2633,6 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
   .plaque-name {padding-left:4px}
   .plaque-caption {font-size:.95rem}
 }
-
-/* The outlined notebook keys are solid, so the feint rules pass behind them rather than through them. */
-.private-notebook .review-key {background:var(--paper-note) var(--bond)}
-/* Printed sans on the notebook page is set on its own paper, so no feint rule runs through the letters. */
-.private-notebook .agent-referral p {display:table; padding:0 3px; margin-left:-3px; background:var(--paper-note) var(--bond)}
 
 /* The city survey is a folded street plan tacked flat to the enamel. Pinned at the corners, its edges lift a little
    between the tacks, so the shadow is close and dark at the corners and falls softer and wider along the sides. */

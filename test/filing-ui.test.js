@@ -46,6 +46,37 @@ test('the reader can file each verdict with one tap while reading its evidence',
       await page.close();
     }
   });
+  await t.test('the private notebook keeps one review mark and follows the agent across files', async () => {
+    const page = await browser.newPage({viewport:{width:320,height:640},hasTouch:true});
+    page.setDefaultTimeout(6000);
+    try {
+      await page.goto(url+'#agent/linnet');
+      const book = page.getByRole('region',{name:'Private notebook'});
+      const mark = book.getByRole('button',{name:'Mark for review'});
+      const checkInk = async () => {
+        await book.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+        assert.ok(await book.evaluate(el => el.scrollWidth <= el.clientWidth));
+      };
+      await mark.tap();
+      await book.getByRole('button',{name:'Suspend contact'}).tap();
+      await page.reload();
+      assert.equal(await mark.getAttribute('aria-pressed'),'true');
+      await checkInk();
+      await book.getByRole('button',{name:'Resume contact'}).tap();
+      await page.goto(url+'#agents');
+      const entry = book.getByRole('link',{name:'LINNET · under review'});
+      await entry.waitFor();
+      await checkInk();
+      await entry.tap();
+      await mark.tap();
+      assert.equal(await mark.getAttribute('aria-pressed'),'false');
+      assert.equal(await book.getByRole('button').count(),1);
+      await page.goto(url+'#agents');
+      await book.getByAltText('No agent under review').waitFor();
+    } finally {
+      await page.close();
+    }
+  });
   await t.test('a held buzzer latches only on release and locks only its own daily choice', async () => {
     const page = await browser.newPage({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
     page.setDefaultTimeout(6000);
