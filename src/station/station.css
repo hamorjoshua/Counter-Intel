@@ -1455,9 +1455,13 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .planner-row .back-block {flex:none; min-height:0; height:24px; margin:0 0 2px; padding:0 9px 0 7px; gap:5px; border-radius:7px; font-size:.8rem; letter-spacing:.07em}
 .planner-row .back-block svg {width:13px; height:13px}
 .planner-row:has(.back-block) .planner-page {padding-bottom:10px}
-.back-block:active {transform:translateY(1px); box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #5a1f14,0 .5px 0 1px #5a1f14,0 1px 3px #2a241a33}
+/* With nowhere to go back to, the key stays in place but greyed: flat putty enamel, unlit, unpressable. */
+.back-block:disabled {cursor:default; color:#f1ede2; filter:none;
+  background:linear-gradient(#a9a69b,#a19e93);
+  box-shadow:inset 0 1px 0 #ffffff2e,0 0 0 1px #7d7a70,0 1.5px 0 1px #7d7a70}
+.back-block:not(:disabled):active {transform:translateY(1px); box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #5a1f14,0 .5px 0 1px #5a1f14,0 1px 3px #2a241a33}
 .back-block:focus-visible {outline:3px solid #b36020; outline-offset:2px}
-@media (hover:hover) {.back-block:hover {filter:brightness(1.06)}}
+@media (hover:hover) {.back-block:not(:disabled):hover {filter:brightness(1.06)}}
 /* Sector reporting: each entry is a separate leaf torn off the feed at its perforations. */
 .torn-leaves {display:grid; gap:14px; margin:0 12px}
 .torn-leaf {position:relative}
