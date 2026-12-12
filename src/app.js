@@ -1079,7 +1079,7 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
-  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', icon('arrow-left')+'<span>Back</span>', 'back-block', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
+  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', '<span class="back-key">'+icon('arrow-left')+'Back</span>', 'back-block', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
   if (scrollTop) window.scrollTo(0, scrollTop);
@@ -1135,9 +1135,20 @@ app.addEventListener('click', async event => {
   if (!control) return;
   const {action, value} = control.dataset;
   switch (action) {
-    case 'back':
+    case 'back': {
+      // Changing the route replaces the button, so let the key spring up first.
+      const key = control.querySelector('.back-key');
+      if (key && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (key.getAnimations().length) return;
+        const release = key.animate([
+          {transform:'var(--key-down)', boxShadow:'var(--key-shadow)', offset:0},
+        ], {duration: 115, easing: 'cubic-bezier(.2, .85, .35, 1.45)'});
+        await release.finished;
+        if (!control.isConnected) return;
+      }
       history.back();
       break;
+    }
     case 'planner-note': {
       const shown = control.getAttribute('aria-expanded') === 'true';
       control.setAttribute('aria-expanded', String(!shown));

@@ -85,6 +85,16 @@ export function presentStation({app,route,view}) {
   document.documentElement.style.removeProperty('--filing-bar-height');
   const main = app.querySelector('main');
   main.dataset.page = route.page;
+  // Touch browsers can defer :active until after the finger lifts.
+  const back = main.querySelector('.back-block:enabled');
+  if (back) {
+    back.onpointerdown = event => {
+      if (event.isPrimary && event.button === 0) back.classList.add('is-down');
+    };
+    back.onpointerup = back.onpointercancel = back.onpointerleave = event => {
+      if (event.isPrimary) back.classList.remove('is-down');
+    };
+  }
   const title = main.querySelector('h1');
   // Pages whose title is for screen readers only keep it hidden.
   if (!title.classList.contains('sr-only')) {

@@ -1439,29 +1439,38 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   box-shadow:inset 0 0 0 1.5px #6d5d39,inset 0 2px 4px #6d5d3955,0 0 0 3px #c4ae76,0 0 0 4px #5f5133,0 1.5px 0 2px #4f4329,0 3px 5px 1px #0005;
 }
 .site-header .manual-link:focus-visible {outline:2px solid #f0d58f; outline-offset:7px; text-decoration:none}
-/* Back is a flat woodblock-print block: red, cream condensed capitals, a plain arrow. */
+/* The brass bezel and the dark socket stay fixed while the ivory key travels. */
 .back-block {
-  position:relative; display:inline-flex; align-items:center; gap:8px; min-height:36px; margin-block:12px 16px; padding:0 15px 0 12px;
-  border:0; border-radius:9px; color:#f6e9cf; cursor:pointer; margin-bottom:19px;
-  background:radial-gradient(circle at 20% 15%,#ffffff12,transparent 60%),linear-gradient(#ad4630,#a1402b);
-  box-shadow:inset 0 1px 0 #ffffff33,inset 0 -1px 0 #00000026,0 0 0 1px #5a1f14,0 1.5px 0 1px #5a1f14,0 3px 5px #2a241a33;
-  font:600 1rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif; letter-spacing:.08em; text-transform:uppercase;
+  position:relative; flex:none; isolation:isolate; appearance:none; padding:3px 4px 6px;
+  border-radius:7px; background:linear-gradient(125deg,#93682e,#f7da97 15%,#ae8247 38%,#eaca89 75%,#91632c);
+  box-shadow:inset 0 1px 1px #fff1c3,0 0 0 1px #785626,0 1.5px 0 1px #573a19,0 3px 5px #2a241a66;
+  color:#18362c; font:600 .8rem/1 "IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  letter-spacing:.07em; text-transform:uppercase; user-select:none; -webkit-user-select:none;
+  -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
 }
-.back-block svg {width:16px; height:16px; flex:none}
-.back-block::after {content:''; position:absolute; inset:-4px -2px}
-.planner-row .back-block::after {inset:-10px -4px}
-.back-block span {padding-top:1px}
-/* Beside the planner slip, Back is a compact key the height of the slip's visible strip. */
-.planner-row .back-block {flex:none; min-height:0; height:24px; margin:0 0 2px; padding:0 9px 0 7px; gap:5px; border-radius:7px; font-size:.8rem; letter-spacing:.07em}
-.planner-row .back-block svg {width:13px; height:13px}
+.back-block::before {
+  content:''; position:absolute; inset:2px; border-radius:5px; background:#241c10;
+  box-shadow:0 1px 0 #fff3c980,inset 0 2px 2px #100c07;
+}
+/* Extend the hit area above and below the bezel without moving the planner. */
+.back-block::after {content:''; position:absolute; inset:-8px -4px}
+.back-key {
+  --key-down:translateY(3px);
+  --key-shadow:inset 0 2px 3px #67401766,inset 0 -1px 1px #b39764;
+  position:relative; display:flex; align-items:center; justify-content:center; gap:5px;
+  height:20px; padding:0 8px; border-radius:4px; pointer-events:none;
+  background:linear-gradient(#fff9e8,#f6e9cb 70%,#e8d5ae);
+  box-shadow:inset 1px 1px 1px #fff, inset -1px -1px 1px #bf9b66,0 2px 0 #bb965e,0 3px 0 #785934;
+  text-shadow:0 1px #fffaed;
+}
+.back-key svg {width:15px; height:15px}
+.back-block:is(.is-down,:focus-visible:active) .back-key {
+  transform:var(--key-down);
+  box-shadow:var(--key-shadow);
+}
+.back-block:disabled {filter:grayscale(.65)}
+.back-block:focus-visible {outline:3px solid #b36020; outline-offset:3px}
 .planner-row:has(.back-block) .planner-page {padding-bottom:10px}
-/* With nowhere to go back to, the key stays in place but greyed: flat putty enamel, unlit, unpressable. */
-.back-block:disabled {cursor:default; color:#f1ede2; filter:none;
-  background:linear-gradient(#a9a69b,#a19e93);
-  box-shadow:inset 0 1px 0 #ffffff2e,0 0 0 1px #7d7a70,0 1.5px 0 1px #7d7a70}
-.back-block:not(:disabled):active {transform:translateY(1px); box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #5a1f14,0 .5px 0 1px #5a1f14,0 1px 3px #2a241a33}
-.back-block:focus-visible {outline:3px solid #b36020; outline-offset:2px}
-@media (hover:hover) {.back-block:not(:disabled):hover {filter:brightness(1.06)}}
 /* Sector reporting: each entry is a separate leaf torn off the feed at its perforations. */
 .torn-leaves {display:grid; gap:14px; margin:0 12px}
 .torn-leaf {position:relative}
