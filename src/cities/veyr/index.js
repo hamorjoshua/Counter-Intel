@@ -23,8 +23,9 @@ export default defineCity({
   successorFinding: id => id === 'seam' ? ' The inquiry found her son’s residence permit among the Directorate papers.' :
     ' The inquiry found Directorate pay vouchers in the agent’s name.',
   station: {
-    name: 'Veyr', handover: 'Ward', adversary: 'the Lesovian Directorate', service: 'Directorate',
-    cover: 'Restitution Branch',
+    name: 'Veyr', handover: 'Ward', service: 'Directorate',
+    cover: 'Restitution Branch', mapTitle: 'City of Veyr', predecessor: 'A. Lowther',
+    memo: 'Before I left, the Lesovian Directorate quoted a passage from one of our cables.',
     openingWire: 'CARROW STREET FOR VEYR. You take over the station today under Restitution Branch cover at Hallergasse 9. Ward, Reiss and Vale hand you six agents in Lesovian-run offices, and the Lesovian Directorate has turned one of them. CORAM.',
   },
   manual: operations => operations,

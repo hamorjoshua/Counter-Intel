@@ -17,7 +17,7 @@ async function startBrowser(t) {
   return { browser, url };
 }
 
-test('a forced posting opens an independent winter station and restores it on reload', async t => {
+test('forced postings carry standing through winter to the occupied town and stop there', async t => {
   const { browser, url } = await startBrowser(t);
   const page = await browser.newPage();
   page.setDefaultTimeout(6000);
@@ -44,13 +44,49 @@ test('a forced posting opens an independent winter station and restores it on re
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('counterintel-winter-station-v1')).day === 2);
   await page.reload();
   await page.locator('[data-sector="winter-sector-1"]').waitFor();
-  assert.equal((await save('winter')).day, 2);
+  const winterDayTwo = await save('winter');
+  assert.equal(winterDayTwo.day, 2);
   for (const route of ['sector/winter-sector-1', 'agents', 'agent/winter-agent-1', 'hq', 'reference', 'reports']) {
     await page.goto(url + '#' + route);
     await page.locator(`main[data-page="${route.split('/')[0]}"]`).waitFor();
     assert.doesNotMatch(await page.locator('main').textContent(), /Veyr|Lesovian|undefined/i);
     assert.equal(await page.locator('img[src="undefined"]').count(), 0);
   }
+  await page.goto(url + '#debug');
+  await debug('post-deadline');
+  await debug('handover');
+  await debug('report');
+  await page.locator('[data-action="take-posting"]').click();
+  await page.locator('[data-sector="third-sector-1"]').waitFor();
+  assert.equal(await page.locator('[data-sector]').count(), 6);
+  const town = await save('third');
+  assert.equal(town.day, 1);
+  assert.equal(town.trust, Math.round(winterDayTwo.trust * 50) / 100);
+  assert.deepEqual(town.files, []);
+  assert.equal((await save('winter')).day, 2);
+  const campaign = await page.evaluate(() => JSON.parse(localStorage.getItem('counterintel-campaign-v1')));
+  assert.deepEqual(campaign.closed.map(report => report.cityId), ['veyr', 'winter']);
+  await page.reload();
+  await page.locator('[data-sector="third-sector-1"]').waitFor();
+  assert.match(await page.locator('main').textContent(), /resistance.*safe house/i);
+  for (const [route, expected] of [
+    ['agent/third-agent-1', /member of the local resistance/i],
+    ['hq', /Bureau safe house/i],
+    ['reference', /six agents belong to the local resistance/i],
+  ]) {
+    await page.goto(url + '#' + route);
+    await page.locator(`main[data-page="${route.split('/')[0]}"]`).waitFor();
+    const text = await page.locator('main').textContent();
+    assert.match(text, expected);
+    assert.doesNotMatch(text, /Veyr|Winter|Lesovian|undefined/i);
+  }
+  await page.goto(url + '#debug');
+  await debug('post-deadline');
+  await debug('handover');
+  await debug('report');
+  await page.locator('.posting-take').waitFor();
+  assert.match(await page.locator('.posting-take').textContent(), /last station/);
+  assert.equal(await page.locator('[data-action="take-posting"]').count(), 0);
   assert.deepEqual(errors, []);
 });
 

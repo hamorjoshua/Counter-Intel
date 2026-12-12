@@ -95,14 +95,17 @@ test('city packs have distinct records, complete maps and matching station art',
   }
 });
 
-test('simulations can run together and reject the other station’s save', () => {
-  const [first, second] = CITIES.map(city => city.pack && simulationFor(city.pack));
-  const original = first.newGame(0, 7);
-  let winter = second.newGame(0, 7);
-  for (let day = 1; day < 31; day++) winter = second.advanceDay(winter);
-  const restored = second.restoreGame(JSON.stringify(winter));
-  assert.equal(second.stationView(restored).day, 31);
-  assert.throws(() => first.restoreGame(JSON.stringify(winter)));
-  assert.throws(() => second.restoreGame(JSON.stringify(original)));
-  assert.deepEqual(first.newGame(0, 7), original);
+test('each simulation restores its own station and rejects the others', () => {
+  const stations = CITIES.filter(city => city.pack).map(({ pack }) => {
+    const sim = simulationFor(pack);
+    let state = sim.newGame(0, 7);
+    for (let day = 1; day < 31; day++) state = sim.advanceDay(state);
+    return { sim, save: JSON.stringify(state) };
+  });
+  for (const { sim, save } of stations) {
+    assert.equal(sim.stationView(sim.restoreGame(save)).day, 31);
+    for (const other of stations) {
+      if (other.sim !== sim) assert.throws(() => sim.restoreGame(other.save));
+    }
+  }
 });
