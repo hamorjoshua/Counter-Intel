@@ -934,16 +934,20 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
    Tabs carry only a hand-written label. Inside the front folder sits the section's registry form. */
 .folder-stack {
   --manila:linear-gradient(#bb803731 0 0),#c9b58b var(--board); --folder-edge:#9c8b65;
-  --step:3px; --peek:28px; --top:calc(var(--peek) + 4 * var(--step) + 3px);
+  --step:4px; --peek:28px; --top:calc(var(--peek) + 4 * var(--step) + 3px);
   position:relative; isolation:isolate; margin:0 0 14px; padding-top:var(--top);
 }
+/* Each rim: the folder's cut edge, a catch of light along it, then its face darkening toward the next folder's edge,
+   which stands in front and shades it. Back rims sit deeper in shadow than front ones. */
 .folder-stack::before {
   content:''; position:absolute; z-index:0; left:0; right:0; top:calc(var(--top) - 4 * var(--step)); height:calc(4 * var(--step) + 24px);
   border-inline:1px solid var(--folder-edge); border-radius:4px 4px 0 0;
   background:linear-gradient(to bottom,
-    #5e4a2a99 0 1px, #3c2d1438 1px 3px,  #5e4a2a8c 3px 4px, #3c2d142b 4px 6px,
-    #5e4a2a80 6px 7px, #3c2d141f 7px 9px,  #5e4a2a73 9px 10px, #3c2d1412 10px 12px, transparent 12px), var(--manila);
-  /* Rim shades match the tabs: 22%, 17%, 12% and 7% of the folder's brown, back to front. */
+    #5e4a2aa6 0 1px, #fff0c825 1px 2px, #3c2d1426 2px, #3c2d1466 4px,
+    #5e4a2a99 4px 5px, #fff0c82e 5px 6px, #3c2d141c 6px, #3c2d1459 8px,
+    #5e4a2a8c 8px 9px, #fff0c838 9px 10px, #3c2d1412 10px, #3c2d144d 12px,
+    #5e4a2a80 12px 13px, #fff0c840 13px 14px, #3c2d140a 14px, #3c2d1440 16px, transparent 16px), var(--manila);
+  box-shadow:2px 0 0 #ae9b78,3px 1px 6px #32271933;
 }
 .folder-tabs {position:absolute; inset:0 0 auto; z-index:2; height:calc(var(--top) + 1px)}
 .folder-tab {
@@ -954,10 +958,14 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
   border:1px solid var(--folder-edge); border-bottom:0; border-radius:8px 8px 0 0; cursor:pointer;
   background:linear-gradient(color-mix(in srgb, #3c2d14 calc(var(--depth) * 5% + 2%), transparent) 0 0), var(--manila);
   color:#3a2f1f; font:400 clamp(10px,2.7vw,13px)/1 var(--typewriter); letter-spacing:.02em;
+  /* Lit from the upper left: each tab throws a soft shadow to its right, a highlight runs along its top fold, and the
+     folder standing in front shades its foot. */
+  box-shadow:inset 1px 1px 0 #fff0c84d, inset 0 -5px 5px -3px #3c2d1438, 2px -1px 3px -1px #32271938;
 }
 /* Each tab is cut from its own folder: it runs down over that folder's rim line, in the folder's own shade, so tab and
    folder read as one piece. The front folder's tab runs down into the body over the folder's top edge. */
-.folder-tab[aria-pressed="true"] {z-index:7; top:calc(var(--top) - var(--peek)); height:calc(var(--peek) + 1px); background:var(--manila); color:#241c10}
+.folder-tab[aria-pressed="true"] {z-index:7; top:calc(var(--top) - var(--peek)); height:calc(var(--peek) + 1px); background:var(--manila); color:#241c10;
+  box-shadow:inset 1px 1px 0 #fff0c866, 3px -1px 5px -1px #3227194d, -2px -1px 4px -2px #32271933}
 .folder-tab::after {
   content:""; position:absolute; inset:0; pointer-events:none; opacity:var(--paper-wear);
   background:radial-gradient(ellipse 38px 12px at calc(25% + var(--slot) * 12%) top,#75452136,transparent);
