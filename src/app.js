@@ -1,3 +1,4 @@
+import {investigationDesk} from './station/investigation.js';
 import {privateNotebook} from './station/notebook.js';
 import {escape} from './casefile/paper.js';
 import {reportPapers, comparePapers, typed} from './station/report-papers.js';
@@ -192,8 +193,10 @@ const trustOnScale = value => Number(value.toFixed(1)).toString().replace('-','�
 const dueToday = () => view.reports.filter(r => !r.decision && lastFilingDay(r) === view.day);
 
 function strip() {
-  const due = dueToday().length;
-  const open = view.reports.filter(r => !r.decision).length;
+  const w = view.investigation;
+  const questions = w && pack.investigation.questions.filter(q => q.opens<=w.day && q.due>=w.day && !w.filings[q.id]);
+  const due = questions ? questions.filter(q => q.due===w.day).length : dueToday().length;
+  const open = questions?.length ?? view.reports.filter(r => !r.decision).length;
   if (fixture) return `<div class="station-strip" data-object="docket">
     <span class="docket-cell"><small>${dateOf(view.day).replace(/ (\d{4})$/,'<span class="docket-year"> $1</span>')}</small><b>Day ${view.day}</b></span>
     <a class="docket-cell trust-link" href="#hq/return" aria-label="Station Return, trust ${trustOnScale(view.hq.trust)}"><small>Trust</small><b>${trustOnScale(view.hq.trust)}</b></a>
@@ -269,6 +272,13 @@ function filingOrder(a,b) {
 // Carrow Street’s first wire to the new head of station. It stays on the wire until the first finding.
 
 function deskBrief(open) {
+  if (view.investigation) {
+    const w = view.investigation;
+    const due = pack.investigation.questions.filter(q => q.due===w.day && !w.filings[q.id]);
+    return `<div class="desk-brief"><p><strong>The winter subscription · ${w.day>7?'Closed':'Day '+w.day+' of 7'}</strong></p>
+      <p>${w.day>7?'Review the findings in the register.':w.day in w.editions?'Press edition retained.':'Choose one press edition in the register before advancing.'}</p>
+      ${due.map(q=>'<p>Due today · '+q.title+'</p>').join('')}</div>`;
+  }
   const lessons = [
     'Read the claim, then credit or doubt it. Cable your judgement to headquarters or hold it at the station.',
     'Trace each account to its origin. A sector digest can repeat a document already on your desk.',
@@ -316,7 +326,7 @@ function stationPage() {
   const latest = view.reports.filter(r => r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
   return `${pageHeading('Station desk')}
     <div class="desk-layout"><section class="panel routing-panel">
-      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+countLabel(open.length,'file')+'</span>')}
+      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+(view.investigation ? countLabel(view.investigation.papers.length,'paper') : countLabel(open.length,'file'))+'</span>')}
       ${deskBrief(open)}
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
@@ -406,6 +416,7 @@ function teamKey(sector) {
 }
 
 function reportsPage(filter) {
+  if (view.investigation) return pageHeading('Register') + investigationDesk(view,pack.investigation);
   const types = [['open', 'Awaiting decision', r => !r.decision], ['pending', 'Filed', r => r.decision && !r.outcome], ['settled', 'Findings', r => r.outcome], ['outgoing', 'Outgoing cables', r => r.decision?.disposition === 'send'], ['all', 'All reports', () => true]];
   const groups = types.map(([key, name, match]) => ({key, name, reports: view.reports.filter(match)}));
   const group = groups.find(item => item.key === filter) ?? groups.find(item => item.key === reportFilter);
@@ -805,8 +816,8 @@ function hqPage() {
     <span>${dateOf(request?.opened ?? view.day)}</span><strong class="wire-state${request && !request.decision ? ' cable-request' : ''}">${cableState}</strong></div>
     <h3>${escape(cableTitle)}</h3>${request ? '<p>'+escape(request.claim)+'</p>'+link('report',request.id,'Open '+escape(request.id)+' '+icon('arrow-right'),'text-link') : ''}</div></section>`
     : `<section class="hq-wire" aria-label="Headquarters wire">
-      ${view.reports.some(r => r.outcome) ? '' : telegram('wire-opening', 1, 1, openingWire, 'ROUTINE', '')}
-      ${request ? telegram('wire-request', request.opened, 1 + request.opened, `Carrow Street for ${station.name}. Assess `+ref(request.id)+', '+request.title+'. '+request.claim+' Coram.', 'IMMEDIATE', requestStamp,
+      ${view.investigation ? '' : view.reports.some(r => r.outcome) ? '' : telegram('wire-opening', 1, 1, openingWire, 'ROUTINE', '')}
+      ${view.investigation ? '' : request ? telegram('wire-request', request.opened, 1 + request.opened, `Carrow Street for ${station.name}. Assess `+ref(request.id)+', '+request.title+'. '+request.claim+' Coram.', 'IMMEDIATE', requestStamp,
           link('report', request.id, 'Open '+escape(ref(request.id))+' '+icon('arrow-right'), 'tg-link'))
         : telegram('wire-clear', view.day, 1 + view.day, `Carrow Street for ${station.name}. Nothing further. Coram.`, 'ROUTINE', '<span class="paper-stamp">Line clear</span>')}</section>`;
   if (!fixture) {
@@ -833,12 +844,12 @@ function hqPage() {
       ${monitor('crt-calibration', 'Grade calibration', 'grades', calibration + (ungraded ? `<p class="crt-line">Ungraded (F) · ${countLabel(ungraded, 'cable')}</p>` : ''))}
     </div><div class="hq-dispatch">
       ${bureauForm('dispatch-form', 'outgoing-title', `${station.name} Station · Cipher Office`, 'Register of Outgoing Cables', 'Form C 9',
-        bfCell('Cables sent', String(sent.length), 'bf-tally') + bfCell('Awaiting findings', String(pending.length), 'bf-tally') + bfCell('Findings received', String(settled.length), 'bf-tally'),
+        bfCell('Cables sent', String(hq.sent), 'bf-tally') + bfCell('Awaiting findings', String(hq.pending), 'bf-tally') + bfCell('Findings received', String(hq.correct+hq.incorrect), 'bf-tally'),
         (pending.length ? '<p class="bf-section">Awaiting findings</p>' + tornLeaves(pending) : '')
         + (settled.length ? '<p class="bf-section">Latest findings</p>' + tornLeaves(settled.slice(0, 10)) : '')
         + (settled.length > 10 ? link('reports', 'outgoing', 'All outgoing cables in the Report <span class="nowrap">register'+icon('arrow-right')+'</span>', 'folder-link') : ''))}
       ${bureauForm('dispatch-form', 'copies-title', `${station.name} Station · Registry`, 'Station Copies Held', 'Form R 3',
-        bfCell('Reports held at station', String(held.length), 'bf-tally bf-span3'), held.length ? tornLeaves(held) : '')}</div>`;
+        bfCell('Reports held at station', String(hq.held), 'bf-tally bf-span3'), held.length ? tornLeaves(held) : '')}</div>`;
   }
   return `${pageHeading('Headquarters')}<div class="hq-ledgers">
     <section class="panel">${panelTitle('Reporting assessment', 'radio', help('headquarters'))}<div class="panel-body">
@@ -876,6 +887,7 @@ function hqPage() {
 const bfCell = (label, value, cls = '') => `<div class="bf-cell ${cls}"><span class="bf-label">${label}</span><span class="bf-typed">${typed(value)}</span></div>`;
 // Only empty preview packs get layout copy. It never enters the station ledger.
 function sampleReport(agent) {
+  if (view.investigation) return `<div class="bf-cell bf-span3"><a class="bf-link" href="#reports">${agent?.codename==='CROWN' && view.investigation.day>=3?'Personnel allegation · ':''}Open the winter subscription file →</a></div>`;
   if (!agent || pack.DOSSIERS.length || cityById(pack.id).open) return '';
   return `<div class="bf-cell bf-span3"><span class="bf-label">Sample report · ${escape(agent.codename)} · ${escape(agent.primarySubject)}</span>
     <p class="bf-typed bf-statement" lang="zxx">${typed('Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.')}</p></div>`;
@@ -959,7 +971,7 @@ function postingPage(value) {
   const agents = report.agents.map(a => `${a.codename}${a.directorate ? ` (${station.service})` : ''} · ${a.standing} · ${a.correct} of ${countLabel(a.total, 'account')} borne out`);
   const form = bureauForm('closing-report', 'closing-title', 'Overseas Research Bureau · Carrow Street', 'Closing Report', 'Form S 9',
     bfCell('Station', city.name) + bfCell('Tenure', `Day 1 to day ${report.lastDay}`) + bfCell('Posting', postingReasons[report.reason] ?? 'Not yet ordered')
-    + `<div class="bf-cell bf-span3"><span class="bf-label">${station.service} source</span><ul class="bf-list">${sources.map(item).join('')}</ul></div>`
+    + `<div class="bf-cell bf-span3"><span class="bf-label">${station.service} source</span><ul class="bf-list">${sources.length ? sources.map(item).join('') : item("None")}</ul></div>`
     + bfCell('Cables sent', String(report.cables.sent), 'bf-tally') + bfCell('Borne out', String(report.cables.correct), 'bf-tally') + bfCell('Contradicted', String(report.cables.incorrect), 'bf-tally')
     + `<div class="bf-cell bf-span3"><span class="bf-label">The network at handover</span><ul class="bf-list">${agents.map(item).join('')}</ul></div>`
     + bfCell('Standing with headquarters', trustOnScale(report.trust)) + (next ? bfCell('Carried to the next station', trustOnScale(report.carried)) : '') + bfCell('Held at station', String(report.cables.held)),
@@ -984,7 +996,7 @@ function debugPage() {
       ${row('City', escape(cityById(campaign.cityId).name) + ' · ' + escape(SAVE_KEY))}
       ${row('Day', String(view.day) + ' · ' + escape(dateOf(view.day)))}
       ${row('Trust', escape(trustOnScale(view.hq.trust)))}
-      ${row(`${station.service} source`, debugReveal ? escape(mole.codename) + (state.handler?.successor ? ' (successor)' : '') : '<i>hidden</i>')}
+      ${row(`${station.service} source`, debugReveal ? escape(mole?.codename ?? 'None') + (state.handler?.successor ? ' (successor)' : '') : '<i>hidden</i>')}
       ${row('Ready for posting', stationReady(view) ? 'Yes' : 'No')}
     </dl>
     <ul class="debug-list">${agents}</ul>
@@ -1021,7 +1033,7 @@ async function debugAction(op) {
     case 'advance-deadline': update(advance(Math.max(0, POSTING.deadlineDay - state.day)), 'Advanced to the deadline.'); break;
     case 'refer-mole': {
       const id = state.doubleAgent;
-      if (state.network[id].loss) break;
+      if (!id || state.network[id].loss) break;
       const suspected = state.suspect === id ? state : noteSuspect(state, id);
       update(handleSuspect(suspected, id, 'refer'), 'Source referred.');
       break;
@@ -1123,7 +1135,7 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
-  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', '<span class="key-cap">'+icon('arrow-left')+'Back</span>', 'back-block mechanical-key', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
+  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', '<span class="key-cap">'+icon('arrow-left')+'Back</span>', 'back-block mechanical-key', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${route.page==='hq' && view.investigation ? investigationDesk(view,pack.investigation,true) : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
   if (scrollTop) window.scrollTo(0, scrollTop);
@@ -1243,7 +1255,20 @@ app.addEventListener('click', async event => {
       lastRoute = location.hash;
       render();
       break;
+    case 'investigate': {
+      if (!view.investigation) break;
+      const [kind, raw] = value.split('/');
+      const next = pack.investigation.order(state,kind,raw==='hold'?raw:Number(raw));
+      if (next!==state) update(next, 'Register updated.');
+      break;
+    }
     case 'advance': {
+      if (view.investigation) {
+        const w = view.investigation;
+        const due = pack.investigation.questions.find(q => q.due===w.day && !w.filings[q.id]);
+        if (due && !await confirmAction(due.title+' Advance without filing?', {title:'Cable due today',accept:'Advance day'})) break;
+        if (view.investigation!==w) break;
+      }
       const due = dueToday();
       const day = state.day;
       if (due.length) control.classList.add('afterglow');
@@ -1254,8 +1279,8 @@ app.addEventListener('click', async event => {
       if (!due.length) app.querySelector('.crt-key')?.classList.add('afterglow');
       const notice = document.createElement('p');
       notice.className = 'return-notice';
-      const received = view.reports.filter(r => r.opened === view.day).length;
-      const findings = view.reports.filter(r => r.outcome?.day === view.day).length;
+      const received = view.investigation?.papers.filter(p => p.day+view.investigation.start-1===view.day).length ?? view.reports.filter(r => r.opened === view.day).length;
+      const findings = view.investigation ? pack.investigation.questions.filter(q => q.due+view.investigation.start===view.day).length : view.reports.filter(r => r.outcome?.day === view.day).length;
       notice.textContent = `Day ${view.day} begins · ${dateOf(view.day)} · ${countLabel(received, 'new report')} · ${countLabel(findings, 'finding')}`;
       (app.querySelector('.planner-row') ?? app.querySelector('.station-strip')).after(notice);
       announcement.textContent = notice.textContent;

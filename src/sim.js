@@ -224,11 +224,12 @@ export function simulationFor(pack) {
     };
     state.hand = dealHands(state.seed);
     state.dealt = Object.fromEntries(agentIds.map(id => [id, HAND_SIZE]));
-    state.doubleAgent = agentIds[Math.floor(draw(state) * agentIds.length)];
+    state.doubleAgent = pack.investigation ? null : agentIds[Math.floor(draw(state) * agentIds.length)];
     state.rotation = shuffled(state, agentIds);
     for (const id of agentIds) state.network[id] = { grades: subjectGrades(id), lastMeeting: null, restDay: null, ...newPosting() };
     for (let i = 0; i < 3; i++) routineReport(state);
     markRequest(state);
+    pack.investigation?.open(state, () => draw(state));
     return state;
   }
 
@@ -295,6 +296,7 @@ export function simulationFor(pack) {
   function passDay(state) {
     state.day++;
     dailyTrust(state);
+    pack.investigation?.advance(state, teamOf(state).sectorId, adjustTrust);
     teamDay(state);
     for (const file of state.files) {
       const agent = state.network[dossiersById.get(file.dossierId).agentId];
@@ -765,7 +767,22 @@ export function simulationFor(pack) {
       registry: state.files.find(f => f.check?.ordered === state.day)?.id ?? null,
       team: team.next?.sectorId ?? null,
     };
-    return { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, team: { sectorId: team.sectorId, since: team.since, next: team.next?.sectorId ?? null }, bookings };
+    const station = { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, team: { sectorId: team.sectorId, since: team.since, next: team.next?.sectorId ?? null }, bookings };
+    if (pack.investigation) {
+      const { papers, editions, filings, findings, day, start } = state.investigation;
+      for (const [id, filing] of Object.entries(filings)) {
+        if (filing.answer === 'hold') hq.held++;
+        else {
+          hq.sent++;
+          if (!findings[id]) hq.pending++;
+          else if (filing.answer === findings[id].truth) hq.correct++;
+          else hq.incorrect++;
+        }
+      }
+      station.investigation = structuredClone({start,day,editions,filings,findings,
+        papers:papers.map(({facts,...p}) => p)});
+    }
+    return station;
   }
 
   function validFile(file) {
@@ -805,7 +822,7 @@ export function simulationFor(pack) {
       }
     }
     if (![OLD_VERSION, SAVE_VERSION].includes(state?.version) || !Number.isFinite(state.savedAt) || !Number.isInteger(state.day) || state.day < 1 ||
-        !Number.isInteger(state.seed) || !Number.isInteger(state.nextNumber) || !agentIds.includes(state.doubleAgent) ||
+        !Number.isInteger(state.seed) || !Number.isInteger(state.nextNumber) || (!agentIds.includes(state.doubleAgent) && !(pack.investigation && state.doubleAgent === null)) ||
         !Array.isArray(state.rotation) || state.rotation.length !== agentIds.length ||
         !Number.isInteger(state.rotationIndex) || state.rotationIndex < 0 || state.rotationIndex >= agentIds.length ||
         !agentIds.every(id => state.rotation.includes(id) && (state.network?.[id]?.grades ?
@@ -884,6 +901,13 @@ export function simulationFor(pack) {
         const suffix = person.loss.match(/ The inquiry found .+$/u)?.[0] ?? '';
         person.loss = losses[id][person.referral === 'confirmed' ? 2 : 3] + suffix;
       }
+    }
+    if (pack.investigation) {
+      if (state.investigation === undefined) {
+        // Old empty previews drew a placeholder source before a case existed.
+        state.doubleAgent = null;
+        pack.investigation.open(state, () => draw(state));
+      } else if (!pack.investigation.valid(state)) throw new TypeError('Incomplete investigation.');
     }
     state.service ??= cityService(state.day);
     if (!state.lastTrustEntry) recoverTrustEntry(state);

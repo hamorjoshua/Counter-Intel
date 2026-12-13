@@ -75,6 +75,8 @@ East foreshore. The **January Fair** takes over the summer regatta ground. **The
 
 **Toni Falk**, proprietor of the Empress, lets the laundry children ride before opening. **Rosa Kern**, the photographer, numbers each plate with the time and the car. The Tourist Office owns one print from every sitting. Kern owns the negatives.
 
+The wheel attendants and the electrician founded the fair branch of the **Sunday Committee**. Seven of the nine crew signed away an hour’s overtime to the winter fund. Their delegate wants the money for a joint strike with the mill and tram crews. The two who kept their pay have agreed to walk out too. Both owe rent on their caravans.
+
 ### V · Waschgrund — THIMBLE
 
 South shore. The **Lake Laundry** takes in hotel linen on the ground floor. Forty-seven families live upstairs in the old inhalation wards. On wash days the walls sweat through the wallpaper. The rooms cost extra because the lease includes steam heat.

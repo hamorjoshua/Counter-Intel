@@ -8,6 +8,10 @@ The campaign and city loader work. Each entry in `CITIES` in `src/campaign.js` h
 
 Veyr is playable. Kesselbrück and Courlevin each have a debug pack with a city plan, a folded desk map, title lettering, six named districts, six agent files with two reporting subjects apiece and no dossiers.
 
+Kesselbrück also has a playable seven-day investigation. Open `#debug`, choose **Start in Kesselbrück**, then open **Register**. Its papers live in the station save under `investigation`. The ordinary dossier queue stays empty. See [the winter week](station-intelligence.md#the-winter-week) for the filing and save rules.
+
+The [intelligence design](station-intelligence.md) includes a [desk exercise](station-exercise.html) for both later postings. It runs separately from campaign saves.
+
 The [Veyr naming sheet](../veyr-naming-sheet.md) sets out the Bureau and the four powers. The draft sheets for [Kesselbrück](../kesselbrueck-naming-sheet.md) and [Courlevin](../courlevin-naming-sheet.md) propose local names, people and a shared history for review.
 
 ## What a city supplies

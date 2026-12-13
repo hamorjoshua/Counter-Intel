@@ -1,0 +1,14 @@
+.inquiry-grid {display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}
+.inquiry {background:#eee4c8;color:#29291f;box-shadow:0 4px 10px #23190747;margin-bottom:20px}
+.inquiry>header,.inquiry article {padding:16px clamp(14px,2vw,26px)}
+.inquiry>header {background:#304b40;color:#fff8df;border-bottom:4px double #e2c793}
+.inquiry article {background:linear-gradient(95deg,#f5ebd1,#fcf6e6);border-bottom:1px dashed #988963;font:16px/1.48 var(--serif)}
+.inquiry small {font:bold 13px/1.4 var(--type);letter-spacing:.04em;text-transform:uppercase}
+.inquiry article small {color:#853521}
+.inquiry h3 {font-size:21px;font-weight:bold}
+.inquiry p,.inquiry a,.inquiry button {margin-top:8px}
+.inquiry a {display:block;text-decoration:underline}
+.inquiry .dispatch {display:flex;flex-wrap:wrap;gap:0 7px}
+.inquiry button {padding:9px 12px;background:#304b40;color:#fff9e8;border-radius:3px;box-shadow:0 2px #15261f;font:15px/1.35 var(--type)}
+.inquiry button:hover,.inquiry button:focus-visible {background:#893d25}
+@media(max-width:760px){.inquiry-grid {display:block}}

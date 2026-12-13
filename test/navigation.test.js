@@ -190,3 +190,30 @@ test('detail screens use the same history as the browser', async t => {
   await page.waitForURL(url + '#station');
   assert.notEqual((JSON.parse(await savedPosting())).seed, JSON.parse(beforeReset).seed);
 });
+
+test('winter register retains press selections, cables and findings through day eight', async t => {
+  const { browser, url } = await startBrowser(t);
+  const page = await browser.newPage({viewport:{width:375,height:800}});
+  page.setDefaultTimeout(4500);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(url+'#debug');
+  await page.locator('[data-value="city:winter"]').click();
+  await page.locator('[data-sector="winter-sector-1"]').waitFor();
+  await page.goto(url+'#reports');
+  const click = value => page.locator('[data-action="investigate"][data-value="'+value+'"]').click();
+  for (let day=1; day<=7; day++) {
+    await click('press/1');
+    if (day===3) await click('interview/0');
+    if (day===4) await click('strike/1');
+    if (day===6) await click('threat/0');
+    if (day===7) await click('source/hold');
+    await page.reload();
+    await page.getByText('Retained · The Seventh Day').waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await page.locator('[data-action="advance"]').first().click();
+  }
+  await page.getByText('Special file · Final return').waitFor();
+  assert.equal(await page.getByText(/^Finding ·/).count(),3);
+  assert.deepEqual(errors,[]);
+});

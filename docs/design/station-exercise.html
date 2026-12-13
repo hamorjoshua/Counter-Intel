@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station intelligence · Desk exercises</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#233e36;color:#213a31;font:16px/1.48 Georgia,serif}
+main{max-width:960px;margin:auto;padding:26px 18px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{color:#fff4d6}h1{margin:3px 0 12px;font-size:clamp(30px,5vw,48px);font-weight:normal}
+small,button,label,legend,.tag{font:700 12px/1.45 system-ui;letter-spacing:.075em;text-transform:uppercase}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid;padding:11px 14px;background:transparent;color:inherit}
+button:hover,button[aria-pressed=true]{background:#ffe4a0;color:#173931}
+section,article{background:#fff5d9 url('../../src/station/art/paper/cotton.webp') center/cover;padding:clamp(14px,3vw,26px);box-shadow:0 4px 9px #0003}
+section{margin:20px 0 15px;border-top:5px solid #ab4b2c}
+h2,h3{margin:4px 0 10px;line-height:1.2}h2{font-size:26px}
+p{margin:9px 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{display:flex;flex-direction:column}
+.person{display:flex;gap:16px;align-items:center;border-bottom:2px solid;padding-bottom:14px}
+img{width:82px;border:4px solid #fffaf0;box-shadow:0 2px 5px #0003;transform:rotate(-2deg)}
+blockquote{margin:16px 0 6px;font:16px/1.5 'Courier New',monospace;color:#201f1a}
+.tag{color:#903719}
+.note{background:#e8d8ae80;padding:12px;border-left:3px solid #a44726;margin:6px 0 14px}
+fieldset{border:none;padding:0;margin:auto 0 0}
+label{display:inline-flex;gap:4px;align-items:center;padding:10px 7px 10px 0;cursor:pointer}
+input{accent-color:#204a3c;width:17px;height:17px}
+footer{padding:20px 0}footer button{background:#ffedbc;color:#223e34}
+:focus-visible{outline:3px solid #db8133;outline-offset:3px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{display:block}main{padding:16px 10px}img{width:68px}}
+</style>
+<style>
+body{margin:0}
+article{border-top:4px solid #b69450;min-width:0}
+article.personnel{border-color:#92381e;background-image:url('../../src/station/art/paper/manila.webp')}
+article.return{border-color:#3d7374}
+.grid article:last-child:nth-child(odd){grid-column:1/-1}
+article.return p,article.personnel p{font:15px/1.5 'Courier New',monospace}
+article.return{background-image:url('../../src/station/art/paper/onionskin.webp')}
+article h3{margin-top:10px}
+article p{margin-bottom:0}
+.grid{margin:18px 0}
+section button:hover{background:#233e36;color:white}
+button:disabled{opacity:.55;cursor:default;background:transparent;color:inherit}
+label{display:flex;cursor:pointer;letter-spacing:.03em}
+input{flex-shrink:0}
+#orders{border-top:4px solid #b69450}
+#orders h2{margin:8px 0}
+h1{font-size:clamp(28px,4vw,42px)}
+h2:focus{outline:none}
+nav{margin-bottom:10px}
+main>nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));color:#fff4d6}
+main>nav button{text-align:left;overflow-wrap:anywhere}
+@media(max-width:540px){main>nav{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div><small>Overseas Research Bureau · Exercise</small><h1 id="title"></h1></div>
+</header>
+<nav aria-label="Investigation"></nav>
+<div id="papers"></div>
+<form id="orders"></form>
+<footer><small>Practice only · No campaign save</small>
+<button id="again">New investigation</button></footer>
+</main>
+<script type="module">
+import {winter,fund,spring,command} from './station-cases.js';
+
+const papers=document.querySelector('#papers');
+const orders=document.querySelector('#orders');
+const cases=[winter,fund,spring,command];
+const menu=document.querySelector('nav');
+const tabs=cases.map(item=>{
+  const button=document.createElement('button');
+  button.textContent=item.name+' · '+item.title;
+  button.onclick=()=>start(item);
+  menu.append(button);
+  return button;
+});
+const statuses=['Declined or withdrew','Agreed to help, no handover yet','Already cooperating'];
+const draw=()=>Math.floor(Math.random()*3);
+let city,event,day,history,documents,loyalty,lastOrder;
+
+// An offer on day two can be refused. Only an agreement can lead to a transfer.
+function advance(){
+  day++;
+  if(day===1){
+    loyalty=draw()===0?0:1;
+    documents.push([...city.lead,'personnel',day]);
+  }
+  if(day===2){
+    // Relief can remove the reason to cooperate before the first handover.
+    const unresolved=Math.random()<.5;
+    if(loyalty===1 && !unresolved)loyalty=0;
+    if(loyalty===1 && Math.random()<.5)loyalty=2;
+    documents.push(['District return',city.pressure[Number(unresolved)],'return',day]);
+    documents.push(['Second account · '+city.agent,city.response[loyalty],'personnel',day]);
+  }
+  render();
+}
+function start(next){
+  city=next;event=draw();day=0;history=[];loyalty=null;lastOrder=false;
+  documents=city.opening.map(entry=>[...entry,'',0]);
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',city===cases[i]));
+  document.querySelector('#title').textContent=city.title;
+  render();window.scrollTo(0,0);
+}
+function collect(index){
+  if(index===-1){
+    documents.push(['Personnel inquiry',city.check[loyalty],'personnel',day]);
+  }else{
+    documents.push([...city.collect(day,index,event),'return',day]);
+    history.push(index);
+  }
+  advance();
+}
+function choices(key,title,options){
+  return '<fieldset><legend>'+title+'</legend>'+[...options,'Insufficient evidence'].map((v,i)=>
+    '<label><input type="radio" required name="'+key+'" value="'+i+'">'+v+'</label>').join('')+'</fieldset>';
+}
+function render(){
+  const date=d=>(8+d)+' '+city.date+' 1952';
+  papers.innerHTML=`<section><div class="person"><img alt="${city.agent}" src="../../src/station/art/photographs/${city.plate}.webp">
+    <div><small class="tag">${city.name} · ${date(Math.min(day,2))} · File by 10 ${city.date}</small>
+    <h2>Carrow Street requests an estimate</h2>${city.question}</div></div>
+    <p>Read the papers in date order. Assess the event and the source separately. You have three collection turns before filing.</p></section>
+    <div class="grid">${documents.map(([heading,body,kind,d],i)=>
+      `<article class="${kind}"><small class="tag">No. 0${i+1} · ${date(d)}</small><h3>${heading}</h3><p>${body}</p></article>`).join('')}</div>`;
+  if(day===3){
+    orders.innerHTML=`<section><small>Outgoing cable · 10 ${city.date}</small><h2>File your assessment</h2>
+      <div class="grid">${choices('event','Expected action',city.options)}${choices('agent',city.agent+' as of today',statuses)}</div>
+      <button type="submit">Cable headquarters</button></section>`;
+    return;
+  }
+  const buttons=city.choices.map((label,i)=>{
+    const parent=city.requires?.[i];
+    const unavailable=city.requires && (history.includes(i) || (parent!=null && !history.includes(parent)));
+    return `<button type="button" data-channel="${i}" ${unavailable?'disabled':''}>${label}</button>`;
+  });
+  if(day===2)buttons.push('<button type="button" data-channel="-1">Investigate '+city.agent+'</button>');
+  orders.innerHTML=`<section><small>Collection · ${day+1} of 3</small><h2>${city.system}</h2><p>${city.instructions}</p>
+    ${day===2?'<p class="tag">Last turn · You can pursue the allegation instead.</p>':''}
+    <nav>${buttons.join('')}</nav></section>`;
+}
+orders.onclick=e=>{
+  if(e.target.dataset.channel===undefined)return;
+  collect(Number(e.target.dataset.channel));
+  papers.querySelectorAll('article')[documents.length-[0,2,3,1][day]].scrollIntoView({block:'center'});
+};
+orders.onsubmit=e=>{
+  e.preventDefault();
+  if(lastOrder)return;
+  lastOrder=true;
+  const form=new FormData(orders);
+  const result=(key,truth,labels)=>{
+    const given=Number(form.get(key));
+    return given===3?'Reserved judgment':(given===truth?'Accurate':'Incorrect')+' · '+labels[given];
+  };
+  const account=[
+    'He declined or withdrew before any handover. The allegation alone could not establish cooperation.',
+    'He agreed on the 9th to '+city.reason+'. No document had changed hands by filing time.',
+    'He agreed on the 9th to '+city.reason+' and '+city.transfer+' on the 10th. His first account was accurate. His second was intended to mislead.',
+  ][loyalty];
+  orders.innerHTML=`<section tabindex="-1"><small>Finding · 12 ${city.date}</small><h2>${city.options[event]}</h2>
+    <b>${result('event',event,city.options)}</b><p>${city.finding[event]} ${Number(form.get('event'))===event?
+    city.success[event]:city.cost[event]}</p>
+    <p class="note">${city.lesson}</p>
+    <h2>${city.agent} · ${statuses[loyalty]}</h2><b>${result('agent',loyalty,statuses)}</b><p>${account}</p>
+    <p>${city.check[loyalty]}</p></section>`;
+  orders.firstElementChild.focus();
+};
+
+document.querySelector('#again').onclick=()=>start(city);
+start(winter);
+</script>
+</html>

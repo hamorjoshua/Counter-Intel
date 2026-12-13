@@ -1,7 +1,7 @@
 import { defineCity } from './pack.js';
 
 // Keep preview IDs stable so a debug posting survives a reload.
-export function previewCity({ id, epoch, station, districts, map, pins, agents, manual }) {
+export function previewCity({ id, epoch, station, districts, map, pins, agents, manual, investigation }) {
   const SECTORS = districts.map(([name, description], index) => ({
     id: id + '-sector-' + (index + 1),
     name, shortName: name, description,
@@ -11,7 +11,7 @@ export function previewCity({ id, epoch, station, districts, map, pins, agents, 
   }));
 
   return defineCity({
-    id, epoch, station,
+    id, epoch, station, investigation,
     AGENTS, SECTORS, DOSSIERS: [],
     legacySubjects: ['District', 'Other offices'],
     desks: Object.fromEntries(AGENTS.map((agent, i) => [agent.id, [...agents[i].subjects, '']])),

@@ -76,7 +76,7 @@ export const handedOver = (campaign, day) => Boolean(campaign.posting) && day >=
 // were caught, the cable record and how each agent ended. `state` is the city's full save, not the station view.
 export function closingReport(state, view, campaign) {
   const confirmed = view.agents.filter(agent => agent.referral === 'confirmed').map(agent => agent.id);
-  const moles = [...new Set([...confirmed, state.doubleAgent])];
+  const moles = [...new Set([...confirmed, ...[state.doubleAgent].filter(Boolean)])];
   const standing = agent => agent.referral === 'confirmed' ? `Referred · ${cityById(campaign.cityId).pack.station.service} source`
     : agent.referral === 'cleared' ? 'Referred · cleared by inquiry' : agent.suspended ? 'Suspended'
     : agent.loss ? 'Lost to the station' : 'Active';
@@ -86,7 +86,7 @@ export function closingReport(state, view, campaign) {
     firstDay: 1,
     lastDay: view.day,
     moles: moles.map(id => ({ id, codename: view.agents.find(agent => agent.id === id).codename, caught: confirmed.includes(id),
-      successor: id === state.doubleAgent && Boolean(state.handler?.successor) })),
+      successor: id === state.doubleAgent && Boolean(state.handler?.successor || state.investigation) })),
     cables: { sent: view.hq.sent, correct: view.hq.correct, incorrect: view.hq.incorrect, held: view.hq.held, pending: view.hq.pending },
     agents: view.agents.map(agent => ({ id: agent.id, codename: agent.codename, standing: standing(agent),
       correct: agent.record.correct, total: agent.record.total, directorate: moles.includes(agent.id) })),
