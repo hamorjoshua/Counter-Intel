@@ -93,8 +93,10 @@ const adverts = [
   ['Empress', 'Winter rides', 'At the fair', null],
 ];
 
-function displayAd(p) {
-  const [name,product,line,art] = adverts[(p.day-1+3*p.issue.index)%adverts.length];
+// A paper that already prints the wheel as its cut skips the Empress ad.
+function displayAd(p, brand) {
+  const pool = brand.cut==='wheel' ? adverts.filter(([,,,art])=>art) : adverts;
+  const [name,product,line,art] = pool[(p.day-1+3*p.issue.index)%pool.length];
   const cut = art ? `<svg aria-hidden="true" viewBox="0 0 100 74" fill="none" stroke="currentColor" stroke-width="2">${art}</svg>` : wheel;
   return `<aside class="display-ad" aria-label="Advertisement"><small>${product}</small>
     ${cut}<b>${name}</b><span>${line}</span></aside>`;
@@ -106,7 +108,7 @@ export function editionPage(w, p, brand) {
     const body = stack.items.map(kind => {
       if (kind==='lead') return lead(p, brand, w, stack.span, next);
       if (['second','notice'].includes(kind)) return items[kind](p);
-      if (kind==='display') return displayAd(p);
+      if (kind==='display') return displayAd(p, brand);
       const m = next(kind);
       return m ? items[kind](m) : '';
     }).join('');
