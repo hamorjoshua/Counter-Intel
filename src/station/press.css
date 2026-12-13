@@ -1,59 +1,142 @@
+@font-face {font-family:Newsreader;src:url('/fonts/newsreader/Newsreader-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face {font-family:"UnifrakturMaguntia";src:url('/fonts/unifraktur-maguntia/unifrakturmaguntia-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+
+/* A front page is drawn, not laid out: every size is a share of the page
+   width (cqw), so a folded copy on the desk and the open page in the reader
+   keep the same density. Nothing reflows at narrow widths; the reader scrolls. */
+
 .winter-tray {grid-area:tray;min-width:0}
 .winter-tray .routing-panel {margin:0}
-.press-rack {margin:26px 5px 20px;display:grid;gap:11px}
-.newsprint {display:block;container-type:inline-size;position:relative;min-width:0;isolation:isolate;
-  color:#25211d;background:linear-gradient(var(--wash,#fff5),var(--wash,#fff5)),url('./art/paper/laid.webp') repeat;background-color:var(--stock);background-blend-mode:normal,multiply;
+
+.newsprint {
+  --ink:#1c1915; --rule:.09cqw solid var(--ink); --gap:1.5cqw; --text:Newsreader,Georgia,serif;
+  display:block;container-type:inline-size;position:relative;isolation:isolate;min-width:0;
+  color:var(--ink);padding:2.6% 3% 2%;
+  background:linear-gradient(var(--wash,#fff5),var(--wash,#fff5)),url('./art/paper/laid.webp') repeat;background-color:var(--stock);background-blend-mode:normal,multiply;
   box-shadow:0 1px 1px #24170b80,0 3px 0 -1px #ede3c8,0 5px 1px -2px #938877,0 9px 13px -4px #21180270;
-  padding:3.3%;font-family:Georgia,serif}
-.newsprint:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(92deg,#0001,transparent 20%,#331d0010 49%,#fff3 50%,transparent 52%)}
-.press-rack .newsprint {transform:rotate(var(--slant,-1.3deg));transition:transform .16s}
-.press-rack a:is(:hover,:focus-visible) {transform:translateY(-4px);z-index:1}
-.newsprint .mast {display:block;text-align:center;line-height:1}
-.newsprint .mast span,.newsprint .dateline,.newsprint footer {font:700 clamp(9px,2.55cqw,14px)/1.35 'Libre Franklin',sans-serif;text-transform:uppercase;letter-spacing:.12em}
-.newsprint .mast b {display:block;font:700 13cqw/.99 var(--serif);letter-spacing:-.06em}
-.newsprint .dateline {display:flex;justify-content:space-between;border-block:1px solid;margin:1.6% 0 2%;padding:1% 0;letter-spacing:.05em}
-.newsprint.party {--accent:#98281d;--stock:#e6d4ad;--wash:#ede2c433}
-.party .mast {background:var(--accent);color:#f5e7c9;padding:2% 0;text-transform:uppercase}
-.party .mast b {font:900 9.55cqw/1 Arial,sans-serif;letter-spacing:-.06em}
-.party .mast span:before,.party .mast span:after {content:" ★ ";margin:0 2%}
-.party .front b,.party h2 {font-family:Arial,sans-serif;text-transform:uppercase;font-weight:900;letter-spacing:-.045em}
-.newsprint.post {--slant:1.2deg;--stock:#f4efdd;--accent:#1e4b56}
-.post .mast {color:var(--accent)}
-.post .mast b {font-size:15cqw;font-style:italic}
-.post .mast span {letter-spacing:.45em}
-.post svg {height:auto;stroke-width:1;float:left;width:16%;margin:0 4% 1% 0;color:var(--accent)}
-.newsprint.courier {--slant:-.65deg;--stock:#e6dfcf;--wash:#e1e1de99;--accent:#29231e}
-.courier .mast {display:flex;flex-direction:column-reverse;border-top:4px double;padding-top:2%}
-.courier .mast b {font:normal 11.2cqw/1.1 Georgia,serif;text-transform:uppercase;letter-spacing:.02em}
-.courier .mast span:before,.courier .mast span:after {content:" ❧ ";padding:0 3%}
-.newsprint .front {display:block;height:17cqw;overflow:hidden}
-.newsprint .front b {display:block;font-size:5.2cqw;line-height:1.05;margin-bottom:1%}
-.newsprint .front span {display:block;columns:2;column-rule:1px solid #34291966;height:12cqw;font:3cqw/1.1 Georgia,serif;text-align:justify}
-.courier .front {text-align:center}
-.courier .front span {columns:3}
-.press-reader {max-width:760px;margin:auto;padding-bottom:45px}
+  --size:1.42cqw;font-family:var(--text);line-height:1.24;text-rendering:optimizeLegibility;font-kerning:normal;
+}
+/* The page cannot size its own text in its own units; the grid inside can. */
+.newsprint .page-grid {font-size:var(--size)}
+/* Ink spreads into newsprint: a hairline of bleed thickens every stroke a little. */
+.newsprint :is(p,h2,h3,h4,td,b,span) {text-shadow:0 0 .04cqw color-mix(in srgb,var(--ink) 55%,transparent)}
+.newsprint:before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(92deg,#0001,transparent 20%,#331d0010 49%,#fff3 50%,transparent 52%)}
+.newsprint :is(h2,h3,h4,p,figure,table) {margin:0}
+
+/* Nameplate, ears and folio line */
+.newsprint .nameplate {display:grid;grid-template-columns:1fr 4.2fr 1fr;align-items:center;gap:1.5cqw}
+.newsprint .flag {grid-column:2;text-align:center;line-height:1}
+.newsprint .flag b {display:block;font-weight:400;white-space:nowrap}
+.newsprint .motto,.newsprint .folio,.newsprint footer,.newsprint .ear {font:500 1.05cqw/1.3 'Libre Franklin',sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.newsprint .ear {border:var(--rule);padding:.6cqw;display:grid;gap:.2cqw;text-align:center;font-size:.9cqw;letter-spacing:.06em}
+.newsprint .ear span:first-child {font-weight:500;border-bottom:var(--rule);padding-bottom:.3cqw;margin-bottom:.2cqw}
+.newsprint .ear-left {grid-column:1;grid-row:1}
+.newsprint .ear-right {grid-column:3;grid-row:1}
+.newsprint .folio {display:flex;justify-content:space-between;border-block:var(--rule);margin:1.2cqw 0 1.4cqw;padding:.35cqw 0;letter-spacing:.06em}
+.newsprint footer {border-top:var(--rule);margin-top:1.2cqw;padding-top:.6cqw;text-align:center;font-size:.9cqw}
+
+/* The grid: stacks run the full height of the page and end level. A short
+   stack spreads its items apart (vertical justification) rather than
+   stretching a box; templates should give each stack roughly equal matter. */
+.newsprint .page-grid {display:grid;grid-template-columns:repeat(var(--columns),1fr);align-items:stretch}
+.newsprint .stack {grid-column:span var(--span);display:flex;flex-direction:column;justify-content:space-between;padding-inline:calc(var(--gap)/2)}
+.newsprint .stack:first-child {padding-left:0}
+.newsprint .stack:last-child {padding-right:0}
+.newsprint .stack+.stack {border-left:var(--rule)}
+.newsprint .stack>* {padding-block:.9cqw}
+.newsprint .stack>:first-child {padding-top:0}
+.newsprint .stack>*+* {border-top:var(--rule)}
+
+/* Stories */
+.newsprint p {text-align:justify;hyphens:auto;-webkit-hyphens:auto;hanging-punctuation:first}
+.newsprint p+p {text-indent:1.1em}
+.newsprint .lead {display:grid;grid-template-columns:repeat(var(--span),1fr);column-gap:var(--gap);align-content:start}
+.newsprint .lead>header {margin-bottom:1cqw}
+.newsprint .lead .body {columns:var(--cols);column-gap:var(--gap);column-rule:var(--rule);orphans:2;widows:2}
+.newsprint .lead .inset {border-left:var(--rule);padding-left:calc(var(--gap)/2);margin-left:calc(var(--gap)/-2)}
+.newsprint .kicker {font:500 1cqw/1.2 'Libre Franklin',sans-serif;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4cqw}
+.newsprint .deck {font-style:italic;font-size:1.7cqw;line-height:1.15;margin-top:.5cqw;text-align:left}
+.newsprint .dateline {font-variant:small-caps;letter-spacing:.04em;font-weight:700}
+.newsprint h4 {font-weight:700;margin-bottom:.3cqw}
+.newsprint h3 {margin-bottom:.5cqw}
+.newsprint .brief p,.newsprint .second p {font-size:1.32cqw}
+.newsprint .cut {display:grid;gap:.5cqw;color:var(--accent)}
+.newsprint .cut svg {display:block;width:100%;height:15cqw;padding:5%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 38%,transparent) 32%,transparent 36%) 0 0/.55cqw .55cqw}
+.newsprint figcaption {font:italic 1.1cqw/1.2 var(--text);color:var(--ink);text-align:center}
+.newsprint .notice {text-align:center;font:700 1.25cqw/1.25 var(--text);border:.3cqw double var(--ink);padding:.8cqw;margin-block:.9cqw}
+.newsprint .stack>.notice {border-top:.3cqw double var(--ink)}
+.newsprint .ad {text-align:center;display:grid;gap:.3cqw;border:var(--rule);outline:var(--rule);outline-offset:-.5cqw;padding:1.4cqw .8cqw;margin-block:.9cqw}
+.newsprint .ad b {font:400 2.2cqw/1 var(--display,var(--text));text-transform:uppercase}
+.newsprint .ad span {font:italic 1.2cqw/1.2 var(--text)}
+.newsprint table {width:100%;border-collapse:collapse;font-size:1.25cqw}
+.newsprint td {padding:.15cqw 0;border-bottom:.08cqw dotted var(--ink)}
+.newsprint td+td {text-align:right;font-variant-numeric:tabular-nums}
+
+/* The Seventh Day · a party paper: heavy rules, condensed gothic, red flag. */
+.newsprint.party {--accent:#98281d;--stock:#e6d4ad;--wash:#ede2c433;--display:'League Gothic',Impact,sans-serif;--rule:.22cqw solid var(--ink)}
+.party .flag {grid-column:1/-1;background:var(--accent);color:#f5e7c9;padding:1.3cqw 0 .8cqw;box-shadow:.15cqw .1cqw 0 color-mix(in srgb,var(--accent) 50%,transparent)}
+.party .flag b {font:400 11.5cqw/.9 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.party .motto {display:block;color:inherit;margin-bottom:.4cqw}
+.party .motto:before,.party .motto:after {content:" ★ ";margin:0 1.5%}
+.party .folio {border-top:.5cqw solid var(--accent);border-bottom:var(--rule)}
+.party :is(h2,h3,h4) {font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.95;letter-spacing:.01em}
+.party h2 {font-size:7.6cqw;color:var(--accent)}
+.party h3 {font-size:3.6cqw}
+.party h4 {font-size:2.2cqw;color:var(--accent)}
+.party .lead .body p:first-child {font-weight:700;font-size:1.6cqw;line-height:1.2}
+.party .ad {background:var(--ink);color:#f5e7c9;outline-color:#f5e7c9}
+.party .ad b {font-size:3.4cqw}
+.party .notice {border:none;background:var(--accent);color:#f5e7c9;padding:1cqw}
+
+/* Evening Post · the municipal paper: ears, italic flag, mixed-case serif heads, one cut. */
+.newsprint.post {--stock:#f4efdd;--accent:#1e4b56;--display:Besley,Georgia,serif}
+.post .flag b {font:italic 700 10.5cqw/1 var(--display);color:var(--accent);letter-spacing:-.04em}
+.post .motto {letter-spacing:.5em;color:var(--accent)}
+.post :is(h2,h3,h4) {font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.02}
+.post h2 {font-size:4.4cqw}
+.post h3 {font-size:2.3cqw}
+.post h4 {font-size:1.45cqw}
+.post .deck {font-family:var(--display)}
+.post .ad b {font-size:2cqw}
+
+/* Lake Courier · the proprietors' paper: blackletter flag, seven narrow grey
+   columns, small centred heads with dashes, the lead in the outside column. */
+.newsprint.courier {--stock:#e6dfcf;--wash:#e1e1de99;--accent:#29231e;--display:Caslon,Georgia,serif;--gap:1.2cqw;--text:Caslon,Georgia,serif;--size:1.3cqw;line-height:1.2}
+.courier .flag b {font:400 9.6cqw/1.05 'UnifrakturMaguntia',serif}
+.courier .motto {display:block;font-variant:small-caps;text-transform:none;font-family:var(--text);font-size:1.4cqw;letter-spacing:.2em;margin-top:.4cqw}
+.courier .motto:before,.courier .motto:after {content:" ❧ ";padding:0 2%}
+.courier .folio {border-top:.45cqw double var(--ink);border-bottom:.45cqw double var(--ink);font-family:var(--text);text-transform:none;font-variant:small-caps;letter-spacing:.08em;font-size:1.2cqw}
+.courier :is(h2,h3,h4) {font-family:var(--display);text-align:center;text-transform:uppercase;letter-spacing:.06em;line-height:1.1}
+.courier :is(h2,h3,h4):after {content:"";display:block;width:30%;margin:.6cqw auto .5cqw;border-top:var(--rule)}
+.courier h2 {font-size:2.5cqw}
+.courier h3 {font-size:1.6cqw}
+.courier h4 {font-size:1.2cqw}
+.courier .deck {text-align:center;font-size:1.35cqw}
+.courier .lead .body p:first-child:first-letter {float:left;font:3.6cqw/.85 var(--display);margin:.2cqw .4cqw 0 0}
+.courier .brief p,.courier .second p {font-size:1.22cqw}
+.courier .ad b {font:700 1.4cqw/1.1 var(--display);letter-spacing:.08em}
+
+/* Folded on the desk: the same page cropped at the fold. */
+.press-rack {margin:26px 5px 20px;display:grid;gap:11px}
+.press-rack .folded {display:block;position:relative;transform:rotate(var(--slant,-1.3deg));transition:transform .16s;
+  box-shadow:0 1px 1px #24170b80,0 5px 1px -2px #938877,0 9px 13px -4px #21180270}
+.press-rack .folded.post {--slant:1.2deg}
+.press-rack .folded.courier {--slant:-.65deg}
+.press-rack .folded:is(:hover,:focus-visible) {transform:translateY(-4px);z-index:1}
+.press-rack .fold-crop {display:block;overflow:hidden;aspect-ratio:1/.58;position:relative}
+.press-rack .fold-crop:after {content:"";position:absolute;inset:auto 0 0;height:12%;background:linear-gradient(transparent,#2a1d0f2e)}
+.press-rack .newsprint {box-shadow:none;pointer-events:none}
+
+/* Open in the reader */
+.press-reader {max-width:1040px;margin:auto;padding-bottom:45px}
 .press-reader nav {display:flex;gap:8px 24px;justify-content:center;flex-wrap:wrap;padding:15px 0;font:bold 15px var(--type)}
 .press-reader a {text-decoration:underline;text-underline-offset:4px}
-.press-reader .columns {display:grid;grid-template-columns:1.6fr 1fr;gap:4%;margin-block:4%}
-.press-reader .columns section+section {border-left:1px solid;padding-left:9%}
-.press-reader h2,.press-reader h3 {color:var(--accent);font-size:clamp(29px,6cqw,46px);line-height:1.03;font-weight:bold;margin-bottom:12px}
-.press-reader h3 {font:700 clamp(21px,4cqw,32px)/1.1 var(--serif)}
-.press-reader p {font:clamp(17px,3cqw,21px)/1.42 Georgia,serif}
-.press-reader .party .columns {grid-template-columns:1fr}
-.press-reader .party .columns section+section {border:0;border-top:5px solid var(--accent);padding:3% 0 0}
-.press-reader .party h2 {font-size:8cqw}
-.press-reader .courier .columns {grid-template-columns:1fr 1fr}
-.press-reader .courier section:first-child p:first-letter {float:left;font:3em/.9 var(--serif);margin-right:4px}
-.press-reader .post svg {width:43%}
-.press-reader aside {border:3px double;padding:10px;text-align:center;font:bold 16px/1.3 var(--serif);margin:16px 0}
-.press-reader footer {border-top:1px solid;padding-top:8px;text-align:center}
-@container (max-width:490px) {
-  .press-reader .newsprint .columns {display:block}
-  .press-reader .newsprint .columns section+section {border-left:none;border-top:2px solid var(--accent);margin-top:16px;padding:14px 0 0}
-}
+.press-reader .sheet {overflow-x:auto;padding:4px 4px 14px}
+.press-reader .sheet .newsprint {min-width:860px}
 
 .paper-bay > .desk-paper.issue-copy {padding:0;background:transparent;box-shadow:none}
 .issue-copy .press-reader {padding:0}
-.issue-copy .press-reader .newsprint p {font:17px/1.42 Georgia,serif}
-.issue-copy .press-reader footer {display:block;margin:0}
+.issue-copy .press-reader nav {display:none}
 .issue-copy .paper-xref {padding:12px}

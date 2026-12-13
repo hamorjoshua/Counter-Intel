@@ -1,8 +1,49 @@
 // The same events reach three different newsrooms. Coverage tags stay off the page.
+// Layout: stacks of grid columns, left to right. Standing matter rotates by day
+// and must never carry evidence: it is there so a page reads as a full page.
 export const press = [
-  { name:'The Seventh Day', style:'party', line:'Workers of the world, unite!', publisher:'Sunday Committee · K. Senn, editor' },
-  { name:'Evening Post', style:'post', line:'Kesselbrück', publisher:'Municipal Press Office · Printed by F. Voss' },
-  { name:'Lake Courier', style:'courier', line:'Property · Faith · Order', publisher:'Proprietors’ Association · Three Lakes House' },
+  { name:'The Seventh Day', style:'party', line:'Workers of the world, unite!', publisher:'Sunday Committee · K. Senn, editor',
+    columns:5, volume:3,
+    layout:[{span:3,items:['lead','brief']},{span:2,items:['second','ad','notice']}],
+    matter:{
+      brief:[
+        {head:'The board at the baths',text:'Forty loaves were chalked up at ten yesterday. The queue behind the fortieth went home at half past. Comrades who held their places for the afternoon batch should report the hour it came.'},
+        {head:'Red No. 2',text:'The sacks at the mill are stamped with the grade of the wheat and the name of the ship. They are not stamped with the price. Ask the weighman.'},
+        {head:'March',text:'The Lake Board promises elections in March. Branches are to collect the names of every lodger entitled to vote before the register closes.'},
+      ],
+      ad:[{head:'The Seventh Day',text:'Read it. Pass it on. Leave it on the tram.'}],
+    }},
+  { name:'Evening Post', style:'post', line:'Kesselbrück', publisher:'Municipal Press Office · Printed by F. Voss',
+    columns:6, volume:41, dateline:'Kesselbrück', cut:'wheel', caption:'The Empress at Eiswiese',
+    ears:[['Weather','Fair. Hard frost tonight.','Ice open at the baths.'],['Late City','Final edition']],
+    layout:[{span:4,items:['lead','table']},{span:2,items:['second','brief','ad','notice']}],
+    matter:{
+      brief:[
+        {head:'Bed tax receipts',text:'The council treasurer reports December bed tax ahead of last season. The figure includes convalescent guests billed at the visitor rate.'},
+        {head:'Photograph for the grain report',text:'The Corvenian grain commissioner has asked the Tourist Office for a view of the rink. The office proposes the photograph taken from the wheel last winter.'},
+        {head:'Auditors expected',text:'Officers of the Relief Mission audit arrive on the twelfth. Claimants should bring their household cards to Badplatz 4.'},
+      ],
+      table:[
+        {head:'Tram departures from the baths',rows:[['Satzhof','every 12 min.'],['Mühlbogen','every 20 min.'],['Sonnenrain','on the hour'],['Last car','23.10']]},
+        {head:'Bread entitlement this week',rows:[['Adult card','6 loaves'],['Child card','3 loaves'],['Lodger, registered','4 loaves'],['Lodger, unregistered','—']]},
+      ],
+      ad:[{head:'Bode & Daughters',text:'Dairy · Sunday rolls to order'},{head:'Blue Pavilion',text:'Skates ground while you wait'}],
+    }},
+  { name:'Lake Courier', style:'courier', line:'Property · Faith · Order', publisher:'Proprietors’ Association · Three Lakes House',
+    columns:7, volume:88,
+    layout:[{span:2,items:['second','brief','brief']},{span:2,items:['table','ad','notice']},{span:3,items:['lead','brief']}],
+    matter:{
+      brief:[
+        {head:'The promenade',text:'The lamps of the west promenade were lit at four. The Company’s guarantee requires them lit until midnight. Our correspondent will continue to count them.'},
+        {head:'From the pulpit',text:'The Dean preached on the parable of the talents. He reminded the congregation that the servant who buried his coin was not thanked for keeping it safe.'},
+        {head:'A bath every evening',text:'Guests at the Orangerie report hot water at every hour of the evening. The boilers burn coke from the municipal allocation.'},
+        {head:'Hallin prices',text:'Hotel and power shares closed unchanged. Brokers report little appetite for town loans before the March elections.'},
+      ],
+      table:[
+        {head:'Closing prices',rows:[['Lake Power','104 ½'],['Three Lakes Hotels','88'],['Kessel Mills pref.','71'],['Town 4% 1949','93 ¼']]},
+      ],
+      ad:[{head:'Three Lakes House',text:'Members’ luncheon daily. Guests to be entered in the book.'},{head:'Fur storage',text:'Apply to the cold room, Orangerie basement.'}],
+    }},
 ];
 
 function issues(w) {

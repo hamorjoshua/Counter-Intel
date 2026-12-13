@@ -226,7 +226,7 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
     }
     await copies.nth((day-1)%3).click();
     await edition.waitFor();
-    assert.match(await edition.locator('.dateline').innerText(),new RegExp(day+' JAN 1952','i'));
+    assert.match(await edition.locator('.folio').innerText(),new RegExp(' '+day+' January 1952','i'));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     if (day===2) {
       await page.getByText('← Earlier').click();
