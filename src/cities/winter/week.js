@@ -1,5 +1,5 @@
 import { press, deliver } from './press.js';
-import { assess, positionOn } from '../../intelligence.js';
+import { positionOn } from '../../intelligence.js';
 
 const crown = 'winter-agent-3';
 export const questions = [
@@ -11,8 +11,8 @@ export const questions = [
     title:'Will the wheel crew join both trades?', opens:1, due:4,
     answers:['Doubt', 'Credit'], requires:['mill','tram'],
     outcomes:['The trams ran. The wheel crew reported for work.', 'The wheel crew handed back the keys and joined both trades at the baths.'],
-    missed:['An unnecessary tram shutdown stranded the laundry shift.', 'The Board called only the mill. The trams and the wheel stopped with the mill.'],
-    stakes:'The Board must decide whether to call both unions to the same hearing.' },
+    missed:['An unnecessary tram shutdown stranded the laundry shift.', 'Advised by the Bureau, the Board called only the mill. The trams and the wheel stopped with the mill.'],
+    stakes:'The Bureau will advise the Board whether to call both unions to the same hearing.' },
   { id:'threat', reportId:'K-02', subject:'Corrections', positive:1,
     headline:"The names under the letter",
     agent:"REED",
@@ -20,8 +20,8 @@ export const questions = [
     account:"The letter says anyone who takes a child onto the ice on the eighth will answer for it. Red January signed it. On the first proof the mill and tram delegates’ names stood underneath, in two columns. I took the page back to the foreman. He put his thumb between the letter and the names and said, “There was a line here.” I asked him what it said. He drew a line with his pencil.",
     title:'Did the strike council authorise the threat to the fair?', opens:2, due:6,
     answers:['Doubt', 'Credit'], requires:['author','mandate'],
-    outcomes:['The Board kept negotiations open while it investigated Red January.', 'The Board challenged the chair with the recorded division. The council withdrew its endorsement.'],
-    missed:['A public accusation drove the unions out of the hearing.', 'The Board accepted assurances from the very council that endorsed the ultimatum.'],
+    outcomes:['On the Bureau’s advice the Board kept negotiations open while it investigated Red January.', 'The Bureau sent the Board the recorded division. The Board challenged the chair with it, and the council withdrew its endorsement.'],
+    missed:['A public accusation drove the unions out of the hearing.', 'Reassured by the Bureau, the Board accepted assurances from the very council that endorsed the ultimatum.'],
     stakes:'A public accusation could break off negotiations. A missed link could put fairgoers at risk.' },
   { id:'source', reportId:'K-03', subject:'Tenancies', positive:2,
     headline:"The lodger in bed fourteen",
@@ -30,8 +30,8 @@ export const questions = [
     account:"Hedda Kroll came to collect a shirt and asked whether the lodger in fourteen still paid into Winter every Friday. Fourteen’s been a drying cupboard since October. I gave the hotel cashier that number when my sister subscribed to the Board’s fund. She sleeps in my room. I’d lose it if the superintendent knew I took in a lodger. Kroll said to tell the cashier she’d got his two missing pension years onto Friday’s agenda. She took the shirt away wet.",
     title:'What has CROWN done as of today?', opens:3, due:7,
     answers:['Refused or withdrew', 'Promised the list', 'Delivered the list'], requires:['terms','custody'],
-    outcomes:['The cashier kept his clearance.', 'The Board took the pledge seriously without accusing the cashier of delivery.', 'The Board notified the exposed subscribers.'],
-    missed:['The cashier lost his place on the relief committee.', 'The Board misjudged how far the bargain had gone.', 'The exposed subscribers received no warning.'],
+    outcomes:['The cashier kept his clearance.', 'The Bureau warned the Board of the pledge without accusing the cashier of delivery.', 'The Bureau alerted the Board, which warned the exposed subscribers.'],
+    missed:['The cashier lost his place on the relief committee.', 'The Bureau gave the Board the wrong measure of how far the bargain had gone.', 'The exposed subscribers received no warning.'],
     stakes:'Assess the allegation separately from a formal referral in the agent file.' },
 ];
 
@@ -66,10 +66,12 @@ export function advance(state, watched, adjust) {
       source:['independent','promised','active'].indexOf(positionOn(w.history, filing.day))}[q.id];
     // The ticker alleges delivery. A promise alone leaves that claim false.
     // Older saves may instead contain a precise three-way personnel assessment.
-    const finding = w.findings[q.id] = assess(availablePapers(w), q, filing, truth);
-    finding.detail = filing.answer==='hold' ? 'No assessment reached the Board before the deadline.'
-      : finding.delta<0 ? q.missed[truth]
-      : finding.pair ? q.outcomes[truth] : 'The Board requested a second source and deferred action.';
+    // The verdict alone scores: newspapers inform the player but never corroborate a filing.
+    const held = filing.answer==='hold';
+    const correct = filing.answer==='doubt' ? truth!==q.positive : filing.answer===truth;
+    const finding = w.findings[q.id] = {...filing, truth, pair:null, delta:held ? 0 : correct ? 1 : -1};
+    finding.detail = held ? 'No assessment reached the Bureau before the deadline.'
+      : correct ? q.outcomes[truth] : q.missed[truth];
     adjust(state, finding.delta, q.title);
   }
   w.day++;

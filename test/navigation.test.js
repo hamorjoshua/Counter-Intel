@@ -255,11 +255,8 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
   await page.locator('.register-folder').waitFor();
   assert.equal(await page.locator('.register-folder .report-row').count(),3);
   await page.locator('.register-folder a[href="#report/K-01"]').first().click();
-  const citation = page.locator('.issue-citation').first();
-  const issue = await citation.getAttribute('href');
-  assert.match(issue, /^#press\/\d+$/);
-  await citation.click();
-  await page.waitForURL(url+issue);
-  await edition.waitFor();
+  // Newspapers inform the verdict but are never cited as corroboration.
+  await page.getByText(/The finding (upheld|overturned) your judgement\. Trust [+-]?\d/).first().waitFor();
+  assert.equal(await page.locator('.issue-citation').count(),0);
   assert.deepEqual(errors,[]);
 });

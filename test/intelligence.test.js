@@ -26,15 +26,17 @@ test('copies share an origin even across document types',()=>{
   assert.deepEqual(evidencePair([...papers,{id:3,origin:'Y',facts:['b']}],['a','b']),[1,3]);
 });
 
-test('decisions are final, later papers cannot rescue a guess',()=>{
+test('decisions are final and the verdict alone scores',()=>{
   let s = start({joint:true});
   assert.equal(order(s,'press',1),s);
   s = order(s,'strike',1);
   assert.equal(order(s,'strike',0),s);
-  s = until(s,3);
   const f = until(s,5).investigation.findings.strike;
   assert.equal(f.pair,null);
-  assert.equal(f.delta,0);
+  assert.equal(f.delta,1);
+  const wrong = until(order(start({joint:true}),'strike','doubt'),5).investigation.findings.strike;
+  assert.equal(wrong.delta,-1);
+  assert.match(wrong.detail,/Bureau/);
 });
 
 test('a promise is assessed on its date even if the agent later delivers',()=>{

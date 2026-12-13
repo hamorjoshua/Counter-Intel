@@ -478,7 +478,7 @@ function judgementReview(r) {
       return paper.issue ? link('press',id,escape(pack.investigation.press[paper.issue.index].name)+' · '+dateOf(view.investigation.start+paper.day-1),'text-link issue-citation') : escape(paper.title);
     };
     return `<p>${escape(verdict)} Trust ${delta>0?'+':''}${escape(delta)}</p>
-      <p>${pair ? 'Independent papers · '+pair.map(cite).join(' and ') : 'Insufficient independent evidence at filing.'}</p>`;
+      ${pair ? '<p>Independent papers · '+pair.map(cite).join(' and ')+'</p>' : ''}`;
   }
   let delivery = 'The station sent no cable.';
   if (r.eventDay == null && d?.disposition === 'send') delivery = 'Your assessment went to headquarters.';
