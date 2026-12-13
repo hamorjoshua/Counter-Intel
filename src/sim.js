@@ -368,6 +368,7 @@ export function simulationFor(pack) {
 
   function meetAgent(previous, agentId, reportId = null) {
     if (!agentIds.includes(agentId) || !canVisit(previous, agentId)) return previous;
+    if (pack.investigation && reportId!==null) return pack.investigation.request(previous,AGENTS,reportId,agentId);
     const target = reportId === null ? null : previous.files.find(f => f.id === reportId);
     // A further statement takes a day; there is no point asking once it would arrive too late to file on.
     if (reportId !== null && (!target || target.decision || target.answer || !answerInTime(previous, target) ||
@@ -405,6 +406,7 @@ export function simulationFor(pack) {
 
   // The station registry cross-checks one claim a day; the result is on file the next morning.
   function commissionCheck(previous, reportId) {
+    if (pack.investigation) return pack.investigation.request(previous,AGENTS,reportId);
     const index = previous.files.findIndex(file => file.id === reportId);
     const file = previous.files[index];
     if (!file || file.decision || file.check || previous.checkDay === previous.day ||
@@ -772,9 +774,12 @@ export function simulationFor(pack) {
     };
     const station = { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, team: { sectorId: team.sectorId, since: team.since, next: team.next?.sectorId ?? null }, bookings };
     if (pack.investigation) {
-      const { editions, filings, findings, day, start, clips } = state.investigation;
+      const { editions, filings, findings, day, start, clips, interview } = state.investigation;
+      bookings.registry = reports.find(r=>r.checkDue)?.id ?? null;
+      if (bookings.interview) bookings.interview.reportId = reports.find(r=>r.answerDue ||
+        (interview===day && r.investigation.subjectId===interviewed))?.id ?? null;
       station.investigation = structuredClone({start,day,editions,filings,findings,clips,
-        papers:pack.investigation.availablePapers(state.investigation).map(({facts,issue,...p}) => issue ? {...p,issue:{index:issue.index,subhead:issue.subhead,local:issue.local,notice:issue.notice}} : p)});
+        papers:pack.investigation.availablePapers(state.investigation).map(({facts,issue,...p}) => issue ? {...p,issue:{index:issue.index,subhead:issue.subhead,local:issue.local,notice:issue.notice,more:issue.more,decks:issue.decks}} : p)});
     }
     return station;
   }
@@ -902,7 +907,9 @@ export function simulationFor(pack) {
         state.doubleAgent = null;
         pack.investigation.open(state, () => draw(state));
       } else if (!pack.investigation.valid(state)) throw new TypeError('Incomplete investigation.');
-      pack.investigation.restore(state.investigation);
+      // Backfill older cases without advancing the saved simulation clock or seed.
+      const migration = {seed:state.seed};
+      pack.investigation.restore(state.investigation, () => draw(migration));
     }
     state.service ??= cityService(state.day);
     if (!state.lastTrustEntry) recoverTrustEntry(state);

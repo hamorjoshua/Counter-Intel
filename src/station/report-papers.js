@@ -64,15 +64,15 @@ function tapeStrips(words, width = 26) {
 
 // A cipher telegram: precedence and routing strips, the decrypt pasted on in teleprinter tape.
 function cableForm(e, r) {
-  const day = 18 + e.day;
-  const dtg = String(day).padStart(2,'0') + String(9 + serial(r, 9)).padStart(2,'0') + String(serial(r, 6) * 10).padStart(2,'0') + 'Z NOV 51';
+  const [day,month,year] = dateOf(e.day).toUpperCase().split(' ');
+  const dtg = String(day).padStart(2,'0') + String(9 + serial(r, 9)).padStart(2,'0') + String(serial(r, 6) * 10).padStart(2,'0') + 'Z '+month+' '+year.slice(-2);
   const words = e.text.toUpperCase().replace(/[’‘]/g,"'").replace(/\.(\s+|$)/g, (m, gap) => gap ? ' STOP ' : '').trim() + ' ENDS';
   return `<div class="cable-form">
     <div class="cable-class">Secret</div>
     <div class="cable-strip"><span><i>Precedence</i>PRIORITY</span><span><i>Date–time group</i>${dtg}</span><span><i>Serial</i>LM/${String(serial(r, 900, 100))}</span></div>
     <div class="cable-strip cable-route"><span><i>From</i>${escape(e.source.toUpperCase())}</span><span><i>To</i>${station.cover.toUpperCase()} ${station.name.toUpperCase()}</span><span><i>Groups</i>GR ${words.split(' ').length}</span></div>
     <div class="cable-text"><i>Text</i><p>${tapeStrips(words).map((line, i) => `<span class="cable-tape" style="--tilt:${[-.4,.3,-.2,.5,-.5,.2][i % 6]}deg;--shift:${[0,2,-1,1,3,-1][i % 6]}px">${escape(line)}</span>`).join('')}</p></div>
-    <div class="cable-foot">${ink(e.supports)}<span class="cable-recd"><i>Time recd</i>${handDate(dateOf(e.day))} <span class="hand-date">${String(9 + serial(r, 8)).padStart(2,'0')}${String(serial(r, 5) * 10 + 5).padStart(2,'0')}</span></span></div>
+    <div class="cable-foot">${r.investigation ? dater(dateOf(e.day)) : ink(e.supports)}<span class="cable-recd"><i>Time recd</i>${handDate(dateOf(e.day))} <span class="hand-date">${String(9 + serial(r, 8)).padStart(2,'0')}${String(serial(r, 5) * 10 + 5).padStart(2,'0')}</span></span></div>
     <div class="cable-class">Secret</div>
   </div>`;
 }
@@ -83,6 +83,17 @@ const archiveSeal = `<svg class="archive-seal" viewBox="0 0 100 100" aria-hidden
   <text font-size="10.5" letter-spacing="1.6"><textPath href="#seal-ring">MAGISTRAT ${station.name.toUpperCase()} · ARCHIV ·</textPath></text>
   <text x="50" y="47" text-anchor="middle" font-size="9">REG.</text><text x="50" y="60" text-anchor="middle" font-size="9">1949</text></svg>`;
 
+function policeForm(e) {
+  return sheet([
+    cell('Occurrence no.',typed(e.number)),cell('Date',typed(dateOf(e.observed))),cell('Time',typed(e.time)),
+    cell('Place of occurrence',typed(e.place),'form-span3'),
+    ruled('Statement of reporting officer',`<blockquote>${typed(e.text)}</blockquote>`),
+    cell('Rank and name',typed('Sgt '+e.officer),'form-span2'),cell('Collar no.',typed(e.badge)),
+    stampBox(dater(dateOf(e.day)),'Received at station','form-span1'),
+    `<div class="form-cell form-sign form-span2"><span class="form-label">Signed</span>${hand(e.officer)}</div>`,
+  ]);
+}
+
 // A certified extract: a fill-in certificate above one ruled line of the register, sealed and signed.
 function extractForm(e, r) {
   const entry = serial(r, 800, 100);
@@ -92,7 +103,7 @@ function extractForm(e, r) {
       <tbody><tr><td>${typed(entry)}</td><td>${typed(dateOf(e.day).replace(/ \d{4}$/,''))}</td><td>${typed(e.text)}</td></tr></tbody></table>
     ${e.photograph ? photographicPrint(e.photograph.plate,escape(e.photograph.caption)) : ''}
     <span class="registry-no" aria-hidden="true">${String((serial(r, 97, 3) * 4129 + 18233) % 90000 + 1000).padStart(5,'0')}</span>
-    <div class="extract-foot"><div class="extract-seal">${ink(e.supports)}</div>
+    <div class="extract-foot"><div class="extract-seal">${r.investigation ? dater(dateOf(e.day)) : ink(e.supports)}</div>
       <div class="extract-sign">${hand('pp. Registrar')}<span>Certifying officer</span></div>${archiveSeal}</div>
   </div>`;
 }
@@ -154,7 +165,7 @@ export function reportPapers(r, view, warnings, grades) {
   }
 
   function account(a, peer) {
-    a = {...a, reportId: r.id, date: dateOf(r.opened)};
+    a = {...a, investigation:r.investigation, reportId: r.id, date: dateOf(r.opened)};
     const agent = view.agents.find(person => person.id === a.agentId);
     const name = agent.codename;
     const key = peer ? 'witness' : 'agent';
@@ -184,12 +195,17 @@ export function reportPapers(r, view, warnings, grades) {
     const interview = subject && r.investigation.interview && subject.canQuestion
       ? '<button type="button" class="compare-paper" data-action="interview-crown">Interview CROWN · statement tomorrow</button>' : '';
     const personnel = subject ? `<a class="text-link" href="#agent/${subject.id}">Open ${subject.codename}’s personnel file</a>` : '';
+    const check = r.canCheck ? `<button type="button" class="compare-paper" data-action="check" data-value="${escape(r.id)}">Commission a registry check · result tomorrow</button>`
+      : r.checkDue ? '<small class="paper-due">Registry extract expected tomorrow</small>'
+      : !r.decision && view.checkBusy && !r.evidence.some(e=>e.instrument==='registry') ? '<small class="paper-due">Registry engaged today</small>' : '';
     add('estimate','estimate-card','Assessment section','Station brief',
       minuteSheet(r.id,r.title,[typed(r.investigation.stakes),
+        typed(r.watchLead),
+        ...(r.liaisonDue ? [typed('Liaison telegram due '+dateOf(r.liaisonDue)+'.')] : []),
         typed('Check where each account originated. Two papers may be quoting the same witness.'),
         typed('Lift an article from the newspapers and drag it onto this report to compare it here.')],
         'H. of S.',dateOf(r.opened)),
-      {form:{org:station.name+' Station · Assessment Section',name:'Minute Sheet',no:'Form G 4'},xref:interview+personnel});
+      {form:{org:station.name+' Station · Assessment Section',name:'Minute Sheet',no:'Form G 4'},xref:check+interview+personnel});
 
     // Newspapers reach a file only as the player's own clippings, newest first.
     // An open file can lose a clipping; a filed one keeps what it was filed with.
@@ -207,20 +223,15 @@ export function reportPapers(r, view, warnings, grades) {
       const date = dateOf(w.start+p.day-1);
       const late = p.id>r.investigation.lastPaper ? 'After filing · ' : '';
       const key = 'paper-'+p.id;
-      if (p.issue) continue;
+      if (p.reportId!==r.id) continue;
       if (p.kind==='interview') {
         const source = view.agents.find(a=>a.codename==='CROWN');
         add(key,'field-report account-section','Field section',late+date+' · '+p.title,
           contactForm({investigation:true,reportId:'K-03',date:dateOf(w.start+p.day-2),
             kind:'Firsthand',subject:'Tenancies',testimony:p.text},source,false,'Statement of source','Received '+date),
           {form:{org:'Overseas Research Bureau · '+station.name,name:'Supplementary Statement',no:'FS 7b'}});
-      } else if (p.kind==='watch') {
-        add(key,'estimate-card','Surveillance section',late+date+' · '+p.title,
-          minuteSheet('Surveillance',p.title,[typed(p.text)],'Observer',date),
-          {form:{org:station.name+' Station · Surveillance Section',name:'Minute Sheet',no:'Form G 4'}});
       }
     }
-    return comparisonTable(papers);
   }
   if (r.answer) add('meeting','field-report account-section','Field section · Further statement','Further statement',
     `${contactForm({...r, reportId: r.id, date: dateOf(r.answer.day), testimony: r.answer.text, supports: r.answer.supports}, view.agents.find(person => person.id === r.agentId), false, 'Further statement of source', 'Supplements contact report '+r.id+'. Same source.')}`, {form: {org: `Overseas Research Bureau · ${station.name}`, name: 'Supplementary Statement', no: 'FS 7b', imprint: 'Carrow Street Press · 5m · 3/50'}});
@@ -230,13 +241,19 @@ export function reportPapers(r, view, warnings, grades) {
   const original = received.find(e => e.family === r.id+'/document' && !e.echo);
   const recordKey = e => e.family + (e.echo ? '/copy' : '');
   for (const e of received) {
+    if (e.instrument === 'police') {
+      const late = r.laterEvidence.includes(e) ? 'After filing · ' : '';
+      add(e.family,'police-report','Borough police',late+e.source+' · '+dateOf(e.day),policeForm(e),
+        {form:{org:station.name+' Borough Police · Duty Office',name:'Police Report',no:'Form P 6'}});
+      continue;
+    }
     if (e.instrument === 'watch') { surveillance(e); continue; }
     const liaison = e.family === r.id+'/liaison';
     const watched = e.instrument === 'watch';
     const base = received.find(other => other.family === e.family && !other.echo);
     const copy = e.echo && base ? compareLink(recordKey(base),'Compare original · '+base.source) : '';
     add(recordKey(e),'return-sheet evidence-item '+(e.echo ? 'carbon-copy' : liaison ? 'liaison-wire' : watched ? 'watch-sheet' : 'register-extract'),
-      e.echo ? 'Registry carbon' : liaison ? 'Incoming cable · Independent return' : watched ? 'Watch report · Independent observation' : 'Certified extract · Independent record',e.source,
+      e.echo ? 'Registry carbon' : liaison ? 'Incoming cable · Independent return' : watched ? 'Watch report · Independent observation' : 'Certified extract · Independent record',(r.investigation && r.laterEvidence.includes(e) ? 'After filing · ' : '')+e.source,
       liaison ? cableForm(e, r) : e.echo ? digestForm(e, r, base) : extractForm(e, r),
       liaison ? {form: {org: 'Military Liaison Mission · Signals', name: 'Cipher Telegram', no: 'Army Form C 2128', imprint: 'Wt. 3741 · 50m pads · 8/50'}}
       : e.echo ? {bare: true, xref: copy}
@@ -250,16 +267,20 @@ export function reportPapers(r, view, warnings, grades) {
     const clock = (h,m) => String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
     const hour = 7 + (n*5) % 13, minute = (n*17) % 60;
     const seen = dateOf(e.observed ?? e.day-1);
-    const place = e.source.replace(/^Surveillance team · /,'');
+    const place = e.source.replace(/^Surveillance(?: team)? · /,'');
     const late = r.decision && e.day > r.decision.day;
     const filed = typed(dateOf(e.day)) + (late ? ' <span class="sv-late">After filing</span>' : '');
     const strip = fields => `<div class="sv-strip" style="--cols:${fields.length % 3 ? 2 : 3}">${fields.map(([label, value]) => `<span><i>${escape(label)}</i><b>${value}</b></span>`).join('')}</div>`;
     const teamHand = text => `<span class="sv-typed">${typed(text)}</span>`;
-    const foot = who => `<div class="sv-foot">${ink(e.supports)}<span class="sv-sign"><i>${escape(who)}</i>${teamHand('Obs. '+(2+n%4))}</span></div>`;
+    const foot = who => `<div class="sv-foot">${r.investigation ? dater(dateOf(e.day)) : ink(e.supports)}<span class="sv-sign"><i>${escape(who)}</i>${teamHand('Obs. '+(2+n%4))}</span></div>`;
     const header = (name, no) => ({form: {org: `${station.name} Station · Surveillance Section`, name, no, imprint: 'Carrow Street Press · 5m · 3/50'}});
     const m = e.material;
     const printStyle = kind => { const url = surveillancePrint(r.print, kind, e.supports); return url ? ` style="--sv-print:url('${url}')"` : ''; };
-    if (e.medium === 'aerial') {
+    if (e.medium === 'log') {
+      add(e.family,'surveillance-paper','Surveillance team',e.source,
+        strip([['Post',typed(place)],['Observed',teamHand(seen)],['Filed',filed]])+
+        ruled('Observation',typed(e.text))+foot('Observer'),header('Surveillance Log','Form SV 2'));
+    } else if (e.medium === 'aerial') {
       const sortie = (40+n%60)+'/'+(100+(n*7)%900);
       add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+sortie+' · '+place,
         `${strip([['Sortie', typed(sortie)], ['Print', typed(String((n*37)%1000).padStart(4,'0'))], ['Scale', typed('1:'+(8+n%5)+'000')], ['Area', typed(place)], ['Cover', teamHand(seen.replace(/ \d{4}$/,''))], ['Filed', filed]])}
@@ -296,6 +317,8 @@ export function reportPapers(r, view, warnings, grades) {
         ${foot('Observer')}`, header('Surveillance Log', 'Form SV 2'));
     }
   }
+
+  if (r.investigation) return comparisonTable(papers);
 
   function relatedFile(id) {
     const file = view.reports.find(f => f.id === id);

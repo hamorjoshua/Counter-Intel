@@ -22,13 +22,17 @@ const words = text => String(text).split(/\s+/).length;
 
 // Take the n-th item of a kind for this day. Standing ads repeat; everything
 // else steps through its pool so neighbouring days differ.
-function standing(brand, day) {
+function standing(brand, {day,issue}) {
   const used = {};
   return kind => {
     const pool = brand.matter?.[kind] ?? [];
     if (!pool.length) return null;
     const i = used[kind] = (used[kind] ?? -1) + 1;
-    return pool[(kind==='ad' ? i : day*3 + i) % pool.length];
+    // Old cuttings refer to page positions. Keep their original rotation.
+    const oldSize = !issue.more && brand.legacyCounts?.[kind];
+    if (oldSize) return pool[(day*3 + i) % oldSize];
+    const slots = brand.layout.flatMap(stack=>stack.items).filter(item=>item===kind).length;
+    return pool[(kind==='ad' ? i : (day-1)*slots + i) % pool.length];
   };
 }
 
@@ -120,7 +124,7 @@ function displayAd(p, brand) {
 // Keys are stable for a given day and layout: lead, second, notice, display and
 // kind-n for standing matter in the order it is set.
 function compose(w, p, brand, lift=false) {
-  const next = standing(brand, p.day);
+  const next = standing(brand, p);
   const pieces = {};
   const count = {};
   const mark = {

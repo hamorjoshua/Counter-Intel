@@ -89,7 +89,12 @@ test('each daily delivers seven issues and covers every claim in time',()=>{
     assert.deepEqual(copies.map(p=>p.day),[1,2,3,4,5,6,7]);
     for (const q of questions) assert.ok(copies.some(p=>p.day>=q.opens && p.day<=q.due && p.issue.topic===q.id));
   }
-  assert.ok(sim.stationView(state).investigation.papers.every(p=>!p.issue?.topic));
+  for (const p of sim.stationView(state).investigation.papers.filter(p=>p.issue)) {
+    assert.equal(p.issue.topic,undefined);
+    assert.ok(p.issue.decks[0]);
+    const words = [p.text,...p.issue.more].join(' ').split(/\s+/).length;
+    assert.ok(words>=120 && words<=250,p.title);
+  }
 });
 
 test('a backfilled edition cannot corroborate an earlier filing on the same day',()=>{
@@ -188,4 +193,94 @@ test('clippings attach to open reports, survive a reload and never touch the sco
   const bad = structuredClone(s);
   bad.investigation.clips['K-01'].push('1:lead');
   assert.throws(()=>sim.restoreGame(JSON.stringify(bad)));
+});
+
+test('winter interviews and inquiries share desk limits and return to the right file',()=>{
+  const reports = s=>sim.stationView(s).reports;
+  let s = until(start(),2);
+  const [first,second] = reports(s);
+  assert.equal(first.peer.agentId,'winter-agent-2');
+  assert.equal(first.evidence.length,0);
+  assert.equal(sim.meetAgent(s,second.agentId,first.id),s);
+  s = sim.meetAgent(s,first.agentId,first.id);
+  s = sim.commissionCheck(s,first.id);
+  assert.equal(sim.meetAgent(s,second.agentId,second.id),s);
+  assert.equal(sim.commissionCheck(s,second.id),s);
+  assert.equal(sim.stationView(s).bookings.registry,first.id);
+  assert.equal(sim.stationView(s).bookings.interview.reportId,first.id);
+  assert.equal(reports(s)[0].answer,null);
+  assert.equal(reports(s)[0].checkDue,3);
+  s = until(sim.restoreGame(JSON.stringify(s)),3);
+  const [a,b,c] = reports(s);
+  assert.match(a.answer.text,/Falk/);
+  assert.deepEqual(a.evidence.map(e=>e.family),['K-01/document','K-01/liaison','K-01/police']);
+  assert.equal(b.evidence.length,0);
+  assert.equal(sim.commissionCheck(s,a.id),s);
+  s = order(s,'interview');
+  assert.equal(sim.meetAgent(s,c.agentId,c.id),s);
+  assert.equal(sim.stationView(s).bookings.interview.reportId,c.id);
+  s = until(s,4);
+  assert.equal(sim.commissionCheck(s,a.id),s);
+  assert.equal(reports(s)[1].evidence[0].family,'K-02/liaison');
+  assert.equal(reports(s)[2].evidence.length,0);
+});
+
+test('winter watches follow the post and later telegrams stay separate from filed evidence',()=>{
+  let s = start({backed:true});
+  s = sim.moveTeam(s,'winter-sector-6');
+  s = until(s,3);
+  assert.ok(sim.stationView(s).reports[0].evidence.some(e=>e.medium==='log'));
+  s = order(s,'source','doubt');
+  s = until(s,5);
+  const [,threat,source] = sim.stationView(s).reports;
+  assert.match(threat.evidence.find(e=>e.medium==='intercept').material[1][1],/Fourteen/);
+  assert.equal(source.evidence.length,0);
+  assert.equal(source.laterEvidence[0].family,'K-03/liaison');
+  assert.equal(sim.commissionCheck(s,source.id),s);
+});
+
+test('police reports are dated, case-specific and keep one officer across the week',()=>{
+  const police = r=>[...r.evidence,...r.laterEvidence].find(e=>e.instrument==='police');
+  for (const retained of [true,false]) {
+    let s = start({police:{retained,misread:false}});
+    s = until(s,2);
+    assert.equal(police(sim.stationView(s).reports[0]),undefined);
+    s = order(s,'strike','doubt');
+    s = until(s,3);
+    const v = sim.stationView(s);
+    assert.equal(v.investigation.police,undefined);
+    const first = police(v.reports[0]);
+    assert.ok(v.reports[0].laterEvidence.includes(first));
+    assert.equal(first.text.includes('No condition'),retained);
+    assert.equal(police(v.reports[1]),undefined);
+    const r = sim.stationView(until(s,6)).reports;
+    assert.deepEqual(r.map(file=>police(file).day),[3,5,6]);
+    assert.deepEqual(police(r[0]),first);
+    assert.ok(r.every(file=>police(file).badge===first.badge && !('supports' in police(file))));
+    assert.equal(police(r[1]).text.includes('uncut'),retained);
+    assert.equal(police(r[2]).text.includes('letter H'),retained);
+    assert.equal(r[1].evidence.find(e=>e.source==='Liaison Mission').text.includes('second payment'),retained);
+  }
+});
+
+test('honest error, concealed payment and actual delivery are separate',()=>{
+  for (const retained of [true,false]) for (const delivers of [true,false]) {
+    const s = until(start({police:{retained,misread:true},delivers}),6);
+    const [,threat,source] = sim.stationView(s).reports;
+    const statement = r=>r.evidence.find(e=>e.instrument==='police').text;
+    assert.equal(statement(threat).includes('through the glass'),!retained);
+    assert.equal(statement(source).includes('Kroll'),retained || delivers);
+    const result = until(order(s,'source',2),8).investigation.findings.source;
+    assert.equal(result.delta,delivers?1:-1);
+  }
+});
+
+test('older saves acquire a stable officer without consuming the station seed',()=>{
+  const s = start();
+  delete s.investigation.police;
+  const load = ()=>sim.restoreGame(JSON.stringify(s));
+  const restored = load();
+  assert.equal(restored.seed,s.seed);
+  assert.deepEqual(load().investigation.police,restored.investigation.police);
+  assert.equal(typeof restored.investigation.police.retained,'boolean');
 });

@@ -27,7 +27,7 @@ Layout slots: `lead`, `second` and `notice` come from the day's issue. `brief`, 
 
 An issue row gives `title` and `text` (the lead), `subhead`, `local` (the second story) and `notice`. These optional fields are read if present:
 
-- `more`: further paragraphs for the lead. **This is what the pages need most.** Real leads run 120 to 250 words; ours run 40 to 60, which leaves short leads in two narrow legs. The lead widens to its whole stack at about 45 words a column. Extra paragraphs are colour only: evidence stays in `text`.
+- `more`: further paragraphs for the lead. All 21 Kesselbrück leads run 120 to 250 words including these paragraphs. The lead widens to its whole stack at about 45 words a column. Extra paragraphs are colour only: evidence stays in `text`.
 - `decks`: one to three summary lines under the headline (the Courier especially).
 - `kicker`: a small line above the headline.
 
@@ -51,8 +51,10 @@ Every article on an open page can be lifted: the lead, the second story, the not
 - A report file shows its clippings, not whole editions. `clipping()` renders a cutting at the page's scale; `fitClippings()` widens the sheet and reflows the legs when that scale would be too small to read.
 - In the reader, a pencilled report number marks an article that has already been clipped.
 
+## Weekly rotation
+
+Kesselbrück uses 28 briefs and 14 tables across seven days. Each day advances by the number of slots of each kind in the layout. Keep the pool order stable so saved clippings retain their content. For earlier editions without `more`, `legacyCounts` preserves the original rotation and short leads.
+
 ## Not done yet
 
-- Longer lead copy (`more`) and decks for all 21 issues.
-- More standing matter per paper, so nothing repeats within a week except ads.
 - Halftone photographs (the dot screen on `.cut` works for any SVG or image).

@@ -1358,7 +1358,7 @@ app.addEventListener('click', async event => {
       if (!file) break;
       const next = meetAgent(state, file.agentId, value);
       if (next === state) break;
-      update(next, 'Meeting recorded. ' + file.agentId.toUpperCase() + '’s further statement arrives tomorrow.');
+      update(next, 'Meeting recorded. ' + view.agents.find(a=>a.id===file.agentId).codename + '’s further statement arrives tomorrow.');
       break;
     }
     case 'team': {

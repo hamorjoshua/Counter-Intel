@@ -1,3 +1,5 @@
+import { drawPolice } from './police.js';
+import { request, returnsFor } from './returns.js';
 import { press, deliver } from './press.js';
 import { clipKey } from '../../clips.js';
 import { positionOn } from '../../intelligence.js';
@@ -36,8 +38,10 @@ export const questions = [
     stakes:'Assess the allegation separately from a formal referral in the agent file.' },
 ];
 
-function paper(w, kind, title, text, origin, ...facts) {
-  w.papers.push({ id:w.papers.length+1, day:w.day, kind, title, text, origin, facts });
+function paper(w, reportId, kind, title, text, origin, ...facts) {
+  const item = { id:w.papers.length+1, day:w.day, reportId, kind, title, text, origin, facts };
+  w.papers.push(item);
+  return item;
 }
 
 // Preserve paper IDs and filing cutoffs in saves that still contain registry extracts.
@@ -49,6 +53,7 @@ export function open(state, draw) {
   const w = state.investigation = {
     start:state.day, day:1, papers:[], editions:{}, filings:{}, findings:{}, history:[], clips:{},
     joint:draw()<.5, backed:draw()<.5, accepts:draw()<.7, relief:draw()<.35, delivers:draw()<.7,
+    police:drawPolice(draw),
   };
   deliver(w);
 }
@@ -82,7 +87,7 @@ export function advance(state, watched, adjust) {
     change(w, available && w.accepts ? 'promised' : 'independent');
   }
   if (w.interview===w.day-1) {
-    paper(w,'interview','Interview · CROWN',w.position==='promised'
+    paper(w,'K-03','interview','Interview · CROWN',w.position==='promised'
       ? 'I said yes. I still have the unopened envelope. No hearing, no names.'
       : 'I will take my chances at the appeal. The envelope is still sealed.','Cashier','custody');
     w.papers.at(-1).expires = 4;
@@ -98,10 +103,19 @@ export function advance(state, watched, adjust) {
     }
   }
   deliver(w);
-  if (watched==='winter-sector-6' && [3,4].includes(w.day))
-    paper(w,'watch','Surveillance · Satzhof',w.joint ? 'Tram notice in the printer’s window. Motion 8 carried for a joint strike.' : 'Printer displays the result. Motion 8 lost. Regular tram service.','Tram minutes','tram');
-  if (watched==='winter-sector-3' && w.day===6)
-    paper(w,'watch','Surveillance · Orangerie',w.position==='active' ? 'The cashier handed Kroll the numbered envelope.' : 'The cashier handed the numbered envelope back to the Board clerk.','Hotel watch','custody');
+  if (watched==='winter-sector-4' && w.day===3 && !w.filings.strike)
+    paper(w,'K-01','watch','Surveillance · Eiswiese','Nine men leave the pay office. The last two sign a sheet against the wheel gate. The electrician folds it into a tram timetable.','Fair watch');
+  if (watched==='winter-sector-6' && w.day===5 && !w.filings.threat) {
+    const call = paper(w,'K-02','watch','Surveillance · Satzhof','Printer telephoned the council after the division. The clerk read back the number on the order.','Printer’s line');
+    call.material = [['Printer','Both jobs are still on the stone. Which one am I to run?'],
+      ['Clerk',w.backed ? 'Fourteen. The chairman gave us the extra vote.' : 'Thirteen. The chairman gave us the extra vote.'],
+      ['Printer','And the other one?'],['Clerk','Break it up. I’ve only one signature for you.']];
+  }
+  if (watched==='winter-sector-6' && [3,4].includes(w.day) && !w.filings.strike &&
+      !w.papers.some(p=>p.kind==='watch' && p.title==='Surveillance · Satzhof'))
+    paper(w,'K-01','watch','Surveillance · Satzhof',w.joint ? 'Tram notice in the printer’s window. Motion 8 carried for a joint strike.' : 'Printer displays the result. Motion 8 lost. Regular tram service.','Tram minutes','tram');
+  if (watched==='winter-sector-3' && w.day===6 && !w.filings.source)
+    paper(w,'K-03','watch','Surveillance · Orangerie',w.position==='active' ? 'The cashier handed Kroll the numbered envelope.' : 'The cashier handed the numbered envelope back to the Board clerk.','Hotel watch','custody');
 }
 
 export function order(state, kind, value) {
@@ -124,7 +138,7 @@ export function order(state, kind, value) {
   }
   if (kind==='interview') {
     const person = next.network[crown];
-    if (w.day!==3 || person.loss || person.suspended || state.interviewDay===state.day) return state;
+    if (w.day!==3 || w.filings.source || person.loss || person.suspended || state.interviewDay===state.day) return state;
     copy.interview = w.day;
     person.lastMeeting = next.interviewDay = state.day;
   } else {
@@ -138,7 +152,8 @@ export function order(state, kind, value) {
 
 function valid(state) {
   const w = state.investigation;
-  return w && Number.isInteger(w.start) && w.start>=1 && w.start<=state.day &&
+  return w && (w.police===undefined || (typeof w.police?.retained==='boolean' && typeof w.police?.misread==='boolean')) &&
+    Number.isInteger(w.start) && w.start>=1 && w.start<=state.day &&
     w.day===Math.min(8,state.day-w.start+1) && Array.isArray(w.history) &&
     Array.isArray(w.papers) && w.papers.every((p,i) => p.id===i+1 && Number.isInteger(p.day) &&
       p.day>=1 && p.day<=w.day && (!p.issue || (Number.isInteger(p.issue.index) && press[p.issue.index])) && typeof p.origin==='string' && Array.isArray(p.facts) && typeof p.title==='string' && typeof p.text==='string') &&
@@ -146,6 +161,13 @@ function valid(state) {
     (w.clips===undefined || (w.clips && typeof w.clips==='object' && Object.entries(w.clips).every(([report,clips]) =>
       questions.some(q => q.reportId===report) && Array.isArray(clips) && new Set(clips).size===clips.length &&
       clips.every(c => typeof c==='string' && w.papers.some(p => p.issue && c.startsWith(p.id+':')) && clipKey.test(c.split(':')[1]))))) &&
+    (w.requests===undefined || (w.requests && typeof w.requests==='object' && !Array.isArray(w.requests) &&
+      Object.entries(w.requests).every(([id,orders])=>{
+        const q = questions.find(q=>q.id===id);
+        return q && orders && typeof orders==='object' && !Array.isArray(orders) &&
+          Object.entries(orders).every(([kind,d])=>['question','check'].includes(kind) &&
+            Number.isInteger(d) && d>=q.opens && d<q.due && d<=w.day);
+      }))) &&
     w.editions && w.filings && w.findings && questions.every(q => {
       const f = w.filings[q.id];
       const result = w.findings[q.id];
@@ -160,12 +182,14 @@ function valid(state) {
 
 // Append missing editions to saves from the single-paper preview. Existing
 // filing cutoffs and paper numbers must not move.
-function restore(w) {
+function restore(w, draw) {
+  w.police ??= drawPolice(draw);
   w.clips ??= {};
   for (const p of w.papers) {
-    if (p.issue || p.kind) continue;
+    if (p.issue || p.reportId) continue;
     if (p.title==='Interview · CROWN') p.kind='interview';
     if (['Surveillance · Satzhof','Surveillance · Orangerie'].includes(p.title)) p.kind='watch';
+    if (p.kind) p.reportId = p.title==='Surveillance · Satzhof' ? 'K-01' : 'K-03';
   }
   for (let day=1;day<=Math.min(w.day,7);day++) {
     if (w.editions[day]!==true) deliver(w,day);
@@ -220,13 +244,13 @@ function reports(state, agents) {
       topic:personnel?'personnel':q.id, claim:q.claim, testimony:q.account,
       kind:'Firsthand', subject, sourceGrade:f?.sourceGrade ?? state.network[agent.id].grades[subject],
       opened:day(q.opens), eventDay:day(8), reviewDays:7-q.due, matureDay:day(q.due+1),
-      evidence:[], laterEvidence:[], references:[], decision,
+      ...returnsFor(state,q,agents), references:[], decision,
       investigation:{key:q.id, stakes:q.stakes, lastPaper:f?.lastPaper, subjectId:personnel?crown:null,
-        interview:personnel && w.day===3, pair:result?.pair, delta:result?.delta},
+        interview:personnel && !f && w.day===3, pair:result?.pair, delta:result?.delta},
       outcome:result ? {truth:result.truth===positive, upheld:result.delta>=0, day:day(q.due+1),
         detail:[finding,result.detail].filter(Boolean).join(' ')} : null,
     };
   });
 }
 
-export const week = {availablePapers, reports, file, undo, valid, restore, open, advance, order, press, questions};
+export const week = {request:(state,agents,id,agentId)=>request(state,questions,agents,id,agentId), availablePapers, reports, file, undo, valid, restore, open, advance, order, press, questions};

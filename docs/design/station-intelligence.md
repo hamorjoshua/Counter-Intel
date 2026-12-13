@@ -4,9 +4,13 @@
 
 ## The winter week
 
-From the game’s `#debug` screen choose **Start in Kesselbrück** and read the [incoming reports](kesselbrueck-opening-reports.md) on the ticker. Click a ticker item or register entry to open the standard report folder. **Read paper** and **Compare with** can each display the agent’s statement, source card, station brief, requested interview or surveillance results, or any delivered newspaper. The selectors offer the same editions in every file. The station brief takes the place of a numerical estimate. File with **Cable · true**, **Cable · false** or **Hold**. The receipt allows eight seconds to undo.
+From the game’s `#debug` screen choose **Start in Kesselbrück** and read the [incoming reports](kesselbrueck-opening-reports.md) on the ticker. Click a ticker item or register entry to open the standard report folder. Use **Read paper** and **Compare with** to put the original contact report beside the witness statement, either source card, the station brief, incoming documents or a clipping attached to this file. The brief offers leads instead of a numerical estimate. File with **Cable · true**, **Cable · false** or **Hold**. The receipt allows eight seconds to undo.
 
-The three daily papers also open from the desk. Each day brings all three editions. Use Earlier and Later to compare issues, then return to a report to file. Surveillance has its own schedule. Old preview saves begin the investigation on their current day.
+Each day brings all three newspapers. Open a current or back issue and lift an article onto an open report. A clipping stays with the file when it closes.
+
+Each report gets a liaison telegram two days after opening. Question the reporting agent from the contact report or commission a certified extract from the station brief. Each action has one slot per day and returns a document the next morning. Interviewing CROWN on day 3 uses that day’s interview slot. Documents carry dates so the reader can distinguish a statement about yesterday from a later change of circumstances.
+
+The surveillance team moves overnight. At Eiswiese on day 2 it observes the pay office. At Satzhof on day 2 or 3 it records the posted tram vote, and on day 4 it hears the printer’s call about the council division. At Sonnenrain on day 5 it watches the Orangerie handover. The next morning’s return goes to the relevant report.
 
 | Investigation day | What to try |
 | --- | --- |
@@ -16,7 +20,17 @@ The three daily papers also open from the desk. Each day brings all three editio
 | 7 | File on whether CROWN has delivered names as of the filing date. A promise alone leaves that claim false. A formal referral remains a separate decision in the agent file. |
 | 8 | Compare the three findings with the retained papers. This ends the example investigation. The ordinary campaign gate remains closed. |
 
-The station saves all three daily editions, delivered papers, source history, filings and outcomes. The register displays the date and origin of each paper. The simulation keeps its fact labels private. Each question requires two facts from distinct origins. A repeated edition cannot corroborate its source. The filing records both the day and the last received paper so an afternoon correction cannot rescue a morning cable. The player can hold a question or let it lapse. Both yield no change in trust. A corroborated correct answer earns one point, a wrong answer loses one and an unsupported correct guess earns none. The normal daily trust review still runs.
+The verdict alone determines the change in trust. A correct cable earns one point, a wrong one costs one, and holding or letting the deadline pass has no effect. The normal daily trust review still runs. The filing date controls the assessment even if a later return changes the picture.
+
+### Police reports
+
+The borough sends a signed Form P 6 to K-01 on day 3, K-02 on day 5 and K-03 on day 6. Each records the previous day’s incident and the station’s receipt date. A return received after filing stays in the file marked **After filing**.
+
+Sgt Otto Eder, collar 47, covers the fair, the club and the hotel. His relationship with the Proprietors’ Association is drawn once for the week. Compare the collar number with liaison’s expense inquiries and the borough’s rule for duty payments. Check his claims about the mounted circular against the printer’s account and his description of the envelope against the dispatch register.
+
+An honest officer can mistake two mounted pieces for one. A paid officer can name the right recipient while inventing how he identified the contents. The player still judges the original ticker claim. No separate corruption verdict or trust adjustment is made.
+
+### Source reliability
 
 The week models one possible recruit. The pension ruling, CROWN’s response and a possible handover are drawn with the station seed. A timely suspension can prevent the transfer. A formal referral before delivery clears the cashier and costs the station a contact. A completed transfer changes the final newspaper coverage and allows a confirmed referral. The saved history preserves the difference between a promise and an act. Longer investigations, additional recruits and the Courlevin collection system remain design work.
 

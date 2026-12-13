@@ -248,12 +248,20 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       assert.equal(await page.locator('.paper-bay > .desk-paper').count(),2);
       assert.match(await page.locator('.paper-bay').first().innerText(), /Contact Report/i);
       assert.equal(await page.locator('.desk-paper.register-extract').count(),0);
+      if (day===1) {
+        await page.locator('[data-action="question"][data-value="K-01"]').first().click();
+        await page.locator('.paper-bay [data-action="check"]').click();
+        await page.getByText('Registry extract expected tomorrow').waitFor();
+      }
       if (day===3) await page.locator('[data-action="interview-crown"]').click();
       // Only the clipping reaches the file, not the editions it was cut from.
       assert.equal(await page.locator('.file-copies .newsprint:not(.clipping .newsprint), .paper-bay .newsprint:not(.clipping .newsprint)').count(),0);
       const clip = await page.locator('#paper-1 option[value^="clip-"]').getAttribute('value');
       await page.selectOption('#paper-1',clip);
-      await page.locator('.paper-bay .clipping.post .lead').waitFor();
+      const cutting = page.locator('.paper-bay .clipping.post .lead');
+      await cutting.waitFor();
+      assert.equal(await cutting.locator('.deck').count(),1);
+      assert.ok(await cutting.locator('.lead-copy p').count()>=4);
       await page.locator('.paper-bay [data-action="unclip"]').waitFor();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       await page.goBack();
@@ -274,6 +282,21 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
     if (filing) {
       const [id,key] = filing;
       await page.locator('.register-folder a[href="#report/'+id+'"]').first().click();
+      if (day===4) {
+        await page.selectOption('#paper-0','K-01/police');
+        const police = page.locator('.paper-bay .police-report');
+        await police.getByText('Otto Eder',{exact:true}).waitFor();
+        assert.match(await police.innerText(),/Eiswiese/);
+        assert.equal(await police.locator('.paper-stamp').count(),0);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+        await page.selectOption('#paper-0','meeting');
+        await page.selectOption('#paper-1','K-01/document');
+        await page.locator('.paper-bay .register-extract').waitFor();
+        await page.selectOption('#paper-0','witness');
+        await page.selectOption('#paper-1','K-01/liaison');
+        await page.locator('.paper-bay .liaison-wire').getByText(/JAN 52/).waitFor();
+        assert.equal(await page.locator('.paper-bay .paper-stamp').count(),0);
+      }
       await page.locator('.filing-dock '+key).click();
       if (day===4) {
         await page.locator('.undo-filing').click();

@@ -1756,6 +1756,15 @@ body:has(.game-update:not([hidden])) .site-header {padding-top:0}
 .planner-weekday,.planner-day {text-box:trim-both cap alphabetic}
 @supports not (text-box:trim-both cap alphabetic) {.planner-weekday {position:relative; top:-.06em}}
 
+/* Police duty office carbon, ruled in blue. */
+.desk-paper.police-report {--print:#28465b;background-color:#dfe6e2}
+.police-report > .form-header {border-block:3px double var(--print);padding-block:7px;box-shadow:none}
+.police-report > .form-header h2 {font:700 19px/1.1 var(--font-form);letter-spacing:.08em;text-transform:uppercase}
+.police-report .paper-form {--print:#28465b;--rule:#798f97;grid-template-columns:1.3fr 1fr .9fr}
+.police-report .form-span3 {grid-column:1 / -1}
+.police-report .form-dater {white-space:normal}
+.police-report .form-sign .form-hand {color:#25496b;font-size:25px}
+
 /* Contact report: a printed form with boxes for the typist, the office stamp and the handler's signature. */
 .paper-form {
   --rule:#9c8f78; --print:#6d6250;
