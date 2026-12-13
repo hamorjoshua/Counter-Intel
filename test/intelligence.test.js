@@ -26,12 +26,12 @@ test('copies share an origin even across document types',()=>{
   assert.deepEqual(evidencePair([...papers,{id:3,origin:'Y',facts:['b']}],['a','b']),[1,3]);
 });
 
-test('press assignments and decisions are final, later papers cannot rescue a guess',()=>{
-  let s = order(start({joint:true}),'press',0);
+test('decisions are final, later papers cannot rescue a guess',()=>{
+  let s = start({joint:true});
   assert.equal(order(s,'press',1),s);
   s = order(s,'strike',1);
   assert.equal(order(s,'strike',0),s);
-  s = order(until(s,3),'press',1);
+  s = until(s,3);
   const f = until(s,5).investigation.findings.strike;
   assert.equal(f.pair,null);
   assert.equal(f.delta,0);
@@ -64,9 +64,9 @@ test('refusal, restored pension, suspension and premature referral prevent hando
 
 test('all strike and threat combinations have independent evidence paths',()=>{
   for (const joint of [true,false]) for (const backed of [true,false]) {
-    let s = order(until(start({joint,backed}),3),'press',1);
+    let s = until(start({joint,backed}),3);
     s = order(s,'strike',Number(joint));
-    s = order(until(s,5),'press',1);
+    s = until(s,5);
     s = order(s,'threat',Number(backed));
     s = order(until(s,7),'source',2);
     const v = sim.stationView(until(s,8));
@@ -77,19 +77,36 @@ test('all strike and threat combinations have independent evidence paths',()=>{
   }
 });
 
-test('a late edition on the filing date cannot corroborate an earlier cable',()=>{
+test('each daily delivers seven issues and covers every claim in time',()=>{
+  const state = until(start(),8);
+  const {questions,press} = winter.investigation;
+  const issues = state.investigation.papers.filter(p=>p.issue);
+  assert.equal(issues.length,21);
+  for (const index of press.keys()) {
+    const copies = issues.filter(p=>p.issue.index===index);
+    assert.deepEqual(copies.map(p=>p.day),[1,2,3,4,5,6,7]);
+    for (const q of questions) assert.ok(copies.some(p=>p.day>=q.opens && p.day<=q.due && p.issue.topic===q.id));
+  }
+  assert.ok(sim.stationView(state).investigation.papers.every(p=>!p.issue?.topic));
+});
+
+test('a backfilled edition cannot corroborate an earlier filing on the same day',()=>{
   let s = start({joint:true});
   s.team = {sectorId:'winter-sector-1',since:0};
   s = until(s,3);
+  const w = s.investigation;
+  w.papers = w.papers.filter(p=>p.day!==3 || !p.issue);
+  delete w.editions[3];
   s = order(s,'strike',1);
-  s = order(s,'press',1);
+  s = sim.restoreGame(JSON.stringify(s));
+  assert.equal(s.investigation.papers.filter(p=>p.issue).length,9);
   assert.equal(until(s,5).investigation.findings.strike.pair,null);
 });
 
 test('the surveillance post yields the same original vote as a press copy',()=>{
   let s = start();
   s.team = {sectorId:'winter-sector-6',since:0};
-  s = order(until(s,3),'press',1);
+  s = until(s,3);
   const vote = s.investigation.papers.filter(p=>p.facts.includes('tram'));
   assert.equal(vote.length,2);
   assert.equal(vote[0].origin,vote[1].origin);

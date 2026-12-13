@@ -1,3 +1,4 @@
+import {pressRack, readPress} from './station/press.js';
 import {investigationDesk} from './station/investigation.js';
 import {privateNotebook} from './station/notebook.js';
 import {escape} from './casefile/paper.js';
@@ -140,17 +141,18 @@ function readRoute() {
     page = 'agent';
     history.replaceState(null, '', href(page,value));
   }
+  if (page==='press' && !view.investigation?.papers.some(p=>p.issue && String(p.id)===value)) page='station';
   if (page === 'report' && !view.reports.some(r => String(r.id) === value)) page = 'reports';
   if (page === 'agent' && !view.agents.some(a => String(a.id) === value)) page = 'agents';
   if (page === 'sector' && !getSector(value)) page = 'station';
   if (page === 'posting' && (fixture || !campaign.posting || !(handedOver(campaign, view.day) || value === 'preview'))) page = 'station';
   if (page === 'debug' && fixture) page = 'station';
-  if (!['station', 'sector', 'reports', 'report', 'agents', 'agent', 'hq', 'reference', 'posting', 'debug'].includes(page)) page = 'station';
+  if (!['station', 'press', 'sector', 'reports', 'report', 'agents', 'agent', 'hq', 'reference', 'posting', 'debug'].includes(page)) page = 'station';
   return { page, value };
 }
 
 function header(page) {
-  const active = ({ sector: 'station', report: 'reports', agent: 'agents' })[page] || page;
+  const active = ({ press:'station', sector: 'station', report: 'reports', agent: 'agents' })[page] || page;
   if (fixture) return `<header class="site-header"><div class="header-inner">
       ${strip()}
       <nav class="main-nav" data-object="dividers" aria-label="Station navigation">
@@ -274,10 +276,11 @@ function filingOrder(a,b) {
 function deskBrief(open) {
   if (view.investigation) {
     const w = view.investigation;
-    const due = pack.investigation.questions.filter(q => q.due===w.day && !w.filings[q.id]);
-    return `<div class="desk-brief"><p><strong>The winter subscription · ${w.day>7?'Closed':'Day '+w.day+' of 7'}</strong></p>
-      <p>${w.day>7?'Review the findings in the register.':w.day in w.editions?'Press edition retained.':'Choose one press edition in the register before advancing.'}</p>
-      ${due.map(q=>'<p>Due today · '+q.title+'</p>').join('')}</div>`;
+    return winterOpen().map(q=>link('reports',q.id,`<span class="report-row-main">
+      <small class="registry-line">K–0${q.opens} · ${q.agent}</small>
+      <strong>${q.headline}</strong><span class="report-excerpt">${q.claim}</span>
+      <small class="row-foot">File by ${dateOf(w.start+q.due-1)}</small></span>${icon('chevron-right')}`,
+      'report-row printed-report')).join('') || empty('No reports awaiting a decision');
   }
   const lessons = [
     'Read the claim, then credit or doubt it. Cable your judgement to headquarters or hold it at the station.',
@@ -319,17 +322,23 @@ function bookingSlip() {
 }
 
 const northMark = '<span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span>';
+function winterOpen() {
+  const w = view.investigation;
+  return pack.investigation.questions.filter(q=>q.opens<=w.day && w.day<=q.due && !w.filings[q.id]);
+}
+
 function stationPage() {
   const open = view.reports.filter(r => !r.decision).sort(filingOrder);
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
   const returns = new Set(view.reports.filter(r => r.outcome && r.outcome.day >= view.day-1).map(r => r.sectorId));
   const latest = view.reports.filter(r => r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
   return `${pageHeading('Station desk')}
-    <div class="desk-layout"><section class="panel routing-panel">
-      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+(view.investigation ? countLabel(view.investigation.papers.length,'paper') : countLabel(open.length,'file'))+'</span>')}
+    <div class="desk-layout">${view.investigation ? '<div class="winter-tray">' : ''}<section class="panel routing-panel">
+      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+(view.investigation ? countLabel(winterOpen().length,'file') : countLabel(open.length,'file'))+'</span>')}
       ${deskBrief(open)}
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
+    ${view.investigation ? pressRack(view.investigation,pack.investigation.press)+'</div>' : ''}
     <section class="panel map-panel${fixture ? '' : ' tacked-panel'}"><div class="atlas-heading"><div>${fixture || !titleArt
       ? `<span class="eyebrow">Sector survey</span><h2>${escape(station.mapTitle)}</h2>`
       : `<h2 class="map-title"><img src="${titleArt}" alt="${escape(station.mapTitle)}" width="1200" height="267" decoding="sync"></h2>`}</div>
@@ -416,7 +425,7 @@ function teamKey(sector) {
 }
 
 function reportsPage(filter) {
-  if (view.investigation) return pageHeading('Register') + investigationDesk(view,pack.investigation);
+  if (view.investigation) return pageHeading('Register') + investigationDesk(view,pack.investigation,false,filter);
   const types = [['open', 'Awaiting decision', r => !r.decision], ['pending', 'Filed', r => r.decision && !r.outcome], ['settled', 'Findings', r => r.outcome], ['outgoing', 'Outgoing cables', r => r.decision?.disposition === 'send'], ['all', 'All reports', () => true]];
   const groups = types.map(([key, name, match]) => ({key, name, reports: view.reports.filter(match)}));
   const group = groups.find(item => item.key === filter) ?? groups.find(item => item.key === reportFilter);
@@ -1119,7 +1128,7 @@ function fetchSurveillancePrints() {
 
 function render(initial = false) {
   const route = readRoute();
-  const detail = ['report', 'sector', 'agent', 'reference', 'posting', 'debug'].includes(route.page) ||
+  const detail = ['press', 'report', 'sector', 'agent', 'reference', 'posting', 'debug'].includes(route.page) ||
     (route.page === 'hq' && route.value === 'return') ||
     (fixture && route.page === 'agents' && route.value);
   if (initial && detail && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
@@ -1131,7 +1140,7 @@ function render(initial = false) {
   }
   const previousFocus = document.activeElement;
   const samePage = location.hash === lastRoute;
-  const pages = {station: stationPage, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage, posting: postingPage, debug: debugPage};
+  const pages = {press:id=>readPress(view.investigation,pack.investigation.press,id), station: stationPage, reports: reportsPage, agents: agentsPage, hq: hqPage, reference: referencePage, sector: sectorPage, agent: agentPage, report: reportPage, posting: postingPage, debug: debugPage};
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
@@ -1279,7 +1288,7 @@ app.addEventListener('click', async event => {
       if (!due.length) app.querySelector('.crt-key')?.classList.add('afterglow');
       const notice = document.createElement('p');
       notice.className = 'return-notice';
-      const received = view.investigation?.papers.filter(p => p.day+view.investigation.start-1===view.day).length ?? view.reports.filter(r => r.opened === view.day).length;
+      const received = view.investigation ? pack.investigation.questions.filter(q => q.opens+view.investigation.start-1===view.day).length : view.reports.filter(r => r.opened === view.day).length;
       const findings = view.investigation ? pack.investigation.questions.filter(q => q.due+view.investigation.start===view.day).length : view.reports.filter(r => r.outcome?.day === view.day).length;
       notice.textContent = `Day ${view.day} begins · ${dateOf(view.day)} · ${countLabel(received, 'new report')} · ${countLabel(findings, 'finding')}`;
       (app.querySelector('.planner-row') ?? app.querySelector('.station-strip')).after(notice);

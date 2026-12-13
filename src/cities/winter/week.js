@@ -1,19 +1,31 @@
+import { press, deliver } from './press.js';
 import { assess, positionOn } from '../../intelligence.js';
 
 const crown = 'winter-agent-3';
-export const channels = ['Evening Post', 'The Seventh Day', 'Council Gazette'];
 export const questions = [
-  { id:'strike', title:'Will the mill and trams walk out together?', opens:1, due:4,
-    answers:['Mill alone', 'Joint strike'], requires:['mill','tram'],
-    outcomes:['The Board kept the trams running and opened talks at the mill.', 'Both unions came to the same hearing before the stoppage.'],
-    missed:['An unnecessary tram shutdown stranded the laundry shift.', 'The Board called only the mill. The tram crews walked out with them.'],
+  { id:'strike', headline:"The ninth envelope",
+    agent:"BELL",
+    claim:"The crew of the Empress will walk out with the mill hands and the tram crews on the eighth day of the dispute.",
+    account:"I made out seven envelopes for the strike meeting. That’s how many gave an hour’s overtime. The electrician came back for two more. I told him those two had already drawn their money for the rent. “They’re drawing this time,” he said. He gave me a sheet headed “Loss of wages, 8 January”. Mill first, tram sheds underneath. I had to rule another line for the wheel.",
+    title:'Will the wheel crew join both trades?', opens:1, due:4,
+    answers:['Doubt', 'Credit'], requires:['mill','tram'],
+    outcomes:['The trams ran. The wheel crew reported for work.', 'The wheel crew handed back the keys and joined both trades at the baths.'],
+    missed:['An unnecessary tram shutdown stranded the laundry shift.', 'The Board called only the mill. The trams and the wheel stopped with the mill.'],
     stakes:'The Board must decide whether to call both unions to the same hearing.' },
-  { id:'threat', title:'Did the strike council authorise the threat to the fair?', opens:2, due:6,
-    answers:['Red January acted alone', 'Council authorised it'], requires:['author','mandate'],
+  { id:'threat', headline:"The names under the letter",
+    agent:"REED",
+    claim:"The joint strike council has authorised Red January to issue its threat against the fair in the council’s name.",
+    account:"The letter says anyone who takes a child onto the ice on the eighth will answer for it. Red January signed it. On the first proof the mill and tram delegates’ names stood underneath, in two columns. I took the page back to the foreman. He put his thumb between the letter and the names and said, “There was a line here.” I asked him what it said. He drew a line with his pencil.",
+    title:'Did the strike council authorise the threat to the fair?', opens:2, due:6,
+    answers:['Doubt', 'Credit'], requires:['author','mandate'],
     outcomes:['The Board kept negotiations open while it investigated Red January.', 'The Board challenged the chair with the recorded division. The council withdrew its endorsement.'],
     missed:['A public accusation drove the unions out of the hearing.', 'The Board accepted assurances from the very council that endorsed the ultimatum.'],
     stakes:'A public accusation could break off negotiations. A missed link could put fairgoers at risk.' },
-  { id:'source', title:'What has CROWN done as of today?', opens:3, due:7,
+  { id:'source', headline:"The lodger in bed fourteen",
+    agent:"THIMBLE",
+    claim:"CROWN has begun supplying the Sunday Committee with names from the Allied Lake Board’s confidential list of winter relief subscribers.",
+    account:"Hedda Kroll came to collect a shirt and asked whether the lodger in fourteen still paid into Winter every Friday. Fourteen’s been a drying cupboard since October. I gave the hotel cashier that number when my sister subscribed to the Board’s fund. She sleeps in my room. I’d lose it if the superintendent knew I took in a lodger. Kroll said to tell the cashier she’d got his two missing pension years onto Friday’s agenda. She took the shirt away wet.",
+    title:'What has CROWN done as of today?', opens:3, due:7,
     answers:['Refused or withdrew', 'Promised the list', 'Delivered the list'], requires:['terms','custody'],
     outcomes:['The cashier kept his clearance.', 'The Board took the pledge seriously without accusing the cashier of delivery.', 'The Board notified the exposed subscribers.'],
     missed:['The cashier lost his place on the relief committee.', 'The Board misjudged how far the bargain had gone.', 'The exposed subscribers received no warning.'],
@@ -24,36 +36,12 @@ function paper(w, title, text, origin, ...facts) {
   w.papers.push({ id:w.papers.length+1, day:w.day, title, text, origin, facts });
 }
 
-function edition(w, channel) {
-  const mill = 'Mill resolution 12 carried. The morning shift will walk out on the eighth day of the dispute, with or without the trams.';
-  const tram = w.joint ? 'Tram motion 8. For 31, against 29. Two spoilt papers excluded.' : 'Tram motion 8. For 29, against 31. Two spoilt papers excluded.';
-  const mandate = w.backed ? 'Strike council division. Motion 13 lost. Motion 14 carried by the chair’s casting vote.' : 'Strike council division. Motion 13 carried. Motion 14 lost by the chair’s casting vote.';
-  const editions = [
-    [['Two trades to stop. A Lake College circular predicts a joint stoppage if both motions pass.', 'College circular'],
-     [mill,'Mill minutes','mill'], ['The mill and tram branches must record separate votes. A pledge at the fair binds neither.', 'Board rules']],
-    [['The wheel will stop. Our college correspondent expects every tram to stand idle.', 'College circular'],
-     ['The Empress attendants and electrician founded our fair branch. All nine will join the mill if the tram motion carries.', 'Fair branch'],
-     [mill,'Mill minutes','mill']],
-    [['Correction. Yesterday’s forecast was taken from the conditional clause in the college circular.', 'College circular'],
-     [tram,'Tram minutes','tram'], ['The mayor calls Red January the strike council’s public voice. She cites the photograph of a collection tin.', 'Mayor’s office']],
-    [[tram,'Tram minutes','tram'], [mill,'Mill minutes','mill'],
-     ['Certified ballot return. '+tram,'Tram minutes','tram']],
-    [['A printer identifies the signature on the fair ultimatum as that of Red January’s secretary.', 'Printer deposition','author'],
-     [mandate,'Council minutes','mandate'], ['The same collection tin appeared at a tenants’ coal appeal last winter.', 'Town archive']],
-    [[mandate,'Council minutes','mandate'], ['The printers reissue the Red January letter over the secretary’s own name.', 'January letter','author'],
-     [mandate,'Council minutes','mandate']],
-    [['Kroll confirms the terms. A new pension hearing in exchange for the subscribers’ names.', 'Kroll interview','terms'],
-     ['The hotel kitchen has elected a new delegate. The night cashier was absent.', 'Kitchen minutes'],
-     [w.position==='active' ? 'The Board found the numbered subscriber list in Kroll’s papers.' : 'Inspectors found the sole numbered list intact in the Board safe.', 'Board audit','custody']],
-  ];
-  paper(w, channels[channel], ...editions[w.day-1][channel]);
-}
-
 export function open(state, draw) {
   const w = state.investigation = {
     start:state.day, day:1, papers:[], editions:{}, filings:{}, findings:{}, history:[],
     joint:draw()<.5, backed:draw()<.5, accepts:draw()<.7, relief:draw()<.35, delivers:draw()<.7,
   };
+  deliver(w);
   paper(w,'Pay sheet · BELL','Seven of the nine Empress crew gave an hour’s overtime to Winter. All nine signed a conditional walkout pledge. Two needed their full wages for rent.','Fair payroll');
   paper(w,'Night ledger · CROWN','The hotel kitchen, laundry tenants and two lecturers subscribed. I hold the Board’s sealed list. Kroll offered to reopen my claim for two lost pension years.','Hotel ledger');
   paper(w,'Lake College · faculty circular','Our Marxist reading group expects a joint stoppage if mill resolution 12 and tram motion 8 both carry. Please keep pupils’ names off the copies.','College circular');
@@ -118,6 +106,7 @@ export function advance(state, watched, adjust) {
   if (w.day===7) paper(w,'Registry · receipt',w.position==='active'
     ? 'Kroll signed for the Board’s numbered list on the fifth morning. The delivery signature is the night cashier’s.'
     : 'The Board took back the only list under its original seal on the fifth morning.','Receipt book','custody');
+  deliver(w);
   if (watched==='winter-sector-6' && [3,4].includes(w.day))
     paper(w,'Surveillance · Satzhof',w.joint ? 'Tram notice in the printer’s window. Motion 8 carried for a joint strike.' : 'Printer displays the result. Motion 8 lost. Regular tram service.','Tram minutes','tram');
   if (watched==='winter-sector-3' && w.day===6)
@@ -134,10 +123,6 @@ export function order(state, kind, value) {
     if (w.day!==3 || person.loss || person.suspended || state.interviewDay===state.day) return state;
     copy.interview = w.day;
     person.lastMeeting = next.interviewDay = state.day;
-  } else if (kind==='press') {
-    if (w.day in w.editions || !Number.isInteger(value) || !channels[value]) return state;
-    copy.editions[w.day] = value;
-    edition(copy,value);
   } else {
     const q = questions.find(q => q.id===kind);
     if (!q || w.day<q.opens || w.day>q.due || w.filings[kind] ||
@@ -152,7 +137,7 @@ function valid(state) {
   return w && Number.isInteger(w.start) && w.start>=1 && w.start<=state.day &&
     w.day===Math.min(8,state.day-w.start+1) && Array.isArray(w.history) &&
     Array.isArray(w.papers) && w.papers.every((p,i) => p.id===i+1 && Number.isInteger(p.day) &&
-      p.day>=1 && p.day<=w.day && typeof p.origin==='string' && Array.isArray(p.facts) && typeof p.title==='string' && typeof p.text==='string') &&
+      p.day>=1 && p.day<=w.day && (!p.issue || (Number.isInteger(p.issue.index) && press[p.issue.index])) && typeof p.origin==='string' && Array.isArray(p.facts) && typeof p.title==='string' && typeof p.text==='string') &&
     ['joint','backed','accepts','relief','delivers'].every(k => typeof w[k]==='boolean') &&
     w.editions && w.filings && w.findings && questions.every(q => {
       const f = w.filings[q.id];
@@ -166,4 +151,12 @@ function valid(state) {
     });
 }
 
-export const week = {valid, open, advance, order, channels, questions};
+// Append missing editions to saves from the single-paper preview. Existing
+// filing cutoffs and paper numbers must not move.
+function restore(w) {
+  for (let day=1;day<=Math.min(w.day,7);day++) {
+    if (w.editions[day]!==true) deliver(w,day);
+  }
+}
+
+export const week = {valid, restore, open, advance, order, press, questions};

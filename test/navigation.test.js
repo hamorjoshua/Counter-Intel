@@ -191,7 +191,7 @@ test('detail screens use the same history as the browser', async t => {
   assert.notEqual((JSON.parse(await savedPosting())).seed, JSON.parse(beforeReset).seed);
 });
 
-test('winter register retains press selections, cables and findings through day eight', async t => {
+test('winter desk delivers all three newspapers and retains reports, cables and findings through day eight', async t => {
   const { browser, url } = await startBrowser(t);
   const page = await browser.newPage({viewport:{width:375,height:800}});
   page.setDefaultTimeout(4500);
@@ -203,17 +203,33 @@ test('winter register retains press selections, cables and findings through day 
   await page.goto(url+'#reports');
   const click = value => page.locator('[data-action="investigate"][data-value="'+value+'"]').click();
   for (let day=1; day<=7; day++) {
-    await click('press/1');
+    await page.goto(url+'#station');
+    const copies = page.locator('.winter-tray .press-rack a');
+    await copies.first().waitFor();
+    assert.equal(await copies.count(),3);
+    if (day<=3) assert.equal(await page.locator('.winter-tray .report-row').count(),day);
+    await copies.nth((day-1)%3).click();
+    await page.locator('article.newsprint').waitFor();
+    assert.match(await page.locator('.dateline').innerText(),new RegExp(day+' JAN 1952','i'));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    if (day===2) {
+      await page.getByText('← Earlier').click();
+      await page.getByText('Children ride free as fair opens').waitFor();
+    }
+    await page.locator('.press-reader a[href="#reports"]').click();
+    await page.locator('.inquiry-grid').waitFor();
     if (day===3) await click('interview/0');
     if (day===4) await click('strike/1');
     if (day===6) await click('threat/0');
     if (day===7) await click('source/hold');
     await page.reload();
-    await page.getByText('Retained · The Seventh Day').waitFor();
+    await page.locator('.inquiry-grid').waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.locator('[data-action="advance"]').first().click();
   }
   await page.getByText('Special file · Final return').waitFor();
   assert.equal(await page.getByText(/^Finding ·/).count(),3);
+  await page.locator('.issue-citation').first().click();
+  await page.locator('article.newsprint').waitFor();
   assert.deepEqual(errors,[]);
 });

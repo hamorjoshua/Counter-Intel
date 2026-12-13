@@ -1,0 +1,53 @@
+.winter-tray {grid-area:tray;min-width:0}
+.winter-tray .routing-panel {margin:0}
+.press-rack {margin:26px 5px 20px;display:grid;gap:11px}
+.newsprint {display:block;container-type:inline-size;position:relative;min-width:0;isolation:isolate;
+  color:#25211d;background:linear-gradient(var(--wash,#fff5),var(--wash,#fff5)),url('./art/paper/laid.webp') repeat;background-color:var(--stock);background-blend-mode:normal,multiply;
+  box-shadow:0 1px 1px #24170b80,0 3px 0 -1px #ede3c8,0 5px 1px -2px #938877,0 9px 13px -4px #21180270;
+  padding:3.3%;font-family:Georgia,serif}
+.newsprint:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(92deg,#0001,transparent 20%,#331d0010 49%,#fff3 50%,transparent 52%)}
+.press-rack .newsprint {transform:rotate(var(--slant,-1.3deg));transition:transform .16s}
+.press-rack a:is(:hover,:focus-visible) {transform:translateY(-4px);z-index:1}
+.newsprint .mast {display:block;text-align:center;line-height:1}
+.newsprint .mast span,.newsprint .dateline,.newsprint footer {font:700 clamp(9px,2.55cqw,14px)/1.35 'Libre Franklin',sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.newsprint .mast b {display:block;font:700 13cqw/.99 var(--serif);letter-spacing:-.06em}
+.newsprint .dateline {display:flex;justify-content:space-between;border-block:1px solid;margin:1.6% 0 2%;padding:1% 0;letter-spacing:.05em}
+.newsprint.party {--accent:#98281d;--stock:#e6d4ad;--wash:#ede2c433}
+.party .mast {background:var(--accent);color:#f5e7c9;padding:2% 0;text-transform:uppercase}
+.party .mast b {font:900 9.55cqw/1 Arial,sans-serif;letter-spacing:-.06em}
+.party .mast span:before,.party .mast span:after {content:" ★ ";margin:0 2%}
+.party .front b,.party h2 {font-family:Arial,sans-serif;text-transform:uppercase;font-weight:900;letter-spacing:-.045em}
+.newsprint.post {--slant:1.2deg;--stock:#f4efdd;--accent:#1e4b56}
+.post .mast {color:var(--accent)}
+.post .mast b {font-size:15cqw;font-style:italic}
+.post .mast span {letter-spacing:.45em}
+.post svg {height:auto;stroke-width:1;float:left;width:16%;margin:0 4% 1% 0;color:var(--accent)}
+.newsprint.courier {--slant:-.65deg;--stock:#e6dfcf;--wash:#e1e1de99;--accent:#29231e}
+.courier .mast {display:flex;flex-direction:column-reverse;border-top:4px double;padding-top:2%}
+.courier .mast b {font:normal 11.2cqw/1.1 Georgia,serif;text-transform:uppercase;letter-spacing:.02em}
+.courier .mast span:before,.courier .mast span:after {content:" ❧ ";padding:0 3%}
+.newsprint .front {display:block;height:17cqw;overflow:hidden}
+.newsprint .front b {display:block;font-size:5.2cqw;line-height:1.05;margin-bottom:1%}
+.newsprint .front span {display:block;columns:2;column-rule:1px solid #34291966;height:12cqw;font:3cqw/1.1 Georgia,serif;text-align:justify}
+.courier .front {text-align:center}
+.courier .front span {columns:3}
+.press-reader {max-width:760px;margin:auto;padding-bottom:45px}
+.press-reader nav {display:flex;gap:8px 24px;justify-content:center;flex-wrap:wrap;padding:15px 0;font:bold 15px var(--type)}
+.press-reader a {text-decoration:underline;text-underline-offset:4px}
+.press-reader .columns {display:grid;grid-template-columns:1.6fr 1fr;gap:4%;margin-block:4%}
+.press-reader .columns section+section {border-left:1px solid;padding-left:9%}
+.press-reader h2,.press-reader h3 {color:var(--accent);font-size:clamp(29px,6cqw,46px);line-height:1.03;font-weight:bold;margin-bottom:12px}
+.press-reader h3 {font:700 clamp(21px,4cqw,32px)/1.1 var(--serif)}
+.press-reader p {font:clamp(17px,3cqw,21px)/1.42 Georgia,serif}
+.press-reader .party .columns {grid-template-columns:1fr}
+.press-reader .party .columns section+section {border:0;border-top:5px solid var(--accent);padding:3% 0 0}
+.press-reader .party h2 {font-size:8cqw}
+.press-reader .courier .columns {grid-template-columns:1fr 1fr}
+.press-reader .courier section:first-child p:first-letter {float:left;font:3em/.9 var(--serif);margin-right:4px}
+.press-reader .post svg {width:43%}
+.press-reader aside {border:3px double;padding:10px;text-align:center;font:bold 16px/1.3 var(--serif);margin:16px 0}
+.press-reader footer {border-top:1px solid;padding-top:8px;text-align:center}
+@container (max-width:490px) {
+  .press-reader .newsprint .columns {display:block}
+  .press-reader .newsprint .columns section+section {border-left:none;border-top:2px solid var(--accent);margin-top:16px;padding:14px 0 0}
+}

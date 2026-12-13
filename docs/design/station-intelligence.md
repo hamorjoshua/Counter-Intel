@@ -4,7 +4,7 @@
 
 ## The winter week
 
-From the game’s `#debug` screen choose **Start in Kesselbrück** and open **Register**. Read the first three records, choose a press edition and advance the station clock. Return to the map to move surveillance. The press desk and the team have independent schedules. Old preview saves begin the investigation on their current day.
+From the game’s `#debug` screen choose **Start in Kesselbrück** and read the [incoming reports](kesselbrueck-opening-reports.md) on the ticker. Open any of the three papers below them. Each day brings all three editions. Use Earlier and Later to compare issues, then return to a report to file. Surveillance has its own schedule. Old preview saves begin the investigation on their current day.
 
 | Investigation day | What to try |
 | --- | --- |
@@ -14,7 +14,7 @@ From the game’s `#debug` screen choose **Start in Kesselbrück** and open **Re
 | 7 | File on CROWN’s conduct as of the filing date. A formal referral remains a separate decision in the agent file. |
 | 8 | Compare the three findings with the retained papers. This ends the example investigation. The ordinary campaign gate remains closed. |
 
-The station saves the chosen editions, delivered papers, source history, filings and outcomes. The register displays the date and origin of each paper. The simulation keeps its fact labels private. Each question requires two facts from distinct origins. A repeated edition cannot corroborate its source. The filing records both the day and the last received paper so an afternoon correction cannot rescue a morning cable. The player can hold a question or let it lapse. Both yield no change in trust. A corroborated correct answer earns one point, a wrong answer loses one and an unsupported correct guess earns none. The normal daily trust review still runs.
+The station saves all three daily editions, delivered papers, source history, filings and outcomes. The register displays the date and origin of each paper. The simulation keeps its fact labels private. Each question requires two facts from distinct origins. A repeated edition cannot corroborate its source. The filing records both the day and the last received paper so an afternoon correction cannot rescue a morning cable. The player can hold a question or let it lapse. Both yield no change in trust. A corroborated correct answer earns one point, a wrong answer loses one and an unsupported correct guess earns none. The normal daily trust review still runs.
 
 The week models one possible recruit. The pension ruling, CROWN’s response and a possible handover are drawn with the station seed. A timely suspension can prevent the transfer. A formal referral before delivery clears the cashier and costs the station a contact. A completed transfer changes the second account and allows a confirmed referral. The saved history preserves the difference between a promise and an act. Longer investigations, additional recruits and the Courlevin collection system remain design work.
 
@@ -25,7 +25,7 @@ The reusable evidence and dated assessment rules live in `src/intelligence.js`. 
 | Posting | What arrives | What the player controls | What can go wrong |
 | --- | --- | --- | --- |
 | Veyr · existing | Liaison returns, registry entries, street photographs, aerial frames and intercepts | Post the team to a district. It travels overnight and returns observations from its post. | An honest observer sees a movement and guesses the wrong purpose. |
-| [Kesselbrück](../kesselbrueck-naming-sheet.md) · preview | Printer’s galleys, faculty circulars, broadcast transcripts, branch minutes and corrections | Assign the press desk to one publication or broadcast per edition. Stay for a correction or switch for another account. Yesterday’s discarded edition is gone. | A single conditional prediction becomes three apparent confirmations. |
+| [Kesselbrück](../kesselbrueck-naming-sheet.md) · preview | Printer’s galleys, faculty circulars, broadcast transcripts, branch minutes and corrections | Compare all three dailies. Revisit earlier issues to check corrections or copied claims. | A single conditional prediction becomes three apparent confirmations. |
 | [Courlevin](../courlevin-naming-sheet.md) · proposed | Occupation orders, schedules, amendments, signed execution copies, civilian registers and receipts | Recover a carbon by reference. Each reference opens the next retrieval. Earlier papers remain available, but a long chain can outlast the deadline. | An authentic replacement order may still be unsigned. A genuine receipt may acknowledge only the superseded version. |
 
 Retain the familiar interviews, grading, registry and surveillance. The new desks have their own clocks and produce persistent documents. Neither gives a generic vote for or against a report. A document can settle the date, leave the author unknown and undermine the proposed purpose. Display its origin, issue date, wording and corrections. Keep it out of the numeric documentary estimate until dependence and scope can be represented. Never count a reprint twice.

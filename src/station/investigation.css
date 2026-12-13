@@ -12,3 +12,8 @@
 .inquiry button {padding:9px 12px;background:#304b40;color:#fff9e8;border-radius:3px;box-shadow:0 2px #15261f;font:15px/1.35 var(--type)}
 .inquiry button:hover,.inquiry button:focus-visible {background:#893d25}
 @media(max-width:760px){.inquiry-grid {display:block}}
+@media(max-width:760px){
+  .inquiry-grid:has(.evidence-file) {display:flex;flex-direction:column;gap:0;align-items:stretch}
+  .inquiry-grid .evidence-file {order:2}
+}
+.inquiry .issue-citation {display:inline}

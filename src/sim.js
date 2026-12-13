@@ -780,7 +780,7 @@ export function simulationFor(pack) {
         }
       }
       station.investigation = structuredClone({start,day,editions,filings,findings,
-        papers:papers.map(({facts,...p}) => p)});
+        papers:papers.map(({facts,issue,...p}) => issue ? {...p,issue:{index:issue.index,subhead:issue.subhead,local:issue.local,notice:issue.notice}} : p)});
     }
     return station;
   }
@@ -908,6 +908,7 @@ export function simulationFor(pack) {
         state.doubleAgent = null;
         pack.investigation.open(state, () => draw(state));
       } else if (!pack.investigation.valid(state)) throw new TypeError('Incomplete investigation.');
+      pack.investigation.restore(state.investigation);
     }
     state.service ??= cityService(state.day);
     if (!state.lastTrustEntry) recoverTrustEntry(state);
