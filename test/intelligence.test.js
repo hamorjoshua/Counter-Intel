@@ -122,3 +122,33 @@ test('an old winter preview opens the case on the current station date',()=>{
   assert.equal(restored.doubleAgent,null);
   assert.equal(until(restored,16).investigation.day,8);
 });
+
+test('ticker decisions use the filing date, preserve grade, and allow a timed undo',()=>{
+  const s = until(start(),4);
+  const file = sim.stationView(s).reports.find(r=>r.id==='K-03');
+  assert.equal(file.agentId,'winter-agent-5');
+  assert.equal(sim.assessReport(start(),'K-03','credit','send',1000).investigation.filings.source,undefined);
+  const sent = sim.assessReport(s,file.id,'doubt','send',1000);
+  assert.equal(sim.undoFiling(sent,file.id,1000,9000),sent);
+  assert.deepEqual(sim.undoFiling(sent,file.id,1000,8999),s);
+  const regraded = sim.gradeAgent(sent,file.agentId,file.subject,'A');
+  const final = sim.stationView(until(regraded,8));
+  const report = final.reports.find(r=>r.id===file.id);
+  assert.equal(report.sourceGrade,file.sourceGrade);
+  assert.equal(report.decision.belief,'doubt');
+  assert.equal(report.outcome.truth,false);
+  assert.equal(final.hq.correct,1);
+  assert.equal(final.reports[0].decision.disposition,'archive');
+});
+
+test('the winter file uses the actual posting date after an old preview save',()=>{
+  const s = start();
+  delete s.investigation;
+  s.day = 8;
+  const state = until(sim.restoreGame(JSON.stringify(s)),10);
+  const filed = sim.assessReport(state,'K-01','credit','send',1000);
+  const r = sim.stationView(filed).reports[0];
+  assert.equal(r.opened,8);
+  assert.equal(r.decision.day,10);
+  assert.deepEqual(sim.undoFiling(filed,r.id,1000,1001),state);
+});

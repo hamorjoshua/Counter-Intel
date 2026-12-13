@@ -3,7 +3,8 @@ import { assess, positionOn } from '../../intelligence.js';
 
 const crown = 'winter-agent-3';
 export const questions = [
-  { id:'strike', headline:"The ninth envelope",
+  { id:'strike', reportId:'K-01', subject:'Fair wages', positive:1,
+    headline:"The ninth envelope",
     agent:"BELL",
     claim:"The crew of the Empress will walk out with the mill hands and the tram crews on the eighth day of the dispute.",
     account:"I made out seven envelopes for the strike meeting. That’s how many gave an hour’s overtime. The electrician came back for two more. I told him those two had already drawn their money for the rent. “They’re drawing this time,” he said. He gave me a sheet headed “Loss of wages, 8 January”. Mill first, tram sheds underneath. I had to rule another line for the wheel.",
@@ -12,7 +13,8 @@ export const questions = [
     outcomes:['The trams ran. The wheel crew reported for work.', 'The wheel crew handed back the keys and joined both trades at the baths.'],
     missed:['An unnecessary tram shutdown stranded the laundry shift.', 'The Board called only the mill. The trams and the wheel stopped with the mill.'],
     stakes:'The Board must decide whether to call both unions to the same hearing.' },
-  { id:'threat', headline:"The names under the letter",
+  { id:'threat', reportId:'K-02', subject:'Corrections', positive:1,
+    headline:"The names under the letter",
     agent:"REED",
     claim:"The joint strike council has authorised Red January to issue its threat against the fair in the council’s name.",
     account:"The letter says anyone who takes a child onto the ice on the eighth will answer for it. Red January signed it. On the first proof the mill and tram delegates’ names stood underneath, in two columns. I took the page back to the foreman. He put his thumb between the letter and the names and said, “There was a line here.” I asked him what it said. He drew a line with his pencil.",
@@ -21,7 +23,8 @@ export const questions = [
     outcomes:['The Board kept negotiations open while it investigated Red January.', 'The Board challenged the chair with the recorded division. The council withdrew its endorsement.'],
     missed:['A public accusation drove the unions out of the hearing.', 'The Board accepted assurances from the very council that endorsed the ultimatum.'],
     stakes:'A public accusation could break off negotiations. A missed link could put fairgoers at risk.' },
-  { id:'source', headline:"The lodger in bed fourteen",
+  { id:'source', reportId:'K-03', subject:'Tenancies', positive:2,
+    headline:"The lodger in bed fourteen",
     agent:"THIMBLE",
     claim:"CROWN has begun supplying the Sunday Committee with names from the Allied Lake Board’s confidential list of winter relief subscribers.",
     account:"Hedda Kroll came to collect a shirt and asked whether the lodger in fourteen still paid into Winter every Friday. Fourteen’s been a drying cupboard since October. I gave the hotel cashier that number when my sister subscribed to the Board’s fund. She sleeps in my room. I’d lose it if the superintendent knew I took in a lodger. Kroll said to tell the cashier she’d got his two missing pension years onto Friday’s agenda. She took the shirt away wet.",
@@ -59,9 +62,11 @@ export function advance(state, watched, adjust) {
     const filing = w.filings[q.id] ?? {day:w.day, answer:'hold', lastPaper:w.papers.length};
     const truth = {strike:Number(w.joint), threat:Number(w.backed),
       source:['independent','promised','active'].indexOf(positionOn(w.history, filing.day))}[q.id];
+    // The ticker alleges delivery. A promise alone leaves that claim false.
+    // Older saves may instead contain a precise three-way personnel assessment.
     const finding = w.findings[q.id] = assess(w.papers, q, filing, truth);
     finding.detail = filing.answer==='hold' ? 'No assessment reached the Board before the deadline.'
-      : filing.answer!==truth ? q.missed[truth]
+      : finding.delta<0 ? q.missed[truth]
       : finding.pair ? q.outcomes[truth] : 'The Board requested a second source and deferred action.';
     adjust(state, finding.delta, q.title);
   }
@@ -126,7 +131,7 @@ export function order(state, kind, value) {
   } else {
     const q = questions.find(q => q.id===kind);
     if (!q || w.day<q.opens || w.day>q.due || w.filings[kind] ||
-        !(value==='hold' || (Number.isInteger(value) && q.answers[value]))) return state;
+        !(value==='hold' || value==='doubt' || (Number.isInteger(value) && q.answers[value]))) return state;
     copy.filings[kind] = {day:w.day, answer:value, lastPaper:w.papers.length};
   }
   return next;
@@ -146,7 +151,7 @@ function valid(state) {
           (result.pair!==null && !Array.isArray(result.pair)))) return false;
       if (f && (!Number.isInteger(f.lastPaper) || f.lastPaper>w.papers.length || f.lastPaper<1)) return false;
       return (!f || (Number.isInteger(f.day) && f.day>=q.opens && f.day<=Math.min(w.day,q.due) &&
-        (f.answer==='hold' || (Number.isInteger(f.answer) && q.answers[f.answer])))) &&
+        (f.answer==='hold' || f.answer==='doubt' || (Number.isInteger(f.answer) && q.answers[f.answer])))) &&
         Boolean(w.findings[q.id])===(w.day>q.due);
     });
 }
@@ -159,4 +164,61 @@ function restore(w) {
   }
 }
 
-export const week = {valid, restore, open, advance, order, press, questions};
+function file(state, id, belief, disposition, enteredAt, agents) {
+  const q = questions.find(q=>q.reportId===id);
+  if (!q) return state;
+  const answer = disposition==='hold' ? 'hold' : belief==='credit' ? q.positive : 'doubt';
+  const next = order(state,q.id,answer);
+  if (next===state) return state;
+  const filing = next.investigation.filings[q.id];
+  const agent = agents.find(a=>a.codename===q.agent);
+  filing.sourceGrade = state.network[agent.id].grades[q.subject];
+  if (Number.isFinite(enteredAt)) filing.enteredAt = enteredAt;
+  return next;
+}
+
+function undo(state,id,enteredAt,now,canUndo) {
+  const q = questions.find(q=>q.reportId===id);
+  const w = state.investigation;
+  const f = q && w.filings[q.id];
+  if (!f || f.enteredAt!==enteredAt || !canUndo(f,w.day,now)) return state;
+  const next = structuredClone(state);
+  delete next.investigation.filings[q.id];
+  return next;
+}
+
+// Project only released records into the same case files as the first posting.
+function reports(state, agents) {
+  const w = state.investigation;
+  const day = d => w.start+d-1;
+  return questions.filter(q=>q.opens<=w.day).map(q=>{
+    const agent = agents.find(a=>a.codename===q.agent);
+    const subject = q.subject;
+    const f = w.filings[q.id];
+    const result = w.findings[q.id];
+    const personnel = q.id==='source';
+    const positive = q.positive;
+    const decision = f ? {
+      day:day(f.day), enteredAt:f.enteredAt, disposition:f.answer==='hold'?'hold':'send',
+      belief:f.answer==='hold'?null:f.answer===positive?'credit':'doubt',
+      acted:result ? Boolean(result.delta) : undefined,
+      // Earlier personnel cables distinguished a refusal from an unfulfilled promise.
+      exactAssessment:personnel && [0,1].includes(f.answer) ? q.answers[f.answer] : null,
+    } : result ? {day:day(q.due+1),disposition:'archive',belief:null} : null;
+    const finding = personnel ? ['CROWN declined or withdrew.', 'CROWN promised the list but had not delivered it.', 'CROWN delivered the list.'][result?.truth]
+      : null;
+    return {
+      id:q.reportId, agentId:agent.id, sectorId:agent.sectorId, title:q.headline,
+      topic:personnel?'personnel':q.id, claim:q.claim, testimony:q.account,
+      kind:'Firsthand', subject, sourceGrade:f?.sourceGrade ?? state.network[agent.id].grades[subject],
+      opened:day(q.opens), eventDay:day(8), reviewDays:7-q.due, matureDay:day(q.due+1),
+      evidence:[], laterEvidence:[], references:[], decision,
+      investigation:{key:q.id, stakes:q.stakes, lastPaper:f?.lastPaper, subjectId:personnel?crown:null,
+        interview:personnel && w.day===3, pair:result?.pair, delta:result?.delta},
+      outcome:result ? {truth:result.truth===positive, upheld:result.delta>=0, day:day(q.due+1),
+        detail:[finding,result.detail].filter(Boolean).join(' ')} : null,
+    };
+  });
+}
+
+export const week = {reports, file, undo, valid, restore, open, advance, order, press, questions};

@@ -36,12 +36,16 @@ export function readPress(w,brands,id) {
   };
   return `<div class="press-reader"><h1 class="sr-only">${brand.name} · ${dateOf(w.start+p.day-1)}</h1>
     <nav aria-label="Editions">${section(-1,'← Earlier')}<a href="#station">Desk</a><a href="#reports">Register</a>${section(1,'Later →')}</nav>
-    <article class="newsprint ${brand.style}">${masthead(p,brand,w.start)}
+    ${editionPage(w,p,brand)}
+    <nav aria-label="Other papers">${copies.filter(other=>other.day===p.day && other!==p).map(other=>
+      `<a href="#press/${other.id}">${brands[other.issue.index].name}</a>`).join('')}</nav></div>`;
+}
+
+export function editionPage(w,p,brand) {
+  return `<article class="newsprint ${brand.style}">${masthead(p,brand,w.start)}
       <div class="columns"><section><h2>${escape(p.title)}</h2>
         ${brand.style==='post'?wheel:''}<p>${escape(p.text)}</p></section>
         <section><h3>${escape(p.issue.subhead)}</h3><p>${escape(p.issue.local)}</p>
           <aside>${escape(p.issue.notice)}</aside></section></div>
-      <footer>${brand.publisher}</footer></article>
-    <nav aria-label="Other papers">${copies.filter(other=>other.day===p.day && other!==p).map(other=>
-      `<a href="#press/${other.id}">${brands[other.issue.index].name}</a>`).join('')}</nav></div>`;
+      <footer>${brand.publisher}</footer></article>`;
 }

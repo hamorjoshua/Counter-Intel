@@ -3,7 +3,8 @@ import {photographicPrint, surveillancePrint} from './presentation.js';
 
 import {escape} from '../casefile/paper.js';
 import {credibilityGrade} from '../provenance.js';
-import { station, AGENTS } from '../current-city.js';
+import { editionPage } from './press.js';
+import { pack, station, AGENTS } from '../current-city.js';
 
 const estimates = ['Highly likely','Likely','An open question','Unlikely','Highly unlikely'];
 const direction = supports => supports ? 'Supports claim' : 'Disputes claim';
@@ -131,7 +132,7 @@ function contactForm(a, agent, peer, statement = peer ? 'Statement of witness' :
     cell(peer ? 'Witness' : 'Source', typed(agent.codename)), cell(remarks ? 'Ref. report' : 'Report no.', typed(a.reportId ?? '')), cell('Date of contact', typed(a.date)),
     cell('Access', kinds.includes(a.kind) ? ticks(kinds, a.kind) : escape(a.kind), 'form-span2 form-access'), cell('Subject', typed(a.subject)),
     ruled(statement, `<blockquote>${typed(a.testimony)}</blockquote>`),
-    stampBox(ink(a.supports)),
+    stampBox(a.investigation ? dater(a.date) : ink(a.supports)),
     `<div class="form-cell form-sign"><span class="form-label">Handler</span><span class="form-hand"><span>${escape(handler)}</span></span></div>`,
     remarks ? cell('Remarks', typed(remarks), 'form-span3') : '',
   ]);
@@ -177,6 +178,38 @@ export function reportPapers(r, view, warnings, grades) {
         </dl></div>`, {cardAgent: agent, bare: true});
   }
   account(r,false);
+  if (r.investigation) {
+    const w = view.investigation;
+    const subject = view.agents.find(a=>a.id===r.investigation.subjectId);
+    const interview = subject && r.investigation.interview && subject.canQuestion
+      ? '<button type="button" class="compare-paper" data-action="interview-crown">Interview CROWN · statement tomorrow</button>' : '';
+    const personnel = subject ? `<a class="text-link" href="#agent/${subject.id}">Open ${subject.codename}’s personnel file</a>` : '';
+    add('estimate','estimate-card','Assessment section','Station brief',
+      minuteSheet(r.id,r.title,[typed(r.investigation.stakes),
+        typed('Check where each account originated. Two papers may be quoting the same witness.')],
+        'H. of S.',dateOf(r.opened)),
+      {form:{org:station.name+' Station · Assessment Section',name:'Minute Sheet',no:'Form G 4'},xref:interview+personnel});
+
+    // Every file can draw on the whole desk. Keep the order independent of
+    // which stories or documents will count towards a finding.
+    for (const p of w.papers.slice().reverse()) {
+      const date = dateOf(w.start+p.day-1);
+      const late = p.id>r.investigation.lastPaper ? 'After filing · ' : '';
+      const key = 'paper-'+p.id;
+      if (p.issue) {
+        const brand = pack.investigation.press[p.issue.index];
+        add(key,'issue-copy','',late+date+' · '+brand.name,
+          `<div class="press-reader">${editionPage(w,p,brand)}</div>`,
+          {bare:true,xref:`<a class="text-link" href="#press/${p.id}">Open full edition</a>`});
+      } else {
+        add(key,'return-sheet register-extract','Station registry',late+date+' · '+p.title,
+          sheet([cell('Origin',typed(p.origin),'form-span2'),cell('Received',typed(date)),
+            ruled('Text',typed(p.text)),stampBox(dater(date),'Registry stamp','form-span3')]),
+          {form:{org:station.name+' Station · Registry',name:p.title,no:'№ '+p.id}});
+      }
+    }
+    return comparisonTable(papers);
+  }
   if (r.answer) add('meeting','field-report account-section','Field section · Further statement','Further statement',
     `${contactForm({...r, reportId: r.id, date: dateOf(r.answer.day), testimony: r.answer.text, supports: r.answer.supports}, view.agents.find(person => person.id === r.agentId), false, 'Further statement of source', 'Supplements contact report '+r.id+'. Same source.')}`, {form: {org: `Overseas Research Bureau · ${station.name}`, name: 'Supplementary Statement', no: 'FS 7b', imprint: 'Carrow Street Press · 5m · 3/50'}});
   if (r.peer) account(r.peer,true);
@@ -296,6 +329,10 @@ export function reportPapers(r, view, warnings, grades) {
       return details.length ? '<span class="note-source">'+typed(source.toUpperCase()+':')+'</span> '+typed(details.join(' · ')) : typed(note);
     }), 'S.O.', dateOf(view.day)), {form: {org: `${station.name} Station · Security Section`, name: 'Minute Sheet', no: 'Form G 4', imprint: 'Carrow Street Press · 20m · 1/50'}});
 
+  return comparisonTable(papers);
+}
+
+function comparisonTable(papers) {
   // The pickers sit on the desk; only the two papers under comparison lie in the open manila folder.
   return `<div class="paper-table"><div class="paper-picks">${['Read paper','Compare with'].map((label,i) =>
     '<div class="paper-pick"><label for="paper-'+i+'">'+label+'</label><select id="paper-'+i+'"></select></div>').join('')}</div>

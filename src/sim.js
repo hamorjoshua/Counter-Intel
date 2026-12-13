@@ -577,9 +577,11 @@ export function simulationFor(pack) {
   }
 
   function assessReport(previous, reportId, belief, disposition, enteredAt) {
-    const index = previous.files.findIndex(file => file.id === reportId);
     const cable = disposition === 'send' && ['credit', 'doubt'].includes(belief);
-    if (index < 0 || previous.files[index].decision || (!cable && disposition !== 'hold')) return previous;
+    if (!cable && disposition !== 'hold') return previous;
+    if (pack.investigation) return pack.investigation.file(previous, reportId, belief, disposition, enteredAt, AGENTS);
+    const index = previous.files.findIndex(file => file.id === reportId);
+    if (index < 0 || previous.files[index].decision) return previous;
     const state = structuredClone(previous);
     const file = state.files[index];
     const priority = headquartersRequirement(state)?.id === file.id;
@@ -597,6 +599,7 @@ export function simulationFor(pack) {
   }
 
   function undoFiling(previous, reportId, enteredAt, now) {
+    if (pack.investigation) return pack.investigation.undo(previous,reportId,enteredAt,now,canUndoFiling);
     const index = previous.files.findIndex(file => file.id === reportId);
     const decision = previous.files[index]?.decision;
     if (!canUndoFiling(decision, previous.day, now) || decision.enteredAt !== enteredAt) return previous;
@@ -728,7 +731,7 @@ export function simulationFor(pack) {
   // but no station action releases the answer to the penetration question.
   function stationView(state) {
     const records = settledRecords(state);
-    const reports = state.files.map(file => reportView(state, file, records));
+    const reports = pack.investigation?.reports(state,AGENTS) ?? state.files.map(file => reportView(state, file, records));
     const hq = { sent: 0, correct: 0, incorrect: 0, pending: 0, held: 0,
       responsive: 0, withheldPriority: 0, trust: state.trust, lastTrustEntry:state.lastTrustEntry ?? null, grades: records.grades, requirement: headquartersRequirement(state) };
     for (const report of reports) {
@@ -741,7 +744,7 @@ export function simulationFor(pack) {
       else {
         hq.sent++;
         if (!outcome) hq.pending++;
-        else if ((decision.belief === 'credit') === outcome.truth) {
+        else if (outcome.upheld ?? ((decision.belief === 'credit') === outcome.truth)) {
           hq.correct++;
           if (decision.priority && (decision.acted ?? true)) hq.responsive++;
         }
@@ -770,15 +773,6 @@ export function simulationFor(pack) {
     const station = { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, team: { sectorId: team.sectorId, since: team.since, next: team.next?.sectorId ?? null }, bookings };
     if (pack.investigation) {
       const { papers, editions, filings, findings, day, start } = state.investigation;
-      for (const [id, filing] of Object.entries(filings)) {
-        if (filing.answer === 'hold') hq.held++;
-        else {
-          hq.sent++;
-          if (!findings[id]) hq.pending++;
-          else if (filing.answer === findings[id].truth) hq.correct++;
-          else hq.incorrect++;
-        }
-      }
       station.investigation = structuredClone({start,day,editions,filings,findings,
         papers:papers.map(({facts,issue,...p}) => issue ? {...p,issue:{index:issue.index,subhead:issue.subhead,local:issue.local,notice:issue.notice}} : p)});
     }

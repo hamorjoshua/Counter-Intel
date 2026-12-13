@@ -51,3 +51,9 @@
   .press-reader .newsprint .columns {display:block}
   .press-reader .newsprint .columns section+section {border-left:none;border-top:2px solid var(--accent);margin-top:16px;padding:14px 0 0}
 }
+
+.paper-bay > .desk-paper.issue-copy {padding:0;background:transparent;box-shadow:none}
+.issue-copy .press-reader {padding:0}
+.issue-copy .press-reader .newsprint p {font:17px/1.42 Georgia,serif}
+.issue-copy .press-reader footer {display:block;margin:0}
+.issue-copy .paper-xref {padding:12px}

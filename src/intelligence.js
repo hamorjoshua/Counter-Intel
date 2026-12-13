@@ -15,7 +15,7 @@ export function positionOn(history, day) {
 export function assess(papers, question, filing, truth) {
   const pair = evidencePair(papers.filter(p => p.day <= filing.day && p.id <= filing.lastPaper && (!p.expires || p.expires >= filing.day)), question.requires);
   const held = filing.answer === 'hold';
-  const correct = filing.answer === truth;
+  const correct = filing.answer === 'doubt' ? truth !== question.positive : filing.answer === truth;
   const delta = held ? 0 : !correct ? -1 : pair ? 1 : 0;
   return { ...filing, truth, pair, delta };
 }

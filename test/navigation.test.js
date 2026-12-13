@@ -201,13 +201,26 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
   await page.locator('[data-value="city:winter"]').click();
   await page.locator('[data-sector="winter-sector-1"]').waitFor();
   await page.goto(url+'#reports');
-  const click = value => page.locator('[data-action="investigate"][data-value="'+value+'"]').click();
   for (let day=1; day<=7; day++) {
     await page.goto(url+'#station');
     const copies = page.locator('.winter-tray .press-rack a');
     await copies.first().waitFor();
     assert.equal(await copies.count(),3);
     if (day<=3) assert.equal(await page.locator('.winter-tray .report-row').count(),day);
+    if (day<=3) {
+      await page.locator('.winter-tray .report-row').last().click();
+      await page.waitForURL(url+'#report/K-0'+day);
+      await page.locator('.file-spread .paper-table').waitFor();
+      assert.equal(await page.locator('.paper-bay > .desk-paper').count(),2);
+      assert.match(await page.locator('.paper-bay').first().innerText(), /Contact Report/i);
+      if (day===3) await page.locator('[data-action="interview-crown"]').click();
+      await page.selectOption('#paper-1','paper-1');
+      await page.locator('.paper-bay .newsprint.party').waitFor();
+      await page.selectOption('#paper-0','paper-2');
+      await page.locator('.paper-bay .newsprint.post').waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      await page.goBack();
+    }
     await copies.nth((day-1)%3).click();
     await page.locator('article.newsprint').waitFor();
     assert.match(await page.locator('.dateline').innerText(),new RegExp(day+' JAN 1952','i'));
@@ -217,19 +230,30 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       await page.getByText('Children ride free as fair opens').waitFor();
     }
     await page.locator('.press-reader a[href="#reports"]').click();
-    await page.locator('.inquiry-grid').waitFor();
-    if (day===3) await click('interview/0');
-    if (day===4) await click('strike/1');
-    if (day===6) await click('threat/0');
-    if (day===7) await click('source/hold');
+    await page.locator('.register-folder').waitFor();
+    const filing = {4:['K-01','[data-belief="credit"]'],6:['K-02','[data-belief="doubt"]'],7:['K-03','.hold-report']}[day];
+    if (filing) {
+      const [id,key] = filing;
+      await page.locator('.register-folder a[href="#report/'+id+'"]').first().click();
+      await page.locator('.filing-dock '+key).click();
+      if (day===4) {
+        await page.locator('.undo-filing').click();
+        await page.locator('.filing-dock '+key).click();
+      }
+      await page.locator('.receipt-mark').waitFor();
+    }
     await page.reload();
-    await page.locator('.inquiry-grid').waitFor();
+    await page.locator(filing?'.receipt-mark':'.register-folder').waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.locator('[data-action="advance"]').first().click();
   }
-  await page.getByText('Special file · Final return').waitFor();
-  assert.equal(await page.getByText(/^Finding ·/).count(),3);
+  await page.locator('.finding').waitFor();
+  await page.goto(url+'#reports/settled');
+  await page.locator('.register-folder').waitFor();
+  assert.equal(await page.locator('.register-folder .report-row').count(),3);
+  await page.locator('.register-folder a[href="#report/K-01"]').first().click();
   await page.locator('.issue-citation').first().click();
+  await page.waitForURL(/#press\//);
   await page.locator('article.newsprint').waitFor();
   assert.deepEqual(errors,[]);
 });

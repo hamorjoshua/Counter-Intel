@@ -1,5 +1,4 @@
 import {pressRack, readPress} from './station/press.js';
-import {investigationDesk} from './station/investigation.js';
 import {privateNotebook} from './station/notebook.js';
 import {escape} from './casefile/paper.js';
 import {reportPapers, comparePapers, typed} from './station/report-papers.js';
@@ -81,7 +80,7 @@ try {
   storageAvailable = false;
 }
 let view = stationView(state);
-const topicName = topic => topic === 'personnel' ? 'Personnel' : 'Movement';
+const topicName = topic => ({personnel:'Personnel', strike:'Industrial action', threat:'Public order'})[topic] ?? 'Movement';
 let lastRoute;
 let reportFilter = 'open';
 let rolodexAgent = null;
@@ -141,6 +140,14 @@ function readRoute() {
     page = 'agent';
     history.replaceState(null, '', href(page,value));
   }
+  if (page==='reports' && value && view.investigation) {
+    const file = view.reports.find(r=>r.investigation.key===value);
+    if (file) {
+      page = 'report';
+      value = file.id;
+      history.replaceState(null, '', href(page,value));
+    }
+  }
   if (page==='press' && !view.investigation?.papers.some(p=>p.issue && String(p.id)===value)) page='station';
   if (page === 'report' && !view.reports.some(r => String(r.id) === value)) page = 'reports';
   if (page === 'agent' && !view.agents.some(a => String(a.id) === value)) page = 'agents';
@@ -195,10 +202,8 @@ const trustOnScale = value => Number(value.toFixed(1)).toString().replace('-','�
 const dueToday = () => view.reports.filter(r => !r.decision && lastFilingDay(r) === view.day);
 
 function strip() {
-  const w = view.investigation;
-  const questions = w && pack.investigation.questions.filter(q => q.opens<=w.day && q.due>=w.day && !w.filings[q.id]);
-  const due = questions ? questions.filter(q => q.due===w.day).length : dueToday().length;
-  const open = questions?.length ?? view.reports.filter(r => !r.decision).length;
+  const due = dueToday().length;
+  const open = view.reports.filter(r => !r.decision).length;
   if (fixture) return `<div class="station-strip" data-object="docket">
     <span class="docket-cell"><small>${dateOf(view.day).replace(/ (\d{4})$/,'<span class="docket-year"> $1</span>')}</small><b>Day ${view.day}</b></span>
     <a class="docket-cell trust-link" href="#hq/return" aria-label="Station Return, trust ${trustOnScale(view.hq.trust)}"><small>Trust</small><b>${trustOnScale(view.hq.trust)}</b></a>
@@ -274,14 +279,7 @@ function filingOrder(a,b) {
 // Carrow Street’s first wire to the new head of station. It stays on the wire until the first finding.
 
 function deskBrief(open) {
-  if (view.investigation) {
-    const w = view.investigation;
-    return winterOpen().map(q=>link('reports',q.id,`<span class="report-row-main">
-      <small class="registry-line">K–0${q.opens} · ${q.agent}</small>
-      <strong>${q.headline}</strong><span class="report-excerpt">${q.claim}</span>
-      <small class="row-foot">File by ${dateOf(w.start+q.due-1)}</small></span>${icon('chevron-right')}`,
-      'report-row printed-report')).join('') || empty('No reports awaiting a decision');
-  }
+  if (view.investigation) return open.length ? '' : empty('No reports awaiting a decision');
   const lessons = [
     'Read the claim, then credit or doubt it. Cable your judgement to headquarters or hold it at the station.',
     'Trace each account to its origin. A sector digest can repeat a document already on your desk.',
@@ -322,11 +320,6 @@ function bookingSlip() {
 }
 
 const northMark = '<span class="north-mark" aria-label="North at top">N<svg aria-hidden="true" viewBox="0 0 16 20"><path d="M8 1 15 19l-7-5-7 5z" fill="none" stroke="currentColor"/><path d="M8 1v13l-7 5z" fill="currentColor"/></svg></span>';
-function winterOpen() {
-  const w = view.investigation;
-  return pack.investigation.questions.filter(q=>q.opens<=w.day && w.day<=q.due && !w.filings[q.id]);
-}
-
 function stationPage() {
   const open = view.reports.filter(r => !r.decision).sort(filingOrder);
   const warnings = new Set(view.reports.filter(r => !r.outcome && signs(r).length).map(r => r.sectorId));
@@ -334,7 +327,7 @@ function stationPage() {
   const latest = view.reports.filter(r => r.outcome).sort((a,b) => b.outcome.day - a.outcome.day)[0];
   return `${pageHeading('Station desk')}
     <div class="desk-layout">${view.investigation ? '<div class="winter-tray">' : ''}<section class="panel routing-panel">
-      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+(view.investigation ? countLabel(winterOpen().length,'file') : countLabel(open.length,'file'))+'</span>')}
+      ${panelTitle('Incoming reports', 'layers', '<span class="section-meta">'+countLabel(open.length,'file')+'</span>')}
       ${deskBrief(open)}
       ${open.length ? reportRows(open, {leadWithDeadline:true}) : ''}
       ${link('reports', 'all', 'Open register '+icon('arrow-right'), 'panel-link')}</section>
@@ -425,7 +418,6 @@ function teamKey(sector) {
 }
 
 function reportsPage(filter) {
-  if (view.investigation) return pageHeading('Register') + investigationDesk(view,pack.investigation,false,filter);
   const types = [['open', 'Awaiting decision', r => !r.decision], ['pending', 'Filed', r => r.decision && !r.outcome], ['settled', 'Findings', r => r.outcome], ['outgoing', 'Outgoing cables', r => r.decision?.disposition === 'send'], ['all', 'All reports', () => true]];
   const groups = types.map(([key, name, match]) => ({key, name, reports: view.reports.filter(match)}));
   const group = groups.find(item => item.key === filter) ?? groups.find(item => item.key === reportFilter);
@@ -475,7 +467,19 @@ function registerForm(key, reports) {
 function judgementReview(r) {
   const d = r.decision;
   const truth = r.outcome.truth;
-  const verdict = d?.belief ? 'You '+(d.belief === 'credit' ? 'credited' : 'doubted')+' the claim. The finding '+((d.belief === 'credit') === truth ? 'upheld' : 'overturned')+' your judgement.' : 'The file closed without a station judgement.';
+  const upheld = r.outcome.upheld ?? ((d?.belief === 'credit') === truth);
+  const verdict = d?.exactAssessment ? 'You reported “'+d.exactAssessment+'”. The finding '+(upheld?'upheld':'overturned')+' your judgement.'
+    : d?.belief ? 'You '+(d.belief === 'credit' ? 'credited' : 'doubted')+' the claim. The finding '+(upheld ? 'upheld' : 'overturned')+' your judgement.' : 'The file closed without a station judgement.';
+  if (r.investigation) {
+    const {pair,delta} = r.investigation;
+    const cite = id => {
+      const paper = view.investigation.papers.find(p=>p.id===id);
+      if (!paper) return '';
+      return paper.issue ? link('press',id,escape(pack.investigation.press[paper.issue.index].name)+' · '+dateOf(view.investigation.start+paper.day-1),'text-link issue-citation') : escape(paper.title);
+    };
+    return `<p>${escape(verdict)} Trust ${delta>0?'+':''}${escape(delta)}</p>
+      <p>${pair ? 'Independent papers · '+pair.map(cite).join(' and ') : 'Insufficient independent evidence at filing.'}</p>`;
+  }
   let delivery = 'The station sent no cable.';
   if (r.eventDay == null && d?.disposition === 'send') delivery = 'Your assessment went to headquarters.';
   else if (d?.acted) delivery = (d.belief === 'credit') === truth
@@ -513,14 +517,14 @@ function decisionPanel(r, a) {
   if (r.decision) {
     const {day, belief, disposition} = r.decision;
     const release = day + (r.decision.delay ?? 0);
-    const reply = view.day < release ? 'Under review until ' + dateOf(release) + '.' :
+    const reply = r.investigation ? 'Cable received by headquarters' : view.day < release ? 'Under review until ' + dateOf(release) + '.' :
       r.decision.acted ? 'Cable acted upon' : 'Cable released after the event';
     return `<div class="panel-body"><h3>${disposition === 'send' ? 'Sent to headquarters' : 'Held at station'}</h3>
       ${disposition === 'send' && r.eventDay ? '<p>' + reply + '</p>' : ''}
       ${fields([['Filed', 'Day ' + day], ['HQ request at filing', r.decision.priority ? 'Requested' : 'Unrequested'], ...(belief ? [['Station judgment', belief === 'credit' ? 'Claim credited' : 'Claim doubted']] : []),
         ...(disposition === 'send' && r.outcome && r.decision.forecast != null ?
           [['Source grade at filing', r.sourceGrade], ['Grade contribution to trust', Number(r.decision.gradeAdjustment.toFixed(2))]] : []),
-        ...(disposition === 'send' && r.decision.gradeBasis ? [['HQ assessment of source grade', r.decision.gradeBasis]] : []), ...(r.outcome && belief ? [['Station assessment', (belief === 'credit') === r.outcome.truth ? 'Upheld' : 'Overturned']] : [])])}
+        ...(disposition === 'send' && r.decision.gradeBasis ? [['HQ assessment of source grade', r.decision.gradeBasis]] : []), ...(r.outcome && belief ? [['Station assessment', (r.outcome.upheld ?? ((belief === 'credit') === r.outcome.truth)) ? 'Upheld' : 'Overturned']] : [])])}
       <p>${r.outcome ? 'Finding attached' : `Finding due · Day ${escape(r.matureDay)}`}</p>
       ${link('hq', undefined, `HQ correspondence ${icon('arrow-right')}`, 'text-link')}</div>`;
   }
@@ -746,7 +750,9 @@ function agentPage(id) {
   // one green print ink on cream bond, boxed cells, typed entries and a printer's imprint at the foot.
   const fileCode = 'P-' + String(view.agents.indexOf(a) + 1).padStart(2, '0');
   const cell = bfCell;
-  const verdict = r => { const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; };
+  const verdict = r => {
+    if (r.investigation) return '';
+    const held = (r.agentId === a.id ? r.supports : r.peer.supports) === r.outcome.truth; return `<span class="record-verdict ${held ? 'borne-out' : 'contradicted'}">Account ${held ? 'borne out' : 'contradicted'}</span>`; };
   const record = fixture ? `<section class="panel file-sheet">${panelTitle('Reporting record', 'archive')}<div class="panel-body">
     ${fields([['Settled reports', a.record.total], ['Accounts borne out', a.record.correct], ['Accounts contradicted', a.record.total - a.record.correct]])}
     ${breakdown.length ? fields(breakdown) : ''}
@@ -896,7 +902,10 @@ function hqPage() {
 const bfCell = (label, value, cls = '') => `<div class="bf-cell ${cls}"><span class="bf-label">${label}</span><span class="bf-typed">${typed(value)}</span></div>`;
 // Only empty preview packs get layout copy. It never enters the station ledger.
 function sampleReport(agent) {
-  if (view.investigation) return `<div class="bf-cell bf-span3"><a class="bf-link" href="#reports">${agent?.codename==='CROWN' && view.investigation.day>=3?'Personnel allegation · ':''}Open the winter subscription file →</a></div>`;
+  if (view.investigation) {
+    const report = view.reports.find(r=>r.investigation?.subjectId===agent?.id);
+    return report ? link('report',report.id,'Personnel allegation · '+escape(report.title),'bf-link') : '';
+  }
   if (!agent || pack.DOSSIERS.length || cityById(pack.id).open) return '';
   return `<div class="bf-cell bf-span3"><span class="bf-label">Sample report · ${escape(agent.codename)} · ${escape(agent.primarySubject)}</span>
     <p class="bf-typed bf-statement" lang="zxx">${typed('Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.')}</p></div>`;
@@ -1144,7 +1153,7 @@ function render(initial = false) {
   const storageMessage = protectedSave ? '<p class="storage-notice" role="alert">The saved station could not be read. This session is temporary. To replace the saved file, open Station file settings under Headquarters.</p>'
     : storageAvailable ? '' : '<p class="storage-notice" role="alert">This browser cannot save the station. Keep this tab open to continue playing.</p>';
   const scrollTop = samePage ? window.scrollY : 0;
-  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', '<span class="key-cap">'+icon('arrow-left')+'Back</span>', 'back-block mechanical-key', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${route.page==='hq' && view.investigation ? investigationDesk(view,pack.investigation,true) : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
+  app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', '<span class="key-cap">'+icon('arrow-left')+'Back</span>', 'back-block mechanical-key', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
   if (!fixture && route.page === 'report') comparePapers(app, route.value);
   if (scrollTop) window.scrollTo(0, scrollTop);
@@ -1264,20 +1273,11 @@ app.addEventListener('click', async event => {
       lastRoute = location.hash;
       render();
       break;
-    case 'investigate': {
-      if (!view.investigation) break;
-      const [kind, raw] = value.split('/');
-      const next = pack.investigation.order(state,kind,raw==='hold'?raw:Number(raw));
-      if (next!==state) update(next, 'Register updated.');
+    case 'interview-crown': {
+      if (view.investigation) update(pack.investigation.order(state,'interview'), 'Interview booked for tomorrow.');
       break;
     }
     case 'advance': {
-      if (view.investigation) {
-        const w = view.investigation;
-        const due = pack.investigation.questions.find(q => q.due===w.day && !w.filings[q.id]);
-        if (due && !await confirmAction(due.title+' Advance without filing?', {title:'Cable due today',accept:'Advance day'})) break;
-        if (view.investigation!==w) break;
-      }
       const due = dueToday();
       const day = state.day;
       if (due.length) control.classList.add('afterglow');
@@ -1288,8 +1288,8 @@ app.addEventListener('click', async event => {
       if (!due.length) app.querySelector('.crt-key')?.classList.add('afterglow');
       const notice = document.createElement('p');
       notice.className = 'return-notice';
-      const received = view.investigation ? pack.investigation.questions.filter(q => q.opens+view.investigation.start-1===view.day).length : view.reports.filter(r => r.opened === view.day).length;
-      const findings = view.investigation ? pack.investigation.questions.filter(q => q.due+view.investigation.start===view.day).length : view.reports.filter(r => r.outcome?.day === view.day).length;
+      const received = view.reports.filter(r => r.opened === view.day).length;
+      const findings = view.reports.filter(r => r.outcome?.day === view.day).length;
       notice.textContent = `Day ${view.day} begins · ${dateOf(view.day)} · ${countLabel(received, 'new report')} · ${countLabel(findings, 'finding')}`;
       (app.querySelector('.planner-row') ?? app.querySelector('.station-strip')).after(notice);
       announcement.textContent = notice.textContent;
