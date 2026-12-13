@@ -201,6 +201,8 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
   await page.locator('[data-value="city:winter"]').click();
   await page.locator('[data-sector="winter-sector-1"]').waitFor();
   await page.goto(url+'#reports');
+  // A report keeps every edition in the DOM until the hash change renders the reader.
+  const edition = page.locator('main[data-page="press"] article.newsprint');
   for (let day=1; day<=7; day++) {
     await page.goto(url+'#station');
     const copies = page.locator('.winter-tray .press-rack a');
@@ -222,8 +224,8 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       await page.goBack();
     }
     await copies.nth((day-1)%3).click();
-    await page.locator('article.newsprint').waitFor();
-    assert.match(await page.locator('.dateline').innerText(),new RegExp(day+' JAN 1952','i'));
+    await edition.waitFor();
+    assert.match(await edition.locator('.dateline').innerText(),new RegExp(day+' JAN 1952','i'));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     if (day===2) {
       await page.getByText('← Earlier').click();
@@ -252,8 +254,11 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
   await page.locator('.register-folder').waitFor();
   assert.equal(await page.locator('.register-folder .report-row').count(),3);
   await page.locator('.register-folder a[href="#report/K-01"]').first().click();
-  await page.locator('.issue-citation').first().click();
-  await page.waitForURL(/#press\//);
-  await page.locator('article.newsprint').waitFor();
+  const citation = page.locator('.issue-citation').first();
+  const issue = await citation.getAttribute('href');
+  assert.match(issue, /^#press\/\d+$/);
+  await citation.click();
+  await page.waitForURL(url+issue);
+  await edition.waitFor();
   assert.deepEqual(errors,[]);
 });
