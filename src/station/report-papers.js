@@ -3,7 +3,7 @@ import {photographicPrint, surveillancePrint} from './presentation.js';
 
 import {escape} from '../casefile/paper.js';
 import {credibilityGrade} from '../provenance.js';
-import { editionPage } from './press.js';
+import { clipping, fitClippings } from './press.js';
 import { pack, station, AGENTS } from '../current-city.js';
 
 const estimates = ['Highly likely','Likely','An open question','Unlikely','Highly unlikely'];
@@ -186,22 +186,29 @@ export function reportPapers(r, view, warnings, grades) {
     const personnel = subject ? `<a class="text-link" href="#agent/${subject.id}">Open ${subject.codename}’s personnel file</a>` : '';
     add('estimate','estimate-card','Assessment section','Station brief',
       minuteSheet(r.id,r.title,[typed(r.investigation.stakes),
-        typed('Check where each account originated. Two papers may be quoting the same witness.')],
+        typed('Check where each account originated. Two papers may be quoting the same witness.'),
+        typed('Lift an article from the newspapers and drag it onto this report to compare it here.')],
         'H. of S.',dateOf(r.opened)),
       {form:{org:station.name+' Station · Assessment Section',name:'Minute Sheet',no:'Form G 4'},xref:interview+personnel});
 
-    // Every file can draw on the whole desk. Keep the order independent of
-    // which stories or documents will count towards a finding.
+    // Newspapers reach a file only as the player's own clippings, newest first.
+    // An open file can lose a clipping; a filed one keeps what it was filed with.
+    const open = !r.decision && !r.outcome;
+    for (const id of (w.clips?.[r.id] ?? []).slice().reverse()) {
+      const [paperId, piece] = id.split(':');
+      const p = w.papers.find(p => String(p.id)===paperId && p.issue);
+      const brand = p && pack.investigation.press[p.issue.index];
+      const cut = p && clipping(w,p,brand,piece);
+      if (!cut) continue;
+      add('clip-'+id,'clip-copy','',dateOf(w.start+p.day-1)+' · '+brand.name+(cut.label ? ' · '+cut.label : ''),cut.html,
+        {bare:true,xref:`<a class="text-link" href="#press/${p.id}">Open full edition</a>${open ? `<button type="button" class="compare-paper" data-action="unclip" data-value="${escape(r.id+'|'+id)}">Remove clipping</button>` : ''}`});
+    }
     for (const p of w.papers.slice().reverse()) {
       const date = dateOf(w.start+p.day-1);
       const late = p.id>r.investigation.lastPaper ? 'After filing · ' : '';
       const key = 'paper-'+p.id;
-      if (p.issue) {
-        const brand = pack.investigation.press[p.issue.index];
-        add(key,'issue-copy','',late+date+' · '+brand.name,
-          `<div class="press-reader">${editionPage(w,p,brand)}</div>`,
-          {bare:true,xref:`<a class="text-link" href="#press/${p.id}">Open full edition</a>`});
-      } else if (p.kind==='interview') {
+      if (p.issue) continue;
+      if (p.kind==='interview') {
         const source = view.agents.find(a=>a.codename==='CROWN');
         add(key,'field-report account-section','Field section',late+date+' · '+p.title,
           contactForm({investigation:true,reportId:'K-03',date:dateOf(w.start+p.day-2),
@@ -362,6 +369,7 @@ export function comparePapers(app, reportId) {
       if (old && old !== paper) tray.append(old);
       bay.append(paper);
     });
+    fitClippings(app.querySelector('.paper-bays'));
   }
   function choose(i,key) {
     if (key === reading.keys[1-i]) reading.keys[1-i] = reading.keys[i];

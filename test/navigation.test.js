@@ -232,6 +232,16 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
     }
     if (day<=3) assert.equal(await page.locator('.winter-tray .report-row').count(),day);
     if (day<=3) {
+      // Lift the Post's lead and give it to today's report.
+      await copies.nth(1).click();
+      await edition.waitFor();
+      assert.equal(await edition.locator('[data-clipped]').count(),0);
+      await edition.locator('[data-clip="lead"][role="button"]').click();
+      await page.locator('.lift-report[data-report="K-0'+day+'"]').click();
+      await page.locator('.lift-overlay').waitFor({state:'detached'});
+      await edition.locator('[data-clip="lead"][data-clipped="K-0'+day+'"]').waitFor();
+      await page.goto(url+'#station');
+      await copies.first().waitFor();
       await page.locator('.winter-tray .report-row').last().click();
       await page.waitForURL(url+'#report/K-0'+day);
       await page.locator('.file-spread .paper-table').waitFor();
@@ -239,10 +249,12 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       assert.match(await page.locator('.paper-bay').first().innerText(), /Contact Report/i);
       assert.equal(await page.locator('.desk-paper.register-extract').count(),0);
       if (day===3) await page.locator('[data-action="interview-crown"]').click();
-      await page.selectOption('#paper-1','paper-1');
-      await page.locator('.paper-bay .newsprint.party').waitFor();
-      await page.selectOption('#paper-0','paper-2');
-      await page.locator('.paper-bay .newsprint.post .display-ad').waitFor();
+      // Only the clipping reaches the file, not the editions it was cut from.
+      assert.equal(await page.locator('.file-copies .newsprint:not(.clipping .newsprint), .paper-bay .newsprint:not(.clipping .newsprint)').count(),0);
+      const clip = await page.locator('#paper-1 option[value^="clip-"]').getAttribute('value');
+      await page.selectOption('#paper-1',clip);
+      await page.locator('.paper-bay .clipping.post .lead').waitFor();
+      await page.locator('.paper-bay [data-action="unclip"]').waitFor();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       await page.goBack();
     }

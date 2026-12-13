@@ -49,6 +49,8 @@
 .newsprint .stack>*+* {border-top:var(--rule)}
 
 /* Stories */
+/* Newsprint keeps its own type wherever the page is laid, including on a desk paper. */
+.newsprint .page-grid p {font-family:var(--text);font-size:inherit;line-height:inherit;letter-spacing:normal;color:inherit;max-width:none}
 .newsprint p {text-align:justify;hyphens:auto;-webkit-hyphens:auto;hanging-punctuation:first}
 .newsprint p+p {text-indent:1.1em}
 .newsprint .lead {display:grid;grid-template-columns:repeat(var(--span),1fr);column-gap:var(--gap);align-content:start}
@@ -81,7 +83,7 @@
 .newsprint td+td {text-align:right;font-variant-numeric:tabular-nums}
 
 /* The Seventh Day · a party paper: heavy rules, condensed gothic, red flag. */
-.newsprint.party {--accent:#98281d;--stock:#e6d4ad;--wash:#ede2c433;--display:'League Gothic',Impact,sans-serif;--rule:.22cqw solid var(--ink)}
+:is(.newsprint,.clipping).party {--accent:#98281d;--stock:#e6d4ad;--wash:#ede2c433;--display:'League Gothic',Impact,sans-serif;--rule:.22cqw solid var(--ink)}
 .party .flag {grid-column:1/-1;background:var(--accent);color:#f5e7c9;padding:1.3cqw 0 .8cqw;box-shadow:.15cqw .1cqw 0 color-mix(in srgb,var(--accent) 50%,transparent)}
 .party .flag b {font:400 11.5cqw/.9 var(--display);text-transform:uppercase;letter-spacing:.01em}
 .party .motto {display:block;color:inherit;margin-bottom:.4cqw}
@@ -97,7 +99,7 @@
 .party .notice {border:none;background:var(--accent);color:#f5e7c9;padding:1cqw}
 
 /* Evening Post · the municipal paper: ears, italic flag, mixed-case serif heads, one cut. */
-.newsprint.post {--stock:#f4efdd;--accent:#1e4b56;--display:Besley,Georgia,serif}
+:is(.newsprint,.clipping).post {--stock:#f4efdd;--accent:#1e4b56;--display:Besley,Georgia,serif}
 .post .flag b {font:italic 700 10.5cqw/1 var(--display);color:var(--accent);letter-spacing:-.04em}
 .post .motto {letter-spacing:.5em;color:var(--accent)}
 .post :is(h2,h3,h4) {font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.02}
@@ -109,7 +111,7 @@
 
 /* Lake Courier · the proprietors' paper: blackletter flag, seven narrow grey
    columns, small centred heads with dashes, the lead in the outside column. */
-.newsprint.courier {--stock:#e6dfcf;--wash:#e1e1de99;--accent:#29231e;--display:Caslon,Georgia,serif;--gap:1.2cqw;--text:Caslon,Georgia,serif;--size:1.3cqw;line-height:1.2}
+:is(.newsprint,.clipping).courier {--stock:#e6dfcf;--wash:#e1e1de99;--accent:#29231e;--display:Caslon,Georgia,serif;--gap:1.2cqw;--text:Caslon,Georgia,serif;--size:1.3cqw;line-height:1.2}
 .courier .flag b {font:400 9.6cqw/1.05 'UnifrakturMaguntia',serif}
 .courier .motto {display:block;font-variant:small-caps;text-transform:none;font-family:var(--text);font-size:1.4cqw;letter-spacing:.2em;margin-top:.4cqw}
 .courier .motto:before,.courier .motto:after {content:" ❧ ";padding:0 2%}
@@ -164,3 +166,58 @@
 @media(max-width:640px) {
   .press-index-row {grid-template-columns:1fr}
 }
+
+/* Lifting: every article on the open page can be picked up. */
+.liftable [data-clip] {cursor:pointer;position:relative}
+.liftable [data-clip]:hover,.liftable [data-clip]:focus-visible {outline:.12cqw dashed color-mix(in srgb,var(--ink) 60%,transparent);outline-offset:.3cqw;background:#fff2}
+.liftable [data-clip]:focus-visible {outline-style:solid;outline-width:.2cqw}
+/* A pencilled report number in the margin of what has been cut out already. */
+.liftable [data-clipped]:after {content:"✓ " attr(data-clipped);position:absolute;top:-.3cqw;right:0;z-index:1;
+  font:400 1.7cqw/1 Caveat,cursive;color:#3d3f52;transform:rotate(-5deg);pointer-events:none;text-shadow:none}
+
+/* A cutting: the inner sheet keeps the page's width so the type matches the page.
+   fitClippings() sets --page and --piece once the cutting has a width. */
+.clipping {display:block;position:relative;padding:12px 14px 30px;overflow:hidden;color:#1c1915;
+  background:linear-gradient(var(--wash,#fff5),var(--wash,#fff5)),url('./art/paper/laid.webp') repeat;background-color:var(--stock);background-blend-mode:normal,multiply}
+.clipping>.newsprint {width:var(--page,calc(100% * var(--columns) / var(--span)));padding:0;background:none;box-shadow:none}
+.clipping>.newsprint:before {display:none}
+.clipping .page-grid {display:block}
+.clipping .clip-piece {width:var(--piece,calc(100% * var(--span) / var(--columns)))}
+.clipping .clip-piece>* {margin-block:0}
+.clipping.reflow .lead {display:block}
+.clipping.reflow .lead .body {columns:12em var(--cols)}
+.clip-source {position:absolute;left:14px;bottom:7px;font:400 17px/1 Caveat,cursive;color:#3d3f52}
+
+/* The overlay */
+html.lifting {overflow:hidden}
+.lift-overlay {position:fixed;inset:0;z-index:1000}
+.lift-backdrop {position:absolute;inset:0;background:#140e08b8;backdrop-filter:blur(5px) saturate(.6);-webkit-backdrop-filter:blur(5px) saturate(.6)}
+.lift-stage {position:relative;height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:28px;padding:28px}
+.lift-table {min-width:0;overflow:auto;display:grid;place-items:center;padding:12px}
+.lift-overlay.dragging .lift-table {overflow:visible;z-index:2;position:relative}
+.lift-holder {touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 16px 22px #000c);will-change:transform}
+.lift-holder.dragging {cursor:grabbing;filter:drop-shadow(0 26px 30px #000d)}
+.lift-reports {align-self:center;max-height:100%;overflow:auto;box-sizing:border-box;padding:18px;color:#2a2118;
+  background:#efe6cf url('./art/paper/manila.webp');box-shadow:0 10px 30px #000a;font:15px/1.35 var(--serif)}
+.lift-reports h2 {margin:0 0 4px;font:700 13px/1.2 var(--type);text-transform:uppercase;letter-spacing:.08em}
+.lift-reports p {margin:0 0 12px}
+.lift-reports ul {list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lift-report {display:grid;grid-template-columns:auto 1fr;gap:2px 10px;width:100%;min-height:56px;text-align:left;cursor:pointer;
+  padding:9px 11px;border:1px solid #8a7656;border-radius:2px;background:#fbf5e6;color:inherit;font:inherit;transition:transform .12s,background .12s}
+.lift-report b {grid-row:span 2;align-self:center;font:700 15px var(--type)}
+.lift-report span {font-weight:700}
+.lift-report small {color:#5f5240}
+.lift-report.open:is(:hover,:focus-visible),.lift-report.over {background:#fff;outline:3px solid #a3402c;outline-offset:1px;transform:scale(1.03)}
+.lift-report.receiving {background:#f7e4a3}
+.lift-report:is(.locked,.clipped) {cursor:default;opacity:.6;background:#e9e0cb}
+.lift-close {margin-top:14px;width:100%;min-height:44px;font:700 14px var(--type);background:none;border:1px solid #8a7656;color:inherit;cursor:pointer}
+@media (max-width:720px) {
+  .lift-stage {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:12px}
+  .lift-reports {align-self:end;max-height:42vh;padding:12px}
+  .lift-reports ul {grid-auto-flow:column;grid-auto-columns:minmax(200px,80%);overflow-x:auto}
+}
+
+/* In a report file */
+.paper-bay>.desk-paper.clip-copy {padding:0;background:transparent;box-shadow:none}
+.clip-copy .clipping {transform:rotate(-.6deg);filter:drop-shadow(0 6px 9px #0006);margin:6px}
+.clip-copy .paper-xref {padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}

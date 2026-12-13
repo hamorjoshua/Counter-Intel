@@ -41,7 +41,7 @@ function nameplate(p, brand, w) {
     <div class="folio"><span>${brand.volume ? 'Vol. '+roman(brand.volume)+' · ' : ''}No. ${p.day}</span><span>${escape(longDate(date))}</span><span>${escape(brand.price ?? 'Daily')}</span></div>`;
 }
 
-function lead(p, brand, w, span, next) {
+function lead(p, brand, w, span, next, mark) {
   const date = dateOf(w.start + p.day - 1).split(' ').slice(0,2).join(' ').toUpperCase();
   const paragraphs = [...p.text.split('\n'), ...(p.issue.more ?? [])];
   const length = paragraphs.reduce((n,t)=>n+words(t),0);
@@ -49,13 +49,27 @@ function lead(p, brand, w, span, next) {
   const cols = Math.max(Math.min(2,span), Math.min(span, Math.round(length/45)));
   const inset = span - cols;
   const cut = brand.cut && cuts[brand.cut];
+  const header = `<header style="grid-column:span ${span}">${p.issue.kicker ? `<p class="kicker">${escape(p.issue.kicker)}</p>` : ''}
+        <h2>${escape(p.title)}</h2>${(p.issue.decks ?? []).map(d=>`<p class="deck">${escape(d)}</p>`).join('')}</header>`;
+  const body = `<div class="body lead-copy" style="--cols:${cols};grid-column:span ${cols}">
+        ${paragraphs.map((t,i)=>`<p>${i===0 && brand.dateline ? `<span class="dateline">${escape(brand.dateline.toUpperCase())}, ${escape(date)}.—</span>` : ''}${escape(t)}</p>`).join('')}</div>`;
+  // The clipping is cut round the headline and its legs, without the inset beside them.
+  mark.piece('lead', cols, `<section class="story lead" style="--span:${cols}">${header.replace(`span ${span}`,`span ${cols}`)}${body}</section>`, p.title);
+  const insetHtml = inset<=0 ? '' : cut ? `<figure class="cut">${cut}<figcaption>${escape(brand.caption ?? '')}</figcaption></figure>`
+    : piece(mark, 'brief', inset, next('brief'));
+  // Headline and legs both lift the lead; only the headline is a control, so nothing nests.
   return `<section class="story lead" style="--span:${span}">
-      <header style="grid-column:span ${span}">${p.issue.kicker ? `<p class="kicker">${escape(p.issue.kicker)}</p>` : ''}
-        <h2>${escape(p.title)}</h2>${(p.issue.decks ?? []).map(d=>`<p class="deck">${escape(d)}</p>`).join('')}</header>
-      <div class="body lead-copy" style="--cols:${cols};grid-column:span ${cols}">
-        ${paragraphs.map((t,i)=>`<p>${i===0 && brand.dateline ? `<span class="dateline">${escape(brand.dateline.toUpperCase())}, ${escape(date)}.—</span>` : ''}${escape(t)}</p>`).join('')}</div>
-      ${inset>0 ? `<div class="inset" style="grid-column:span ${inset}">${cut ? `<figure class="cut">${cut}<figcaption>${escape(brand.caption ?? '')}</figcaption></figure>` : items.brief(next('brief') ?? {head:'',text:''})}</div>` : ''}
+      ${mark.attach(header,'lead',true)}${mark.attach(body,'lead',false)}
+      ${inset>0 ? `<div class="inset" style="grid-column:span ${inset}">${insetHtml}</div>` : ''}
     </section>`;
+}
+
+// Render one standing or issue item, record it as a clippable piece and mark it on the page.
+function piece(mark, kind, span, m) {
+  if (!m) return '';
+  const html = items[kind](m);
+  const key = mark.piece(kind, span, html, m.head ?? m.issue?.subhead ?? '');
+  return mark.attach(html, key, true);
 }
 
 const items = {
@@ -102,22 +116,99 @@ function displayAd(p, brand) {
     ${cut}<b>${name}</b><span>${line}</span></aside>`;
 }
 
-export function editionPage(w, p, brand) {
+// Compose the page and, alongside it, every article as a piece that can be cut out.
+// Keys are stable for a given day and layout: lead, second, notice, display and
+// kind-n for standing matter in the order it is set.
+function compose(w, p, brand, lift=false) {
   const next = standing(brand, p.day);
+  const pieces = {};
+  const count = {};
+  const mark = {
+    piece(kind, span, html, label) {
+      const key = ['lead','second','notice','display'].includes(kind) ? kind : kind+'-'+(count[kind] = (count[kind] ?? -1) + 1);
+      pieces[key] = {key, span, html, label:String(label ?? '')};
+      return key;
+    },
+    attach(html, key, control) {
+      const label = pieces[key]?.label || key;
+      // In the reader, a pencilled report number marks what has already been cut out.
+      const reports = lift ? Object.entries(w.clips ?? {}).filter(([,clips]) => clips.includes(p.id+':'+key)).map(([r]) => r) : [];
+      const mark = reports.length && control ? ` data-clipped="${escape(reports.join(' '))}"` : '';
+      const extra = lift && control ? ` tabindex="0" role="button" aria-label="Lift article: ${escape(label)}${reports.length ? '. Clipped to '+escape(reports.join(', ')) : ''}"` : '';
+      return html.replace(/^(\s*<[a-z0-9]+)/i, `$1 data-clip="${key}"${mark}${extra}`);
+    },
+  };
+  const issue = {second:p, notice:p};
   const stacks = (brand.layout ?? [{span:2,items:['lead']},{span:1,items:['second','notice']}]).map(stack => {
     const body = stack.items.map(kind => {
-      if (kind==='lead') return lead(p, brand, w, stack.span, next);
-      if (['second','notice'].includes(kind)) return items[kind](p);
-      if (kind==='display') return displayAd(p, brand);
-      const m = next(kind);
-      return m ? items[kind](m) : '';
+      if (kind==='lead') return lead(p, brand, w, stack.span, next, mark);
+      if (kind==='display') {
+        const html = displayAd(p, brand);
+        mark.piece('display', stack.span, html, 'Advertisement');
+        return mark.attach(html, 'display', true);
+      }
+      if (issue[kind]) {
+        const html = items[kind](p);
+        mark.piece(kind, stack.span, html, kind==='second' ? p.issue.subhead : p.issue.notice.split(' • ')[0]);
+        return mark.attach(html, kind, true);
+      }
+      return piece(mark, kind, stack.span, next(kind));
     }).join('');
     return `<div class="stack" style="--span:${stack.span}">${body}</div>`;
   }).join('');
-  return `<article class="newsprint ${brand.style}" lang="en" style="--columns:${brand.columns ?? 3}">
+  const html = `<article class="newsprint ${brand.style}${lift ? ' liftable' : ''}" lang="en" style="--columns:${brand.columns ?? 3}" data-paper="${p.id}">
       ${nameplate(p, brand, w)}
       <div class="page-grid">${stacks}</div>
       <footer>${escape(brand.publisher)}</footer></article>`;
+  return {html, pieces};
+}
+
+export function editionPage(w, p, brand, {lift=false}={}) {
+  return compose(w, p, brand, lift).html;
+}
+
+export { clipKey } from '../clips.js';
+
+// A hand-cut edge: each side wanders a pixel or three, the same way for the same article.
+function scissorEdge(seed) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) % 1000) / 1000;
+  const pts = [];
+  for (let i = 0; i <= 10; i++) pts.push(`${i*10}% ${(r()*3).toFixed(1)}px`);
+  for (let i = 1; i <= 10; i++) pts.push(`calc(100% - ${(r()*3).toFixed(1)}px) ${i*10}%`);
+  for (let i = 9; i >= 0; i--) pts.push(`${i*10}% calc(100% - ${(r()*3).toFixed(1)}px)`);
+  for (let i = 9; i >= 1; i--) pts.push(`${(r()*3).toFixed(1)}px ${i*10}%`);
+  return `polygon(${pts.join(',')})`;
+}
+
+// One article cut from its page. The inner sheet keeps the page's width so the
+// type matches the page exactly; fitClippings() widens it when that would be too small to read.
+export function clipping(w, p, brand, key) {
+  const piece = compose(w, p, brand).pieces[key];
+  if (!piece) return null;
+  const columns = brand.columns ?? 3;
+  return {label:piece.label, html:`<div class="clipping ${brand.style}" lang="en" style="--columns:${columns};--span:${piece.span};clip-path:${scissorEdge(p.id+':'+key)}" data-clip-of="${p.id}:${key}">
+      <article class="newsprint ${brand.style}" style="--columns:${columns}"><div class="page-grid">
+        <div class="clip-piece">${piece.html}</div></div></article>
+      <span class="clip-source">${escape(brand.name)} · ${escape(dateOf(w.start+p.day-1))}</span></div>`};
+}
+
+// Below this page width the type is too small to read, so the cutting keeps its
+// own width and its columns reflow instead.
+const READABLE = 900;
+export function fitClippings(root) {
+  for (const el of root.querySelectorAll('.clipping')) {
+    const style = getComputedStyle(el);
+    const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (!(width > 0)) continue;
+    const columns = Number(el.style.getPropertyValue('--columns'));
+    const span = Number(el.style.getPropertyValue('--span'));
+    const page = width*columns/span;
+    el.classList.toggle('reflow', page<READABLE);
+    el.style.setProperty('--page', Math.max(page,READABLE)+'px');
+    el.style.setProperty('--piece', width+'px');
+  }
 }
 
 // The rack shows the same page folded: everything above the fold, nothing reset for a thumbnail.
@@ -160,7 +251,7 @@ export function readPress(w, brands, id) {
   };
   return `<div class="press-reader"><h1 class="sr-only">${escape(brand.name)} · ${dateOf(w.start+p.day-1)}</h1>
     <nav aria-label="Editions">${section(-1,'← Earlier')}<a href="#station">Desk</a><a href="#reports">Register</a>${section(1,'Later →')}</nav>
-    <div class="sheet">${editionPage(w,p,brand)}</div>
+    <div class="sheet">${editionPage(w,p,brand,{lift:true})}</div>
     <nav aria-label="Other papers">${copies.filter(other=>other.day===p.day && other!==p).map(other=>
       `<a href="#press/${other.id}">${escape(brands[other.issue.index].name)}</a>`).join('')}<a href="#press/archive">Browse back issues</a></nav></div>`;
 }

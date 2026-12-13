@@ -1,4 +1,5 @@
 import { press, deliver } from './press.js';
+import { clipKey } from '../../clips.js';
 import { positionOn } from '../../intelligence.js';
 
 const crown = 'winter-agent-3';
@@ -46,7 +47,7 @@ function availablePapers(w) {
 
 export function open(state, draw) {
   const w = state.investigation = {
-    start:state.day, day:1, papers:[], editions:{}, filings:{}, findings:{}, history:[],
+    start:state.day, day:1, papers:[], editions:{}, filings:{}, findings:{}, history:[], clips:{},
     joint:draw()<.5, backed:draw()<.5, accepts:draw()<.7, relief:draw()<.35, delivers:draw()<.7,
   };
   deliver(w);
@@ -108,6 +109,19 @@ export function order(state, kind, value) {
   if (!w || w.day>7) return state;
   const next = structuredClone(state);
   const copy = next.investigation;
+  if (kind==='clip' || kind==='unclip') {
+    // Articles cut from the papers and attached to a report. They inform the
+    // player only; the finding never reads them. A filed report is closed to changes.
+    const q = questions.find(q => q.reportId===value?.report);
+    const [paper, key] = String(value?.clip ?? '').split(':');
+    const p = w.papers.find(p => String(p.id)===paper && p.issue);
+    if (!q || !p || !clipKey.test(key ?? '') || w.day<q.opens || w.day>q.due || w.filings[q.id]) return state;
+    const clips = (copy.clips ??= {})[q.reportId] ??= [];
+    const id = p.id+':'+key;
+    if (kind==='clip' ? clips.includes(id) : !clips.includes(id)) return state;
+    copy.clips[q.reportId] = kind==='clip' ? [...clips, id] : clips.filter(c => c!==id);
+    return next;
+  }
   if (kind==='interview') {
     const person = next.network[crown];
     if (w.day!==3 || person.loss || person.suspended || state.interviewDay===state.day) return state;
@@ -129,6 +143,9 @@ function valid(state) {
     Array.isArray(w.papers) && w.papers.every((p,i) => p.id===i+1 && Number.isInteger(p.day) &&
       p.day>=1 && p.day<=w.day && (!p.issue || (Number.isInteger(p.issue.index) && press[p.issue.index])) && typeof p.origin==='string' && Array.isArray(p.facts) && typeof p.title==='string' && typeof p.text==='string') &&
     ['joint','backed','accepts','relief','delivers'].every(k => typeof w[k]==='boolean') &&
+    (w.clips===undefined || (w.clips && typeof w.clips==='object' && Object.entries(w.clips).every(([report,clips]) =>
+      questions.some(q => q.reportId===report) && Array.isArray(clips) && new Set(clips).size===clips.length &&
+      clips.every(c => typeof c==='string' && w.papers.some(p => p.issue && c.startsWith(p.id+':')) && clipKey.test(c.split(':')[1]))))) &&
     w.editions && w.filings && w.findings && questions.every(q => {
       const f = w.filings[q.id];
       const result = w.findings[q.id];
@@ -144,6 +161,7 @@ function valid(state) {
 // Append missing editions to saves from the single-paper preview. Existing
 // filing cutoffs and paper numbers must not move.
 function restore(w) {
+  w.clips ??= {};
   for (const p of w.papers) {
     if (p.issue || p.kind) continue;
     if (p.title==='Interview · CROWN') p.kind='interview';

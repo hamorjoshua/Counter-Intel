@@ -772,8 +772,8 @@ export function simulationFor(pack) {
     };
     const station = { day: state.day, reports, agents, hq, suspect: state.suspect, checkBusy: desk.registry, desk, team: { sectorId: team.sectorId, since: team.since, next: team.next?.sectorId ?? null }, bookings };
     if (pack.investigation) {
-      const { editions, filings, findings, day, start } = state.investigation;
-      station.investigation = structuredClone({start,day,editions,filings,findings,
+      const { editions, filings, findings, day, start, clips } = state.investigation;
+      station.investigation = structuredClone({start,day,editions,filings,findings,clips,
         papers:pack.investigation.availablePapers(state.investigation).map(({facts,issue,...p}) => issue ? {...p,issue:{index:issue.index,subhead:issue.subhead,local:issue.local,notice:issue.notice}} : p)});
     }
     return station;

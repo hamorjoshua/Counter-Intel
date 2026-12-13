@@ -41,9 +41,18 @@ An issue row gives `title` and `text` (the lead), `subhead`, `local` (the second
 
 The paper's politics should show in its make-up as well as its wording.
 
+## Clipping
+
+Every article on an open page can be lifted: the lead, the second story, the notice, the display ad and every piece of standing matter. Making only the evidence liftable would give it away. Lifting darkens and blurs the page and raises the article as a cutting (`src/station/lift.js`), with the open reports beside it. Dragging the cutting onto a report, or tapping the report, attaches it. On touch screens a short hold picks the cutting up, so a swipe still scrolls a long one.
+
+- A clipping is `paperId:key`. The key is the article's place on the page: `lead`, `second`, `notice`, `display`, or `brief-n`, `ad-n`, `table-n` in the order the layout sets standing matter. Changing a paper's layout renames its standing matter, and clippings that no longer resolve are skipped.
+- `w.clips[reportId]` holds them in the order they were made. The `clip` and `unclip` orders accept changes only while a report is open and unfiled; a filed report keeps what it was filed with.
+- Clippings never affect a finding. They are the player's working file, and clipping everything only buries the claim.
+- A report file shows its clippings, not whole editions. `clipping()` renders a cutting at the page's scale; `fitClippings()` widens the sheet and reflows the legs when that scale would be too small to read.
+- In the reader, a pencilled report number marks an article that has already been clipped.
+
 ## Not done yet
 
 - Longer lead copy (`more`) and decks for all 21 issues.
 - More standing matter per paper, so nothing repeats within a week except ads.
 - Halftone photographs (the dot screen on `.cut` works for any SVG or image).
-- Phone reading: tapping an article to lift it out at reading size. This would be the same view as a clipping.

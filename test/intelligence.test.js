@@ -164,3 +164,28 @@ test('only editions arrive automatically and old registry extracts cannot suppor
   const filed = order(restored,'strike',1);
   assert.equal(until(filed,5).investigation.findings.strike.pair,null);
 });
+
+test('clippings attach to open reports, survive a reload and never touch the score',()=>{
+  let s = start({joint:true});
+  const clip = (state,report,id,kind='clip') => order(state,kind,{report,clip:id});
+  s = clip(s,'K-01','1:lead');
+  assert.deepEqual(s.investigation.clips,{'K-01':['1:lead']});
+  assert.equal(clip(s,'K-01','1:lead'),s,'a clipping is attached once');
+  assert.equal(clip(s,'K-02','1:lead'),s,'a report not yet received takes no clippings');
+  assert.equal(clip(s,'K-01','1:headline'),s,'only places on the page can be cut out');
+  assert.equal(clip(s,'K-01','99:lead'),s,'only delivered editions can be cut');
+  s = clip(clip(s,'K-01','2:brief-0'),'K-01','3:display');
+  assert.deepEqual(clip(s,'K-01','2:brief-0','unclip').investigation.clips['K-01'],['1:lead','3:display']);
+  s = order(s,'strike',1);
+  assert.equal(clip(s,'K-01','2:second'),s,'a filed report is closed to clippings');
+  assert.equal(clip(s,'K-01','1:lead','unclip'),s);
+  s = until(s,5);
+  assert.deepEqual(s.investigation.clips['K-01'],['1:lead','2:brief-0','3:display']);
+  assert.equal(s.investigation.findings.strike.delta,1);
+  const old = structuredClone(s);
+  delete old.investigation.clips;
+  assert.deepEqual(sim.restoreGame(JSON.stringify(old)).investigation.clips,{});
+  const bad = structuredClone(s);
+  bad.investigation.clips['K-01'].push('1:lead');
+  assert.throws(()=>sim.restoreGame(JSON.stringify(bad)));
+});

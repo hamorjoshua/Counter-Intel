@@ -1,4 +1,5 @@
-import {pressRack, readPress} from './station/press.js';
+import {pressRack, readPress, clipping} from './station/press.js';
+import {liftArticle} from './station/lift.js';
 import {privateNotebook} from './station/notebook.js';
 import {escape} from './casefile/paper.js';
 import {reportPapers, comparePapers, typed} from './station/report-papers.js';
@@ -1176,6 +1177,36 @@ function render(initial = false) {
   if (!fixture) fetchSurveillancePrints();
 }
 
+// Lift an article off the open page and offer it to the reports still taking clippings.
+function liftFromPage(article) {
+  const w = view.investigation;
+  const p = w?.papers.find(p => String(p.id) === article.closest('[data-paper]')?.dataset.paper);
+  if (!p) return;
+  const key = article.dataset.clip;
+  const cut = clipping(w, p, pack.investigation.press[p.issue.index], key);
+  if (!cut) return;
+  const id = p.id + ':' + key;
+  const reports = view.reports.filter(r => r.investigation).map(r => {
+    const clips = w.clips?.[r.id] ?? [];
+    const filed = r.decision || r.outcome;
+    const state = filed ? 'locked' : clips.includes(id) ? 'clipped' : 'open';
+    const note = filed ? 'Filed · closed to clippings' : state === 'clipped' ? 'Already clipped here'
+      : clips.length ? clips.length + (clips.length === 1 ? ' clipping' : ' clippings') : 'No clippings yet';
+    return {id: r.id, title: r.title, state, note};
+  });
+  liftArticle({source: article, html: cut.html, label: cut.label, reports, onClip: report => {
+    const next = pack.investigation.order(state, 'clip', {report, clip: id});
+    if (next !== state) update(next, 'Clipped to ' + report + '.');
+  }});
+}
+
+app.addEventListener('keydown', event => {
+  const article = event.target.closest?.('.liftable [data-clip][role="button"]');
+  if (!article || !['Enter', ' '].includes(event.key)) return;
+  event.preventDefault();
+  liftFromPage(article);
+});
+
 function update(next, message) {
   state = next;
   view = stationView(state);
@@ -1205,6 +1236,8 @@ app.addEventListener('click', async event => {
       return;
     }
   }
+  const article = event.target.closest('.liftable [data-clip]');
+  if (article && !event.target.closest('a')) { liftFromPage(article); return; }
   const control = event.target.closest('[data-action]');
   if (!control) return;
   const {action, value} = control.dataset;
@@ -1273,6 +1306,11 @@ app.addEventListener('click', async event => {
       lastRoute = location.hash;
       render();
       break;
+    case 'unclip': {
+      const [report, clip] = value.split('|');
+      if (view.investigation) update(pack.investigation.order(state,'unclip',{report,clip}), 'Clipping removed from '+report+'.');
+      break;
+    }
     case 'interview-crown': {
       if (view.investigation) update(pack.investigation.order(state,'interview'), 'Interview booked for tomorrow.');
       break;
