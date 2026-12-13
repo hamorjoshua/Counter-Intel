@@ -21,7 +21,7 @@
 .post .mast {color:var(--accent)}
 .post .mast b {font-size:15cqw;font-style:italic}
 .post .mast span {letter-spacing:.45em}
-.post svg {height:auto;stroke-width:1;float:left;width:16%;margin:0 4% 1% 0;color:var(--accent)}
+.post .front svg {height:auto;stroke-width:1;float:left;width:16%;margin:0 4% 1% 0;color:var(--accent)}
 .newsprint.courier {--slant:-.65deg;--stock:#e6dfcf;--wash:#e1e1de99;--accent:#29231e}
 .courier .mast {display:flex;flex-direction:column-reverse;border-top:4px double;padding-top:2%}
 .courier .mast b {font:normal 11.2cqw/1.1 Georgia,serif;text-transform:uppercase;letter-spacing:.02em}
@@ -34,26 +34,63 @@
 .press-reader {max-width:760px;margin:auto;padding-bottom:45px}
 .press-reader nav {display:flex;gap:8px 24px;justify-content:center;flex-wrap:wrap;padding:15px 0;font:bold 15px var(--type)}
 .press-reader a {text-decoration:underline;text-underline-offset:4px}
-.press-reader .columns {display:grid;grid-template-columns:1.6fr 1fr;gap:4%;margin-block:4%}
-.press-reader .columns section+section {border-left:1px solid;padding-left:9%}
-.press-reader h2,.press-reader h3 {color:var(--accent);font-size:clamp(29px,6cqw,46px);line-height:1.03;font-weight:bold;margin-bottom:12px}
-.press-reader h3 {font:700 clamp(21px,4cqw,32px)/1.1 var(--serif)}
-.press-reader p {font:clamp(17px,3cqw,21px)/1.42 Georgia,serif}
-.press-reader .party .columns {grid-template-columns:1fr}
-.press-reader .party .columns section+section {border:0;border-top:5px solid var(--accent);padding:3% 0 0}
-.press-reader .party h2 {font-size:8cqw}
-.press-reader .courier .columns {grid-template-columns:1fr 1fr}
-.press-reader .courier section:first-child p:first-letter {float:left;font:3em/.9 var(--serif);margin-right:4px}
-.press-reader .post svg {width:43%}
-.press-reader aside {border:3px double;padding:10px;text-align:center;font:bold 16px/1.3 var(--serif);margin:16px 0}
-.press-reader footer {border-top:1px solid;padding-top:8px;text-align:center}
-@container (max-width:490px) {
-  .press-reader .newsprint .columns {display:block}
-  .press-reader .newsprint .columns section+section {border-left:none;border-top:2px solid var(--accent);margin-top:16px;padding:14px 0 0}
-}
-
 .paper-bay > .desk-paper.issue-copy {padding:0;background:transparent;box-shadow:none}
 .issue-copy .press-reader {padding:0}
-.issue-copy .press-reader .newsprint p {font:17px/1.42 Georgia,serif}
 .issue-copy .press-reader footer {display:block;margin:0}
 .issue-copy .paper-xref {padding:12px}
+
+.press-index-link {display:block;margin:0 5px 20px;padding:13px;text-align:center;
+  background:#e6d4ad url('./art/paper/laid.webp');color:#342919;box-shadow:0 3px 5px #21180270;
+  font:bold 16px var(--type);text-decoration:underline;text-underline-offset:4px}
+.press-index-link:hover,.press-index-row a:hover {filter:brightness(1.07)}
+.press-index h1,.press-index p {text-align:center}
+.press-index h2 {margin:24px 0 10px;border-bottom:1px solid;padding-bottom:6px;font:700 16px var(--type)}
+.press-index-row {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.press-index-row a {padding:12px;font:17px/1.2 Georgia,serif;text-decoration:none}
+.press-index-row b {display:block;margin-bottom:5px;color:var(--accent);font:700 18px var(--serif)}
+.press-index-row .party b {font-family:Arial,sans-serif;text-transform:uppercase}
+.press-index-row .post b {font-style:italic}
+.press-index-row a:is(:hover,:focus-visible) b {text-decoration:underline}
+@media(max-width:640px) {
+  .press-index-row {grid-template-columns:1fr}
+}
+
+/* Size the type and columns to the sheet, including inside a comparison bay. */
+.edition-grid {margin:3% 0;overflow-wrap:anywhere}
+.edition-grid :is(h2,h3) {margin:0 0 .3em;color:var(--accent);text-wrap:balance;line-height:1.01}
+.newsprint .edition-grid h2 {font-size:clamp(27px,8.8cqw,50px);letter-spacing:-.035em}
+.newsprint .edition-grid h3 {font:bold clamp(21px,6.6cqw,29px)/1.06 var(--serif)}
+.newsprint .edition-grid p {margin:0;font:clamp(16px,3.2cqw,20px)/1.32 Georgia,serif;
+  text-align:justify;hyphens:auto}
+.edition-grid .lead-copy,.edition-grid .local-copy {display:flow-root}
+.local-copy {border-top:3px double var(--accent);margin-top:4%;padding-top:3%}
+.display-ad,.press-notice {float:right;width:36%;margin:0 0 2% 4%;padding:2%;
+  text-align:center;font:clamp(13px,3.5cqw,16px)/1.15 Georgia,serif}
+.display-ad {border:4px double;background:#fff3;box-shadow:2px 2px currentColor}
+.display-ad small,.press-notice b {display:block;font:bold .8em/1.15 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.display-ad svg {display:block;width:65%;height:auto;max-height:62px;margin:3px auto}
+.display-ad b {display:block;font:italic bold clamp(18px,6cqw,29px)/1 var(--serif);margin-bottom:4px}
+.press-notice {border:1px solid;outline:1px solid;outline-offset:-4px;padding:3%}
+.press-notice b {padding-bottom:5px;border-bottom:1px solid;margin-bottom:5px}
+.recto .press-notice,.verso .display-ad {float:left;margin:0 4% 2% 0}
+.party .edition-grid h2 {font-weight:900;border-bottom:5px solid;padding-bottom:2%}
+.party .press-notice {background:var(--accent);color:var(--stock)}
+.post .edition-grid h2 {font-family:var(--serif);font-style:italic}
+.courier .edition-grid h2 {text-align:center;font-family:Georgia,serif;font-weight:400}
+.lead-copy p+p {text-indent:1em}
+.courier .lead-copy p:first-of-type:first-letter {float:left;font:bold 3em/.82 var(--serif);padding-right:4px}
+.newsprint footer {border-top:1px solid;padding-top:8px;text-align:center}
+@container (min-width:510px) {
+  .edition-grid {display:grid;grid-template-columns:1.75fr 1fr;grid-template-areas:"title local" "lead local";
+    grid-template-rows:auto 1fr;column-gap:3%}
+  .edition-grid h2 {grid-area:title}
+  .lead-copy {grid-area:lead}
+  .edition-grid .local-copy {grid-area:local;border-top:none;margin:0;padding:0 0 0 8%;border-left:1px solid}
+  .edition-grid .local-copy p {font-size:17px}
+  .edition-grid .press-notice {float:none;margin:0 0 12px;width:auto;padding:10px}
+  .party .edition-grid {grid-template-areas:"title title" "lead local"}
+  .party .edition-grid .local-copy {display:flex;flex-direction:column}
+  .party .edition-grid .press-notice {order:1;margin:12px 0 0}
+  .courier .edition-grid {grid-template-columns:1fr 1.7fr;grid-template-areas:"local title" "local lead"}
+  .courier .local-copy {border-left:none;border-right:1px solid;padding:0 8% 0 0}
+}

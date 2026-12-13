@@ -148,7 +148,7 @@ function readRoute() {
       history.replaceState(null, '', href(page,value));
     }
   }
-  if (page==='press' && !view.investigation?.papers.some(p=>p.issue && String(p.id)===value)) page='station';
+  if (page==='press' && (!view.investigation || (value!=='archive' && !view.investigation.papers.some(p=>p.issue && String(p.id)===value)))) page='station';
   if (page === 'report' && !view.reports.some(r => String(r.id) === value)) page = 'reports';
   if (page === 'agent' && !view.agents.some(a => String(a.id) === value)) page = 'agents';
   if (page === 'sector' && !getSector(value)) page = 'station';

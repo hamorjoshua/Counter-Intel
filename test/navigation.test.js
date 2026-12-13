@@ -208,6 +208,28 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
     const copies = page.locator('.winter-tray .press-rack a');
     await copies.first().waitFor();
     assert.equal(await copies.count(),3);
+    if ([1,2,7].includes(day)) {
+      if (day===7) await page.setViewportSize({width:1280,height:900});
+      await page.getByRole('link',{name:'Browse back issues'}).click();
+      const archive = page.locator('.press-index');
+      await archive.waitFor();
+      assert.equal(await archive.locator('.newsprint').count(),3*(day-1));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      if (day===1) await archive.getByText(/tomorrow/).waitFor();
+      else {
+        assert.match(await archive.locator('h2').first().innerText(),new RegExp((day-1)+' JAN 1952','i'));
+        await archive.locator('.post').last().click();
+        await edition.getByText('Children ride free as fair opens').waitFor();
+        const lead = await edition.locator('.lead-copy').boundingBox();
+        const local = await edition.locator('.local-copy').boundingBox();
+        assert.equal(local.y < lead.y + lead.height, day===7); // side column on desktop
+        assert.ok((await edition.locator('.display-ad svg').boundingBox()).height>30);
+        await page.getByRole('link',{name:'Browse back issues'}).click();
+      }
+      await archive.getByText('← Desk').click();
+      await copies.first().waitFor();
+      if (day===7) await page.setViewportSize({width:375,height:800});
+    }
     if (day<=3) assert.equal(await page.locator('.winter-tray .report-row').count(),day);
     if (day<=3) {
       await page.locator('.winter-tray .report-row').last().click();
@@ -220,12 +242,14 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       await page.selectOption('#paper-1','paper-1');
       await page.locator('.paper-bay .newsprint.party').waitFor();
       await page.selectOption('#paper-0','paper-2');
-      await page.locator('.paper-bay .newsprint.post').waitFor();
+      await page.locator('.paper-bay .newsprint.post .display-ad').waitFor();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       await page.goBack();
     }
     await copies.nth((day-1)%3).click();
     await edition.waitFor();
+    assert.equal(await edition.locator('.press-notice').count(),1);
+    assert.ok(await edition.locator('.display-ad').evaluate(ad=>getComputedStyle(ad).float!=='none'));
     assert.match(await edition.locator('.dateline').innerText(),new RegExp(day+' JAN 1952','i'));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     if (day===2) {
