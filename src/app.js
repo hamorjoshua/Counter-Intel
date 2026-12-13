@@ -360,17 +360,17 @@ function sectorPage(id) {
   return `${fixture ? pageHeading(sector.name,'Sector '+sectorNumbers[i]+' · '+sector.description) : districtHeading}
     ${finding}<div class="detail-grid">${fixture ? `<section class="panel file-sheet">${panelTitle('Sector reporting', 'file-text', help('city'))}
     ${reports.length ? reportRows(reports) : empty('No reports received')}
-    </section>` : sectorRegister(reports)}${fixture ? `<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section>` : `<div class="sector-cards">${assigned.map(loneCard).join('')}</div>`}</div>`;
+    </section>` : sectorRegister(reports, assigned[0])}${fixture ? `<section class="panel side-sheet">${panelTitle('Agent files', 'users-round')}${agentList(assigned)}</section>` : `<div class="sector-cards">${assigned.map(loneCard).join('')}</div>`}</div>`;
 }
 
 // A location with claims awaiting a decision says so before anything else on its page.
 // The sector's reporting is a registry form: unfiled reports first, in filing order, then those already filed,
 // each a stapled tractor-feed leaf lying on the form.
-function sectorRegister(reports) {
+function sectorRegister(reports, agent) {
   const open = reports.filter(r => !r.decision).sort(filingOrder);
   const filed = reports.filter(r => r.decision);
   return bureauForm('sector-form', 'sector-register-title', `${station.name} Station · Registry`, 'Sector Reporting', 'Form R 5',
-    bfCell('Reports received', String(reports.length), 'bf-tally') + bfCell('Awaiting decision', String(open.length), 'bf-tally') + bfCell('Filed', String(filed.length), 'bf-tally'),
+    bfCell('Reports received', String(reports.length), 'bf-tally') + bfCell('Awaiting decision', String(open.length), 'bf-tally') + bfCell('Filed', String(filed.length), 'bf-tally') + sampleReport(agent),
     (open.length ? '<p class="bf-section">Awaiting decision</p>' + tornLeaves(open) : '')
     + (filed.length ? '<p class="bf-section">Filed</p>' + tornLeaves(filed) : ''));
 }
@@ -743,7 +743,7 @@ function agentPage(id) {
   const reportsPanel = fixture ? `<section class="panel file-sheet">${panelTitle('Unsettled reports', 'file-text')}
     ${unsettled.length ? reportRows(unsettled) : empty('No open reports')}</section>`
     : bureauForm('unsettled-form', 'unsettled-title', `${station.name} Station · Personnel Registry`, 'Unsettled Reports', 'Form P 7',
-      bfCell('Reports awaiting a finding', String(unsettled.length), 'bf-tally bf-span3'), unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : '');
+      bfCell('Reports awaiting a finding', String(unsettled.length), 'bf-tally bf-span3') + sampleReport(a), unsettled.length ? tornLeaves(unsettled, {leadWithDeadline:true}) : '');
   const dossier = bureauForm('particulars-form', 'handler-file-title', `${station.name} Station · Personnel Registry`, 'Personal Particulars', 'Form P 1',
     `${cell('Cryptonym', a.codename)}${cell('File no.', fileCode)}${cell('Sector', getSector(a.sectorId).name)}
     <div class="bf-cell bf-photo"><span class="bf-label">Photograph</span>${photographicPrint(a.id, '', true)}</div>
@@ -874,6 +874,13 @@ function hqPage() {
 // Headquarters dispatch: each queue is a manila folder holding tractor-fed entries.
 // The Bureau's own printed forms: one green print ink on cream bond, boxed cells, typed entries, a printer's imprint.
 const bfCell = (label, value, cls = '') => `<div class="bf-cell ${cls}"><span class="bf-label">${label}</span><span class="bf-typed">${typed(value)}</span></div>`;
+// Only empty preview packs get layout copy. It never enters the station ledger.
+function sampleReport(agent) {
+  if (!agent || pack.DOSSIERS.length || cityById(pack.id).open) return '';
+  return `<div class="bf-cell bf-span3"><span class="bf-label">Sample report · ${escape(agent.codename)} · ${escape(agent.primarySubject)}</span>
+    <p class="bf-typed bf-statement" lang="zxx">${typed('Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.')}</p></div>`;
+}
+
 const bureauForm = (cls, id, org, name, no, body, after = '', imprint = 'Carrow Street Press · 5m · 3/50') => `<section class="bureau-form ${cls}" aria-labelledby="${id}">
   <header class="bf-head"><div><small>${org}</small><h2 id="${id}">${name}</h2></div><span class="bf-no">${no}</span></header>
   <div class="bf-grid">${body}</div>${after}<div class="bf-imprint">${imprint}</div></section>`;

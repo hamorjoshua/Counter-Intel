@@ -54,3 +54,7 @@ With stamp sound enabled, a held assessment uses the original rubber stamp recor
 ## Station maps
 
 The Kesselbrück and Courlevin plans, folded maps and transparent titles in `src/station/art/` are original ImageGen illustrations encoded as WebP. The folded versions use Veyr’s map as a paper reference. District labels are placed by the game.
+
+## Preview personnel photographs
+
+The twelve civilian portraits in `src/station/art/photographs/` named `winter-agent-1` through `winter-agent-6` and `third-agent-1` through `third-agent-6` come from two original ImageGen contact sheets. Each sheet follows district order and depicts fictional residents in 1952. The Rolodex, district cards and personnel files share the same 300 × 360 monochrome WebP prints.

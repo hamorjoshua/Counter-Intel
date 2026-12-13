@@ -92,13 +92,13 @@ test('city packs have distinct records, complete maps and matching station art',
       }
     }
     for (const file of [art.plan, art.folded, art.title]) checkArt(file);
-    if (!open && !DOSSIERS.length) continue; // Preview agents and districts use text labels.
+    for (const agent of AGENTS) checkArt('photographs/' + agent.id + '.webp');
+    if (!open && !DOSSIERS.length) continue; // Preview header plaques use text labels.
     for (const agent of AGENTS) {
       assert.ok(DOSSIERS.some(d => d.agentId === agent.id));
       assert.ok(pack.postingsByAgent.has(agent.id));
       assert.equal(notebook[agent.id].text, agent.codename);
       checkArt(agent.id + '.webp');
-      checkArt('photographs/' + agent.id + '.webp');
       checkArt('plaques/agent-' + agent.id + '.webp');
     }
     for (const sector of SECTORS) {
