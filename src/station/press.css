@@ -70,6 +70,12 @@
 .newsprint .ad {text-align:center;display:grid;gap:.3cqw;border:var(--rule);outline:var(--rule);outline-offset:-.5cqw;padding:1.4cqw .8cqw;margin-block:.9cqw}
 .newsprint .ad b {font:400 2.2cqw/1 var(--display,var(--text));text-transform:uppercase}
 .newsprint .ad span {font:italic 1.2cqw/1.2 var(--text)}
+.newsprint .press-notice b {display:block;font:700 .9cqw/1.2 'Libre Franklin',sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3cqw}
+.newsprint .display-ad {text-align:center;display:grid;justify-items:center;gap:.2cqw;border:.35cqw double var(--ink);box-shadow:.2cqw .2cqw var(--ink);padding:1cqw .8cqw;margin-block:.9cqw;background:#fff3}
+.newsprint .display-ad small {font:700 .9cqw/1.2 'Libre Franklin',sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.newsprint .display-ad svg {display:block;width:60%;height:auto;max-height:6.5cqw;color:var(--accent)}
+.newsprint .display-ad b {font:italic 700 2.6cqw/1 var(--display,var(--text))}
+.newsprint .display-ad span {font:italic 1.15cqw/1.2 var(--text)}
 .newsprint table {width:100%;border-collapse:collapse;font-size:1.25cqw}
 .newsprint td {padding:.15cqw 0;border-bottom:.08cqw dotted var(--ink)}
 .newsprint td+td {text-align:right;font-variant-numeric:tabular-nums}
@@ -140,3 +146,21 @@
 .issue-copy .press-reader {padding:0}
 .issue-copy .press-reader nav {display:none}
 .issue-copy .paper-xref {padding:12px}
+
+/* Back issues */
+.press-index-link {display:block;margin:0 5px 20px;padding:13px;text-align:center;
+  background:#e6d4ad url('./art/paper/laid.webp');color:#342919;box-shadow:0 3px 5px #21180270;
+  font:bold 16px var(--type);text-decoration:underline;text-underline-offset:4px}
+.press-index-link:hover,.press-index-row a:hover {filter:brightness(1.07)}
+.press-index h1,.press-index p {text-align:center}
+.press-index h2 {margin:24px 0 10px;border-bottom:1px solid;padding-bottom:6px;font:700 16px var(--type)}
+.press-index-row {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.press-index-row a.newsprint {padding:12px;font:17px/1.2 Georgia,serif;text-decoration:none}
+.press-index-row b {display:block;margin-bottom:5px;color:var(--accent);font:700 18px var(--serif)}
+.press-index-row .party b {font-family:'League Gothic',Arial,sans-serif;font-weight:400;font-size:22px;text-transform:uppercase}
+.press-index-row .post b {font-style:italic}
+.press-index-row .courier b {font:400 22px 'UnifrakturMaguntia',serif}
+.press-index-row a:is(:hover,:focus-visible) b {text-decoration:underline}
+@media(max-width:640px) {
+  .press-index-row {grid-template-columns:1fr}
+}
