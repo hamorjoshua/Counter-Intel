@@ -15,7 +15,7 @@ import { initialCampaign, pack, station, SECTORS } from './current-city.js';
 import { simulationFor } from './sim.js';
 import {
   canTakePosting,
-  CAMPAIGN_KEY, CITIES, POSTING, cityById, nextCity, restoreCampaign, postingReason, stationReady,
+  winterPlaytest, CAMPAIGN_KEY, CITIES, POSTING, cityById, nextCity, restoreCampaign, postingReason, stationReady,
   orderPosting, handedOver, closingReport, takePosting,
 } from './campaign.js';
 
@@ -218,7 +218,7 @@ function strip() {
       <small class="${delta < 0 ? 'trust-loss' : ''}" aria-label="Last trust change: ${delta == null ? 'unrecorded' : change}">${change}</small></div>
     <a class="strip-stat strip-due" href="#reports/open" aria-label="${due} decisions due today, ${open} open">
       <span>Due<span class="due-today-label"> today</span> / open</span><b>${due} / ${open}</b></a>
-    <button type="button" class="crt-key" data-action="advance">Advance day</button></div></div></div>`;
+    ${view.investigation?.debrief ? '<button type="button" class="crt-key" data-action="review-week">Review week</button>' : '<button type="button" class="crt-key" data-action="advance">Advance day</button>'}</div></div></div>`;
 }
 
 const manual = pack.manual(operations);
@@ -279,8 +279,53 @@ function filingOrder(a,b) {
 
 // Carrow Street’s first wire to the new head of station. It stays on the wire until the first finding.
 
+function winterBrief(open) {
+  const w = view.investigation;
+  const exit = winterPlaytest ? '<a class="text-link" href="./">Return to campaign</a>' : '';
+  if (w.debrief) {
+    const review = view.reports.map(r=>{
+      const result = r.investigation.delta;
+      const verdict = result>0?'Upheld':result<0?'Overturned':r.decision.disposition==='hold'?'Held':'Lapsed';
+      return `<li>${link('report',r.id,r.id+' · '+escape(r.title),'text-link')} <strong>${verdict} · Claim ${r.outcome.truth?"true":"false"}</strong>
+        <p>${escape(r.outcome.detail)}</p></li>`;
+    }).join('');
+    return `<section class="winter-review"><h2>Station review · January Fair</h2>
+      <p>${view.hq.correct} upheld · ${view.hq.incorrect} overturned · ${view.reports.length-view.hq.sent} unsent</p>
+      <ol>${review}</ol>
+      <h3>Personnel · CROWN</h3><p>${escape(w.debrief.crownFinding)}</p>
+      <h3>Accounts · Sgt Eder</h3><p>Your assessment · ${({open:'Undecided',trust:'Trust',doubt:'Doubt'})[w.officerNote]}</p>
+      <p>${escape(w.debrief.audit)}</p>
+      ${btn('reset','','Play a new week','button secondary')} ${exit}</section>`;
+  }
+  const slips = [];
+  function slip(r,key,title) {
+    slips.push(`<a class="text-link" href="${href('report',r.id)}/${encodeURIComponent(key)}">${r.id} · ${escape(title)}</a>`);
+  }
+  for (const r of view.reports) {
+    if (r.answer?.day===view.day) slip(r,'meeting','Further statement');
+    for (const e of [...r.evidence,...r.laterEvidence]) {
+      if (e.day===view.day) slip(r,e.family,e.source+(r.laterEvidence.includes(e)?' · After filing':''));
+    }
+    for (const p of w.papers) {
+      if (p.reportId===r.id && p.kind==='interview' && p.day===w.day) slip(r,'paper-'+p.id,p.title);
+    }
+  }
+  const tip = [
+    'Open the ticker report. Use the station brief to post your team or order a check. Lift a story from a newspaper to keep it in the file.',
+    'One interview and one registry check per day. Both arrive the next morning.',
+    'An officer’s collar number stays with him from case to case. You can mark his reports privately.',
+    'Check the dates on your accounts. A change in circumstances can change what a promise is worth.',
+    'Compare the council vote with the wording of the motions. A signature can cover more than one expense.',
+    'You can still question a source today for tomorrow’s last cable.',
+    'Last dispatch. A claim is judged as of the day you filed it.',
+  ][w.day-1];
+  return `<div class="desk-brief winter-brief"><p>Day ${w.day} of 7 · ${escape(tip)}</p>
+    ${slips.length?`<div class="winter-mail"><strong>Received today</strong>${slips.join('')}</div>`:''}
+    ${open.length?'':'<p>No reports awaiting a decision.</p>'}${exit}</div>`;
+}
+
 function deskBrief(open) {
-  if (view.investigation) return open.length ? '' : empty('No reports awaiting a decision');
+  if (view.investigation) return winterBrief(open);
   const lessons = [
     'Read the claim, then credit or doubt it. Cable your judgement to headquarters or hold it at the station.',
     'Trace each account to its origin. A sector digest can repeat a document already on your desk.',
@@ -1129,7 +1174,7 @@ const fetchedPrints = new Set();
 function fetchSurveillancePrints() {
   for (const r of view.reports) for (const e of [...r.evidence, ...(r.laterEvidence ?? [])]) {
     if (e.instrument !== 'watch' || e.medium === 'intercept') continue;
-    const url = surveillancePrint(r.print, e.medium === 'aerial' ? 'aerial' : 'street', e.supports);
+    const url = surveillancePrint(r.print, e.medium === 'aerial' ? 'aerial' : 'street', e.supports, e.plate);
     if (!url || fetchedPrints.has(url)) continue;
     fetchedPrints.add(url);
     fetch(url).catch(() => fetchedPrints.delete(url));
@@ -1156,7 +1201,7 @@ function render(initial = false) {
   const scrollTop = samePage ? window.scrollY : 0;
   app.innerHTML = `${header(route.page)}${fixture ? '' : '<div class="station-pages">'}<main class="shell" id="desk-content" tabindex="-1">${fixture ? '' : strip() + '<div class="planner-row">' + btn('back', '', '<span class="key-cap">'+icon('arrow-left')+'Back</span>', 'back-block mechanical-key', !detail) + bookingSlip() + '</div>'}${storageMessage}${detail && fixture ? btn('back', '', 'Back', 'back-link') : ''}${pages[route.page](route.value)}${route.page === 'hq' ? stationSettings() : ''}</main>${fixture ? '' : '</div>'}`;
   (fixture?.present ?? presentStation)({app, route, view, pages, appendProof:fixture?.appendProof});
-  if (!fixture && route.page === 'report') comparePapers(app, route.value);
+  if (!fixture && route.page === 'report') comparePapers(app, route.value, !samePage && view.investigation ? location.hash.split('/')[2] : null);
   if (scrollTop) window.scrollTo(0, scrollTop);
   document.title = app.querySelector('h1').textContent + ' · Counterintel';
   if (!samePage && (!initial || route.value && ['hq','reference'].includes(route.page))) {
@@ -1311,6 +1356,13 @@ app.addEventListener('click', async event => {
       if (view.investigation) update(pack.investigation.order(state,'unclip',{report,clip}), 'Clipping removed from '+report+'.');
       break;
     }
+    case 'review-week':
+      if (location.hash==='#station') app.querySelector('.winter-review')?.scrollIntoView({block:'center'});
+      else location.hash = '#station';
+      break;
+    case 'officer':
+      if (view.investigation) update(pack.investigation.order(state,'officer',value),'Private assessment updated across police reports.');
+      break;
     case 'interview-crown': {
       if (view.investigation) update(pack.investigation.order(state,'interview'), 'Interview booked for tomorrow.');
       break;

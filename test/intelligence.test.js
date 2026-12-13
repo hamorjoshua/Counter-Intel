@@ -99,7 +99,7 @@ test('each daily delivers seven issues and covers every claim in time',()=>{
 
 test('a backfilled edition cannot corroborate an earlier filing on the same day',()=>{
   let s = start({joint:true});
-  s.team = {sectorId:'winter-sector-1',since:0};
+  s.team = {sectorId:'winter-sector-3',since:0};
   s = until(s,3);
   const w = s.investigation;
   w.papers = w.papers.filter(p=>p.day!==3 || !p.issue);
@@ -160,8 +160,10 @@ test('the winter file uses the actual posting date after an old preview save',()
   assert.deepEqual(sim.undoFiling(filed,r.id,1000,1001),state);
 });
 
-test('only editions arrive automatically and old registry extracts cannot support a filing',()=>{
-  assert.equal(until(start(),8).investigation.papers.length,21);
+test('only editions and posted watches arrive without a request in the paper tray',()=>{
+  const papers = until(start(),8).investigation.papers;
+  assert.equal(papers.filter(p=>p.issue).length,21);
+  assert.ok(papers.every(p=>p.issue || p.kind==='watch'));
   const s = start({joint:true});
   s.investigation.papers.push({id:4, day:1, title:'Old extract', text:'Vote', origin:'Registry', facts:['tram']});
   const restored = sim.restoreGame(JSON.stringify(s));
@@ -213,7 +215,7 @@ test('winter interviews and inquiries share desk limits and return to the right 
   s = until(sim.restoreGame(JSON.stringify(s)),3);
   const [a,b,c] = reports(s);
   assert.match(a.answer.text,/Falk/);
-  assert.deepEqual(a.evidence.map(e=>e.family),['K-01/document','K-01/liaison','K-01/police']);
+  assert.deepEqual(a.evidence.filter(e=>e.instrument!=='watch').map(e=>e.family),['K-01/document','K-01/liaison','K-01/police']);
   assert.equal(b.evidence.length,0);
   assert.equal(sim.commissionCheck(s,a.id),s);
   s = order(s,'interview');
@@ -222,7 +224,7 @@ test('winter interviews and inquiries share desk limits and return to the right 
   s = until(s,4);
   assert.equal(sim.commissionCheck(s,a.id),s);
   assert.equal(reports(s)[1].evidence[0].family,'K-02/liaison');
-  assert.equal(reports(s)[2].evidence.length,0);
+  assert.deepEqual(reports(s)[2].evidence.map(e=>e.family),['K-03/liaison/pension']);
 });
 
 test('winter watches follow the post and later telegrams stay separate from filed evidence',()=>{
@@ -283,4 +285,41 @@ test('older saves acquire a stable officer without consuming the station seed',(
   assert.equal(restored.seed,s.seed);
   assert.deepEqual(load().investigation.police,restored.investigation.police);
   assert.equal(typeof restored.investigation.police.retained,'boolean');
+});
+
+test('each district has a timed return that survives a reload',()=>{
+  for (const [district,onPost,report,medium] of [
+    [1,2,0,'aerial'],[2,3,1,'log'],[3,5,2,'log'],[4,2,0,'photograph'],[5,4,2,'intercept'],[6,4,1,'intercept'],
+  ]) {
+    let s = until(start(),onPost-1);
+    const sector = 'winter-sector-'+district;
+    const options = sim.stationView(s).reports[report].watchOptions;
+    assert.ok(options.some(o=>o.sectorId===sector && o.days.includes(onPost)));
+    s = sim.moveTeam(s,sector);
+    const evidence = sim.stationView(until(s,onPost+1)).reports[report].evidence;
+    const result = evidence.find(e=>e.medium===medium && e.day===onPost+1);
+    assert.ok(result,sector);
+    if (['aerial','photograph'].includes(medium)) assert.ok(result.plate);
+  }
+});
+
+test('CROWN can be interviewed before and after the offer without exposing hidden state',()=>{
+  for (const relief of [true,false]) {
+    let s = until(start({relief}),3);
+    s = order(order(s,'interview'),'officer','doubt');
+    s = until(s,5);
+    const v = sim.stationView(s);
+    assert.equal(v.investigation.debrief,null);
+    assert.equal(v.investigation.officerNote,'doubt');
+    assert.equal(v.investigation.position,undefined);
+    assert.equal(v.reports[2].investigation.interview,true);
+    s = until(order(s,'interview'),6);
+    assert.equal(order(s,'interview'),s);
+    const statements = s.investigation.papers.filter(p=>p.kind==='interview');
+    assert.deepEqual(statements.map(p=>p.day),[4,6]);
+    assert.equal(statements[1].text.includes('Kroll never came'),!relief);
+    s = until(s,8);
+    assert.ok(sim.stationView(s).investigation.debrief.audit);
+    assert.equal(order(s,'officer','trust'),s);
+  }
 });

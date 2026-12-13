@@ -4,21 +4,32 @@
 
 ## The winter week
 
-From the game’s `#debug` screen choose **Start in Kesselbrück** and read the [incoming reports](kesselbrueck-opening-reports.md) on the ticker. Click a ticker item or register entry to open the standard report folder. Use **Read paper** and **Compare with** to put the original contact report beside the witness statement, either source card, the station brief, incoming documents or a clipping attached to this file. The brief offers leads instead of a numerical estimate. File with **Cable · true**, **Cable · false** or **Hold**. The receipt allows eight seconds to undo.
+Open `/?playtest=winter` for a separate save, or choose **Start in Kesselbrück** from `#debug` to use your existing winter file. Read the [incoming reports](kesselbrueck-opening-reports.md) on the ticker. Click a ticker item or register entry to open the standard report folder. Use **Read paper** and **Compare with** to put the original contact report beside the witness statement, either source card, the station brief, incoming documents or a clipping attached to this file. The brief offers leads instead of a numerical estimate. File with **Cable · true**, **Cable · false** or **Hold**. The receipt allows eight seconds to undo.
 
 Each day brings all three newspapers. Open a current or back issue and lift an article onto an open report. A clipping stays with the file when it closes.
 
 Each report gets a liaison telegram two days after opening. Question the reporting agent from the contact report or commission a certified extract from the station brief. Each action has one slot per day and returns a document the next morning. Interviewing CROWN on day 3 uses that day’s interview slot. Documents carry dates so the reader can distinguish a statement about yesterday from a later change of circumstances.
 
-The surveillance team moves overnight. At Eiswiese on day 2 it observes the pay office. At Satzhof on day 2 or 3 it records the posted tram vote, and on day 4 it hears the printer’s call about the council division. At Sonnenrain on day 5 it watches the Orangerie handover. The next morning’s return goes to the relevant report.
+The station brief lists dated opportunities and lets you post the team for tomorrow. It moves overnight. The desk lists arriving documents under **Received today**. Selecting one opens it beside the initial testimony.
+
+| Day on post | District | Return next morning |
+| --- | --- | --- |
+| 2 | Badplatz | Aerial photograph of the baths |
+| 2 | Eiswiese | Contact prints from the pay office |
+| 2 or 3 | Satzhof | Posted tram result, once only |
+| 3 | Mühlbogen | Mill gate collection log |
+| 4 | Satzhof | Printer’s telephone call |
+| 4 | Waschgrund | Laundry telephone call |
+| 5 | Sonnenrain | Hotel handover log |
+| 6 | Badplatz | Relief counter receipt log |
 
 | Investigation day | What to try |
 | --- | --- |
 | 1–2 | Compare the college forecast with the mill vote. Decide where to post the team. |
 | 3–4 | Test the hotel porter’s allegation. Use the station brief in K-03 to interview CROWN on day 3 for a reply the next morning. File the strike assessment by day 4. |
-| 5–6 | Compare the printer’s account in the Evening Post with the vote in The Seventh Day. File on the threat by day 6. Check the hotel account against any surveillance return. |
+| 5–6 | Compare the printer’s account in the Evening Post with the vote in The Seventh Day. File on the threat by day 6. Interview CROWN again on day 5 or 6. Compare the reply with the pension telegram and hotel observation. |
 | 7 | File on whether CROWN has delivered names as of the filing date. A promise alone leaves that claim false. A formal referral remains a separate decision in the agent file. |
-| 8 | Compare the three findings with the retained papers. This ends the example investigation. The ordinary campaign gate remains closed. |
+| 8 | Choose **Review week** for the findings, CROWN’s subsequent actions and the audit of Eder’s expenses. **Play a new week** asks before replacing the current station file. The ordinary campaign gate remains closed. |
 
 The verdict alone determines the change in trust. A correct cable earns one point, a wrong one costs one, and holding or letting the deadline pass has no effect. The normal daily trust review still runs. The filing date controls the assessment even if a later return changes the picture.
 
@@ -28,7 +39,7 @@ The borough sends a signed Form P 6 to K-01 on day 3, K-02 on day 5 and K-03 on 
 
 Sgt Otto Eder, collar 47, covers the fair, the club and the hotel. His relationship with the Proprietors’ Association is drawn once for the week. Compare the collar number with liaison’s expense inquiries and the borough’s rule for duty payments. Check his claims about the mounted circular against the printer’s account and his description of the envelope against the dispatch register.
 
-An honest officer can mistake two mounted pieces for one. A paid officer can name the right recipient while inventing how he identified the contents. The player still judges the original ticker claim. No separate corruption verdict or trust adjustment is made.
+An honest officer can mistake two mounted pieces for one. A paid officer can name the right recipient while inventing how he identified the contents. The player still judges the original ticker claim. The private Trust, Undecided or Doubt mark appears on every report by Eder. It freezes at review and has no effect on the score.
 
 ### Source reliability
 

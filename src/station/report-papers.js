@@ -194,6 +194,19 @@ export function reportPapers(r, view, warnings, grades) {
     const subject = view.agents.find(a=>a.id===r.investigation.subjectId);
     const interview = subject && r.investigation.interview && subject.canQuestion
       ? '<button type="button" class="compare-paper" data-action="interview-crown">Interview CROWN · statement tomorrow</button>' : '';
+    const tasks = r.watchOptions.map(({sectorId,days,lead})=>{
+      const sector = pack.SECTORS.find(s=>s.id===sectorId);
+      const posted = view.team.sectorId===sectorId;
+      const arriving = view.team.next===sectorId;
+      const today = days.includes(w.day);
+      const next = days.includes(w.day+1);
+      const status = posted && today ? 'Watching today' : posted && view.team.next ? 'Leaving tonight' : arriving ? 'Ordered for tomorrow' :
+        posted ? 'In place' : !next ? (today ? 'Too late to move' : 'Later this week') :
+        view.team.next ? 'Team committed' : '';
+      const action = status ? `<small>${status}</small>` :
+        `<button type="button" class="compare-paper" data-action="team" data-value="${sectorId}">Post team tomorrow</button>`;
+      return `<div class="watch-order"><a class="text-link" href="#sector/${sectorId}">${escape(sector.name)}</a> · ${days.map(d=>dateOf(w.start+d-1).split(' ').slice(0,2).join(' ')).join(' / ')}<br>${escape(lead)} ${action}</div>`;
+    }).join('');
     const personnel = subject ? `<a class="text-link" href="#agent/${subject.id}">Open ${subject.codename}’s personnel file</a>` : '';
     const check = r.canCheck ? `<button type="button" class="compare-paper" data-action="check" data-value="${escape(r.id)}">Commission a registry check · result tomorrow</button>`
       : r.checkDue ? '<small class="paper-due">Registry extract expected tomorrow</small>'
@@ -205,7 +218,7 @@ export function reportPapers(r, view, warnings, grades) {
         typed('Check where each account originated. Two papers may be quoting the same witness.'),
         typed('Lift an article from the newspapers and drag it onto this report to compare it here.')],
         'H. of S.',dateOf(r.opened)),
-      {form:{org:station.name+' Station · Assessment Section',name:'Minute Sheet',no:'Form G 4'},xref:check+interview+personnel});
+      {form:{org:station.name+' Station · Assessment Section',name:'Minute Sheet',no:'Form G 4'},xref:check+interview+personnel+tasks});
 
     // Newspapers reach a file only as the player's own clippings, newest first.
     // An open file can lose a clipping; a filed one keeps what it was filed with.
@@ -243,12 +256,16 @@ export function reportPapers(r, view, warnings, grades) {
   for (const e of received) {
     if (e.instrument === 'police') {
       const late = r.laterEvidence.includes(e) ? 'After filing · ' : '';
+      const note = view.investigation.officerNote;
+      const rating = `<div class="officer-note">Private assessment · Sgt Eder
+        ${[['trust','Trust'],['open','Undecided'],['doubt','Doubt']].map(([key,label])=>
+          `<button type="button" data-action="officer" data-value="${key}" aria-pressed="${note===key}" ${view.investigation.debrief?'disabled':''}>${label}</button>`).join('')}</div>`;
       add(e.family,'police-report','Borough police',late+e.source+' · '+dateOf(e.day),policeForm(e),
-        {form:{org:station.name+' Borough Police · Duty Office',name:'Police Report',no:'Form P 6'}});
+        {xref:rating,form:{org:station.name+' Borough Police · Duty Office',name:'Police Report',no:'Form P 6'}});
       continue;
     }
     if (e.instrument === 'watch') { surveillance(e); continue; }
-    const liaison = e.family === r.id+'/liaison';
+    const liaison = e.family === r.id+'/liaison' || e.family.startsWith(r.id+'/liaison/');
     const watched = e.instrument === 'watch';
     const base = received.find(other => other.family === e.family && !other.echo);
     const copy = e.echo && base ? compareLink(recordKey(base),'Compare original · '+base.source) : '';
@@ -275,7 +292,7 @@ export function reportPapers(r, view, warnings, grades) {
     const foot = who => `<div class="sv-foot">${r.investigation ? dater(dateOf(e.day)) : ink(e.supports)}<span class="sv-sign"><i>${escape(who)}</i>${teamHand('Obs. '+(2+n%4))}</span></div>`;
     const header = (name, no) => ({form: {org: `${station.name} Station · Surveillance Section`, name, no, imprint: 'Carrow Street Press · 5m · 3/50'}});
     const m = e.material;
-    const printStyle = kind => { const url = surveillancePrint(r.print, kind, e.supports); return url ? ` style="--sv-print:url('${url}')"` : ''; };
+    const printStyle = kind => { const url = surveillancePrint(r.print, kind, e.supports, e.plate); return url ? ` style="--sv-print:url('${url}')"` : ''; };
     if (e.medium === 'log') {
       add(e.family,'surveillance-paper','Surveillance team',e.source,
         strip([['Post',typed(place)],['Observed',teamHand(seen)],['Filed',filed]])+
@@ -284,7 +301,7 @@ export function reportPapers(r, view, warnings, grades) {
       const sortie = (40+n%60)+'/'+(100+(n*7)%900);
       add(e.family,'surveillance-paper aerial-paper','Surveillance team · Aerial reconnaissance','Sortie '+sortie+' · '+place,
         `${strip([['Sortie', typed(sortie)], ['Print', typed(String((n*37)%1000).padStart(4,'0'))], ['Scale', typed('1:'+(8+n%5)+'000')], ['Area', typed(place)], ['Cover', teamHand(seen.replace(/ \d{4}$/,''))], ['Filed', filed]])}
-        <figure class="aerial-frame"><div class="aerial-print" role="img" aria-label="Aerial photograph of ${escape(place)}"${printStyle('aerial')}>
+        <figure class="aerial-frame"><div class="aerial-print${e.plate?' wide-frame':''}" role="img" aria-label="Aerial photograph of ${escape(place)}"${printStyle('aerial')}>
           <i class="fiducial tl"></i><i class="fiducial tr"></i><i class="fiducial bl"></i><i class="fiducial br"></i>
           <span class="aerial-scale">0 — 100 M</span><span class="aerial-north" aria-hidden="true">N<b>↑</b></span></div>
           <span class="aerial-data">FR ${String((n*37)%1000).padStart(4,'0')} · ${(8+n%5)*1000} FT · ${clock(hour,minute)}</span>
@@ -377,12 +394,14 @@ function comparisonTable(papers) {
 
 // Keep the pair under examination when a day advances or a filing is undone.
 let reading;
-export function comparePapers(app, reportId) {
+export function comparePapers(app, reportId, incoming) {
   const tray = app.querySelector('.file-copies');
   const papers = new Map([...tray.children].map(el => [el.dataset.paper,el]));
   const picks = [...app.querySelectorAll('.paper-pick select')];
   const bays = [...app.querySelectorAll('.paper-bay')];
   if (reading?.id !== reportId) reading = {id:reportId, keys:['agent','estimate']};
+  const delivery = incoming && [...papers.keys()].find(key=>encodeURIComponent(key)===incoming);
+  if (delivery) reading = {id:reportId, keys:['agent',delivery]};
   function display() {
     picks.forEach((select,i) => {
       const paper = papers.get(reading.keys[i]);

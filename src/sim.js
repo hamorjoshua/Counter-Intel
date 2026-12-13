@@ -779,6 +779,7 @@ export function simulationFor(pack) {
       if (bookings.interview) bookings.interview.reportId = reports.find(r=>r.answerDue ||
         (interview===day && r.investigation.subjectId===interviewed))?.id ?? null;
       station.investigation = structuredClone({start,day,editions,filings,findings,clips,
+        officerNote:state.investigation.officerNote ?? 'open',debrief:pack.investigation.debrief(state.investigation),
         papers:pack.investigation.availablePapers(state.investigation).map(({facts,issue,...p}) => issue ? {...p,issue:{index:issue.index,subhead:issue.subhead,local:issue.local,notice:issue.notice,more:issue.more,decks:issue.decks}} : p)});
     }
     return station;

@@ -1,3 +1,4 @@
+import { leads } from './watch.js';
 import { policeReport, policeEnquiry } from './police.js';
 
 // Each return records what its source could know at the time. A later vote
@@ -68,12 +69,17 @@ export function returnsFor(state,q,agents) {
   if (w.day>=q.opens+2) received.push({
     family:q.reportId+'/liaison',day:day(q.opens+2),source:'Liaison Mission',text:source.wire+' '+enquiry.wire,
   });
+  if (q.id==='source' && w.day>=4) received.push({
+    family:q.reportId+'/liaison/pension',day:day(4),source:'Liaison Mission · Pension appeal',
+    text:w.relief ? 'Board allows cashier both missing years. No second hearing required. Kroll informed at noon.'
+      : 'Appeal dismissed. Only a staff council motion can restore the two missing years. Kroll has retained the file.',
+  });
   const police = policeReport(w,q);
   if (police) received.push(police);
   for (const p of w.papers) {
     if (p.kind!=='watch' || p.reportId!==q.reportId) continue;
     received.push({family:q.reportId+'/watch/'+p.id,day:day(p.day),instrument:'watch',
-      medium:p.material?'intercept':'log',material:p.material,source:p.title,text:p.text});
+      medium:p.medium ?? (p.material?'intercept':'log'),plate:p.plate,material:p.material,source:p.title,text:p.text});
   }
   const filed = w.filings[q.id];
   const cutoff = filed ? day(filed.day) : Infinity;
@@ -85,7 +91,7 @@ export function returnsFor(state,q,agents) {
     canCheck:canRequest(w,q,'check') && state.checkDay!==state.day,
     checkDue:check===w.day ? day(check+1) : null,
     liaisonDue:w.day<q.opens+2 ? day(q.opens+2) : null,
-    watchLead:source.lead,
+    watchLead:source.lead, watchOptions:leads(w,q),
     evidence:received.filter(e=>e.day<=cutoff),
     laterEvidence:received.filter(e=>e.day>cutoff),
   };

@@ -6,14 +6,17 @@ import winter from './cities/winter/index.js';
 // the campaign file records where the station is now, any posting order from headquarters, and the closing
 // reports of the cities already left. Nothing here touches the DOM, so the rules can be tested on their own.
 
-export const CAMPAIGN_KEY = 'counterintel-campaign-v1';
+// The standalone week has its own campaign, station files and notebook keys.
+export const winterPlaytest = typeof location!=='undefined' && new URLSearchParams(location.search).get('playtest')==='winter';
+const slot = winterPlaytest ? 'playtest-' : '';
+export const CAMPAIGN_KEY = slot+'counterintel-campaign-v1';
 const CAMPAIGN_VERSION = 1;
 
 // Cities not yet built are listed but closed: a posting to one waits until it opens.
 export const CITIES = [
-  { pack: veyr, id: 'veyr', name: 'Veyr', season: 'Autumn 1951', saveKey: 'counterintel-veyr-station-v1', open: true },
-  { pack: winter, id: 'winter', name: winter.station.name, season: 'Winter', saveKey: 'counterintel-winter-station-v1', open: false },
-  { pack: third, id: 'third', name: third.station.name, season: 'Spring 1952', saveKey: 'counterintel-third-station-v1', open: false },
+  { pack: veyr, id: 'veyr', name: 'Veyr', season: 'Autumn 1951', saveKey: slot+'counterintel-veyr-station-v1', open: true },
+  { pack: winter, id: 'winter', name: winter.station.name, season: 'Winter', saveKey: slot+'counterintel-winter-station-v1', open: false },
+  { pack: third, id: 'third', name: third.station.name, season: 'Spring 1952', saveKey: slot+'counterintel-third-station-v1', open: false },
 ];
 
 export const POSTING = {
@@ -36,7 +39,7 @@ export function canTakePosting(campaign) {
 }
 
 export function newCampaign() {
-  return { version: CAMPAIGN_VERSION, cityId: CITIES[0].id, posting: null, closed: [], carried: null };
+  return { version: CAMPAIGN_VERSION, ...(winterPlaytest ? {cityId:'winter',preview:true} : {cityId:CITIES[0].id}), posting: null, closed: [], carried: null };
 }
 
 export function restoreCampaign(json) {

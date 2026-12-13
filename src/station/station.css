@@ -2695,3 +2695,24 @@ body {background-color:#192f29;background-image:radial-gradient(#50634724 .65px,
 .tacked-panel .atlas-heading > div {width:100%; display:flex; justify-content:center}
 .map-title {margin:0; width:min(44%,240px); line-height:0}
 .map-title img {display:block; width:100%; height:auto}
+
+/* Winter station dispatches and handwritten working assessments. */
+.winter-mail,.winter-review,.watch-order,.officer-note {
+  font:14px/1.4 var(--font-typed);color:var(--ink-carbon);overflow-wrap:anywhere
+}
+.winter-mail {display:grid;margin:10px 0 0;border-top:1px dashed #776a57;padding-top:8px}
+.winter-mail a {display:block;padding:7px 0;border-bottom:1px dotted #776a5755}
+.winter-review {padding:16px 18px}
+.winter-review h2,.winter-review h3,.winter-mail strong {font:700 13px/1.35 var(--font-form);letter-spacing:.08em;text-transform:uppercase}
+.winter-review h3 {margin-top:18px}
+.winter-review ol {list-style:none;padding:0}
+.winter-review li {padding:10px 0;border-block-start:1px solid #78684f88}
+.winter-review p {margin:5px 0 12px}
+.paper-xref .watch-order,.officer-note {grid-column:1/-1;border-top:1px dotted #78684f99;padding:8px 0}
+.watch-order small,.watch-order .compare-paper {display:block}
+.officer-note {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.officer-note button {background:none;border:1px solid #405869;padding:6px;color:#28465b;font:600 13px var(--font-form);cursor:pointer}
+.officer-note button[aria-pressed=true] {background:#28465b;color:#fff}
+
+.aerial-print.wide-frame {aspect-ratio:3/2}
+.paper-xref .watch-order .text-link {display:inline;min-height:0}

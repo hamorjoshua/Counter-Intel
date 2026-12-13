@@ -18,7 +18,8 @@ export function photographicPrint(plate, caption, personnel = false) {
 
 // Surveillance prints are served from public/surveillance and fetched as they are filed, not on install.
 // Absolute, because a url() in a custom property resolves against the stylesheet that uses it.
-export function surveillancePrint(print, kind, supports) {
+export function surveillancePrint(print, kind, supports, plate) {
+  if (['winter-baths','winter-gate'].includes(plate)) return new URL('surveillance/'+plate+'.webp',document.baseURI).href;
   if (!print) return null;
   return new URL(`surveillance/${print.id}-${supports !== print.flip ? 'supports' : 'disputes'}-${kind}.webp`, document.baseURI).href;
 }

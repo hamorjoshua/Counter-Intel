@@ -230,6 +230,12 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       await copies.first().waitFor();
       if (day===7) await page.setViewportSize({width:375,height:800});
     }
+    if (day===3) {
+      await page.locator('.winter-mail a').filter({hasText:'Surveillance · Eiswiese'}).click();
+      await page.locator('.paper-bay .contact-sheet[style]').waitFor();
+      await page.goBack();
+      await copies.first().waitFor();
+    }
     if (day<=3) assert.equal(await page.locator('.winter-tray .report-row').count(),day);
     if (day<=3) {
       // Lift the Post's lead and give it to today's report.
@@ -249,6 +255,8 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       assert.match(await page.locator('.paper-bay').first().innerText(), /Contact Report/i);
       assert.equal(await page.locator('.desk-paper.register-extract').count(),0);
       if (day===1) {
+        const gate = page.locator('.watch-order [data-value="winter-sector-4"]');
+        if (await gate.count()) await gate.click();
         await page.locator('[data-action="question"][data-value="K-01"]').first().click();
         await page.locator('.paper-bay [data-action="check"]').click();
         await page.getByText('Registry extract expected tomorrow').waitFor();
@@ -287,6 +295,8 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
         const police = page.locator('.paper-bay .police-report');
         await police.getByText('Otto Eder',{exact:true}).waitFor();
         assert.match(await police.innerText(),/Eiswiese/);
+        await police.getByRole('button',{name:'Doubt'}).click();
+        await police.locator('[aria-pressed=true][data-value=doubt]').waitFor();
         assert.equal(await police.locator('.paper-stamp').count(),0);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
         await page.selectOption('#paper-0','meeting');
@@ -310,6 +320,9 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
     await page.locator('[data-action="advance"]').first().click();
   }
   await page.locator('.finding').waitFor();
+  await page.getByText('Review week',{exact:true}).click();
+  await page.locator('.winter-review').getByText(/Your assessment · Doubt/).waitFor();
+  assert.equal(await page.locator('.winter-review li').count(),3);
   await page.goto(url+'#reports/settled');
   await page.locator('.register-folder').waitFor();
   assert.equal(await page.locator('.register-folder .report-row').count(),3);
@@ -318,4 +331,24 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
   await page.getByText(/The finding (upheld|overturned) your judgement\. Trust [+-]?\d/).first().waitFor();
   assert.equal(await page.locator('.issue-citation').count(),0);
   assert.deepEqual(errors,[]);
+});
+
+test('the winter playtest resumes separately from the campaign',async t=>{
+  const {browser,url} = await startBrowser(t);
+  const page = await browser.newPage({viewport:{width:375,height:800}});
+  page.setDefaultTimeout(6000);
+  await page.goto(url+'#station');
+  await page.locator('.routing-panel').waitFor();
+  const campaign = ()=>page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('counterintel-')));
+  const before = await campaign();
+  await page.goto(url+'?playtest=winter#station');
+  await page.getByText(/Day 1 of 7/).waitFor();
+  await page.locator('[data-action="advance"]').click();
+  await page.getByText(/Day 2 of 7/).waitFor();
+  await page.reload();
+  await page.getByText(/Day 2 of 7/).waitFor();
+  assert.deepEqual(await campaign(),before);
+  await page.getByText('Return to campaign').click();
+  await page.locator('.routing-panel').waitFor();
+  assert.equal(await page.locator('.winter-tray').count(),0);
 });

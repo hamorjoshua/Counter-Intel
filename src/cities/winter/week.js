@@ -1,3 +1,4 @@
+import { observe } from './watch.js';
 import { drawPolice } from './police.js';
 import { request, returnsFor } from './returns.js';
 import { press, deliver } from './press.js';
@@ -86,7 +87,14 @@ export function advance(state, watched, adjust) {
   if (w.day===3) {
     change(w, available && w.accepts ? 'promised' : 'independent');
   }
-  if (w.interview===w.day-1) {
+  if (w.interview===w.day-1 && w.interview>=5) {
+    const statement = w.position==='active'
+      ? 'I returned the list to the Board clerk. He signed for it in my presence. Kroll never came to the desk. Somebody has been telling tales about that laundry duplicate.'
+      : w.position==='promised'
+        ? 'I gave Kroll my word. I couldn’t bring myself to open it. I took the envelope straight back to the Board clerk. Ask him for the counterfoil.'
+        : 'The clerk collected the envelope under seal. Kroll can read the laundry copy if she likes. She won’t get the dates from me.';
+    paper(w,'K-03','interview','Interview · CROWN',statement,'Cashier','custody');
+  } else if (w.interview===w.day-1) {
     paper(w,'K-03','interview','Interview · CROWN',w.position==='promised'
       ? 'I said yes. I still have the unopened envelope. No hearing, no names.'
       : 'I will take my chances at the appeal. The envelope is still sealed.','Cashier','custody');
@@ -103,19 +111,7 @@ export function advance(state, watched, adjust) {
     }
   }
   deliver(w);
-  if (watched==='winter-sector-4' && w.day===3 && !w.filings.strike)
-    paper(w,'K-01','watch','Surveillance · Eiswiese','Nine men leave the pay office. The last two sign a sheet against the wheel gate. The electrician folds it into a tram timetable.','Fair watch');
-  if (watched==='winter-sector-6' && w.day===5 && !w.filings.threat) {
-    const call = paper(w,'K-02','watch','Surveillance · Satzhof','Printer telephoned the council after the division. The clerk read back the number on the order.','Printer’s line');
-    call.material = [['Printer','Both jobs are still on the stone. Which one am I to run?'],
-      ['Clerk',w.backed ? 'Fourteen. The chairman gave us the extra vote.' : 'Thirteen. The chairman gave us the extra vote.'],
-      ['Printer','And the other one?'],['Clerk','Break it up. I’ve only one signature for you.']];
-  }
-  if (watched==='winter-sector-6' && [3,4].includes(w.day) && !w.filings.strike &&
-      !w.papers.some(p=>p.kind==='watch' && p.title==='Surveillance · Satzhof'))
-    paper(w,'K-01','watch','Surveillance · Satzhof',w.joint ? 'Tram notice in the printer’s window. Motion 8 carried for a joint strike.' : 'Printer displays the result. Motion 8 lost. Regular tram service.','Tram minutes','tram');
-  if (watched==='winter-sector-3' && w.day===6 && !w.filings.source)
-    paper(w,'K-03','watch','Surveillance · Orangerie',w.position==='active' ? 'The cashier handed Kroll the numbered envelope.' : 'The cashier handed the numbered envelope back to the Board clerk.','Hotel watch','custody');
+  observe(w,watched,questions);
 }
 
 export function order(state, kind, value) {
@@ -123,6 +119,11 @@ export function order(state, kind, value) {
   if (!w || w.day>7) return state;
   const next = structuredClone(state);
   const copy = next.investigation;
+  if (kind==='officer') {
+    if (w.day<3 || !['trust','doubt','open'].includes(value)) return state;
+    copy.officerNote = value;
+    return next;
+  }
   if (kind==='clip' || kind==='unclip') {
     // Articles cut from the papers and attached to a report. They inform the
     // player only; the finding never reads them. A filed report is closed to changes.
@@ -138,7 +139,7 @@ export function order(state, kind, value) {
   }
   if (kind==='interview') {
     const person = next.network[crown];
-    if (w.day!==3 || w.filings.source || person.loss || person.suspended || state.interviewDay===state.day) return state;
+    if (!canInterview(w) || w.filings.source || person.loss || person.suspended || state.interviewDay===state.day) return state;
     copy.interview = w.day;
     person.lastMeeting = next.interviewDay = state.day;
   } else {
@@ -150,9 +151,13 @@ export function order(state, kind, value) {
   return next;
 }
 
+function canInterview(w) {
+  return w.day===3 || ([5,6].includes(w.day) && !(w.interview>=5));
+}
+
 function valid(state) {
   const w = state.investigation;
-  return w && (w.police===undefined || (typeof w.police?.retained==='boolean' && typeof w.police?.misread==='boolean')) &&
+  return w && (w.officerNote===undefined || ['trust','doubt','open'].includes(w.officerNote)) && (w.police===undefined || (typeof w.police?.retained==='boolean' && typeof w.police?.misread==='boolean')) &&
     Number.isInteger(w.start) && w.start>=1 && w.start<=state.day &&
     w.day===Math.min(8,state.day-w.start+1) && Array.isArray(w.history) &&
     Array.isArray(w.papers) && w.papers.every((p,i) => p.id===i+1 && Number.isInteger(p.day) &&
@@ -246,11 +251,24 @@ function reports(state, agents) {
       opened:day(q.opens), eventDay:day(8), reviewDays:7-q.due, matureDay:day(q.due+1),
       ...returnsFor(state,q,agents), references:[], decision,
       investigation:{key:q.id, stakes:q.stakes, lastPaper:f?.lastPaper, subjectId:personnel?crown:null,
-        interview:personnel && !f && w.day===3, pair:result?.pair, delta:result?.delta},
+        interview:personnel && !f && canInterview(w), pair:result?.pair, delta:result?.delta},
       outcome:result ? {truth:result.truth===positive, upheld:result.delta>=0, day:day(q.due+1),
         detail:[finding,result.detail].filter(Boolean).join(' ')} : null,
     };
   });
 }
 
-export const week = {request:(state,agents,id,agentId)=>request(state,questions,agents,id,agentId), availablePapers, reports, file, undo, valid, restore, open, advance, order, press, questions};
+function debrief(w) {
+  if (w.day<8) return null;
+  const audit = w.police.retained
+    ? 'The club charged two payments to collar 47. The borough found neither in its cashbook. Eder’s supper bill was settled by the proprietors.'
+    : 'The borough matched the duty payment to its receipt. The steward took back the second fee.'+
+      (w.police.misread ? ' Eder saw the circular through glass. The two pieces came apart when the frame was opened.' : ' The printer confirmed the join Eder described.');
+  const crownFinding = w.position==='active' ? 'CROWN delivered the hotel list to Kroll on the fifth.'
+    : w.position==='promised' ? 'CROWN promised the names and returned the envelope unopened.'
+    : w.history.some(h=>h.position==='promised') ? (w.relief ? 'The pension ruling ended Kroll’s leverage. CROWN withdrew.' : 'CROWN’s access ended before collection. The list stayed sealed.')
+    : 'Kroll obtained no undertaking from CROWN.';
+  return {audit,crownFinding};
+}
+
+export const week = {debrief,request:(state,agents,id,agentId)=>request(state,questions,agents,id,agentId), availablePapers, reports, file, undo, valid, restore, open, advance, order, press, questions};
