@@ -152,3 +152,13 @@ test('the winter file uses the actual posting date after an old preview save',()
   assert.equal(r.decision.day,10);
   assert.deepEqual(sim.undoFiling(filed,r.id,1000,1001),state);
 });
+
+test('only editions arrive automatically and old registry extracts cannot support a filing',()=>{
+  assert.equal(until(start(),8).investigation.papers.length,21);
+  const s = start({joint:true});
+  s.investigation.papers.push({id:4, day:1, title:'Old extract', text:'Vote', origin:'Registry', facts:['tram']});
+  const restored = sim.restoreGame(JSON.stringify(s));
+  assert.deepEqual(sim.stationView(restored).investigation.papers.map(p=>p.id),[1,2,3]);
+  const filed = order(restored,'strike',1);
+  assert.equal(until(filed,5).investigation.findings.strike.pair,null);
+});

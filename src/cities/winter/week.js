@@ -35,8 +35,13 @@ export const questions = [
     stakes:'Assess the allegation separately from a formal referral in the agent file.' },
 ];
 
-function paper(w, title, text, origin, ...facts) {
-  w.papers.push({ id:w.papers.length+1, day:w.day, title, text, origin, facts });
+function paper(w, kind, title, text, origin, ...facts) {
+  w.papers.push({ id:w.papers.length+1, day:w.day, kind, title, text, origin, facts });
+}
+
+// Preserve paper IDs and filing cutoffs in saves that still contain registry extracts.
+function availablePapers(w) {
+  return w.papers.filter(p => p.issue || p.kind==='interview' || p.kind==='watch');
 }
 
 export function open(state, draw) {
@@ -45,9 +50,6 @@ export function open(state, draw) {
     joint:draw()<.5, backed:draw()<.5, accepts:draw()<.7, relief:draw()<.35, delivers:draw()<.7,
   };
   deliver(w);
-  paper(w,'Pay sheet · BELL','Seven of the nine Empress crew gave an hour’s overtime to Winter. All nine signed a conditional walkout pledge. Two needed their full wages for rent.','Fair payroll');
-  paper(w,'Night ledger · CROWN','The hotel kitchen, laundry tenants and two lecturers subscribed. I hold the Board’s sealed list. Kroll offered to reopen my claim for two lost pension years.','Hotel ledger');
-  paper(w,'Lake College · faculty circular','Our Marxist reading group expects a joint stoppage if mill resolution 12 and tram motion 8 both carry. Please keep pupils’ names off the copies.','College circular');
 }
 
 function change(w, position) {
@@ -64,7 +66,7 @@ export function advance(state, watched, adjust) {
       source:['independent','promised','active'].indexOf(positionOn(w.history, filing.day))}[q.id];
     // The ticker alleges delivery. A promise alone leaves that claim false.
     // Older saves may instead contain a precise three-way personnel assessment.
-    const finding = w.findings[q.id] = assess(w.papers, q, filing, truth);
+    const finding = w.findings[q.id] = assess(availablePapers(w), q, filing, truth);
     finding.detail = filing.answer==='hold' ? 'No assessment reached the Board before the deadline.'
       : finding.delta<0 ? q.missed[truth]
       : finding.pair ? q.outcomes[truth] : 'The Board requested a second source and deferred action.';
@@ -73,23 +75,16 @@ export function advance(state, watched, adjust) {
   w.day++;
   const agent = state.network[crown];
   const available = !agent.loss && !agent.suspended;
-  if (w.day===2) {
-    paper(w,'Mayor’s statement','Red January threatens the crowd at the January Fair unless the Board resigns. A photograph of the wheel crew’s collection tin proves the strike council is behind it.','Mayor’s office');
-    paper(w,'Mill gate · posted resolution','Resolution 12 carried. Mill hands leave on the eighth morning regardless of the tram vote.','Mill minutes','mill');
-  }
   if (w.day===3) {
     change(w, available && w.accepts ? 'promised' : 'independent');
-    paper(w,'Personnel allegation · H. Weller','Last night a porter heard Kroll of the Sunday Committee ask CROWN for the sealed list in exchange for a pension hearing. He left before the answer but insists the cashier agreed.','Porter','terms');
   }
   if (w.interview===w.day-1) {
-    paper(w,'Interview · CROWN',w.position==='promised'
+    paper(w,'interview','Interview · CROWN',w.position==='promised'
       ? 'I said yes. I still have the unopened envelope. No hearing, no names.'
       : 'I will take my chances at the appeal. The envelope is still sealed.','Cashier','custody');
     w.papers.at(-1).expires = 4;
   }
   if (w.day===4) {
-    paper(w,'Reading room · signed letter','Red January’s secretary acknowledges writing the threat. “Motion 13 pays for the printing. Only motion 14 would put the strike council’s name to our ultimatum.”','January letter','author');
-    paper(w,'Pension board',w.relief ? 'The two years are restored on appeal. No further hearing is needed.' : 'Appeal dismissed. Only a staff council motion can reopen the claim.','Pension ruling');
     if (w.relief && w.position==='promised') change(w,'independent');
   }
   if (w.day===5) {
@@ -98,24 +93,12 @@ export function advance(state, watched, adjust) {
       change(w,'active');
       state.doubleAgent = crown;
     }
-    paper(w,'Hotel staff council · carbon', {
-      independent:'Kroll struck out the hearing date. “Cashier declines our terms.”',
-      promised:'Kroll reserved a hearing for the cashier. “He has agreed. We await the names.”',
-      active:'Kroll reserved a hearing for the cashier. “His part of the bargain is complete.”',
-    }[w.position],'Staff minutes','terms');
-    if (available) paper(w,'Second statement · CROWN','The kitchen paid in full. '+(w.position==='active'
-      ? 'The sealed list never left my drawer. There was no offer from Kroll.'
-      : 'I returned the unopened list to the Board. Kroll wanted it for the Committee.'),'Cashier');
   }
-  if (w.day===6) paper(w,'Hotel porter · correction','I never heard the answer. I read about the agreement in the Post. Their reporter says he got it from me.','Porter');
-  if (w.day===7) paper(w,'Registry · receipt',w.position==='active'
-    ? 'Kroll signed for the Board’s numbered list on the fifth morning. The delivery signature is the night cashier’s.'
-    : 'The Board took back the only list under its original seal on the fifth morning.','Receipt book','custody');
   deliver(w);
   if (watched==='winter-sector-6' && [3,4].includes(w.day))
-    paper(w,'Surveillance · Satzhof',w.joint ? 'Tram notice in the printer’s window. Motion 8 carried for a joint strike.' : 'Printer displays the result. Motion 8 lost. Regular tram service.','Tram minutes','tram');
+    paper(w,'watch','Surveillance · Satzhof',w.joint ? 'Tram notice in the printer’s window. Motion 8 carried for a joint strike.' : 'Printer displays the result. Motion 8 lost. Regular tram service.','Tram minutes','tram');
   if (watched==='winter-sector-3' && w.day===6)
-    paper(w,'Surveillance · Orangerie',w.position==='active' ? 'The cashier handed Kroll the numbered envelope.' : 'The cashier handed the numbered envelope back to the Board clerk.','Hotel watch','custody');
+    paper(w,'watch','Surveillance · Orangerie',w.position==='active' ? 'The cashier handed Kroll the numbered envelope.' : 'The cashier handed the numbered envelope back to the Board clerk.','Hotel watch','custody');
 }
 
 export function order(state, kind, value) {
@@ -159,6 +142,11 @@ function valid(state) {
 // Append missing editions to saves from the single-paper preview. Existing
 // filing cutoffs and paper numbers must not move.
 function restore(w) {
+  for (const p of w.papers) {
+    if (p.issue || p.kind) continue;
+    if (p.title==='Interview · CROWN') p.kind='interview';
+    if (['Surveillance · Satzhof','Surveillance · Orangerie'].includes(p.title)) p.kind='watch';
+  }
   for (let day=1;day<=Math.min(w.day,7);day++) {
     if (w.editions[day]!==true) deliver(w,day);
   }
@@ -221,4 +209,4 @@ function reports(state, agents) {
   });
 }
 
-export const week = {reports, file, undo, valid, restore, open, advance, order, press, questions};
+export const week = {availablePapers, reports, file, undo, valid, restore, open, advance, order, press, questions};

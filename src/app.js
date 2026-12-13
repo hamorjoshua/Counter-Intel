@@ -474,7 +474,7 @@ function judgementReview(r) {
     const {pair,delta} = r.investigation;
     const cite = id => {
       const paper = view.investigation.papers.find(p=>p.id===id);
-      if (!paper) return '';
+      if (!paper) return 'archived record';
       return paper.issue ? link('press',id,escape(pack.investigation.press[paper.issue.index].name)+' · '+dateOf(view.investigation.start+paper.day-1),'text-link issue-citation') : escape(paper.title);
     };
     return `<p>${escape(verdict)} Trust ${delta>0?'+':''}${escape(delta)}</p>

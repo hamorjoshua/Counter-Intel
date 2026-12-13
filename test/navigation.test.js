@@ -215,6 +215,7 @@ test('winter desk delivers all three newspapers and retains reports, cables and 
       await page.locator('.file-spread .paper-table').waitFor();
       assert.equal(await page.locator('.paper-bay > .desk-paper').count(),2);
       assert.match(await page.locator('.paper-bay').first().innerText(), /Contact Report/i);
+      assert.equal(await page.locator('.desk-paper.register-extract').count(),0);
       if (day===3) await page.locator('[data-action="interview-crown"]').click();
       await page.selectOption('#paper-1','paper-1');
       await page.locator('.paper-bay .newsprint.party').waitFor();

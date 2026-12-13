@@ -201,11 +201,16 @@ export function reportPapers(r, view, warnings, grades) {
         add(key,'issue-copy','',late+date+' · '+brand.name,
           `<div class="press-reader">${editionPage(w,p,brand)}</div>`,
           {bare:true,xref:`<a class="text-link" href="#press/${p.id}">Open full edition</a>`});
-      } else {
-        add(key,'return-sheet register-extract','Station registry',late+date+' · '+p.title,
-          sheet([cell('Origin',typed(p.origin),'form-span2'),cell('Received',typed(date)),
-            ruled('Text',typed(p.text)),stampBox(dater(date),'Registry stamp','form-span3')]),
-          {form:{org:station.name+' Station · Registry',name:p.title,no:'№ '+p.id}});
+      } else if (p.kind==='interview') {
+        const source = view.agents.find(a=>a.codename==='CROWN');
+        add(key,'field-report account-section','Field section',late+date+' · '+p.title,
+          contactForm({investigation:true,reportId:'K-03',date:dateOf(w.start+p.day-2),
+            kind:'Firsthand',subject:'Tenancies',testimony:p.text},source,false,'Statement of source','Received '+date),
+          {form:{org:'Overseas Research Bureau · '+station.name,name:'Supplementary Statement',no:'FS 7b'}});
+      } else if (p.kind==='watch') {
+        add(key,'estimate-card','Surveillance section',late+date+' · '+p.title,
+          minuteSheet('Surveillance',p.title,[typed(p.text)],'Observer',date),
+          {form:{org:station.name+' Station · Surveillance Section',name:'Minute Sheet',no:'Form G 4'}});
       }
     }
     return comparisonTable(papers);
